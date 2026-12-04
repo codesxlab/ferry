@@ -102,6 +102,9 @@ data/, po/          desktop file, AppStream metadata, settings schema, icons, tr
 - Connections are HTTP/1.1 on purpose: HTTP/2 would multiplex them into one TCP connection and lose the speed-up.
 - Credentials from the browser (cookies, authorization) are only sent to the origin they belong to; https → http
   redirects are refused; file names are cleaned of path separators and invisible Unicode control characters.
+- Inside Flatpak, the browser's native messaging manifest points at the launcher Flatpak exports for the app
+  (`…/flatpak/exports/bin/io.github.codesxlab.Ferry`), which the sandbox cannot change. Cookies from the browser go
+  to the app in a private file, never on a command line, and are not stored with the download list.
 
 Run the engine tests (no GTK needed): `cargo test -p ferry-core`. They include a local HTTP server that simulates
 range support, throttling, dropped connections, connection limits and files that change between sessions.
@@ -194,6 +197,9 @@ başlatamadığı için eklenti yalnız dağıtımın ya da üreticinin paketind
 - Bağlantılar bilerek HTTP/1.1: HTTP/2 hepsini tek TCP bağlantısında toplar ve hızlanma kaybolur.
 - Tarayıcıdan gelen kimlik bilgileri (çerez, yetki) yalnız ait oldukları kökene gönderilir; https'den http'ye
   yönlendirme reddedilir; dosya adlarından yol ayırıcıları ve görünmez Unicode denetim karakterleri temizlenir.
+- Flatpak içinde tarayıcının yerel mesajlaşma manifesti, Flatpak'ın uygulama için dışa aktardığı başlatıcıyı
+  (`…/flatpak/exports/bin/io.github.codesxlab.Ferry`) gösterir; sandbox bu dosyayı değiştiremez. Tarayıcıdan gelen
+  çerezler uygulamaya özel bir dosyayla iletilir, hiçbir zaman komut satırında görünmez ve indirme listesiyle saklanmaz.
 
 Motor testleri GTK gerektirmez: `cargo test -p ferry-core`.
 

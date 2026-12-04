@@ -57,8 +57,8 @@ impl Request {
     }
 }
 
-/// Chromium passes the extension origin, Firefox the manifest path and the extension id; our launcher script passes
-/// `--native-host`.
+/// Chromium passes the extension origin, Firefox the manifest path and the extension id; `--native-host` is there for
+/// testing by hand.
 pub fn is_native_host_call(args: &[String]) -> bool {
     args.iter().skip(1).any(|a| {
         a == "--native-host"

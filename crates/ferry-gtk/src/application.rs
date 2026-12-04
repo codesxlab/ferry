@@ -254,6 +254,9 @@ impl Ferry {
         let Some(url) = add_dialog::download_url(&request.url) else { return };
         let headers = request.headers();
         self.add(NewDownload { url, filename: request.filename, headers, ..Default::default() });
+        // Show the window: when D-Bus activation started us for this request there is none yet, and without one the
+        // application would exit on its own after a few seconds.
+        self.present();
         if let Some(w) = self.window() {
             w.toast(&gettext("Download added from the browser"));
         }

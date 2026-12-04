@@ -32,8 +32,9 @@ jobs:
       - uses: actions/checkout@v5
       - name: Cargo sources are up to date
         run: |
+          cp build-aux/cargo-sources.json /tmp/committed-cargo-sources.json
           python3 build-aux/generate-cargo-sources.py
-          git diff --exit-code build-aux/cargo-sources.json
+          cmp /tmp/committed-cargo-sources.json build-aux/cargo-sources.json
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: ferry.flatpak
