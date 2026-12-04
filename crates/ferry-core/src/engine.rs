@@ -120,6 +120,8 @@ pub struct DownloadSpec {
 }
 
 #[derive(Debug)]
+// Commands are rare (user actions), so the size of `Add` does not matter; boxing would only add noise.
+#[allow(clippy::large_enum_variant)]
 pub enum Command {
     Add {
         id: DownloadId,

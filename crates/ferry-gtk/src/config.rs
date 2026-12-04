@@ -5,6 +5,11 @@ pub const WEBSITE: &str = "https://github.com/codesxlab/ferry";
 pub const ISSUES: &str = "https://github.com/codesxlab/ferry/issues";
 pub const EXTENSION_HELP: &str = "https://github.com/codesxlab/ferry#browser-extension";
 
+/// User agents for servers that only serve browsers (Preferences > Connections).
+pub const FIREFOX_USER_AGENT: &str = "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0";
+pub const CHROME_USER_AGENT: &str =
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+
 /// Where the compiled translations live; the Flatpak build sets it to `/app/share/locale`. Inside an AppImage they
 /// are under its mount point (`$APPDIR`).
 pub fn locale_dir() -> std::path::PathBuf {

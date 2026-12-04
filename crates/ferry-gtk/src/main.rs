@@ -1,12 +1,14 @@
 mod add_dialog;
 mod application;
 mod browser;
+mod categories;
 mod config;
 mod details;
 mod download_object;
 mod format;
 mod native_host;
 mod preferences;
+mod secrets;
 mod segment_bar;
 mod sidebar;
 mod store;

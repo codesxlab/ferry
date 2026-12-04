@@ -317,6 +317,26 @@ impl FerryWindow {
                 _ => {}
             }
         });
+        // Total speed in the window title (taskbar, window switcher), when asked for.
+        let weak = Rc::downgrade(&self.0);
+        glib::timeout_add_seconds_local(1, move || {
+            let Some(p) = weak.upgrade() else { return glib::ControlFlow::Break };
+            let mut title = "Ferry".to_string();
+            if p.ferry.settings().boolean("speed-in-title") {
+                let total: u64 = (0..p.model.n_items())
+                    .filter_map(|i| p.model.item(i).and_downcast::<DownloadObject>())
+                    .filter(|d| d.state() == DownloadState::Downloading)
+                    .map(|d| d.speed())
+                    .sum();
+                if total > 0 {
+                    title = format!("{} – Ferry", crate::format::speed(total));
+                }
+            }
+            if p.window.title().as_deref() != Some(title.as_str()) {
+                p.window.set_title(Some(&title));
+            }
+            glib::ControlFlow::Continue
+        });
         // The pane keeps the details height the user chose.
         let weak = Rc::downgrade(&self.0);
         p.paned.connect_map(move |paned| {
@@ -490,7 +510,7 @@ impl FerryWindow {
                     let _ = s.set_int("details-height", height);
                 }
             }
-            if parts.ferry.has_active_downloads() {
+            if parts.ferry.has_active_downloads() && s.boolean("confirm-quit") {
                 FerryWindow(parts).request_quit();
                 return glib::Propagation::Stop;
             }
@@ -501,7 +521,7 @@ impl FerryWindow {
     /// Quits, after asking when downloads are running.
     pub fn request_quit(&self) {
         let app = self.0.ferry.app().clone();
-        if !self.0.ferry.has_active_downloads() {
+        if !self.0.ferry.has_active_downloads() || !self.0.ferry.settings().boolean("confirm-quit") {
             app.quit();
             return;
         }

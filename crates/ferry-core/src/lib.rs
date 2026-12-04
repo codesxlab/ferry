@@ -17,7 +17,7 @@ pub mod naming;
 pub mod segments;
 pub mod state;
 
-pub use category::{Category, DestDirs, category_for};
+pub use category::{Category, DestDirs, Rules, builtin_extensions, category_for};
 pub use engine::{Command, DownloadId, DownloadSpec, EngineHandle, Event, Settings, Status};
 pub use error::{Error, ErrorKind};
 pub use http::ProbeInfo;

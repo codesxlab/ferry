@@ -20,15 +20,26 @@ pub fn download_url(text: &str) -> Option<String> {
 }
 
 pub fn show(ferry: &Ferry, url: Option<String>) {
+    show_new(ferry, NewDownload { url: url.unwrap_or_default(), ..Default::default() });
+}
+
+/// The dialog filled from `template` (a link from the browser keeps its cookies and file name). An empty link is
+/// taken from the clipboard.
+pub fn show_new(ferry: &Ferry, template: NewDownload) {
     let dirs = ferry.dest_dirs();
     let chosen: Rc<RefCell<Option<PathBuf>>> = Rc::new(RefCell::new(None));
 
     let url_row = adw::EntryRow::builder()
+        .use_markup(false)
         .title(gettext("Link"))
         .input_purpose(gtk::InputPurpose::Url)
         .activates_default(true)
         .build();
-    let folder_row = adw::ActionRow::builder().title(gettext("Save To")).subtitle(display_path(&dirs.default)).build();
+    let folder_row = adw::ActionRow::builder()
+        .use_markup(false)
+        .title(gettext("Save To"))
+        .subtitle(display_path(&dirs.default))
+        .build();
     let change =
         gtk::Button::builder().label(gettext("_Change…")).use_underline(true).valign(gtk::Align::Center).build();
     folder_row.add_suffix(&change);
@@ -72,9 +83,10 @@ pub fn show(ferry: &Ferry, url: Option<String>) {
 
     let s = start.clone();
     url_row.connect_changed(move |row| s.set_sensitive(download_url(&row.text()).is_some()));
-    match url {
-        Some(u) => url_row.set_text(&u),
-        None => fill_from_clipboard(&url_row),
+    if template.url.is_empty() {
+        fill_from_clipboard(&url_row);
+    } else {
+        url_row.set_text(&template.url);
     }
 
     let d = dialog.clone();
@@ -104,11 +116,14 @@ pub fn show(ferry: &Ferry, url: Option<String>) {
     let d = dialog.clone();
     start.connect_clicked(move |_| {
         let Some(url) = download_url(&url_row.text()) else { return };
+        // The browser's cookies only belong to the link they came with.
+        let same_link = url == template.url;
         f.add(NewDownload {
             url,
+            filename: if same_link { template.filename.clone() } else { None },
+            headers: if same_link { template.headers.clone() } else { Vec::new() },
             dir: chosen.borrow().clone(),
             connections: Some(connections.value() as usize),
-            ..Default::default()
         });
         d.close();
     });

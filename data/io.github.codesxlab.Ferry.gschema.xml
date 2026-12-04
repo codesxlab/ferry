@@ -57,5 +57,123 @@
       <default>['connections']</default>
       <summary>Columns of the download table that are hidden</summary>
     </key>
+    <key name="confirm-quit" type="b">
+      <default>true</default>
+      <summary>Ask before quitting while downloads run</summary>
+    </key>
+    <key name="on-exists" type="s">
+      <choices>
+        <choice value="rename"/>
+        <choice value="overwrite"/>
+        <choice value="skip"/>
+      </choices>
+      <default>'rename'</default>
+      <summary>What a new download does when its file name is taken</summary>
+    </key>
+    <key name="notify-errors" type="b">
+      <default>true</default>
+      <summary>Notify when a download fails</summary>
+    </key>
+    <key name="finished-dialog" type="b">
+      <default>false</default>
+      <summary>Show a window with Open and Show in Folder when a download finishes</summary>
+    </key>
+    <key name="quit-when-done" type="b">
+      <default>false</default>
+      <summary>Quit Ferry when all downloads are done</summary>
+    </key>
+    <key name="category-extensions" type="a{sas}">
+      <default>{}</default>
+      <summary>Extensions the user assigned to file types (archive, audio, video, document, image, program, other)</summary>
+    </key>
+    <key name="category-folders" type="a{ss}">
+      <default>{}</default>
+      <summary>Folder per file type when sorting by type; missing types use the defaults</summary>
+    </key>
+    <key name="browser-confirm" type="b">
+      <default>false</default>
+      <summary>Show the Add Download window for downloads from the browser instead of starting them</summary>
+    </key>
+    <key name="max-retries" type="i">
+      <range min="1" max="50"/>
+      <default>10</default>
+      <summary>Retries per part without progress before a download fails</summary>
+    </key>
+    <key name="retry-delay" type="i">
+      <range min="1" max="60"/>
+      <default>1</default>
+      <summary>First retry delay in seconds (doubles each time)</summary>
+    </key>
+    <key name="timeout" type="i">
+      <range min="5" max="300"/>
+      <default>30</default>
+      <summary>Seconds without data before a connection counts as broken</summary>
+    </key>
+    <key name="speed-limit-per-download" type="i">
+      <range min="0" max="1000000"/>
+      <default>0</default>
+      <summary>Speed limit for each new download in KiB/s, 0 for none</summary>
+    </key>
+    <key name="user-agent" type="s">
+      <choices>
+        <choice value="ferry"/>
+        <choice value="firefox"/>
+        <choice value="chrome"/>
+        <choice value="custom"/>
+      </choices>
+      <default>'ferry'</default>
+      <summary>How Ferry identifies itself to servers</summary>
+    </key>
+    <key name="user-agent-custom" type="s">
+      <default>""</default>
+      <summary>User agent used when user-agent is custom</summary>
+    </key>
+    <key name="proxy-mode" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="system"/>
+        <choice value="manual"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Proxy: none, from the environment, or set here</summary>
+    </key>
+    <key name="proxy-type" type="s">
+      <choices>
+        <choice value="http"/>
+        <choice value="socks5"/>
+      </choices>
+      <default>'http'</default>
+      <summary>Kind of manual proxy</summary>
+    </key>
+    <key name="proxy-host" type="s">
+      <default>""</default>
+      <summary>Manual proxy host</summary>
+    </key>
+    <key name="proxy-port" type="i">
+      <range min="1" max="65535"/>
+      <default>8080</default>
+      <summary>Manual proxy port</summary>
+    </key>
+    <key name="proxy-user" type="s">
+      <default>""</default>
+      <summary>Manual proxy user name; the password is kept in the keyring</summary>
+    </key>
+    <key name="site-logins" type="a(ss)">
+      <default>[]</default>
+      <summary>Sites with a login (host, user name); passwords are kept in the keyring</summary>
+    </key>
+    <key name="color-scheme" type="s">
+      <choices>
+        <choice value="default"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+      </choices>
+      <default>'default'</default>
+      <summary>Light or dark style, or follow the system</summary>
+    </key>
+    <key name="speed-in-title" type="b">
+      <default>false</default>
+      <summary>Show the total speed in the window title</summary>
+    </key>
   </schema>
 </schemalist>

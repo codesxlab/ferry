@@ -1,84 +1,21 @@
-//! Preferences: folders, speed, notifications and the browser integration.
+//! Browser: connecting Ferry to the browser extension (native messaging).
 
 use adw::prelude::*;
 use gettextrs::gettext;
 use gtk::gio;
 
-use crate::add_dialog::display_path;
-use crate::application::Ferry;
 use crate::browser;
 use crate::config;
 use crate::format::fill;
 
-pub fn show(ferry: &Ferry) {
-    let settings = ferry.settings().clone();
-    let dialog = adw::PreferencesDialog::new();
-    let page = adw::PreferencesPage::builder().title(gettext("General")).icon_name("folder-download-symbolic").build();
-
-    // Downloads
-    let downloads = adw::PreferencesGroup::builder().title(gettext("Downloads")).build();
-    let folder = adw::ActionRow::builder().title(gettext("Download Folder")).build();
-    folder.set_subtitle(&display_path(&ferry.dest_dirs().default));
-    let change =
-        gtk::Button::builder().label(gettext("_Change…")).use_underline(true).valign(gtk::Align::Center).build();
-    folder.add_suffix(&change);
-    folder.set_activatable_widget(Some(&change));
-    let (f, s, row) = (ferry.clone(), settings.clone(), folder.clone());
-    let d = dialog.clone();
-    change.connect_clicked(move |_| {
-        let picker = gtk::FileDialog::builder().title(gettext("Download Folder")).modal(true).build();
-        let parent = d.root().and_downcast::<gtk::Window>();
-        let (f, s, row) = (f.clone(), s.clone(), row.clone());
-        picker.select_folder(parent.as_ref(), gio::Cancellable::NONE, move |result| {
-            if let Ok(dir) = result
-                && let Some(path) = dir.path()
-            {
-                let _ = s.set_string("download-dir", &path.to_string_lossy());
-                row.set_subtitle(&display_path(&f.dest_dirs().default));
-            }
-        });
-    });
-    let sort = adw::SwitchRow::builder()
-        .title(gettext("Sort by File Type"))
-        .subtitle(gettext("Music, videos, pictures and documents go to their own folders"))
-        .build();
-    settings.bind("sort-by-type", &sort, "active").build();
-    let notify = adw::SwitchRow::builder()
-        .title(gettext("Notify When Finished"))
-        .subtitle(gettext("Only while Ferry’s window is not in front"))
-        .build();
-    settings.bind("notify", &notify, "active").build();
-    downloads.add(&folder);
-    downloads.add(&sort);
-    downloads.add(&notify);
-
-    // Speed
-    let speed = adw::PreferencesGroup::builder().title(gettext("Speed")).build();
-    let connections = adw::SpinRow::with_range(1.0, 32.0, 1.0);
-    connections.set_title(&gettext("Connections per Download"));
-    connections.set_subtitle(&gettext("More connections are faster on most servers"));
-    settings.bind("connections", &connections, "value").build();
-    let active = adw::SpinRow::with_range(1.0, 10.0, 1.0);
-    active.set_title(&gettext("Simultaneous Downloads"));
-    active.set_subtitle(&gettext("Others wait in the queue"));
-    settings.bind("max-active", &active, "value").build();
-    let limit = adw::ExpanderRow::builder().title(gettext("Limit Download Speed")).show_enable_switch(true).build();
-    settings.bind("speed-limit-enabled", &limit, "enable-expansion").build();
-    let max_speed = adw::SpinRow::with_range(64.0, 1_000_000.0, 64.0);
-    max_speed.set_title(&gettext("Maximum Speed (KB/s)"));
-    max_speed.set_subtitle(&gettext("For all downloads together"));
-    settings.bind("speed-limit", &max_speed, "value").build();
-    limit.add_row(&max_speed);
-    speed.add(&connections);
-    speed.add(&active);
-    speed.add(&limit);
-
+pub fn page(dialog: &adw::PreferencesDialog) -> adw::PreferencesPage {
+    let page = adw::PreferencesPage::builder().title(gettext("Browser")).icon_name("web-browser-symbolic").build();
     // Browser
     let browser_group = adw::PreferencesGroup::builder()
         .title(gettext("Browser"))
         .description(gettext("Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."))
         .build();
-    let setup = adw::ActionRow::builder().title(gettext("Browser Connection")).build();
+    let setup = adw::ActionRow::builder().use_markup(false).title(gettext("Browser Connection")).build();
     if browser::in_flatpak() {
         // The sandbox may not write browser settings: the user runs a one-line command on the host once.
         setup.set_subtitle(&gettext("Run this command once in a terminal"));
@@ -131,6 +68,7 @@ pub fn show(ferry: &Ferry) {
         browser_group.add(&setup);
     }
     let extension = adw::ActionRow::builder()
+        .use_markup(false)
         .title(gettext("Get the Browser Extension"))
         .subtitle(gettext("Installation steps on the project page"))
         .activatable(true)
@@ -143,11 +81,8 @@ pub fn show(ferry: &Ferry) {
     });
     browser_group.add(&extension);
 
-    page.add(&downloads);
-    page.add(&speed);
     page.add(&browser_group);
-    dialog.add(&page);
-    dialog.present(ferry.window().map(|w| w.window().clone()).as_ref());
+    page
 }
 
 fn browser_status() -> String {

@@ -112,7 +112,7 @@ impl DownloadObject {
     }
 
     pub fn category(&self) -> ferry_core::Category {
-        ferry_core::category_for(&self.name())
+        crate::categories::category_for(&self.name())
     }
 
     pub fn segments(&self) -> Vec<SegmentView> {

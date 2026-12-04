@@ -23,6 +23,7 @@ adw = { package = "libadwaita", version = "0.9", features = ["v1_5"] }
 async-channel = "2.5"
 ferry-core = { path = "../ferry-core" }
 gettext-rs = { version = "0.9", features = ["gettext-system"] }
+oo7 = { version = "0.7", default-features = false, features = ["async-std", "native_crypto"] }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
+use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
 use ferry_core::{Category, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status};
 use gettextrs::{gettext, ngettext};
 use gtk::{gdk, gio, glib};
@@ -14,12 +15,14 @@ use crate::config::{self, APP_ID};
 use crate::download_object::{DownloadObject, DownloadState};
 use crate::format::fill;
 use crate::native_host::Request;
+use crate::secrets;
 use crate::store::{self, StoredDownload, StoredState};
 use crate::window::FerryWindow;
 use crate::{add_dialog, preferences};
+use crate::{categories, format};
 
 /// A download to add, from the dialog, the command line or the browser.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct NewDownload {
     pub url: String,
     pub filename: Option<String>,
@@ -40,6 +43,9 @@ pub struct Inner {
     next_id: Cell<u64>,
     window: RefCell<Option<FerryWindow>>,
     save_pending: Cell<bool>,
+    /// From the keyring, loaded at start-up: the manual proxy's password and the site logins (host -> user, password).
+    proxy_password: RefCell<Option<String>>,
+    site_logins: RefCell<HashMap<String, (String, String)>>,
 }
 
 pub fn run() -> glib::ExitCode {
@@ -53,6 +59,8 @@ pub fn run() -> glib::ExitCode {
         next_id: Cell::new(1),
         window: RefCell::new(None),
         save_pending: Cell::new(false),
+        proxy_password: RefCell::new(None),
+        site_logins: RefCell::new(HashMap::new()),
         app: app.clone(),
     }));
     let f = ferry.clone();
@@ -109,9 +117,12 @@ impl Ferry {
         if let Some(display) = gdk::Display::default() {
             gtk::style_context_add_provider_for_display(&display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
         }
+        categories::load(&self.0.settings);
+        self.apply_color_scheme();
         self.setup_actions();
         self.start_engine();
         self.restore();
+        self.load_secrets();
     }
 
     fn present(&self) {
@@ -150,14 +161,7 @@ impl Ferry {
     // ---- engine ----
 
     fn start_engine(&self) {
-        let s = &self.0.settings;
-        let settings = Settings {
-            connections: s.int("connections").clamp(1, 32) as usize,
-            max_active: s.int("max-active").clamp(1, 10) as usize,
-            global_rate: self.speed_limit(),
-            ..Settings::default()
-        };
-        let engine = match EngineHandle::start(settings) {
+        let engine = match EngineHandle::start(self.engine_settings()) {
             Ok(e) => e,
             Err(e) => {
                 eprintln!("ferry: cannot start the download engine: {e}");
@@ -176,21 +180,160 @@ impl Ferry {
         });
 
         let weak = self.weak();
-        s.connect_changed(None, move |s, key| {
+        self.0.settings.connect_changed(None, move |_, key| {
             let Some(inner) = weak.upgrade() else { return };
             let f = Ferry(inner);
             match key {
-                "connections" => f.send(Command::SetConnections(s.int(key).clamp(1, 32) as usize)),
-                "max-active" => f.send(Command::SetMaxActive(s.int(key).clamp(1, 10) as usize)),
-                "speed-limit" | "speed-limit-enabled" => f.send(Command::SetGlobalRate(f.speed_limit())),
+                "connections"
+                | "max-active"
+                | "speed-limit"
+                | "speed-limit-enabled"
+                | "max-retries"
+                | "retry-delay"
+                | "timeout"
+                | "user-agent"
+                | "user-agent-custom"
+                | "proxy-mode"
+                | "proxy-type"
+                | "proxy-host"
+                | "proxy-port"
+                | "proxy-user"
+                | "on-exists" => f.update_engine(),
+                "category-extensions" => {
+                    categories::load(&f.0.settings);
+                    if let Some(w) = f.window() {
+                        w.refilter();
+                    }
+                }
+                "color-scheme" => f.apply_color_scheme(),
                 _ => {}
             }
         });
     }
 
+    fn update_engine(&self) {
+        self.send(Command::UpdateSettings(Box::new(self.engine_settings())));
+    }
+
+    /// The engine settings from the preferences.
+    fn engine_settings(&self) -> Settings {
+        let s = &self.0.settings;
+        let timeout = std::time::Duration::from_secs(s.int("timeout").clamp(5, 300) as u64);
+        Settings {
+            connections: s.int("connections").clamp(1, 32) as usize,
+            max_active: s.int("max-active").clamp(1, 10) as usize,
+            global_rate: self.speed_limit(),
+            max_retries: s.int("max-retries").clamp(1, 50) as u32,
+            retry_base: std::time::Duration::from_secs(s.int("retry-delay").clamp(1, 60) as u64),
+            read_timeout: timeout,
+            connect_timeout: timeout.min(std::time::Duration::from_secs(20)),
+            user_agent: self.user_agent(),
+            proxy: self.proxy(),
+            on_exists: match s.string("on-exists").as_str() {
+                "overwrite" => ExistsPolicy::Overwrite,
+                "skip" => ExistsPolicy::Skip,
+                _ => ExistsPolicy::Rename,
+            },
+            ..Settings::default()
+        }
+    }
+
+    fn user_agent(&self) -> String {
+        let s = &self.0.settings;
+        match s.string("user-agent").as_str() {
+            "firefox" => config::FIREFOX_USER_AGENT.to_string(),
+            "chrome" => config::CHROME_USER_AGENT.to_string(),
+            "custom" if !s.string("user-agent-custom").trim().is_empty() => {
+                s.string("user-agent-custom").trim().to_string()
+            }
+            _ => Settings::default().user_agent,
+        }
+    }
+
+    fn proxy(&self) -> Proxy {
+        let s = &self.0.settings;
+        match s.string("proxy-mode").as_str() {
+            "none" => Proxy::None,
+            "manual" if !s.string("proxy-host").trim().is_empty() => {
+                let user = s.string("proxy-user").to_string();
+                Proxy::Manual {
+                    kind: if s.string("proxy-type") == "socks5" { ProxyKind::Socks5 } else { ProxyKind::Http },
+                    host: s.string("proxy-host").trim().to_string(),
+                    port: s.int("proxy-port").clamp(1, 65535) as u16,
+                    password: (!user.is_empty()).then(|| self.0.proxy_password.borrow().clone()).flatten(),
+                    username: (!user.is_empty()).then_some(user),
+                }
+            }
+            _ => Proxy::System,
+        }
+    }
+
+    /// Key of the proxy password in the keyring.
+    pub fn proxy_secret_key(&self) -> String {
+        let s = &self.0.settings;
+        format!("{}@{}:{}", s.string("proxy-user"), s.string("proxy-host").trim(), s.int("proxy-port"))
+    }
+
+    pub fn set_proxy_password(&self, password: Option<String>) {
+        *self.0.proxy_password.borrow_mut() = password;
+        self.update_engine();
+    }
+
+    pub fn set_site_login(&self, host: &str, login: Option<(String, String)>) {
+        let mut logins = self.0.site_logins.borrow_mut();
+        match login {
+            Some(l) => logins.insert(host.to_string(), l),
+            None => logins.remove(host),
+        };
+    }
+
+    /// Passwords come from the keyring after start-up; the engine gets the proxy password as soon as it is there.
+    fn load_secrets(&self) {
+        let weak = self.weak();
+        let proxy_key = (!self.0.settings.string("proxy-user").is_empty()).then(|| self.proxy_secret_key());
+        let sites = self.0.settings.value("site-logins").get::<Vec<(String, String)>>().unwrap_or_default();
+        glib::spawn_future_local(async move {
+            if let Some(key) = proxy_key {
+                let password = secrets::load(secrets::PROXY, &key).await;
+                if let Some(inner) = weak.upgrade() {
+                    Ferry(inner).set_proxy_password(password);
+                }
+            }
+            for (host, user) in sites {
+                if let Some(password) = secrets::load(secrets::SITE, &format!("{user}@{host}")).await
+                    && let Some(inner) = weak.upgrade()
+                {
+                    Ferry(inner).set_site_login(&host, Some((user, password)));
+                }
+            }
+        });
+    }
+
+    /// Basic login for a saved site; only over HTTPS, so the password never travels in clear text.
+    fn site_header(&self, url: &str) -> Option<(String, String)> {
+        let uri = glib::Uri::parse(url, glib::UriFlags::NONE).ok()?;
+        if !uri.scheme().eq_ignore_ascii_case("https") {
+            return None;
+        }
+        let host = uri.host()?.to_ascii_lowercase();
+        let logins = self.0.site_logins.borrow();
+        let (user, password) = logins.get(&host)?;
+        let token = glib::base64_encode(format!("{user}:{password}").as_bytes());
+        Some(("Authorization".into(), format!("Basic {token}")))
+    }
+
     fn speed_limit(&self) -> u64 {
         let s = &self.0.settings;
         if s.boolean("speed-limit-enabled") { s.int("speed-limit").max(1) as u64 * 1024 } else { 0 }
+    }
+
+    fn apply_color_scheme(&self) {
+        let scheme = match self.0.settings.string("color-scheme").as_str() {
+            "light" => adw::ColorScheme::ForceLight,
+            "dark" => adw::ColorScheme::ForceDark,
+            _ => adw::ColorScheme::Default,
+        };
+        adw::StyleManager::default().set_color_scheme(scheme);
     }
 
     /// Default folder (setting, else the XDG download folder), plus per-type folders when sorting is on.
@@ -202,14 +345,10 @@ impl Ferry {
             PathBuf::from(custom.as_str())
         };
         let mut dirs = DestDirs::new(default);
+        dirs.rules = categories::rules();
         if self.0.settings.boolean("sort-by-type") {
-            for (category, dir) in [
-                (Category::Audio, glib::UserDirectory::Music),
-                (Category::Video, glib::UserDirectory::Videos),
-                (Category::Image, glib::UserDirectory::Pictures),
-                (Category::Document, glib::UserDirectory::Documents),
-            ] {
-                if let Some(path) = glib::user_special_dir(dir) {
+            for category in Category::ALL {
+                if let Some(path) = categories::folder(&self.0.settings, category) {
                     dirs.by_category.insert(category, path);
                 }
             }
@@ -227,13 +366,27 @@ impl Ferry {
             .unwrap_or_else(|| new.url.clone());
         let object = DownloadObject::new(id, &new.url, &name);
         self.0.model.insert(0, &object);
-        self.0.by_id.borrow_mut().insert(id, object);
+        self.0.by_id.borrow_mut().insert(id, object.clone());
+        let mut headers = new.headers;
+        if !headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("authorization"))
+            && let Some(login) = self.site_header(&new.url)
+        {
+            headers.push(login);
+        }
+        let dirs = match new.dir {
+            Some(dir) => DestDirs { rules: categories::rules(), ..DestDirs::new(dir) },
+            None => self.dest_dirs(),
+        };
+        if let Some(n) = new.connections {
+            object.set_wanted_connections(n as u32);
+        }
         let spec = DownloadSpec {
             url: new.url,
             filename: new.filename,
-            dirs: new.dir.map(DestDirs::new).unwrap_or_else(|| self.dest_dirs()),
+            dirs,
             connections: new.connections,
-            headers: new.headers,
+            rate: self.0.settings.int("speed-limit-per-download").max(0) as u64 * 1024,
+            headers,
             ..Default::default()
         };
         self.send(Command::Add { id, spec, paused: false });
@@ -253,7 +406,13 @@ impl Ferry {
         let Some(request) = request else { return };
         let Some(url) = add_dialog::download_url(&request.url) else { return };
         let headers = request.headers();
-        self.add(NewDownload { url, filename: request.filename, headers, ..Default::default() });
+        let new = NewDownload { url, filename: request.filename, headers, ..Default::default() };
+        if self.0.settings.boolean("browser-confirm") {
+            self.present();
+            add_dialog::show_new(self, new);
+            return;
+        }
+        self.add(new);
         // Show the window: when D-Bus activation started us for this request there is none yet, and without one the
         // application would exit on its own after a few seconds.
         self.present();
@@ -287,6 +446,7 @@ impl Ferry {
             dirs: self.dest_dirs(),
             connections: (d.wanted_connections() > 0).then(|| d.wanted_connections() as usize),
             resume_path: (resume && !path.is_empty()).then(|| PathBuf::from(path)),
+            headers: self.site_header(&d.url()).into_iter().collect(),
             ..Default::default()
         }
     }
@@ -340,6 +500,7 @@ impl Ferry {
             }
             Status::Failed { kind, message } => {
                 d.set_error(error_text(kind, &message));
+                self.notify_failed(&d);
                 DownloadState::Failed
             }
             // The file was already there: show it as finished, without a notification.
@@ -364,6 +525,35 @@ impl Ferry {
             w.refilter();
         }
         self.schedule_save();
+        if matches!(state, DownloadState::Completed | DownloadState::Failed) {
+            self.quit_if_all_done();
+        }
+    }
+
+    /// "Quit when all downloads are done": a few seconds after the last one, so the notification still shows.
+    fn quit_if_all_done(&self) {
+        if !self.0.settings.boolean("quit-when-done") || self.has_active_downloads() {
+            return;
+        }
+        let weak = self.weak();
+        glib::timeout_add_seconds_local_once(5, move || {
+            if let Some(inner) = weak.upgrade() {
+                let f = Ferry(inner);
+                if !f.has_active_downloads() {
+                    f.0.app.quit();
+                }
+            }
+        });
+    }
+
+    fn notify_failed(&self, d: &DownloadObject) {
+        if !self.0.settings.boolean("notify-errors") || self.window().is_some_and(|w| w.window().is_active()) {
+            return;
+        }
+        let n = gio::Notification::new(&gettext("Download Failed"));
+        // Translators: a notification body, file name and the reason
+        n.set_body(Some(&fill(&gettext("{}: {}"), &[&d.name(), &d.error()])));
+        self.0.app.send_notification(Some(&format!("failed-{}", d.id())), &n);
     }
 
     fn remove_object(&self, id: u64) {
@@ -376,6 +566,9 @@ impl Ferry {
     }
 
     fn notify_finished(&self, d: &DownloadObject) {
+        if self.0.settings.boolean("finished-dialog") {
+            self.finished_dialog(d);
+        }
         let window_active = self.window().is_some_and(|w| w.window().is_active());
         if window_active {
             if let Some(w) = self.window() {
@@ -392,6 +585,36 @@ impl Ferry {
         n.set_default_action_and_target_value("app.open", Some(&d.id().to_variant()));
         n.add_button_with_target_value(&gettext("Show in Folder"), "app.show-in-folder", Some(&d.id().to_variant()));
         self.0.app.send_notification(Some(&format!("finished-{}", d.id())), &n);
+    }
+
+    /// The optional "Download Finished" window with Open and Show in Folder.
+    fn finished_dialog(&self, d: &DownloadObject) {
+        let body =
+            format!("{}\n{} · {}", d.name(), format::size(d.size()), add_dialog::display_path(Path::new(&d.path())));
+        let dialog = adw::AlertDialog::builder()
+            .heading(gettext("Download Finished"))
+            .body(body)
+            .default_response("open")
+            .close_response("close")
+            .build();
+        dialog.add_responses(&[
+            ("close", &gettext("_Close")),
+            ("folder", &gettext("Show in _Folder")),
+            ("open", &gettext("_Open")),
+        ]);
+        dialog.set_response_appearance("open", adw::ResponseAppearance::Suggested);
+        let (weak, id) = (self.weak(), d.id());
+        dialog.connect_response(None, move |_, response| {
+            if let Some(inner) = weak.upgrade() {
+                match response {
+                    "open" => Ferry(inner).launch(id, false),
+                    "folder" => Ferry(inner).launch(id, true),
+                    _ => {}
+                }
+            }
+        });
+        self.present();
+        dialog.present(self.window().map(|w| w.window().clone()).as_ref());
     }
 
     // ---- persistence ----
