@@ -4,7 +4,8 @@
 # GTK 4.14.
 #
 # Usage: build-aux/package-linux.sh [output-dir]       (default: dist/)
-# Needs: cargo, libgtk-4-dev, libadwaita-1-dev, gettext, dpkg-dev, and for the AppImage `linuxdeploy`,
+# Needs: cargo, libgtk-4-dev, libadwaita-1-dev, gettext, dpkg-dev, librsvg2-common (the SVG loader, bundled into
+# the AppImage; all icons are SVG), and for the AppImage `linuxdeploy`,
 # `linuxdeploy-plugin-gtk.sh` and `appimagetool` in PATH (the workflow downloads pinned copies).
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -54,7 +55,7 @@ Version: $version
 Architecture: amd64
 Maintainer: codesxlab <codesxlab@users.noreply.github.com>
 Installed-Size: $(du -sk "$deb/usr" | cut -f1)
-Depends: $depends
+Depends: $depends, librsvg2-common
 Section: net
 Priority: optional
 Homepage: https://github.com/codesxlab/ferry

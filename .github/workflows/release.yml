@@ -88,7 +88,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev gettext dpkg-dev file
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev gettext dpkg-dev file librsvg2-common
       - uses: dtolnay/rust-toolchain@stable
       - name: Fetch pinned AppImage tools
         run: |
@@ -108,10 +108,14 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: build-aux/package-linux.sh dist
-      - name: Check the .deb
+      - name: Check the packages
         run: |
           dpkg-deb --info dist/ferry_*_amd64.deb
           dpkg-deb --contents dist/ferry_*_amd64.deb | grep -q './usr/bin/ferry'
+          # Icons are SVG: the AppImage must carry the SVG loader of gdk-pixbuf.
+          cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE"/dist/Ferry-*-x86_64.AppImage --appimage-extract >/dev/null
+          find squashfs-root -name 'libpixbufloader*svg*.so' | grep -q . || { echo "no SVG loader in the AppImage" >&2; exit 1; }
+          grep -qi svg squashfs-root/usr/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache
       - uses: actions/upload-artifact@v7
         with:
           name: linux
