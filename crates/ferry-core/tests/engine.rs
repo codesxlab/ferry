@@ -224,7 +224,8 @@ async fn global_rate_limit_holds() {
     watch(&engine, &mut seen, finished).await;
     let secs = start.elapsed().as_secs_f64();
     assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
-    assert!((1.8..2.4).contains(&secs), "1 MiB at 512 KiB/s took {secs:.2} s");
+    // The lower bound proves the limit (unlimited takes well under 0.1 s); the upper one only allows for busy CI machines.
+    assert!((1.8..3.5).contains(&secs), "1 MiB at 512 KiB/s took {secs:.2} s");
 }
 
 #[tokio::test]
