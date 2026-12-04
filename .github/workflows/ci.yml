@@ -35,9 +35,6 @@ jobs:
           cp build-aux/cargo-sources.json /tmp/committed-cargo-sources.json
           python3 build-aux/generate-cargo-sources.py
           cmp /tmp/committed-cargo-sources.json build-aux/cargo-sources.json
-      - name: Drop cached Flathub summaries
-        # The image can carry a summary index whose files no longer exist on Flathub's CDN.
-        run: rm -rf /var/lib/flatpak/repo/tmp/cache/summaries /var/lib/flatpak/repo/summaries /var/lib/flatpak/repo/tmp/cache
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: ferry.flatpak
