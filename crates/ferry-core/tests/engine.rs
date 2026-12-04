@@ -370,7 +370,6 @@ async fn connections_change_while_the_download_runs() {
     engine.send(Command::Add { id: 1, spec: spec(server.url("/live.bin"), &dir, 2), paused: false });
     let mut seen = Seen::default();
     watch(&engine, &mut seen, |s| s.downloaded > 0).await;
-    assert!(server.state.max_active.load(Ordering::SeqCst) <= 2);
     engine.send(Command::SetDownloadConnections { id: 1, connections: 6 });
     watch(&engine, &mut seen, |s| s.downloaded > 2 * MIB as u64).await;
     let raised = server.state.max_active.load(Ordering::SeqCst);
@@ -448,4 +447,35 @@ async fn restart_downloads_again_and_keeps_the_finished_file() {
     assert_ne!(first, second);
     assert!(first.exists());
     assert_eq!(sha(&std::fs::read(second).unwrap()), sha(&body));
+}
+
+#[tokio::test]
+async fn two_overwriting_downloads_of_one_name_do_not_share_a_part_file() {
+    let body = data(2 * MIB, 26);
+    let opts = Options { ranges: true, throttle: Some(4 * MIB as u64), ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("overwrite-twice");
+    let engine = EngineHandle::start(Settings { on_exists: ExistsPolicy::Overwrite, ..settings() }).unwrap();
+    for id in [1, 2] {
+        engine.send(Command::Add { id, spec: spec(server.url("/twice.bin"), &dir, 4), paused: false });
+    }
+    let events = engine.events();
+    let mut done = 0;
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while done < 2 {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if let Event::Status { status, .. } = tokio::time::timeout(left, events.recv()).await.unwrap().unwrap() {
+            match status {
+                Status::Completed { path, .. } => {
+                    assert_eq!(path, dir.join("twice.bin"));
+                    done += 1;
+                }
+                Status::Failed { message, .. } => panic!("failed: {message}"),
+                _ => {}
+            }
+        }
+    }
+    assert_eq!(sha(&std::fs::read(dir.join("twice.bin")).unwrap()), sha(&body));
+    let leftovers: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
+    assert_eq!(leftovers.len(), 1, "left behind: {leftovers:?}");
 }

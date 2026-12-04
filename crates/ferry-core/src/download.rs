@@ -61,6 +61,9 @@ struct Shared {
     active: AtomicUsize,
     /// Connections still running. The last one never retires.
     alive: AtomicUsize,
+    /// Connections the server accepts: lowered when one retires on 429/503 or after failing, so the ticker does not
+    /// start it again. Reset when the user asks for a different count.
+    cap: AtomicUsize,
     url: Url,
     headers: HeaderMap,
     ranged: bool,
@@ -89,8 +92,8 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     let host = info.final_url.host_str().unwrap_or_default().to_string();
 
     // Where the file goes, and whether an earlier partial download can be continued.
-    let (target, map, resumed) = match prepare_target(ctx, &info, resumable, connections)? {
-        Prepared::Ready { target, map, resumed } => (target, map, resumed),
+    let (target, dest, map, resumed) = match prepare_target(ctx, &info, resumable, connections)? {
+        Prepared::Ready { target, dest, map, resumed } => (target, dest, map, resumed),
         Prepared::Exists(path) => {
             let _ = ctx.events.try_send(Event::Resolved {
                 id: ctx.id,
@@ -116,6 +119,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         file,
         active: AtomicUsize::new(0),
         alive: AtomicUsize::new(0),
+        cap: AtomicUsize::new(usize::MAX),
         url: info.final_url.clone(),
         headers,
         ranged: info.ranges,
@@ -150,6 +154,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let mut meter = SpeedMeter::new(&shared.map.lock().unwrap());
     let mut last_save = Instant::now();
+    let mut last_target = ctx.target.load(Ordering::SeqCst);
     let result: Result<()> = loop {
         tokio::select! {
             joined = set.join_next() => match joined {
@@ -159,9 +164,15 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
                 Some(Err(e)) => break Err(Error::Other(format!("connection task failed: {e}"))),
             },
             _ = ticker.tick() => {
+                // The user changed the count: the server gets another chance at the new number.
+                let wanted = ctx.target.load(Ordering::SeqCst).clamp(1, 32);
+                if wanted != last_target {
+                    last_target = wanted;
+                    shared.cap.store(usize::MAX, Ordering::SeqCst);
+                }
                 // More connections were asked for: start them while there is work to share.
                 while resumable
-                    && shared.alive.load(Ordering::SeqCst) < ctx.target.load(Ordering::SeqCst).clamp(1, 32)
+                    && shared.alive.load(Ordering::SeqCst) < wanted.min(shared.cap.load(Ordering::SeqCst))
                     && shared.map.lock().unwrap().has_work(ctx.settings.min_split)
                 {
                     shared.alive.fetch_add(1, Ordering::SeqCst);
@@ -196,8 +207,10 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
 
     shared.file.sync_all()?;
     drop(shared);
-    // The name may have been taken while we downloaded.
-    let final_path = if target.exists() && ctx.settings.on_exists != ExistsPolicy::Overwrite {
+    // Overwrite: the existing file is replaced only now. Otherwise the name may have been taken while we downloaded.
+    let final_path = if ctx.settings.on_exists == ExistsPolicy::Overwrite {
+        dest
+    } else if target.exists() {
         naming::unique_path(target.parent().unwrap_or(&target), &file_name(&target))
     } else {
         target.clone()
@@ -234,11 +247,9 @@ async fn probe_with_retries(ctx: &JobContext, url: &Url, headers: &HeaderMap) ->
 }
 
 enum Prepared {
-    Ready {
-        target: PathBuf,
-        map: SegmentMap,
-        resumed: bool,
-    },
+    /// `target` is where the data is written (`target.part`), `dest` where the finished file goes: the same path,
+    /// except when an existing file is to be overwritten.
+    Ready { target: PathBuf, dest: PathBuf, map: SegmentMap, resumed: bool },
     /// The file exists and the policy says skip.
     Exists(PathBuf),
 }
@@ -252,23 +263,6 @@ fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connectio
             SegmentMap::single(info.size)
         }
     };
-    if let Some(target) = ctx.spec.resume_path.clone() {
-        let saved = resumable
-            .then(|| state::load(&state::state_path(&target)))
-            .flatten()
-            .filter(|s| s.matches(info.size, info.etag.as_deref(), info.last_modified.as_deref()))
-            .filter(|_| state::part_path(&target).exists());
-        if let Some(saved) = saved {
-            return Ok(Prepared::Ready { target, map: SegmentMap::from_segments(saved.segments), resumed: true });
-        }
-        // The remote file changed or nothing usable was kept: start over under the same name.
-        let _ = std::fs::remove_file(state::state_path(&target));
-        let _ = std::fs::remove_file(state::part_path(&target));
-        if let Some(dir) = target.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        return Ok(Prepared::Ready { target, map: fresh(), resumed: false });
-    }
     let name = naming::sanitize(
         &ctx.spec
             .filename
@@ -277,16 +271,47 @@ fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connectio
             .or_else(|| naming::from_url(&info.final_url))
             .unwrap_or_else(|| naming::FALLBACK_NAME.to_string()),
     );
+    let overwrite = ctx.settings.on_exists == ExistsPolicy::Overwrite;
+    if let Some(target) = ctx.spec.resume_path.clone() {
+        let dir = target.parent().map(PathBuf::from).unwrap_or_default();
+        let dest = if overwrite { dir.join(&name) } else { target.clone() };
+        let saved = resumable
+            .then(|| state::load(&state::state_path(&target)))
+            .flatten()
+            .filter(|s| s.matches(info.size, info.etag.as_deref(), info.last_modified.as_deref()))
+            .filter(|_| state::part_path(&target).exists());
+        if let Some(saved) = saved {
+            let map = SegmentMap::from_segments(saved.segments);
+            return Ok(Prepared::Ready { target, dest, map, resumed: true });
+        }
+        // The remote file changed or nothing usable was kept: start over under the same name.
+        let _ = std::fs::remove_file(state::state_path(&target));
+        let _ = std::fs::remove_file(state::part_path(&target));
+        std::fs::create_dir_all(&dir)?;
+        return Ok(Prepared::Ready { target, dest, map: fresh(), resumed: false });
+    }
     let dir = ctx.spec.dirs.dir_for(&name);
     std::fs::create_dir_all(&dir)?;
     let taken = dir.join(&name);
-    let target = match ctx.settings.on_exists {
-        ExistsPolicy::Skip if taken.exists() => return Ok(Prepared::Exists(taken)),
-        // Replaced only when complete: until then the old file stays as it is.
-        ExistsPolicy::Overwrite => taken,
-        _ => naming::unique_path(&dir, &name),
-    };
-    Ok(Prepared::Ready { target, map: fresh(), resumed: false })
+    if ctx.settings.on_exists == ExistsPolicy::Skip && taken.exists() {
+        return Ok(Prepared::Exists(taken));
+    }
+    // Always written under a free name of its own, so two downloads of the same file never share a `.part`.
+    let target = reserve(&dir, &name)?;
+    let dest = if overwrite { taken } else { target.clone() };
+    Ok(Prepared::Ready { target, dest, map: fresh(), resumed: false })
+}
+
+/// Picks a free name and creates its `.part` file, so a download starting at the same moment picks another one.
+fn reserve(dir: &std::path::Path, name: &str) -> Result<PathBuf> {
+    loop {
+        let candidate = naming::unique_path(dir, name);
+        match OpenOptions::new().write(true).create_new(true).open(state::part_path(&candidate)) {
+            Ok(_) => return Ok(candidate),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.into()),
+        }
+    }
 }
 
 /// One connection: works on a free segment, then keeps stealing halves of the largest remaining one.
@@ -315,6 +340,11 @@ async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationTok
             Fetch::Retired => return Ok(()),
         }
     }
+}
+
+/// Remembers that the server does not want more connections than are running now.
+fn limit_to_alive(shared: &Shared) {
+    shared.cap.fetch_min(shared.alive.load(Ordering::SeqCst).max(1), Ordering::SeqCst);
 }
 
 /// Leaves the download when it has more connections than asked for (the count was lowered while it ran).
@@ -353,6 +383,7 @@ async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &C
             return Err(err);
         }
         if matches!(err, Error::RateLimited(_) | Error::Status(503)) && try_retire(shared) {
+            limit_to_alive(shared);
             return Ok(Fetch::Retired);
         }
         if let Error::RateLimited(after) = err {
@@ -375,7 +406,12 @@ async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &C
             attempt = 0;
         }
         if attempt >= ctx.settings.max_retries {
-            return if try_retire(shared) { Ok(Fetch::Retired) } else { Err(err) };
+            return if try_retire(shared) {
+                limit_to_alive(shared);
+                Ok(Fetch::Retired)
+            } else {
+                Err(err)
+            };
         }
         attempt += 1;
         let delay = ctx.settings.retry_base.saturating_mul(1 << (attempt - 1).min(16)).min(MAX_BACKOFF);
