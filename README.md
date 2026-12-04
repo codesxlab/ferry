@@ -55,16 +55,37 @@ Broadway backend) and is a 6 MB binary.
 
 ## Install
 
-**Flatpak (recommended).** Download `ferry-0.1.0.flatpak` from the
+**Flatpak (recommended).** Ferry's own signed Flatpak repository; updates arrive like any other Flatpak update
+(GNOME Software and Discover show them too):
+
+```sh
+flatpak install --user https://codesxlab.github.io/ferry/ferry.flatpakref
+```
+
+The `.flatpak` file on the [latest release](https://github.com/codesxlab/ferry/releases/latest) installs the same
+app offline and also updates from this repository. The repository is signed with the key in
+[`build-aux/ferry-repo.asc`](build-aux/ferry-repo.asc) (fingerprint `87B7 7BD4 00BD 8335 7C46  C72A C8A8 2A80 16FD 6918`).
+
+**Ubuntu 24.04, Linux Mint 22, Debian 13 and newer.** Download `ferry_<version>_amd64.deb` from the
 [latest release](https://github.com/codesxlab/ferry/releases/latest) and install it:
 
 ```sh
-flatpak install --user ferry-0.1.0.flatpak
+sudo apt install ./ferry_*_amd64.deb
 ```
 
-A Flathub listing is planned.
+**AppImage** (the same distributions, and others with glibc ≥ 2.39): download `Ferry-<version>-x86_64.AppImage`,
+then
 
-**From source.** You need the GNOME 50 SDK (or GTK ≥ 4.20 and libadwaita ≥ 1.8 development files) and Rust ≥ 1.95.
+```sh
+chmod +x Ferry-*-x86_64.AppImage && ./Ferry-*-x86_64.AppImage
+```
+
+The `.deb` and the AppImage do not update themselves; the Flatpak does. `SHA256SUMS` on each release lists the
+checksums of every file.
+
+**From source.** You need Rust ≥ 1.95 and the GNOME 50 SDK, or the GTK and libadwaita development files of your
+distribution: `cargo build --release -p ferry-gtk` needs GTK ≥ 4.20 and libadwaita ≥ 1.8, and with
+`--no-default-features` GTK ≥ 4.14 and libadwaita ≥ 1.5 are enough (see `build-aux/package-linux.sh`). The Flatpak:
 
 ```sh
 flatpak install --user flathub org.gnome.Sdk//50 org.gnome.Platform//50 \
@@ -82,9 +103,10 @@ flatpak run org.flatpak.Builder --user --install --force-clean build-dir build-a
    ```
 
    The sandboxed app cannot write browser settings itself on purpose: a native messaging manifest decides which
-   program the browser runs outside the sandbox. The script comes from Ferry's read-only app files. When Ferry is
-   built from source without Flatpak, **Preferences › Browser › Set Up** does it directly.
-2. Download `ferry-extension-chromium-0.1.0.zip` or `ferry-extension-firefox-0.1.0.zip` from the
+   program the browser runs outside the sandbox. The script comes from Ferry's read-only app files. With the `.deb`,
+   the AppImage or a build from source, **Preferences › Browser › Set Up** does it directly (after moving the
+   AppImage file, run it again).
+2. Download `ferry-extension-chromium-<version>.zip` or `ferry-extension-firefox-<version>.zip` from the
    [latest release](https://github.com/codesxlab/ferry/releases/latest) and unzip it.
 3. **Chrome, Chromium, Brave, Edge, Vivaldi:** open `chrome://extensions`, turn on **Developer mode**, click
    **Load unpacked** and pick the unzipped folder.
@@ -177,14 +199,33 @@ Broadway arka ucuyla ölçüldü), program dosyası 6 MB'tır.
 
 ### Kurulum
 
-**Flatpak (önerilen).** [Son sürümden](https://github.com/codesxlab/ferry/releases/latest) `ferry-0.1.0.flatpak`
-dosyasını indirip kurun:
+**Flatpak (önerilen).** Ferry'nin kendi imzalı Flatpak deposu; güncellemeler diğer Flatpak güncellemeleri gibi
+gelir (GNOME Yazılım ve Discover'da da görünür):
 
 ```sh
-flatpak install --user ferry-0.1.0.flatpak
+flatpak install --user https://codesxlab.github.io/ferry/ferry.flatpakref
 ```
 
-Flathub'a eklenmesi planlanıyor. Kaynaktan derleme için yukarıdaki İngilizce bölümdeki komutlar geçerli.
+[Son sürümdeki](https://github.com/codesxlab/ferry/releases/latest) `.flatpak` dosyası aynı uygulamayı internetsiz
+kurar ve o da bu depodan güncellenir. Depo [`build-aux/ferry-repo.asc`](build-aux/ferry-repo.asc) anahtarıyla
+imzalıdır (parmak izi `87B7 7BD4 00BD 8335 7C46  C72A C8A8 2A80 16FD 6918`).
+
+**Ubuntu 24.04, Linux Mint 22, Debian 13 ve sonrası.** Son sürümden `ferry_<sürüm>_amd64.deb` dosyasını indirip
+kurun:
+
+```sh
+sudo apt install ./ferry_*_amd64.deb
+```
+
+**AppImage** (aynı dağıtımlar ve glibc ≥ 2.39 olan diğerleri): `Ferry-<sürüm>-x86_64.AppImage` dosyasını indirin,
+sonra:
+
+```sh
+chmod +x Ferry-*-x86_64.AppImage && ./Ferry-*-x86_64.AppImage
+```
+
+`.deb` ve AppImage kendini güncellemez, Flatpak günceller. Her sürümdeki `SHA256SUMS` bütün dosyaların sağlama
+toplamlarını listeler. Kaynaktan derleme için yukarıdaki İngilizce bölümdeki komutlar geçerli.
 
 ### Tarayıcı eklentisi
 
@@ -197,9 +238,10 @@ Flathub'a eklenmesi planlanıyor. Kaynaktan derleme için yukarıdaki İngilizce
 
    Sandbox içindeki uygulamanın tarayıcı ayarlarını kendisinin yazamaması bilinçli bir tercih: yerel mesajlaşma
    manifesti, tarayıcının sandbox dışında hangi programı çalıştıracağını belirler. Betik, Ferry'nin salt okunur uygulama
-   dosyalarından gelir. Flatpak olmadan kaynaktan derlenen Ferry'de **Tercihler › Tarayıcı › Kur** bunu doğrudan yapar.
-2. [Son sürümden](https://github.com/codesxlab/ferry/releases/latest) `ferry-extension-chromium-0.1.0.zip` ya da
-   `ferry-extension-firefox-0.1.0.zip` dosyasını indirip açın.
+   dosyalarından gelir. `.deb`, AppImage ya da kaynaktan derlenen Ferry'de **Tercihler › Tarayıcı › Kur** bunu doğrudan
+   yapar (AppImage dosyasını taşıdıktan sonra yeniden çalıştırın).
+2. [Son sürümden](https://github.com/codesxlab/ferry/releases/latest) `ferry-extension-chromium-<sürüm>.zip` ya da
+   `ferry-extension-firefox-<sürüm>.zip` dosyasını indirip açın.
 3. **Chrome, Chromium, Brave, Edge, Vivaldi:** `chrome://extensions` sayfasında **Geliştirici modu**nu açın,
    **Paketlenmemiş öğe yükle** ile açtığınız klasörü seçin.
    **Firefox:** `about:debugging#/runtime/this-firefox` sayfasında **Geçici Eklenti Yükle…**'ye tıklayın (eklenti

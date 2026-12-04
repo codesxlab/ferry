@@ -37,7 +37,7 @@ pub fn in_flatpak() -> bool {
 /// Writes the manifests for every browser found (not inside Flatpak, see the module notes). Returns the browser names.
 pub fn install() -> std::io::Result<Vec<String>> {
     let home = glib::home_dir();
-    let host = std::env::current_exe()?;
+    let host = crate::config::launcher()?;
     let mut done = Vec::new();
     for (name, dir) in CHROMIUM_BROWSERS {
         let base = home.join(dir);

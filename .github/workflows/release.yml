@@ -1,0 +1,156 @@
+name: Release
+
+# Builds every download of a release and attaches it: the Flatpak bundle, the .deb, the AppImage, the browser
+# extensions and SHA256SUMS. It also publishes the signed Flatpak repository on GitHub Pages.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (or any ref, for a test build) to build, for example v0.1.1
+        required: true
+      publish:
+        description: Publish the Flatpak repository and attach the files to the release of this tag
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  flatpak:
+    name: Flatpak repository and bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - name: Import the repository signing key
+        env:
+          SIGNING_KEY: ${{ secrets.FERRY_REPO_GPG_KEY }}
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --quiet --import
+          fpr=$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^fpr/{print $10; exit}')
+          test -n "$fpr"
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+          echo "KEY_ID=$fpr" >> "$GITHUB_ENV"
+      - name: Build the repository and the bundle
+        run: build-aux/flatpak-repo.sh "$KEY_ID" "$GNUPGHOME" site
+      - name: Forget the signing key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/gnupg"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flatpak
+          path: ferry-*.flatpak
+          if-no-files-found: error
+
+  pages:
+    name: Publish the Flatpak repository
+    needs: flatpak
+    if: github.event_name == 'release' || inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  linux:
+    name: .deb and AppImage (Ubuntu 24.04 base)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev gettext dpkg-dev file
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Fetch pinned AppImage tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cd "$RUNNER_TEMP/bin"
+          curl -sSfL -o linuxdeploy https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage
+          curl -sSfL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          curl -sSfL -o linuxdeploy-plugin-gtk.sh https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/7a3fbc31a9e5075073ff8790f26effbac5f84453/linuxdeploy-plugin-gtk.sh
+          sha256sum -c <<'EOF'
+          c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d  linuxdeploy
+          ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool
+          b0f4cbc684a0103a9651f0955b635eaea0096b3a66c0f5a2c2aa337960375171  linuxdeploy-plugin-gtk.sh
+          EOF
+          chmod +x linuxdeploy appimagetool linuxdeploy-plugin-gtk.sh
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Build the packages
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: build-aux/package-linux.sh dist
+      - name: Check the .deb
+        run: |
+          dpkg-deb --info dist/ferry_*_amd64.deb
+          dpkg-deb --contents dist/ferry_*_amd64.deb | grep -q './usr/bin/ferry'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+          if-no-files-found: error
+
+  extension:
+    name: Browser extensions
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - run: browser/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extension
+          path: browser/dist/*.zip
+          if-no-files-found: error
+
+  attach:
+    name: Attach to the release
+    needs: [flatpak, linux, extension]
+    if: github.event_name == 'release' || inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Checksums and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd assets
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" -- * --clobber -R "$GITHUB_REPOSITORY"

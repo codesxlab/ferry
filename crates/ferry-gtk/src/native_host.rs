@@ -100,8 +100,8 @@ fn forward(message: &serde_json::Value) -> Result<(), String> {
     let path_text = path.to_string_lossy().into_owned();
     match activate_action(&path_text) {
         Ok(()) => Ok(()),
-        // No D-Bus activation outside Flatpak/desktop installs: start the app directly.
-        Err(_) => std::process::Command::new(std::env::current_exe().map_err(|e| e.to_string())?)
+        // No D-Bus activation (AppImage, or a build run from the source tree): start the app directly.
+        Err(_) => std::process::Command::new(crate::config::launcher().map_err(|e| e.to_string())?)
             .args(["--request", &path_text])
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())

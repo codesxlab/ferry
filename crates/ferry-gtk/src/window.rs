@@ -11,6 +11,7 @@ use crate::add_dialog;
 use crate::application::Ferry;
 use crate::config::APP_ID;
 use crate::download_object::{DownloadObject, DownloadState};
+use crate::filter_switch::FilterSwitch;
 use crate::row;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,17 +33,9 @@ struct Parts {
     filtered: gtk::FilterListModel,
     model: gio::ListStore,
     mode: Rc<Cell<Filter>>,
+    /// Header bar and bottom bar switch; kept here so their mirroring stays alive.
+    _filters: [FilterSwitch; 2],
     ferry: Ferry,
-}
-
-fn filter_toggles() -> adw::ToggleGroup {
-    let toggles = adw::ToggleGroup::new();
-    toggles.add_css_class("round");
-    for (name, label) in [("all", gettext("All")), ("active", gettext("Active")), ("finished", gettext("Finished"))] {
-        toggles.add(adw::Toggle::builder().name(name).label(label).build());
-    }
-    toggles.set_active_name(Some("all"));
-    toggles
 }
 
 impl FerryWindow {
@@ -77,17 +70,17 @@ impl FerryWindow {
             gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).build();
         menu_button.set_tooltip_text(Some(&gettext("Main Menu")));
 
-        let toggles = filter_toggles();
+        let toggles = FilterSwitch::new();
         // On narrow windows the filter moves from the header bar to a bottom bar.
-        let bottom_toggles = filter_toggles();
-        toggles.bind_property("active-name", &bottom_toggles, "active-name").bidirectional().sync_create().build();
-        let bottom_bar = gtk::CenterBox::builder().center_widget(&bottom_toggles).build();
+        let bottom_toggles = FilterSwitch::new();
+        toggles.mirror(&bottom_toggles);
+        let bottom_bar = gtk::CenterBox::builder().center_widget(&bottom_toggles.widget()).build();
         bottom_bar.add_css_class("toolbar");
 
         let header = adw::HeaderBar::new();
         header.pack_start(&add);
         header.pack_end(&menu_button);
-        header.set_title_widget(Some(&toggles));
+        header.set_title_widget(Some(&toggles.widget()));
 
         // The list.
         let mode = Rc::new(Cell::new(Filter::All));
@@ -159,7 +152,7 @@ impl FerryWindow {
         let narrow = adw::Breakpoint::new(
             adw::BreakpointCondition::parse("max-width: 520sp").expect("a valid breakpoint condition"),
         );
-        narrow.add_setter(&toggles, "visible", Some(&false.to_value()));
+        narrow.add_setter(&toggles.widget(), "visible", Some(&false.to_value()));
         narrow.add_setter(&toolbar, "reveal-bottom-bars", Some(&true.to_value()));
         window.add_breakpoint(narrow);
 
@@ -172,15 +165,16 @@ impl FerryWindow {
             filtered,
             model,
             mode,
+            _filters: [toggles.clone(), bottom_toggles],
             ferry: ferry.clone(),
         }));
 
         let weak = Rc::downgrade(&this.0);
-        toggles.connect_active_name_notify(move |t| {
+        toggles.connect_changed(move |name| {
             let Some(parts) = weak.upgrade() else { return };
-            let mode = match t.active_name().as_deref() {
-                Some("active") => Filter::Active,
-                Some("finished") => Filter::Finished,
+            let mode = match name {
+                "active" => Filter::Active,
+                "finished" => Filter::Finished,
                 _ => Filter::All,
             };
             parts.mode.set(mode);

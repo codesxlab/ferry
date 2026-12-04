@@ -12,9 +12,18 @@
 .npmrc
 *.pem
 *.key
+*private*.asc
+*.gpg-private
+secring.*
+/gnupg/
 
 # editors / OS
 .vscode/*
 !.vscode/extensions.json
 .idea/
 .DS_Store
+
+# Release builds (build-aux/package-linux.sh, build-aux/flatpak-repo.sh)
+/dist/
+/site/
+/build-dir.gpg

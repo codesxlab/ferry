@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.1 – 2026-12-04
+
+Packaging release; the app works as in 0.1.0.
+
+- Signed Flatpak repository on GitHub Pages: `flatpak install --user https://codesxlab.github.io/ferry/ferry.flatpakref`
+  installs Ferry with automatic updates (GNOME Software and Discover show them too). The `.flatpak` bundle of a
+  release now points at this repository, so it updates as well.
+- `.deb` package and AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer. Ferry builds against
+  libadwaita 1.5 / GTK 4.14 when the `gnome-50` cargo feature is off; the filter in the header bar then uses
+  linked toggle buttons instead of `AdwToggleGroup`.
+- The browser extension works from the AppImage: the native messaging manifest points at the AppImage file, and
+  translations load from inside it.
+- Every release download is now built and attached by the release workflow, with `SHA256SUMS`.
+
+### Türkçe
+
+Paketleme sürümü; uygulama 0.1.0 ile aynı çalışır. GitHub Pages'te imzalı Flatpak deposu (otomatik güncellemeyle),
+Ubuntu 24.04, Linux Mint 22, Debian 13 ve sonrası için `.deb` paketi ve AppImage eklendi. AppImage'dan tarayıcı
+eklentisi de çalışır. Sürüm dosyalarının hepsi artık iş akışıyla üretilip `SHA256SUMS` ile ekleniyor.
+
 ## 0.1.0 – 2026-12-04
 
 First release.

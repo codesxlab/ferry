@@ -3,6 +3,7 @@ mod application;
 mod browser;
 mod config;
 mod download_object;
+mod filter_switch;
 mod format;
 mod native_host;
 mod preferences;
