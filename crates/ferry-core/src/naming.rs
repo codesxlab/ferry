@@ -51,7 +51,11 @@ pub fn from_url(url: &Url) -> Option<String> {
 /// Makes a name safe as a single file name on Linux: no path separators, no control characters,
 /// no leading dots or trailing spaces/dots, at most 200 bytes with the extension kept.
 pub fn sanitize(name: &str) -> String {
-    let cleaned: String = name.chars().map(|c| if c == '/' || c == '\\' || c.is_control() { '_' } else { c }).collect();
+    let cleaned: String = name
+        .chars()
+        .filter(|c| !is_invisible_format(*c))
+        .map(|c| if c == '/' || c == '\\' || c.is_control() { '_' } else { c })
+        .collect();
     let cleaned = cleaned.trim().trim_start_matches('.').trim_end_matches(['.', ' ']).to_string();
     if cleaned.is_empty() {
         return FALLBACK_NAME.to_string();
@@ -66,6 +70,23 @@ pub fn sanitize(name: &str) -> String {
         cut -= 1;
     }
     format!("{}{}", &stem[..cut], ext)
+}
+
+/// Invisible formatting characters (Unicode category Cf), above all the bidi controls that can make
+/// `photo\u{202E}gpj.exe` look like `photoexe.jpg`.
+fn is_invisible_format(c: char) -> bool {
+    matches!(
+        c,
+        '\u{00AD}'
+            | '\u{061C}'
+            | '\u{180E}'
+            | '\u{200B}'..='\u{200F}'
+            | '\u{202A}'..='\u{202E}'
+            | '\u{2060}'..='\u{2064}'
+            | '\u{2066}'..='\u{206F}'
+            | '\u{FEFF}'
+            | '\u{FFF9}'..='\u{FFFB}'
+    )
 }
 
 /// `dir/name`, or `dir/name (1).ext`, `dir/name (2).ext`, … if the name, its partial file or its resume file exists.
@@ -168,6 +189,12 @@ mod tests {
         assert_eq!(sanitize("a\u{0}b\nc.txt"), "a_b_c.txt");
         assert_eq!(sanitize("  .hidden.  "), "hidden");
         assert_eq!(sanitize("..."), FALLBACK_NAME);
+    }
+
+    #[test]
+    fn sanitize_drops_bidi_and_invisible_characters() {
+        assert_eq!(sanitize("photo\u{202E}gpj.exe"), "photogpj.exe");
+        assert_eq!(sanitize("a\u{200B}b\u{FEFF}.txt"), "ab.txt");
     }
 
     #[test]

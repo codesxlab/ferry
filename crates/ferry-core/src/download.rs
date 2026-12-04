@@ -79,6 +79,8 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     }
     let headers = http::header_map(&ctx.spec.headers);
     let info = probe_with_retries(ctx, &url, &headers).await?;
+    // Segments go straight to the redirect target: do not hand it cookies meant for another origin.
+    let headers = http::headers_for(&url, &info.final_url, &headers);
     let resumable = info.ranges && info.size.is_some_and(|s| s > 0);
     let connections = ctx.spec.connections.unwrap_or(ctx.settings.connections).clamp(1, 32);
 

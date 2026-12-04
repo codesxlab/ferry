@@ -25,9 +25,38 @@ pub(crate) fn client(user_agent: &str) -> Result<Client> {
         .http1_only()
         .connect_timeout(Duration::from_secs(20))
         .read_timeout(Duration::from_secs(30))
-        .redirect(reqwest::redirect::Policy::limited(10))
+        .redirect(redirect_policy())
         .build()
         .map_err(|e| Error::Other(format!("cannot create the HTTP client: {e}")))
+}
+
+/// Follows up to 10 redirects but never from https down to http.
+fn redirect_policy() -> reqwest::redirect::Policy {
+    reqwest::redirect::Policy::custom(|attempt| {
+        let downgrade = attempt.url().scheme() == "http" && attempt.previous().iter().any(|u| u.scheme() == "https");
+        if downgrade {
+            attempt.error("refusing a redirect from https to http")
+        } else if attempt.previous().len() > 10 {
+            attempt.error("too many redirects")
+        } else {
+            attempt.follow()
+        }
+    })
+}
+
+/// Headers that identify the user. Kept only while the file stays on the origin they were given for.
+const CREDENTIAL_HEADERS: [&str; 3] = ["cookie", "authorization", "proxy-authorization"];
+
+/// The headers to send to `target`: credentials are dropped when it is not the origin of `original`.
+pub(crate) fn headers_for(original: &Url, target: &Url, headers: &HeaderMap) -> HeaderMap {
+    if original.origin() == target.origin() {
+        return headers.clone();
+    }
+    let mut cleaned = headers.clone();
+    for name in CREDENTIAL_HEADERS {
+        cleaned.remove(name);
+    }
+    cleaned
 }
 
 /// What the server told us about the file.
@@ -126,6 +155,18 @@ mod tests {
         let h = headers(CONTENT_RANGE, "bytes 500-999/*");
         assert_eq!(content_range_total(&h), None);
         assert_eq!(content_range_start(&h), Some(500));
+    }
+
+    #[test]
+    fn credentials_stay_on_their_origin() {
+        let h = header_map(&[("Cookie".into(), "s=1".into()), ("Referer".into(), "https://a/".into())]);
+        let a = Url::parse("https://files.example.com/x").unwrap();
+        let same = Url::parse("https://files.example.com/y?z").unwrap();
+        let other = Url::parse("https://cdn.other.net/x").unwrap();
+        assert!(headers_for(&a, &same, &h).contains_key("cookie"));
+        let moved = headers_for(&a, &other, &h);
+        assert!(!moved.contains_key("cookie"));
+        assert!(moved.contains_key("referer"));
     }
 
     #[test]
