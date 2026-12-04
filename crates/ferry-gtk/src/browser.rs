@@ -94,8 +94,7 @@ fn host_executable() -> std::io::Result<PathBuf> {
         return std::env::current_exe();
     }
     let info = std::fs::read_to_string("/.flatpak-info").unwrap_or_default();
-    let app_path =
-        info.lines().find_map(|l| l.strip_prefix("app-path=")).map(PathBuf::from).unwrap_or_default();
+    let app_path = info.lines().find_map(|l| l.strip_prefix("app-path=")).map(PathBuf::from).unwrap_or_default();
     let user_installation = glib::home_dir().join(".local/share/flatpak");
     let exports = if app_path.starts_with(&user_installation) {
         user_installation.join("exports/bin")
