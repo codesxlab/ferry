@@ -2,13 +2,15 @@ mod add_dialog;
 mod application;
 mod browser;
 mod config;
+mod details;
 mod download_object;
-mod filter_switch;
 mod format;
 mod native_host;
 mod preferences;
-mod row;
+mod segment_bar;
+mod sidebar;
 mod store;
+mod table;
 mod window;
 
 use gettextrs::{LocaleCategory, bind_textdomain_codeset, bindtextdomain, setlocale, textdomain};

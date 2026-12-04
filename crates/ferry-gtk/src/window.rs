@@ -1,4 +1,5 @@
-//! The main window: header bar with a filter, the download list, empty states, toasts and drag and drop.
+//! The main window: a sidebar with states and file types, a toolbar, the download table and a details pane with the
+//! parts and connections of the selected download.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -10,16 +11,10 @@ use gtk::{gdk, gio, glib};
 use crate::add_dialog;
 use crate::application::Ferry;
 use crate::config::APP_ID;
+use crate::details::Details;
 use crate::download_object::{DownloadObject, DownloadState};
-use crate::filter_switch::FilterSwitch;
-use crate::row;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Filter {
-    All,
-    Active,
-    Finished,
-}
+use crate::sidebar::{Section, Sidebar};
+use crate::table::{self, Table};
 
 #[derive(Clone)]
 pub struct FerryWindow(Rc<Parts>);
@@ -27,15 +22,78 @@ pub struct FerryWindow(Rc<Parts>);
 struct Parts {
     window: adw::ApplicationWindow,
     toasts: adw::ToastOverlay,
+    split: adw::NavigationSplitView,
+    content_page: adw::NavigationPage,
     stack: gtk::Stack,
     filtered_empty: adw::StatusPage,
     filter: gtk::CustomFilter,
     filtered: gtk::FilterListModel,
     model: gio::ListStore,
-    mode: Rc<Cell<Filter>>,
-    /// Header bar and bottom bar switch; kept here so their mirroring stays alive.
-    _filters: [FilterSwitch; 2],
+    section: Rc<Cell<Section>>,
+    sidebar: Sidebar,
+    table: Table,
+    details: Details,
+    paned: gtk::Paned,
     ferry: Ferry,
+}
+
+/// Actions on the selected downloads, in toolbar order: (action, icon, label).
+fn toolbar_actions() -> [(&'static str, &'static str, String); 6] {
+    [
+        ("resume", "media-playback-start-symbolic", gettext("Resume")),
+        ("pause", "media-playback-pause-symbolic", gettext("Pause")),
+        ("restart", "view-refresh-symbolic", gettext("Restart")),
+        ("cancel", "process-stop-symbolic", gettext("Cancel")),
+        ("remove", "edit-delete-symbolic", gettext("Remove")),
+        ("open-folder", "folder-open-symbolic", gettext("Show in Folder")),
+    ]
+}
+
+fn row_menu() -> gio::Menu {
+    let menu = gio::Menu::new();
+    let open = gio::Menu::new();
+    open.append(Some(&gettext("_Open")), Some("win.open"));
+    open.append(Some(&gettext("Show in _Folder")), Some("win.open-folder"));
+    menu.append_section(None, &open);
+    let control = gio::Menu::new();
+    control.append(Some(&gettext("_Resume")), Some("win.resume"));
+    control.append(Some(&gettext("_Pause")), Some("win.pause"));
+    control.append(Some(&gettext("Re_start")), Some("win.restart"));
+    control.append(Some(&gettext("_Cancel Download")), Some("win.cancel"));
+    menu.append_section(None, &control);
+    let more = gio::Menu::new();
+    more.append(Some(&gettext("Copy _Address")), Some("win.copy-url"));
+    more.append(Some(&gettext("_Properties")), Some("win.properties"));
+    more.append(Some(&gettext("Remove From _List")), Some("win.remove"));
+    menu.append_section(None, &more);
+    menu
+}
+
+fn header_menu() -> gio::Menu {
+    let menu = gio::Menu::new();
+    let columns = gio::Menu::new();
+    for id in table::COLUMNS.iter().filter(|id| **id != "name") {
+        columns.append(Some(&table::column_title(id)), Some(&format!("win.column-{id}")));
+    }
+    menu.append_section(Some(&gettext("Columns")), &columns);
+    menu
+}
+
+fn main_menu() -> gio::Menu {
+    let menu = gio::Menu::new();
+    let downloads = gio::Menu::new();
+    downloads.append(Some(&gettext("_Pause All")), Some("app.pause-all"));
+    downloads.append(Some(&gettext("_Resume All")), Some("app.resume-all"));
+    downloads.append(Some(&gettext("_Clear Finished")), Some("app.clear-finished"));
+    menu.append_section(None, &downloads);
+    let view = gio::Menu::new();
+    view.append(Some(&gettext("Show _Details")), Some("win.show-details"));
+    menu.append_section(None, &view);
+    let app_section = gio::Menu::new();
+    app_section.append(Some(&gettext("_Preferences")), Some("app.preferences"));
+    app_section.append(Some(&gettext("_About Ferry")), Some("app.about"));
+    menu.append_section(None, &app_section);
+    menu
 }
 
 impl FerryWindow {
@@ -52,71 +110,18 @@ impl FerryWindow {
             .height_request(294)
             .build();
 
-        // Header bar: add, filter, menu.
-        let add = gtk::Button::builder().icon_name("list-add-symbolic").action_name("app.add").build();
-        add.set_tooltip_text(Some(&gettext("Add Download")));
-
-        let menu = gio::Menu::new();
-        let downloads = gio::Menu::new();
-        downloads.append(Some(&gettext("_Pause All")), Some("app.pause-all"));
-        downloads.append(Some(&gettext("_Resume All")), Some("app.resume-all"));
-        downloads.append(Some(&gettext("_Clear Finished")), Some("app.clear-finished"));
-        menu.append_section(None, &downloads);
-        let app_section = gio::Menu::new();
-        app_section.append(Some(&gettext("_Preferences")), Some("app.preferences"));
-        app_section.append(Some(&gettext("_About Ferry")), Some("app.about"));
-        menu.append_section(None, &app_section);
-        let menu_button =
-            gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).build();
-        menu_button.set_tooltip_text(Some(&gettext("Main Menu")));
-
-        let toggles = FilterSwitch::new();
-        // On narrow windows the filter moves from the header bar to a bottom bar.
-        let bottom_toggles = FilterSwitch::new();
-        toggles.mirror(&bottom_toggles);
-        let bottom_bar = gtk::CenterBox::builder().center_widget(&bottom_toggles.widget()).build();
-        bottom_bar.add_css_class("toolbar");
-
-        let header = adw::HeaderBar::new();
-        header.pack_start(&add);
-        header.pack_end(&menu_button);
-        header.set_title_widget(Some(&toggles.widget()));
-
-        // The list.
-        let mode = Rc::new(Cell::new(Filter::All));
-        let m = mode.clone();
-        let filter = gtk::CustomFilter::new(move |item| {
-            let Some(d) = item.downcast_ref::<DownloadObject>() else { return false };
-            match m.get() {
-                Filter::All => true,
-                Filter::Active => d.state() != DownloadState::Completed,
-                Filter::Finished => d.state().is_finished(),
-            }
-        });
+        // ---- the list, filtered by the sidebar ----
         let model = ferry.model().clone();
-        let filtered = gtk::FilterListModel::new(Some(model.clone()), Some(filter.clone()));
-        let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).valign(gtk::Align::Start).build();
-        list.add_css_class("boxed-list");
-        list.update_property(&[gtk::accessible::Property::Label(&gettext("Downloads"))]);
-        list.bind_model(Some(&filtered), |item| {
-            row::build(item.downcast_ref::<DownloadObject>().expect("a download object"))
+        let section = Rc::new(Cell::new(Section::All));
+        let s = section.clone();
+        let filter = gtk::CustomFilter::new(move |item| {
+            item.downcast_ref::<DownloadObject>().is_some_and(|d| s.get().matches(d))
         });
-        let clamp = adw::Clamp::builder()
-            .maximum_size(860)
-            .tightening_threshold(600)
-            .margin_top(12)
-            .margin_bottom(24)
-            .margin_start(12)
-            .margin_end(12)
-            .child(&list)
-            .build();
-        let scrolled = gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .vexpand(true)
-            .child(&clamp)
-            .build();
+        let filtered = gtk::FilterListModel::new(Some(model.clone()), Some(filter.clone()));
+        let table = Table::new(&filtered, &row_menu().upcast(), &header_menu().upcast());
+        let scrolled = gtk::ScrolledWindow::builder().vexpand(true).child(table.widget()).build();
 
-        // Empty states.
+        // ---- empty states ----
         let start = gtk::Button::builder()
             .label(gettext("_Add Download"))
             .use_underline(true)
@@ -135,63 +140,290 @@ impl FerryWindow {
             .build();
         let filtered_empty = adw::StatusPage::builder().icon_name("folder-download-symbolic").build();
         filtered_empty.add_css_class("compact");
-
-        let stack = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade).build();
+        let stack = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade).vexpand(true).build();
         stack.add_named(&empty, Some("empty"));
         stack.add_named(&scrolled, Some("list"));
         stack.add_named(&filtered_empty, Some("filtered-empty"));
 
+        // ---- details pane ----
+        let details = Details::new(ferry);
+        let paned = gtk::Paned::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .start_child(&stack)
+            .end_child(details.widget())
+            .resize_start_child(true)
+            .resize_end_child(false)
+            .shrink_end_child(false)
+            .build();
+        details.widget().set_size_request(-1, 150);
+        details.widget().set_visible(settings.boolean("show-details"));
+
         let toasts = adw::ToastOverlay::new();
-        toasts.set_child(Some(&stack));
-        let toolbar = adw::ToolbarView::new();
-        toolbar.add_top_bar(&header);
-        toolbar.add_bottom_bar(&bottom_bar);
-        toolbar.set_reveal_bottom_bars(false);
-        toolbar.set_content(Some(&toasts));
-        window.set_content(Some(&toolbar));
-        let narrow = adw::Breakpoint::new(
-            adw::BreakpointCondition::parse("max-width: 520sp").expect("a valid breakpoint condition"),
-        );
-        narrow.add_setter(&toggles.widget(), "visible", Some(&false.to_value()));
-        narrow.add_setter(&toolbar, "reveal-bottom-bars", Some(&true.to_value()));
+        toasts.set_child(Some(&paned));
+
+        // ---- toolbar under the header bar ----
+        let toolbar = gtk::Box::builder().spacing(4).build();
+        toolbar.add_css_class("toolbar");
+        let mut labels = Vec::new();
+        for (i, (action, icon, label)) in toolbar_actions().into_iter().enumerate() {
+            if i == 5 {
+                toolbar.append(&gtk::Separator::new(gtk::Orientation::Vertical));
+            }
+            let content = adw::ButtonContent::builder().icon_name(icon).label(&label).build();
+            let button = gtk::Button::builder().child(&content).action_name(format!("win.{action}")).build();
+            button.add_css_class("flat");
+            button.set_tooltip_text(Some(&label));
+            button.update_property(&[gtk::accessible::Property::Label(&label)]);
+            toolbar.append(&button);
+            labels.push(content);
+        }
+
+        // ---- header bars ----
+        let add = gtk::Button::builder().icon_name("list-add-symbolic").action_name("app.add").build();
+        add.set_tooltip_text(Some(&gettext("Add Download")));
+        add.update_property(&[gtk::accessible::Property::Label(&gettext("Add Download"))]);
+        let menu_button =
+            gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&main_menu()).primary(true).build();
+        menu_button.set_tooltip_text(Some(&gettext("Main Menu")));
+        menu_button.update_property(&[gtk::accessible::Property::Label(&gettext("Main Menu"))]);
+        let header = adw::HeaderBar::new();
+        header.pack_start(&add);
+        header.pack_end(&menu_button);
+
+        let content_view = adw::ToolbarView::new();
+        content_view.add_top_bar(&header);
+        content_view.add_top_bar(&toolbar);
+        content_view.set_content(Some(&toasts));
+        let content_page = adw::NavigationPage::builder().title(Section::All.title()).child(&content_view).build();
+
+        let sidebar = Sidebar::new();
+        let sidebar_scroll = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .vexpand(true)
+            .child(sidebar.widget())
+            .build();
+        let sidebar_view = adw::ToolbarView::new();
+        sidebar_view.add_top_bar(&adw::HeaderBar::new());
+        sidebar_view.set_content(Some(&sidebar_scroll));
+        let sidebar_page = adw::NavigationPage::builder().title("Ferry").child(&sidebar_view).build();
+
+        let split = adw::NavigationSplitView::builder()
+            .sidebar(&sidebar_page)
+            .content(&content_page)
+            .min_sidebar_width(190.0)
+            .max_sidebar_width(260.0)
+            // When collapsed (narrow window) the list comes first; the back button leads to the categories.
+            .show_content(true)
+            .build();
+        window.set_content(Some(&split));
+
+        // ---- narrow windows ----
+        let medium = adw::Breakpoint::new(adw::BreakpointCondition::parse("max-width: 760sp").expect("a condition"));
+        medium.add_setter(&split, "collapsed", Some(&true.to_value()));
+        for l in &labels {
+            medium.add_setter(l, "label", Some(&"".to_value()));
+        }
+        if let Some(c) = table.column("added") {
+            medium.add_setter(&c, "visible", Some(&false.to_value()));
+        }
+        window.add_breakpoint(medium);
+        let narrow = adw::Breakpoint::new(adw::BreakpointCondition::parse("max-width: 560sp").expect("a condition"));
+        narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
+        for l in &labels {
+            narrow.add_setter(l, "label", Some(&"".to_value()));
+        }
+        for id in ["size", "status", "eta", "connections", "added"] {
+            if let Some(c) = table.column(id) {
+                narrow.add_setter(&c, "visible", Some(&false.to_value()));
+            }
+        }
+        narrow.add_setter(details.widget(), "visible", Some(&false.to_value()));
         window.add_breakpoint(narrow);
 
         let this = FerryWindow(Rc::new(Parts {
             window,
             toasts,
+            split,
+            content_page,
             stack,
             filtered_empty,
             filter,
             filtered,
             model,
-            mode,
-            _filters: [toggles.clone(), bottom_toggles],
+            section,
+            sidebar,
+            table,
+            details,
+            paned,
             ferry: ferry.clone(),
         }));
+        this.setup_actions();
+        this.setup_signals();
+        this.setup_drop();
+        this.setup_close();
+        this.refilter();
+        this
+    }
 
-        let weak = Rc::downgrade(&this.0);
-        toggles.connect_changed(move |name| {
-            let Some(parts) = weak.upgrade() else { return };
-            let mode = match name {
-                "active" => Filter::Active,
-                "finished" => Filter::Finished,
-                _ => Filter::All,
-            };
-            parts.mode.set(mode);
-            FerryWindow(parts).refilter();
+    fn setup_signals(&self) {
+        let p = &self.0;
+        let weak = Rc::downgrade(&self.0);
+        p.sidebar.connect_changed(move |section| {
+            let Some(p) = weak.upgrade() else { return };
+            p.section.set(section);
+            p.content_page.set_title(&section.title());
+            FerryWindow(p).refilter();
         });
-        for model in [this.0.model.upcast_ref::<gio::ListModel>(), this.0.filtered.upcast_ref()] {
-            let weak = Rc::downgrade(&this.0);
+        let weak = Rc::downgrade(&self.0);
+        p.sidebar.connect_activated(move || {
+            if let Some(p) = weak.upgrade() {
+                p.split.set_show_content(true);
+            }
+        });
+        let weak = Rc::downgrade(&self.0);
+        p.table.connect_selection_changed(move || {
+            if let Some(p) = weak.upgrade() {
+                let w = FerryWindow(p);
+                w.0.details.show(&w.0.table.selected());
+                w.update_actions();
+            }
+        });
+        let ferry = p.ferry.clone();
+        p.table.connect_activate(move |d| {
+            if d.state() == DownloadState::Completed {
+                ferry.launch(d.id(), false);
+            }
+        });
+        for model in [p.model.upcast_ref::<gio::ListModel>(), p.filtered.upcast_ref()] {
+            let weak = Rc::downgrade(&self.0);
             model.connect_items_changed(move |_, _, _, _| {
-                if let Some(parts) = weak.upgrade() {
-                    FerryWindow(parts).update_page();
+                if let Some(p) = weak.upgrade() {
+                    let w = FerryWindow(p);
+                    w.update_page();
+                    w.0.sidebar.update_counts(&w.0.model);
                 }
             });
         }
-        this.update_page();
-        this.setup_drop(&toolbar);
-        this.setup_close();
-        this
+
+        // Hidden columns and the details pane follow the settings.
+        let settings = p.ferry.settings().clone();
+        p.table.set_hidden(&settings.strv("hidden-columns").iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        let weak = Rc::downgrade(&self.0);
+        settings.connect_changed(None, move |s, key| {
+            let Some(p) = weak.upgrade() else { return };
+            match key {
+                "hidden-columns" => p.table.set_hidden(&s.strv(key).iter().map(|s| s.to_string()).collect::<Vec<_>>()),
+                "show-details" => p.details.widget().set_visible(s.boolean(key)),
+                _ => {}
+            }
+        });
+        // The pane keeps the details height the user chose.
+        let weak = Rc::downgrade(&self.0);
+        p.paned.connect_map(move |paned| {
+            let Some(p) = weak.upgrade() else { return };
+            let height = p.ferry.settings().int("details-height").max(150);
+            let paned = paned.clone();
+            glib::idle_add_local_once(move || {
+                let total = paned.height();
+                if total > height + 120 {
+                    paned.set_position(total - height);
+                }
+            });
+        });
+    }
+
+    fn setup_actions(&self) {
+        let window = &self.0.window;
+        let selection_action = |name: &str, f: fn(&Ferry, &[DownloadObject])| {
+            let action = gio::SimpleAction::new(name, None);
+            let weak = Rc::downgrade(&self.0);
+            action.connect_activate(move |_, _| {
+                if let Some(p) = weak.upgrade() {
+                    f(&p.ferry, &p.table.selected());
+                }
+            });
+            window.add_action(&action);
+        };
+        selection_action("resume", |f, s| f.resume_all_of(s));
+        selection_action("pause", |f, s| f.pause_all_of(s));
+        selection_action("restart", |f, s| f.restart_all_of(s));
+        selection_action("cancel", |f, s| f.cancel_all_of(s));
+        selection_action("remove", |f, s| f.remove_all_of(s));
+        selection_action("open", |f, s| {
+            if let [d] = s {
+                f.launch(d.id(), false);
+            }
+        });
+        selection_action("open-folder", |f, s| {
+            if let Some(d) = s.first() {
+                f.launch(d.id(), true);
+            }
+        });
+        selection_action("copy-url", |_, s| {
+            let urls: Vec<String> = s.iter().map(|d| d.url()).collect();
+            if let Some(display) = gdk::Display::default() {
+                display.clipboard().set_text(&urls.join("\n"));
+            }
+        });
+        let action = gio::SimpleAction::new("properties", None);
+        let weak = Rc::downgrade(&self.0);
+        action.connect_activate(move |_, _| {
+            if let Some(p) = weak.upgrade() {
+                let _ = p.ferry.settings().set_boolean("show-details", true);
+                p.details.show_info();
+            }
+        });
+        window.add_action(&action);
+
+        let settings = self.0.ferry.settings();
+        window.add_action(&settings.create_action("show-details"));
+        // One check item per column in the header menu.
+        for id in table::COLUMNS.iter().filter(|id| **id != "name") {
+            let hidden = settings.strv("hidden-columns").iter().any(|h| h == *id);
+            let action = gio::SimpleAction::new_stateful(&format!("column-{id}"), None, &(!hidden).to_variant());
+            let s = settings.clone();
+            let id = id.to_string();
+            action.connect_change_state(move |action, value| {
+                let Some(show) = value.and_then(|v| v.get::<bool>()) else { return };
+                action.set_state(&show.to_variant());
+                let mut hidden: Vec<String> =
+                    s.strv("hidden-columns").iter().map(|h| h.to_string()).filter(|h| *h != id).collect();
+                if !show {
+                    hidden.push(id.clone());
+                }
+                let _ = s.set_strv("hidden-columns", hidden.iter().map(String::as_str).collect::<Vec<_>>());
+            });
+            window.add_action(&action);
+        }
+
+        let app = self.0.ferry.app();
+        app.set_accels_for_action("win.remove", &["Delete"]);
+        app.set_accels_for_action("win.properties", &["<Alt>Return"]);
+        app.set_accels_for_action("win.open-folder", &["<Control><Shift>o"]);
+        app.set_accels_for_action("win.restart", &["<Control>r"]);
+    }
+
+    /// Enables the toolbar and menu actions that make sense for the selection.
+    fn update_actions(&self) {
+        let selected = self.0.table.selected();
+        let any = |f: fn(DownloadState) -> bool| selected.iter().any(|d| f(d.state()));
+        let single_done = matches!(selected.as_slice(), [d] if d.state() == DownloadState::Completed);
+        let enabled = [
+            ("resume", any(|s| matches!(s, DownloadState::Paused | DownloadState::Failed))),
+            ("pause", any(DownloadState::is_active)),
+            ("restart", !selected.is_empty()),
+            ("cancel", any(|s| !s.is_over())),
+            ("remove", !selected.is_empty()),
+            ("open", single_done),
+            ("open-folder", selected.first().is_some_and(|d| !d.path().is_empty())),
+            ("copy-url", !selected.is_empty()),
+            ("properties", selected.len() == 1),
+        ];
+        for (name, on) in enabled {
+            if let Some(action) = self.0.window.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+                action.set_enabled(on);
+            }
+        }
     }
 
     pub fn window(&self) -> &adw::ApplicationWindow {
@@ -202,10 +434,12 @@ impl FerryWindow {
         self.0.toasts.add_toast(adw::Toast::new(text));
     }
 
-    /// Re-evaluates the filter after a state change.
+    /// Re-evaluates the filter, the counts and the actions after a state change.
     pub fn refilter(&self) {
         self.0.filter.changed(gtk::FilterChange::Different);
+        self.0.sidebar.update_counts(&self.0.model);
         self.update_page();
+        self.update_actions();
     }
 
     fn update_page(&self) {
@@ -213,12 +447,7 @@ impl FerryWindow {
         let page = if p.model.n_items() == 0 {
             "empty"
         } else if p.filtered.n_items() == 0 {
-            let (title, description) = match p.mode.get() {
-                Filter::Active => {
-                    (gettext("Nothing Downloading"), gettext("Running and paused downloads show up here"))
-                }
-                _ => (gettext("Nothing Finished Yet"), gettext("Finished downloads show up here")),
-            };
+            let (title, description) = p.section.get().empty_text();
             p.filtered_empty.set_title(&title);
             p.filtered_empty.set_description(Some(&description));
             "filtered-empty"
@@ -228,7 +457,7 @@ impl FerryWindow {
         p.stack.set_visible_child_name(page);
     }
 
-    fn setup_drop(&self, target: &impl IsA<gtk::Widget>) {
+    fn setup_drop(&self) {
         let drop = gtk::DropTarget::new(glib::Type::STRING, gdk::DragAction::COPY);
         let ferry = self.0.ferry.clone();
         drop.connect_drop(move |_, value, _, _| {
@@ -241,7 +470,7 @@ impl FerryWindow {
                 None => false,
             }
         });
-        target.add_controller(drop);
+        self.0.split.add_controller(drop);
     }
 
     fn setup_close(&self) {
@@ -254,6 +483,12 @@ impl FerryWindow {
                 let (width, height) = w.default_size();
                 let _ = s.set_int("window-width", width);
                 let _ = s.set_int("window-height", height);
+            }
+            if parts.details.widget().is_visible() {
+                let height = parts.paned.height() - parts.paned.position();
+                if height >= 150 {
+                    let _ = s.set_int("details-height", height);
+                }
             }
             if parts.ferry.has_active_downloads() {
                 FerryWindow(parts).request_quit();

@@ -7,7 +7,7 @@ use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
 use ferry_core::{Category, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status};
-use gettextrs::gettext;
+use gettextrs::{gettext, ngettext};
 use gtk::{gdk, gio, glib};
 
 use crate::config::{self, APP_ID};
@@ -93,7 +93,7 @@ impl Ferry {
         }
     }
 
-    fn get(&self, id: u64) -> Option<DownloadObject> {
+    pub fn get(&self, id: u64) -> Option<DownloadObject> {
         self.0.by_id.borrow().get(&id).cloned()
     }
 
@@ -152,7 +152,7 @@ impl Ferry {
     fn start_engine(&self) {
         let s = &self.0.settings;
         let settings = Settings {
-            connections: s.int("connections").clamp(1, 16) as usize,
+            connections: s.int("connections").clamp(1, 32) as usize,
             max_active: s.int("max-active").clamp(1, 10) as usize,
             global_rate: self.speed_limit(),
             ..Settings::default()
@@ -180,7 +180,7 @@ impl Ferry {
             let Some(inner) = weak.upgrade() else { return };
             let f = Ferry(inner);
             match key {
-                "connections" => f.send(Command::SetConnections(s.int(key).clamp(1, 16) as usize)),
+                "connections" => f.send(Command::SetConnections(s.int(key).clamp(1, 32) as usize)),
                 "max-active" => f.send(Command::SetMaxActive(s.int(key).clamp(1, 10) as usize)),
                 "speed-limit" | "speed-limit-enabled" => f.send(Command::SetGlobalRate(f.speed_limit())),
                 _ => {}
@@ -269,33 +269,45 @@ impl Ferry {
             max_id = max_id.max(s.id);
             let object = s.to_object();
             self.0.model.append(&object);
-            self.0.by_id.borrow_mut().insert(s.id, object);
-            if s.state == StoredState::Completed {
+            self.0.by_id.borrow_mut().insert(s.id, object.clone());
+            if matches!(s.state, StoredState::Completed | StoredState::Cancelled) {
                 continue;
             }
-            let spec = DownloadSpec {
-                url: s.url.clone(),
-                dirs: self.dest_dirs(),
-                resume_path: s.path.clone().map(PathBuf::from),
-                ..Default::default()
-            };
+            let spec = self.spec_for(&object, true);
             self.send(Command::Add { id: s.id, spec, paused: s.state != StoredState::Queued });
         }
         self.0.next_id.set(max_id + 1);
     }
 
+    /// What the engine needs to (re)start a download from the list. Browser cookies are not kept across restarts.
+    fn spec_for(&self, d: &DownloadObject, resume: bool) -> DownloadSpec {
+        let path = d.path();
+        DownloadSpec {
+            url: d.url(),
+            dirs: self.dest_dirs(),
+            connections: (d.wanted_connections() > 0).then(|| d.wanted_connections() as usize),
+            resume_path: (resume && !path.is_empty()).then(|| PathBuf::from(path)),
+            ..Default::default()
+        }
+    }
+
     fn on_event(&self, event: Event) {
         match event {
-            Event::Resolved { id, path, size, resumable, .. } => {
+            Event::Resolved { id, path, size, resumable, host } => {
                 if let Some(d) = self.get(id) {
                     d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                     d.set_path(path.to_string_lossy().into_owned());
                     d.set_size(size.unwrap_or(0));
                     d.set_resumable(resumable);
+                    d.set_host(host);
+                    // The real name decides the file type in the sidebar.
+                    if let Some(w) = self.window() {
+                        w.refilter();
+                    }
                     self.schedule_save();
                 }
             }
-            Event::Progress { id, downloaded, size, speed, connections, .. } => {
+            Event::Progress { id, downloaded, size, speed, connections, segments } => {
                 if let Some(d) = self.get(id) {
                     d.set_downloaded(downloaded);
                     if let Some(size) = size {
@@ -303,6 +315,7 @@ impl Ferry {
                     }
                     d.set_speed(speed);
                     d.set_connections(connections as u32);
+                    d.set_segments(segments);
                 }
             }
             Event::Status { id, status } => self.on_status(id, status),
@@ -310,10 +323,6 @@ impl Ferry {
     }
 
     fn on_status(&self, id: u64, status: Status) {
-        if status == Status::Cancelled {
-            self.remove_object(id);
-            return;
-        }
         let Some(d) = self.get(id) else { return };
         let state = match status {
             Status::Queued => DownloadState::Queued,
@@ -324,6 +333,8 @@ impl Ferry {
                 d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                 d.set_size(size);
                 d.set_downloaded(size);
+                d.set_finished(glib::DateTime::now_utc().map(|t| t.to_unix()).unwrap_or_default());
+                d.set_segments(Vec::new());
                 self.notify_finished(&d);
                 DownloadState::Completed
             }
@@ -337,7 +348,12 @@ impl Ferry {
                 d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                 DownloadState::Completed
             }
-            Status::Cancelled => unreachable!(),
+            // The entry stays in the list (it can be restarted); its partial data is gone.
+            Status::Cancelled => {
+                d.set_downloaded(0);
+                d.set_segments(Vec::new());
+                DownloadState::Cancelled
+            }
         };
         if state != DownloadState::Failed {
             d.set_error("");
@@ -408,14 +424,8 @@ impl Ferry {
     fn setup_actions(&self) {
         self.id_action("pause", |f, id| f.send(Command::Pause(id)));
         self.id_action("resume", |f, id| f.send(Command::Resume(id)));
-        self.id_action("cancel", |f, id| f.confirm_cancel(id));
-        self.id_action("remove", |f, id| {
-            if f.get(id).is_some_and(|d| d.state() == DownloadState::Completed) {
-                // The file stays where it is; only the list entry goes.
-                f.remove_object(id);
-                f.send(Command::Cancel(id));
-            }
-        });
+        self.id_action("cancel", |f, id| f.with_object(id, |f, d| f.cancel_all_of(&[d])));
+        self.id_action("remove", |f, id| f.with_object(id, |f, d| f.remove_all_of(&[d])));
         self.id_action("open", |f, id| f.launch(id, false));
         self.id_action("show-in-folder", |f, id| f.launch(id, true));
         self.string_action("add-request", |f, path| f.add_request_file(Path::new(path)));
@@ -432,6 +442,13 @@ impl Ferry {
             for id in done {
                 f.remove_object(id);
                 f.send(Command::Cancel(id));
+            }
+        });
+        self.action("clear-cancelled", |f| {
+            let gone: Vec<u64> =
+                f.0.by_id.borrow().values().filter(|d| d.state() == DownloadState::Cancelled).map(|d| d.id()).collect();
+            for id in gone {
+                f.remove_object(id);
             }
         });
         self.action("preferences", preferences::show);
@@ -489,30 +506,144 @@ impl Ferry {
         }
     }
 
-    fn confirm_cancel(&self, id: u64) {
-        let Some(d) = self.get(id) else { return };
+    fn with_object(&self, id: u64, f: impl FnOnce(&Ferry, DownloadObject)) {
+        if let Some(d) = self.get(id) {
+            f(self, d);
+        }
+    }
+
+    pub fn default_connections(&self) -> u32 {
+        self.0.settings.int("connections").clamp(1, 32) as u32
+    }
+
+    /// Changes the connections of one download, also while it runs.
+    pub fn set_download_connections(&self, d: &DownloadObject, connections: u32) {
+        let connections = connections.clamp(1, 32);
+        if d.wanted_connections() == connections {
+            return;
+        }
+        d.set_wanted_connections(connections);
+        self.send(Command::SetDownloadConnections { id: d.id(), connections: connections as usize });
+        self.schedule_save();
+    }
+
+    pub fn resume_all_of(&self, list: &[DownloadObject]) {
+        for d in list.iter().filter(|d| matches!(d.state(), DownloadState::Paused | DownloadState::Failed)) {
+            self.send(Command::Resume(d.id()));
+        }
+    }
+
+    pub fn pause_all_of(&self, list: &[DownloadObject]) {
+        for d in list.iter().filter(|d| d.state().is_active()) {
+            self.send(Command::Pause(d.id()));
+        }
+    }
+
+    /// Downloads again from the first byte. A finished file is kept and the new copy gets a free name.
+    pub fn restart_all_of(&self, list: &[DownloadObject]) {
+        for d in list {
+            d.set_error("");
+            d.set_downloaded(0);
+            d.set_speed(0);
+            d.set_finished(0);
+            d.set_segments(Vec::new());
+            if d.state() == DownloadState::Cancelled {
+                // The engine forgot it: add it again.
+                d.set_state(DownloadState::Queued);
+                self.send(Command::Add { id: d.id(), spec: self.spec_for(d, false), paused: false });
+            } else {
+                self.send(Command::Restart(d.id()));
+            }
+        }
+        if let Some(w) = self.window() {
+            w.refilter();
+        }
+        self.schedule_save();
+    }
+
+    /// Asks first, then cancels the unfinished ones and deletes their partial data.
+    pub fn cancel_all_of(&self, list: &[DownloadObject]) {
+        let targets: Vec<DownloadObject> = list.iter().filter(|d| !d.state().is_over()).cloned().collect();
+        let Some(first) = targets.first() else { return };
+        let body = if targets.len() == 1 {
+            // Translators: the placeholder is a file name
+            fill(&gettext("The partly downloaded “{}” will be deleted."), &[&first.name()])
+        } else {
+            // Translators: the placeholder is a number of downloads
+            fill(
+                &ngettext(
+                    "The partly downloaded data of {} download will be deleted.",
+                    "The partly downloaded data of {} downloads will be deleted.",
+                    targets.len() as u32,
+                ),
+                &[&targets.len().to_string()],
+            )
+        };
         let dialog = adw::AlertDialog::builder()
             .heading(gettext("Cancel Download?"))
-            // Translators: the placeholder is a file name
-            .body(fill(&gettext("The partly downloaded “{}” will be deleted."), &[&d.name()]))
+            .body(body)
             .default_response("keep")
             .close_response("keep")
             .build();
-        let keep = if d.state().is_active() { gettext("_Keep Downloading") } else { gettext("_Keep") };
+        let keep =
+            if targets.iter().any(|d| d.state().is_active()) { gettext("_Keep Downloading") } else { gettext("_Keep") };
         dialog.add_responses(&[("keep", &keep), ("cancel", &gettext("_Cancel Download"))]);
         dialog.set_response_appearance("cancel", adw::ResponseAppearance::Destructive);
         let weak = self.weak();
+        let ids: Vec<u64> = targets.iter().map(|d| d.id()).collect();
         dialog.connect_response(None, move |_, response| {
             if response == "cancel"
                 && let Some(inner) = weak.upgrade()
             {
-                Ferry(inner).send(Command::Cancel(id));
+                let f = Ferry(inner);
+                for id in &ids {
+                    f.send(Command::Cancel(*id));
+                }
             }
         });
         dialog.present(self.window().map(|w| w.window().clone()).as_ref());
     }
 
-    fn launch(&self, id: u64, folder: bool) {
+    /// Removes entries from the list. Finished files stay on disk; unfinished downloads are cancelled first (after
+    /// asking), which deletes their partial data.
+    pub fn remove_all_of(&self, list: &[DownloadObject]) {
+        let ids: Vec<u64> = list.iter().map(|d| d.id()).collect();
+        let unfinished = list.iter().filter(|d| !d.state().is_over()).count();
+        let remove = {
+            let weak = self.weak();
+            move || {
+                if let Some(inner) = weak.upgrade() {
+                    let f = Ferry(inner);
+                    for id in &ids {
+                        f.remove_object(*id);
+                        f.send(Command::Cancel(*id));
+                    }
+                }
+            }
+        };
+        if unfinished == 0 {
+            remove();
+            return;
+        }
+        let dialog = adw::AlertDialog::builder()
+            .heading(ngettext("Remove Download?", "Remove Downloads?", list.len() as u32))
+            .body(gettext(
+                "Unfinished downloads are cancelled and their partly downloaded data is deleted. Finished files stay where they are.",
+            ))
+            .default_response("keep")
+            .close_response("keep")
+            .build();
+        dialog.add_responses(&[("keep", &gettext("_Keep")), ("remove", &gettext("_Remove"))]);
+        dialog.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
+        dialog.connect_response(None, move |_, response| {
+            if response == "remove" {
+                remove();
+            }
+        });
+        dialog.present(self.window().map(|w| w.window().clone()).as_ref());
+    }
+
+    pub fn launch(&self, id: u64, folder: bool) {
         let Some(d) = self.get(id) else { return };
         let path = d.path();
         if path.is_empty() {

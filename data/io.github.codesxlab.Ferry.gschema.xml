@@ -15,7 +15,7 @@
       <summary>Notify when a download finishes</summary>
     </key>
     <key name="connections" type="i">
-      <range min="1" max="16"/>
+      <range min="1" max="32"/>
       <default>8</default>
       <summary>Connections per download</summary>
     </key>
@@ -34,16 +34,28 @@
       <summary>Total speed limit in KiB/s</summary>
     </key>
     <key name="window-width" type="i">
-      <default>720</default>
+      <default>980</default>
       <summary>Window width</summary>
     </key>
     <key name="window-height" type="i">
-      <default>560</default>
+      <default>640</default>
       <summary>Window height</summary>
     </key>
     <key name="window-maximized" type="b">
       <default>false</default>
       <summary>Window maximized</summary>
+    </key>
+    <key name="show-details" type="b">
+      <default>true</default>
+      <summary>Show the details pane under the download table</summary>
+    </key>
+    <key name="details-height" type="i">
+      <default>230</default>
+      <summary>Height of the details pane in pixels</summary>
+    </key>
+    <key name="hidden-columns" type="as">
+      <default>['connections']</default>
+      <summary>Columns of the download table that are hidden</summary>
     </key>
   </schema>
 </schemalist>

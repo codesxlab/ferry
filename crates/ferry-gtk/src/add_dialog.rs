@@ -33,7 +33,7 @@ pub fn show(ferry: &Ferry, url: Option<String>) {
         gtk::Button::builder().label(gettext("_Change…")).use_underline(true).valign(gtk::Align::Center).build();
     folder_row.add_suffix(&change);
     folder_row.set_activatable_widget(Some(&change));
-    let connections = adw::SpinRow::with_range(1.0, 16.0, 1.0);
+    let connections = adw::SpinRow::with_range(1.0, 32.0, 1.0);
     connections.set_title(&gettext("Connections"));
     connections.set_subtitle(&gettext("Used when the server allows it"));
     connections.set_value(ferry.settings().int("connections") as f64);

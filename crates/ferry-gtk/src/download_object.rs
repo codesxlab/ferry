@@ -1,6 +1,8 @@
 //! One download as a GObject, so list rows can bind to it.
 
+use ferry_core::segments::SegmentView;
 use gtk::glib;
+use gtk::subclass::prelude::*;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, glib::Enum)]
 #[enum_type(name = "FerryDownloadState")]
@@ -11,6 +13,8 @@ pub enum DownloadState {
     Paused,
     Completed,
     Failed,
+    /// Stopped by the user; the partial data is gone. Stays in the list until removed, and can be restarted.
+    Cancelled,
 }
 
 impl DownloadState {
@@ -21,11 +25,17 @@ impl DownloadState {
     pub fn is_finished(self) -> bool {
         self == DownloadState::Completed
     }
+
+    /// Nothing is left to download: finished or given up.
+    pub fn is_over(self) -> bool {
+        matches!(self, DownloadState::Completed | DownloadState::Cancelled)
+    }
 }
 
 mod imp {
     use std::cell::{Cell, RefCell};
 
+    use ferry_core::segments::SegmentView;
     use gtk::glib;
     use gtk::glib::prelude::*;
     use gtk::glib::subclass::prelude::*;
@@ -62,6 +72,19 @@ mod imp {
         pub added: Cell<i64>,
         #[property(get, set)]
         pub resumable: Cell<bool>,
+        /// The server the data comes from.
+        #[property(get, set)]
+        pub host: RefCell<String>,
+        /// Seconds since the Unix epoch, 0 until finished.
+        #[property(get, set)]
+        pub finished: Cell<i64>,
+        /// Connections chosen for this download, 0 = the default from the settings.
+        #[property(get, set)]
+        pub wanted_connections: Cell<u32>,
+        /// Bumped whenever `segments` changes, so views can follow it.
+        #[property(get, set)]
+        pub segments_serial: Cell<u64>,
+        pub segments: RefCell<Vec<SegmentView>>,
     }
 
     #[glib::object_subclass]
@@ -86,6 +109,19 @@ impl DownloadObject {
             .property("name", name)
             .property("added", glib::DateTime::now_utc().map(|d| d.to_unix()).unwrap_or_default())
             .build()
+    }
+
+    pub fn category(&self) -> ferry_core::Category {
+        ferry_core::category_for(&self.name())
+    }
+
+    pub fn segments(&self) -> Vec<SegmentView> {
+        self.imp().segments.borrow().clone()
+    }
+
+    pub fn set_segments(&self, segments: Vec<SegmentView>) {
+        *self.imp().segments.borrow_mut() = segments;
+        self.set_segments_serial(self.segments_serial().wrapping_add(1));
     }
 
     /// Fraction for the progress bar, `None` while the size is unknown.

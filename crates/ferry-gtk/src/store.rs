@@ -18,6 +18,7 @@ pub enum StoredState {
     Paused,
     Completed,
     Failed,
+    Cancelled,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -36,6 +37,13 @@ pub struct StoredDownload {
     pub error: Option<String>,
     #[serde(default)]
     pub added: i64,
+    #[serde(default)]
+    pub finished: i64,
+    #[serde(default)]
+    pub host: String,
+    /// 0 = the default from the settings.
+    #[serde(default)]
+    pub connections: u32,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -78,6 +86,7 @@ impl StoredDownload {
             DownloadState::Paused => StoredState::Paused,
             DownloadState::Completed => StoredState::Completed,
             DownloadState::Failed => StoredState::Failed,
+            DownloadState::Cancelled => StoredState::Cancelled,
         };
         let path = o.path();
         let error = o.error();
@@ -91,6 +100,9 @@ impl StoredDownload {
             state,
             error: (!error.is_empty()).then_some(error),
             added: o.added(),
+            finished: o.finished(),
+            host: o.host(),
+            connections: o.wanted_connections(),
         }
     }
 
@@ -100,12 +112,16 @@ impl StoredDownload {
         o.set_size(self.size);
         o.set_downloaded(self.downloaded);
         o.set_added(self.added);
+        o.set_finished(self.finished);
+        o.set_host(self.host.clone());
+        o.set_wanted_connections(self.connections);
         o.set_error(self.error.clone().unwrap_or_default());
         o.set_state(match self.state {
             StoredState::Queued => DownloadState::Queued,
             StoredState::Paused => DownloadState::Paused,
             StoredState::Completed => DownloadState::Completed,
             StoredState::Failed => DownloadState::Failed,
+            StoredState::Cancelled => DownloadState::Cancelled,
         });
         o
     }

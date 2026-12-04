@@ -54,7 +54,7 @@ pub fn show(ferry: &Ferry) {
 
     // Speed
     let speed = adw::PreferencesGroup::builder().title(gettext("Speed")).build();
-    let connections = adw::SpinRow::with_range(1.0, 16.0, 1.0);
+    let connections = adw::SpinRow::with_range(1.0, 32.0, 1.0);
     connections.set_title(&gettext("Connections per Download"));
     connections.set_subtitle(&gettext("More connections are faster on most servers"));
     settings.bind("connections", &connections, "value").build();
