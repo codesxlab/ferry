@@ -4,145 +4,303 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: ferry 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\n"
-"POT-Creation-Date: 2026-12-04 19:27+0300\n"
-"PO-Revision-Date: 2026-12-04 19:00+0300\n"
-"Last-Translator: CodesXlab\n"
-"Language-Team: tr\n"
-"Language: tr\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\nPOT-Creation-Date: 2026-12-05 02:25+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: tr\nLanguage: tr\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: crates/ferry-gtk/src/add_dialog.rs:27
+#: crates/ferry-gtk/src/add_dialog.rs:32
 msgid "Link"
 msgstr "Bağlantı"
 
-#: crates/ferry-gtk/src/add_dialog.rs:31
+#: crates/ferry-gtk/src/add_dialog.rs:38
 msgid "Save To"
 msgstr "Kayıt Yeri"
 
-#: crates/ferry-gtk/src/add_dialog.rs:33 crates/ferry-gtk/src/preferences.rs:23
+#: crates/ferry-gtk/src/add_dialog.rs:42
+#: crates/ferry-gtk/src/preferences/downloads.rs:24
 msgid "_Change…"
 msgstr "_Değiştir…"
 
-#: crates/ferry-gtk/src/add_dialog.rs:37
+#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/details.rs:126
+#: crates/ferry-gtk/src/preferences/connections.rs:12
+#: crates/ferry-gtk/src/preferences/connections.rs:16
+#: crates/ferry-gtk/src/table.rs:24
 msgid "Connections"
 msgstr "Bağlantı Sayısı"
 
-#: crates/ferry-gtk/src/add_dialog.rs:38
+#: crates/ferry-gtk/src/add_dialog.rs:47
 msgid "Used when the server allows it"
 msgstr "Sunucu izin verirse kullanılır"
 
-#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/window.rs:285
+#: crates/ferry-gtk/src/add_dialog.rs:55
+#: crates/ferry-gtk/src/preferences/network.rs:170
+#: crates/ferry-gtk/src/window.rs:534
 msgid "_Cancel"
 msgstr "_Vazgeç"
 
-#: crates/ferry-gtk/src/add_dialog.rs:47
+#: crates/ferry-gtk/src/add_dialog.rs:56
 msgid "_Download"
 msgstr "_İndir"
 
-#: crates/ferry-gtk/src/add_dialog.rs:66 crates/ferry-gtk/src/window.rs:64
+#: crates/ferry-gtk/src/add_dialog.rs:75 crates/ferry-gtk/src/window.rs:183
+#: crates/ferry-gtk/src/window.rs:184
 msgid "Add Download"
 msgstr "İndirme Ekle"
 
-#: crates/ferry-gtk/src/add_dialog.rs:90
+#: crates/ferry-gtk/src/add_dialog.rs:100
 msgid "Save Downloads To"
 msgstr "İndirmelerin Kayıt Yeri"
 
-#: crates/ferry-gtk/src/application.rs:261
+#: crates/ferry-gtk/src/application.rs:427
 msgid "Download added from the browser"
 msgstr "Tarayıcıdan indirme eklendi"
 
+#: crates/ferry-gtk/src/application.rs:566
+msgid "Download Failed"
+msgstr "İndirme Başarısız"
+
+#. Translators: a notification body, file name and the reason
+#: crates/ferry-gtk/src/application.rs:568
+#, rust-format
+msgid "{}: {}"
+msgstr "{}: {}"
+
 #. Translators: a toast, the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:361
+#: crates/ferry-gtk/src/application.rs:589
 #, rust-format
 msgid "“{}” finished"
 msgstr "“{}” indi"
 
-#: crates/ferry-gtk/src/application.rs:368
+#: crates/ferry-gtk/src/application.rs:596
+#: crates/ferry-gtk/src/application.rs:608
 msgid "Download Finished"
 msgstr "İndirme Tamamlandı"
 
-#: crates/ferry-gtk/src/application.rs:371 crates/ferry-gtk/src/row.rs:102
+#: crates/ferry-gtk/src/application.rs:599 crates/ferry-gtk/src/window.rs:48
 msgid "Show in Folder"
 msgstr "Klasörde Göster"
 
-#: crates/ferry-gtk/src/application.rs:489
-msgid "Cancel Download?"
-msgstr "İndirme İptal Edilsin mi?"
+#: crates/ferry-gtk/src/application.rs:614
+msgid "_Close"
+msgstr "_Kapat"
+
+#: crates/ferry-gtk/src/application.rs:615 crates/ferry-gtk/src/window.rs:56
+msgid "Show in _Folder"
+msgstr "Klasörde _Göster"
+
+#: crates/ferry-gtk/src/application.rs:616 crates/ferry-gtk/src/window.rs:55
+msgid "_Open"
+msgstr "_Aç"
 
 #. Translators: the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:491
+#: crates/ferry-gtk/src/application.rs:806
 #, rust-format
 msgid "The partly downloaded “{}” will be deleted."
 msgstr "Yarım inen “{}” silinecek."
 
-#: crates/ferry-gtk/src/application.rs:495
+#: crates/ferry-gtk/src/application.rs:811
+#, rust-format
+msgid "The partly downloaded data of {} download will be deleted."
+msgid_plural "The partly downloaded data of {} downloads will be deleted."
+msgstr[0] "{} indirmenin yarım inen verileri silinecek."
+msgstr[1] "{} indirmenin yarım inen verileri silinecek."
+
+#: crates/ferry-gtk/src/application.rs:819
+msgid "Cancel Download?"
+msgstr "İndirme İptal Edilsin mi?"
+
+#: crates/ferry-gtk/src/application.rs:825
 msgid "_Keep Downloading"
 msgstr "_İndirmeye Devam Et"
 
-#: crates/ferry-gtk/src/application.rs:495
+#: crates/ferry-gtk/src/application.rs:825
+#: crates/ferry-gtk/src/application.rs:872
 msgid "_Keep"
 msgstr "_Kalsın"
 
-#: crates/ferry-gtk/src/application.rs:496
+#: crates/ferry-gtk/src/application.rs:826 crates/ferry-gtk/src/window.rs:62
 msgid "_Cancel Download"
 msgstr "_İndirmeyi İptal Et"
 
-#: crates/ferry-gtk/src/application.rs:524
+#: crates/ferry-gtk/src/application.rs:865
+msgid "Remove Download?"
+msgid_plural "Remove Downloads?"
+msgstr[0] "İndirme Kaldırılsın mı?"
+msgstr[1] "İndirmeler Kaldırılsın mı?"
+
+#: crates/ferry-gtk/src/application.rs:867
+msgid "Unfinished downloads are cancelled and their partly downloaded data is deleted. Finished files stay where they are."
+msgstr "Bitmemiş indirmeler iptal edilir ve yarım inen verileri silinir. Biten dosyalar oldukları yerde kalır."
+
+#: crates/ferry-gtk/src/application.rs:872
+msgid "_Remove"
+msgstr "_Kaldır"
+
+#: crates/ferry-gtk/src/application.rs:897
 msgid "The file could not be opened. Was it moved or deleted?"
 msgstr "Dosya açılamadı. Taşınmış ya da silinmiş olabilir mi?"
 
-#: crates/ferry-gtk/src/application.rs:546
+#: crates/ferry-gtk/src/application.rs:919
 msgid "There is no download link on the clipboard"
 msgstr "Panoda indirme bağlantısı yok"
 
 #. Translators: replace with your name, one per line, to be credited in the About dialog
-#: crates/ferry-gtk/src/application.rs:564
+#: crates/ferry-gtk/src/application.rs:937
 msgid "translator-credits"
 msgstr "CodesXlab"
 
-#: crates/ferry-gtk/src/application.rs:580
+#: crates/ferry-gtk/src/application.rs:953
 msgid "This is not a valid download link"
 msgstr "Bu geçerli bir indirme bağlantısı değil"
 
-#: crates/ferry-gtk/src/application.rs:585
+#: crates/ferry-gtk/src/application.rs:958
 msgid "The file is not on the server (anymore)"
 msgstr "Dosya sunucuda yok (artık yok)"
 
-#: crates/ferry-gtk/src/application.rs:586
+#: crates/ferry-gtk/src/application.rs:959
 msgid "The server refused access; the link may have expired"
 msgstr "Sunucu erişimi reddetti; bağlantının süresi dolmuş olabilir"
 
-#: crates/ferry-gtk/src/application.rs:587
+#: crates/ferry-gtk/src/application.rs:960
 msgid "The server asks to slow down; try again later"
 msgstr "Sunucu yavaşlamanızı istiyor; daha sonra yeniden deneyin"
 
 #. Translators: the placeholder is an HTTP status code
-#: crates/ferry-gtk/src/application.rs:589
+#: crates/ferry-gtk/src/application.rs:962
 #, rust-format
 msgid "The server answered with error {}"
 msgstr "Sunucu {} hatasıyla yanıt verdi"
 
-#: crates/ferry-gtk/src/application.rs:590
+#: crates/ferry-gtk/src/application.rs:963
 msgid "The server answered with an error"
 msgstr "Sunucu bir hatayla yanıt verdi"
 
-#: crates/ferry-gtk/src/application.rs:593
+#: crates/ferry-gtk/src/application.rs:966
 msgid "The connection failed; check your internet connection"
 msgstr "Bağlantı kurulamadı; internet bağlantınızı kontrol edin"
 
-#: crates/ferry-gtk/src/application.rs:594
+#: crates/ferry-gtk/src/application.rs:967
 msgid "The server sent incomplete data; try again"
 msgstr "Sunucu eksik veri gönderdi; yeniden deneyin"
 
-#: crates/ferry-gtk/src/application.rs:596
+#: crates/ferry-gtk/src/application.rs:969
 #, rust-format
 msgid "The file could not be written ({})"
 msgstr "Dosya yazılamadı ({})"
+
+#: crates/ferry-gtk/src/details.rs:43
+msgid "Address"
+msgstr "Adres"
+
+#: crates/ferry-gtk/src/details.rs:44
+msgid "Saved To"
+msgstr "Kaydedildiği Yer"
+
+#: crates/ferry-gtk/src/details.rs:45 crates/ferry-gtk/src/table.rs:19
+msgid "Size"
+msgstr "Boyut"
+
+#: crates/ferry-gtk/src/details.rs:46 crates/ferry-gtk/src/table.rs:20
+msgid "Status"
+msgstr "Durum"
+
+#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/preferences/network.rs:33
+msgid "Server"
+msgstr "Sunucu"
+
+#: crates/ferry-gtk/src/details.rs:48
+msgid "Can Resume"
+msgstr "Sürdürülebilir"
+
+#: crates/ferry-gtk/src/details.rs:49 crates/ferry-gtk/src/table.rs:25
+msgid "Added"
+msgstr "Eklenme"
+
+#. Translators: the time a download finished
+#: crates/ferry-gtk/src/details.rs:51
+msgctxt "time"
+msgid "Finished"
+msgstr "Bitiş"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Connection"
+msgstr "Bağlantı"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Range"
+msgstr "Aralık"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Done"
+msgstr "Tamamlanan"
+
+#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/preferences/connections.rs:47
+#: crates/ferry-gtk/src/table.rs:22
+msgid "Speed"
+msgstr "Hız"
+
+#: crates/ferry-gtk/src/details.rs:113 crates/ferry-gtk/src/details.rs:201
+msgid "No Download Selected"
+msgstr "Seçili İndirme Yok"
+
+#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
+msgid "Select a download to see its parts and connections"
+msgstr "Parçalarını ve bağlantılarını görmek için bir indirme seçin"
+
+#: crates/ferry-gtk/src/details.rs:119
+msgid "Parts"
+msgstr "Parçalar"
+
+#: crates/ferry-gtk/src/details.rs:120
+msgid "Info"
+msgstr "Bilgi"
+
+#: crates/ferry-gtk/src/details.rs:127
+msgid "Connections for this download"
+msgstr "Bu indirmenin bağlantı sayısı"
+
+#: crates/ferry-gtk/src/details.rs:225
+msgid "Download complete"
+msgstr "İndirme tamamlandı"
+
+#: crates/ferry-gtk/src/details.rs:228
+msgid "Waiting for the server"
+msgstr "Sunucu bekleniyor"
+
+#: crates/ferry-gtk/src/details.rs:229
+msgid "The parts show up while the download runs"
+msgstr "Parçalar, indirme sürerken görünür"
+
+#: crates/ferry-gtk/src/details.rs:234
+#, rust-format
+msgid "{} of {} part done"
+msgid_plural "{} of {} parts done"
+msgstr[0] "{}/{} parça bitti"
+msgstr[1] "{}/{} parça bitti"
+
+#: crates/ferry-gtk/src/details.rs:239
+#, rust-format
+msgid "{} connection active"
+msgid_plural "{} connections active"
+msgstr[0] "{} bağlantı etkin"
+msgstr[1] "{} bağlantı etkin"
+
+#: crates/ferry-gtk/src/details.rs:276
+#, rust-format
+msgid "from {}"
+msgstr "{} ve sonrası"
+
+#: crates/ferry-gtk/src/details.rs:314
+msgid "Unknown"
+msgstr "Bilinmiyor"
+
+#: crates/ferry-gtk/src/details.rs:323
+msgid "Yes"
+msgstr "Evet"
+
+#: crates/ferry-gtk/src/details.rs:325
+msgid "No: the server sends the file in one piece"
+msgstr "Hayır: sunucu dosyayı tek parça hâlinde gönderiyor"
 
 #. Translators: a download speed, for example "8.2 MB/s"
 #: crates/ferry-gtk/src/format.rs:30
@@ -168,254 +326,683 @@ msgstr "{} dk"
 msgid "{} h {} min"
 msgstr "{} sa {} dk"
 
-#: crates/ferry-gtk/src/preferences.rs:16
-msgid "General"
-msgstr "Genel"
+#: crates/ferry-gtk/src/preferences/appearance.rs:12
+msgid "Appearance"
+msgstr "Görünüm"
 
-#: crates/ferry-gtk/src/preferences.rs:19 crates/ferry-gtk/src/window.rs:107
-msgid "Downloads"
-msgstr "İndirmeler"
+#: crates/ferry-gtk/src/preferences/appearance.rs:15
+#: crates/ferry-gtk/src/preferences/appearance.rs:19
+msgid "Style"
+msgstr "Biçem"
 
-#: crates/ferry-gtk/src/preferences.rs:20
-#: crates/ferry-gtk/src/preferences.rs:29
-msgid "Download Folder"
-msgstr "İndirme Klasörü"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Follow System"
+msgstr "Sistemi İzle"
 
-#: crates/ferry-gtk/src/preferences.rs:42
-msgid "Sort by File Type"
-msgstr "Dosya Türüne Göre Ayır"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Light"
+msgstr "Açık"
 
-#: crates/ferry-gtk/src/preferences.rs:43
-msgid "Music, videos, pictures and documents go to their own folders"
-msgstr "Müzik, video, resim ve belgeler kendi klasörlerine kaydedilir"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Dark"
+msgstr "Koyu"
 
-#: crates/ferry-gtk/src/preferences.rs:47
-msgid "Notify When Finished"
-msgstr "Bitince Bildir"
+#: crates/ferry-gtk/src/preferences/appearance.rs:26
+msgid "Show Total Speed in the Window Title"
+msgstr "Toplam Hızı Pencere Başlığında Göster"
 
-#: crates/ferry-gtk/src/preferences.rs:48
-msgid "Only while Ferry’s window is not in front"
-msgstr "Yalnızca Ferry penceresi önde değilken"
+#: crates/ferry-gtk/src/preferences/appearance.rs:27
+msgid "Visible in the taskbar and the window switcher"
+msgstr "Görev çubuğunda ve pencere değiştiricide görünür"
 
-#: crates/ferry-gtk/src/preferences.rs:56
-msgid "Speed"
-msgstr "Hız"
-
-#: crates/ferry-gtk/src/preferences.rs:58
-msgid "Connections per Download"
-msgstr "İndirme Başına Bağlantı"
-
-#: crates/ferry-gtk/src/preferences.rs:59
-msgid "More connections are faster on most servers"
-msgstr "Çoğu sunucuda daha çok bağlantı daha hızlıdır"
-
-#: crates/ferry-gtk/src/preferences.rs:62
-msgid "Simultaneous Downloads"
-msgstr "Aynı Anda İndirme"
-
-#: crates/ferry-gtk/src/preferences.rs:63
-msgid "Others wait in the queue"
-msgstr "Diğerleri sırada bekler"
-
-#: crates/ferry-gtk/src/preferences.rs:65
-msgid "Limit Download Speed"
-msgstr "İndirme Hızını Sınırla"
-
-#: crates/ferry-gtk/src/preferences.rs:68
-msgid "Maximum Speed (KB/s)"
-msgstr "En Yüksek Hız (KB/sn)"
-
-#: crates/ferry-gtk/src/preferences.rs:69
-msgid "For all downloads together"
-msgstr "Tüm indirmeler için toplam"
-
-#: crates/ferry-gtk/src/preferences.rs:78
+#: crates/ferry-gtk/src/preferences/browser.rs:12
+#: crates/ferry-gtk/src/preferences/browser.rs:15
 msgid "Browser"
 msgstr "Tarayıcı"
 
-#: crates/ferry-gtk/src/preferences.rs:79
-msgid ""
-"Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox "
-"open in Ferry."
+#: crates/ferry-gtk/src/preferences/browser.rs:16
+msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
 msgstr "Chrome, Chromium, Brave, Edge, Vivaldi ya da Firefox'ta başlattığınız indirmeler Ferry'de açılır."
 
-#: crates/ferry-gtk/src/preferences.rs:81
+#: crates/ferry-gtk/src/preferences/browser.rs:18
 msgid "Browser Connection"
 msgstr "Tarayıcı Bağlantısı"
 
-#: crates/ferry-gtk/src/preferences.rs:84
+#: crates/ferry-gtk/src/preferences/browser.rs:21
 msgid "Run this command once in a terminal"
 msgstr "Bu komutu bir kez uçbirimde çalıştırın"
 
-#: crates/ferry-gtk/src/preferences.rs:87
-#: crates/ferry-gtk/src/preferences.rs:91
+#: crates/ferry-gtk/src/preferences/browser.rs:24
+#: crates/ferry-gtk/src/preferences/browser.rs:28
 msgid "Copy Command"
 msgstr "Komutu Kopyala"
 
-#: crates/ferry-gtk/src/preferences.rs:97
+#: crates/ferry-gtk/src/preferences/browser.rs:34
 msgid "Command copied. Paste it into a terminal and press Enter."
 msgstr "Komut kopyalandı. Uçbirime yapıştırıp Enter'a basın."
 
-#: crates/ferry-gtk/src/preferences.rs:117
+#: crates/ferry-gtk/src/preferences/browser.rs:54
 msgid "_Set Up"
 msgstr "_Kur"
 
-#: crates/ferry-gtk/src/preferences.rs:123
+#: crates/ferry-gtk/src/preferences/browser.rs:60
 msgid "No supported browser was found"
 msgstr "Desteklenen tarayıcı bulunamadı"
 
-#: crates/ferry-gtk/src/preferences.rs:124
+#: crates/ferry-gtk/src/preferences/browser.rs:61
 msgid "Done. Now add the Ferry extension to your browser."
 msgstr "Tamam. Şimdi Ferry eklentisini tarayıcınıza ekleyin."
 
 #. Translators: the placeholder is a technical error message
-#: crates/ferry-gtk/src/preferences.rs:126
+#: crates/ferry-gtk/src/preferences/browser.rs:63
 #, rust-format
 msgid "Setup failed: {}"
 msgstr "Kurulum başarısız: {}"
 
-#: crates/ferry-gtk/src/preferences.rs:134
+#: crates/ferry-gtk/src/preferences/browser.rs:72
 msgid "Get the Browser Extension"
 msgstr "Tarayıcı Eklentisini Edinin"
 
-#: crates/ferry-gtk/src/preferences.rs:135
+#: crates/ferry-gtk/src/preferences/browser.rs:73
 msgid "Installation steps on the project page"
 msgstr "Kurulum adımları proje sayfasında"
 
-#: crates/ferry-gtk/src/preferences.rs:156
+#: crates/ferry-gtk/src/preferences/browser.rs:91
 msgid "Not set up"
 msgstr "Kurulmadı"
 
 #. Translators: followed by a list of browser names
-#: crates/ferry-gtk/src/preferences.rs:159
+#: crates/ferry-gtk/src/preferences/browser.rs:94
 #, rust-format
 msgid "Set up for {}"
 msgstr "Kuruldu: {}"
 
-#: crates/ferry-gtk/src/row.rs:90
-msgid "Pause"
-msgstr "Duraklat"
+#: crates/ferry-gtk/src/preferences/connections.rs:20
+msgid "Connections per Download"
+msgstr "İndirme Başına Bağlantı"
 
-#: crates/ferry-gtk/src/row.rs:91 crates/ferry-gtk/src/row.rs:95
-#: crates/ferry-gtk/src/row.rs:99
-msgid "Cancel Download"
-msgstr "İndirmeyi İptal Et"
+#: crates/ferry-gtk/src/preferences/connections.rs:21
+msgid "More connections are faster on most servers; each download can also be changed while it runs"
+msgstr "Çoğu sunucuda daha çok bağlantı daha hızlıdır; her indirmede sürerken de değiştirilebilir"
 
-#: crates/ferry-gtk/src/row.rs:94
-msgid "Resume"
-msgstr "Sürdür"
+#: crates/ferry-gtk/src/preferences/connections.rs:27
+msgid "Retries"
+msgstr "Yeniden Denemeler"
 
-#: crates/ferry-gtk/src/row.rs:98
-msgid "Try Again"
-msgstr "Yeniden Dene"
+#: crates/ferry-gtk/src/preferences/connections.rs:28
+msgid "Attempts per part without progress before a download fails"
+msgstr "İndirme başarısız sayılmadan önce ilerlemeyen bir parça için yapılan deneme sayısı"
 
-#: crates/ferry-gtk/src/row.rs:103
-msgid "Remove From List"
-msgstr "Listeden Kaldır"
+#: crates/ferry-gtk/src/preferences/connections.rs:34
+msgid "First Retry After (Seconds)"
+msgstr "İlk Yeniden Deneme Süresi (Saniye)"
 
-#. Translators: progress, for example "12 MB of 100 MB"
-#: crates/ferry-gtk/src/row.rs:129
+#: crates/ferry-gtk/src/preferences/connections.rs:35
+msgid "Doubles with each retry, up to 30 seconds"
+msgstr "Her denemede iki katına çıkar, en fazla 30 saniye"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:41
+msgid "Timeout (Seconds)"
+msgstr "Zaman Aşımı (Saniye)"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:42
+msgid "A connection without data for this long is opened again"
+msgstr "Bu süre boyunca veri gelmeyen bağlantı yeniden açılır"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:50
+msgid "Limit Total Speed"
+msgstr "Toplam Hızı Sınırla"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:57
+msgid "Maximum Speed (KB/s)"
+msgstr "En Yüksek Hız (KB/sn)"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:58
+msgid "For all downloads together"
+msgstr "Tüm indirmeler için toplam"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:65
+msgid "Limit per Download (KB/s)"
+msgstr "İndirme Başına Sınır (KB/sn)"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:66
+msgid "For each new download; 0 means no limit"
+msgstr "Her yeni indirme için; 0 sınır yok demektir"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:72
+msgid "Identification"
+msgstr "Kimlik"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:73
+msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
+msgstr "Bazı sunucular dosyaları yalnızca tarayıcılara verir. Tarayıcı eklentisinden gelen indirmeler her zaman tarayıcının kendi kimliğini kullanır."
+
+#: crates/ferry-gtk/src/preferences/connections.rs:78
+msgid "Identify As"
+msgstr "Tanıtılacak Kimlik"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:80
+msgid "Custom"
+msgstr "Özel"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:83
+msgid "Custom User Agent"
+msgstr "Özel Kullanıcı Aracısı"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:17
+#: crates/ferry-gtk/src/table.rs:235
+msgid "Downloads"
+msgstr "İndirmeler"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:20
+msgid "Folder"
+msgstr "Klasör"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:21
+#: crates/ferry-gtk/src/preferences/downloads.rs:30
+msgid "Download Folder"
+msgstr "İndirme Klasörü"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:39
+msgid "Sort Into Folders by Type"
+msgstr "Türe Göre Klasörlere Ayır"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:40
+msgid "Each file type goes to its own folder, set below"
+msgstr "Her dosya türü, aşağıda belirlenen kendi klasörüne gider"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:46
+#: crates/ferry-gtk/src/sidebar.rs:154
+msgid "File Types"
+msgstr "Dosya Türleri"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:48
+msgid "Extensions decide the type of a file in the sidebar and its folder. Your extensions come first."
+msgstr "Bir dosyanın kenar çubuğundaki türünü ve klasörünü uzantısı belirler. Sizin uzantılarınız önce gelir."
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:57
+msgid "Queue"
+msgstr "Sıra"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:61
+msgid "Simultaneous Downloads"
+msgstr "Aynı Anda İndirme"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:62
+msgid "Others wait in the queue"
+msgstr "Diğerleri sırada bekler"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:68
+msgid "Ask Before Downloading From the Browser"
+msgstr "Tarayıcıdan İndirmeden Önce Sor"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:69
+msgid "Shows the Add Download window instead of starting at once"
+msgstr "Hemen başlamak yerine İndirme Ekle penceresini gösterir"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:90
+msgid "Download folder"
+msgstr "İndirme klasörü"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:105
+msgid "Built In"
+msgstr "Yerleşik"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:107
+msgid "Everything that is not listed elsewhere"
+msgstr "Başka yerde listelenmeyen her şey"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:117
+msgid "Your Extensions, Separated by Commas"
+msgstr "Uzantılarınız, Virgülle Ayrılmış"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:131
+msgid "Folder When Sorting by Type"
+msgstr "Türe Göre Ayırırken Klasör"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:136
+#: crates/ferry-gtk/src/preferences/downloads.rs:137
+#: crates/ferry-gtk/src/preferences/downloads.rs:147
+msgid "Choose Folder"
+msgstr "Klasör Seç"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:140
+#: crates/ferry-gtk/src/preferences/downloads.rs:141
+msgid "Use the Default Folder"
+msgstr "Varsayılan Klasörü Kullan"
+
+#: crates/ferry-gtk/src/preferences/general.rs:12
+msgid "General"
+msgstr "Genel"
+
+#: crates/ferry-gtk/src/preferences/general.rs:14
+msgid "While Downloading"
+msgstr "İndirme Sürerken"
+
+#: crates/ferry-gtk/src/preferences/general.rs:18
+msgid "Ask Before Quitting"
+msgstr "Çıkmadan Önce Sor"
+
+#: crates/ferry-gtk/src/preferences/general.rs:19
+msgid "Running downloads continue where they stopped the next time either way"
+msgstr "Süren indirmeler her iki durumda da bir dahaki sefere kaldıkları yerden sürer"
+
+#: crates/ferry-gtk/src/preferences/general.rs:24
+msgid "When the File Already Exists"
+msgstr "Dosya Zaten Varsa"
+
+#: crates/ferry-gtk/src/preferences/general.rs:25
+msgid "For new downloads whose file name is already taken in the folder"
+msgstr "Dosya adı klasörde zaten kullanılan yeni indirmeler için"
+
+#: crates/ferry-gtk/src/preferences/general.rs:30
+msgid "Existing File"
+msgstr "Var Olan Dosya"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Save Under a New Name"
+msgstr "Yeni Bir Adla Kaydet"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Replace It When Complete"
+msgstr "Bitince Üzerine Yaz"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Skip the Download"
+msgstr "İndirmeyi Atla"
+
+#: crates/ferry-gtk/src/preferences/general.rs:36
+msgid "When a Download Finishes"
+msgstr "Bir İndirme Bitince"
+
+#: crates/ferry-gtk/src/preferences/general.rs:40
+msgid "Notify When Finished"
+msgstr "Bitince Bildir"
+
+#: crates/ferry-gtk/src/preferences/general.rs:41
+msgid "Only while Ferry’s window is not in front"
+msgstr "Yalnızca Ferry penceresi önde değilken"
+
+#: crates/ferry-gtk/src/preferences/general.rs:43
+msgid "Notify About Failed Downloads"
+msgstr "Başarısız İndirmeleri Bildir"
+
+#: crates/ferry-gtk/src/preferences/general.rs:44
+msgid "Show a Window With Open and Show in Folder"
+msgstr "Aç ve Klasörde Göster Düğmeli Pencere Göster"
+
+#: crates/ferry-gtk/src/preferences/general.rs:48
+msgid "Quit When All Downloads Are Done"
+msgstr "Tüm İndirmeler Bitince Çık"
+
+#: crates/ferry-gtk/src/preferences/general.rs:49
+msgid "A few seconds after the last download finishes"
+msgstr "Son indirme bittikten birkaç saniye sonra"
+
+#: crates/ferry-gtk/src/preferences/network.rs:15
+msgid "Network"
+msgstr "Ağ"
+
+#: crates/ferry-gtk/src/preferences/network.rs:23
+#: crates/ferry-gtk/src/preferences/network.rs:27
+msgid "Proxy"
+msgstr "Vekil Sunucu"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "No Proxy"
+msgstr "Vekil Sunucu Yok"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "From the System"
+msgstr "Sistemden"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "Manual"
+msgstr "Elle"
+
+#: crates/ferry-gtk/src/preferences/network.rs:31
+msgid "“From the system” uses the http_proxy and https_proxy environment variables"
+msgstr "“Sistemden”, http_proxy ve https_proxy ortam değişkenlerini kullanır"
+
+#: crates/ferry-gtk/src/preferences/network.rs:32
+msgid "Type"
+msgstr "Tür"
+
+#: crates/ferry-gtk/src/preferences/network.rs:39
+msgid "Port"
+msgstr "Bağlantı Noktası"
+
+#: crates/ferry-gtk/src/preferences/network.rs:42
+msgid "User Name (Optional)"
+msgstr "Kullanıcı Adı (İsteğe Bağlı)"
+
+#: crates/ferry-gtk/src/preferences/network.rs:51
+#: crates/ferry-gtk/src/preferences/network.rs:158
+msgid "Password"
+msgstr "Parola"
+
+#: crates/ferry-gtk/src/preferences/network.rs:58
+msgid "Ferry proxy password"
+msgstr "Ferry vekil sunucu parolası"
+
+#: crates/ferry-gtk/src/preferences/network.rs:60
+msgid "Password saved in the keyring"
+msgstr "Parola anahtarlığa kaydedildi"
+
+#: crates/ferry-gtk/src/preferences/network.rs:63
+#: crates/ferry-gtk/src/preferences/network.rs:202
 #, rust-format
-msgid "{} of {}"
-msgstr "{} / {}"
+msgid "The password could not be saved in the keyring ({}); it is used until Ferry quits"
+msgstr "Parola anahtarlığa kaydedilemedi ({}); Ferry kapanana dek kullanılacak"
 
-#: crates/ferry-gtk/src/row.rs:134
-msgid "Waiting"
+#: crates/ferry-gtk/src/preferences/network.rs:95
+msgid "Sites With a Login"
+msgstr "Giriş Gerektiren Siteler"
+
+#: crates/ferry-gtk/src/preferences/network.rs:97
+msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
+msgstr "Ferry bu sitelere kullanıcı adı ve parolayla giriş yapar (HTTP temel kimlik doğrulaması, yalnızca HTTPS üzerinden). Parolalar anahtarlığınızda saklanır."
+
+#: crates/ferry-gtk/src/preferences/network.rs:102
+#: crates/ferry-gtk/src/preferences/network.rs:103
+#: crates/ferry-gtk/src/preferences/network.rs:165
+msgid "Add Site"
+msgstr "Site Ekle"
+
+#: crates/ferry-gtk/src/preferences/network.rs:120
+msgid "No sites yet"
+msgstr "Henüz site yok"
+
+#. Translators: the placeholder is a host name
+#: crates/ferry-gtk/src/preferences/network.rs:129
+#, rust-format
+msgid "Remove {}"
+msgstr "Kaldır: {}"
+
+#: crates/ferry-gtk/src/preferences/network.rs:156
+msgid "Site, for Example files.example.com"
+msgstr "Site, Örneğin files.example.com"
+
+#: crates/ferry-gtk/src/preferences/network.rs:157
+msgid "User Name"
+msgstr "Kullanıcı Adı"
+
+#: crates/ferry-gtk/src/preferences/network.rs:170
+msgid "_Add"
+msgstr "_Ekle"
+
+#. Translators: the placeholder is a host name; shown in keyring tools
+#: crates/ferry-gtk/src/preferences/network.rs:198
+#, rust-format
+msgid "Ferry login for {}"
+msgstr "Ferry girişi: {}"
+
+#: crates/ferry-gtk/src/sidebar.rs:65
+msgid "All Downloads"
+msgstr "Tüm İndirmeler"
+
+#: crates/ferry-gtk/src/sidebar.rs:66
+msgctxt "sidebar"
+msgid "Downloading"
+msgstr "İniyor"
+
+#: crates/ferry-gtk/src/sidebar.rs:67
+msgctxt "sidebar"
+msgid "Queued"
 msgstr "Sırada"
 
-#. Translators: time left, for example "5 min left"
-#: crates/ferry-gtk/src/row.rs:141
-#, rust-format
-msgid "{} left"
-msgstr "{} kaldı"
+#: crates/ferry-gtk/src/sidebar.rs:68
+msgctxt "sidebar"
+msgid "Paused"
+msgstr "Duraklatıldı"
 
-#. Translators: a paused download, followed by its progress
-#: crates/ferry-gtk/src/row.rs:146
-#, rust-format
-msgid "Paused · {}"
-msgstr "Duraklatıldı · {}"
-
-#: crates/ferry-gtk/src/row.rs:150
-msgid "Failed"
-msgstr "Başarısız"
-
-#: crates/ferry-gtk/src/window.rs:41
-msgid "All"
-msgstr "Tümü"
-
-#: crates/ferry-gtk/src/window.rs:41
-msgid "Active"
-msgstr "Süren"
-
-#: crates/ferry-gtk/src/window.rs:41
+#: crates/ferry-gtk/src/sidebar.rs:69
+msgctxt "sidebar"
 msgid "Finished"
 msgstr "Biten"
 
-#: crates/ferry-gtk/src/window.rs:68
-msgid "_Pause All"
-msgstr "_Tümünü Duraklat"
+#: crates/ferry-gtk/src/sidebar.rs:70
+msgctxt "sidebar"
+msgid "Failed"
+msgstr "Başarısız"
 
-#: crates/ferry-gtk/src/window.rs:69
-msgid "_Resume All"
-msgstr "Tümünü _Sürdür"
+#: crates/ferry-gtk/src/sidebar.rs:71
+msgctxt "sidebar"
+msgid "Cancelled"
+msgstr "İptal Edildi"
 
-#: crates/ferry-gtk/src/window.rs:70
-msgid "_Clear Finished"
-msgstr "_Bitenleri Temizle"
+#: crates/ferry-gtk/src/sidebar.rs:72
+msgid "Videos"
+msgstr "Videolar"
 
-#: crates/ferry-gtk/src/window.rs:73
-msgid "_Preferences"
-msgstr "_Tercihler"
+#: crates/ferry-gtk/src/sidebar.rs:73
+msgid "Music"
+msgstr "Müzik"
 
-#: crates/ferry-gtk/src/window.rs:74
-msgid "_About Ferry"
-msgstr "Ferry _Hakkında"
+#: crates/ferry-gtk/src/sidebar.rs:74
+msgid "Documents"
+msgstr "Belgeler"
 
-#: crates/ferry-gtk/src/window.rs:78
-msgid "Main Menu"
-msgstr "Ana Menü"
+#: crates/ferry-gtk/src/sidebar.rs:75
+msgid "Archives"
+msgstr "Arşivler"
 
-#: crates/ferry-gtk/src/window.rs:128
-msgid "_Add Download"
-msgstr "İndirme _Ekle"
+#: crates/ferry-gtk/src/sidebar.rs:76
+msgid "Programs & Disk Images"
+msgstr "Programlar ve Disk Kalıpları"
 
-#: crates/ferry-gtk/src/window.rs:137
-msgid "No Downloads"
-msgstr "İndirme Yok"
+#: crates/ferry-gtk/src/sidebar.rs:77
+msgid "Pictures"
+msgstr "Resimler"
 
-#: crates/ferry-gtk/src/window.rs:139
-msgid ""
-"Add a link with the + button, paste one with Ctrl+V or drop it here. With "
-"the browser extension, downloads open in Ferry by themselves."
-msgstr "+ düğmesiyle bağlantı ekleyin, Ctrl+V ile yapıştırın ya da buraya sürükleyin. Tarayıcı eklentisiyle indirmeler Ferry'de kendiliğinden açılır."
+#: crates/ferry-gtk/src/sidebar.rs:78
+msgid "Other Files"
+msgstr "Diğer Dosyalar"
 
-#: crates/ferry-gtk/src/window.rs:224
+#: crates/ferry-gtk/src/sidebar.rs:104
 msgid "Nothing Downloading"
 msgstr "İnen Bir Şey Yok"
 
-#: crates/ferry-gtk/src/window.rs:224
-msgid "Running and paused downloads show up here"
-msgstr "Süren ve duraklatılan indirmeler burada görünür"
+#: crates/ferry-gtk/src/sidebar.rs:104
+msgid "Running downloads show up here"
+msgstr "Süren indirmeler burada görünür"
 
-#: crates/ferry-gtk/src/window.rs:226
+#: crates/ferry-gtk/src/sidebar.rs:105
+msgid "Nothing Queued"
+msgstr "Sırada Bir Şey Yok"
+
+#: crates/ferry-gtk/src/sidebar.rs:105
+msgid "Downloads waiting for a free slot show up here"
+msgstr "Boş yer bekleyen indirmeler burada görünür"
+
+#: crates/ferry-gtk/src/sidebar.rs:106
+msgid "Nothing Paused"
+msgstr "Duraklatılan Bir Şey Yok"
+
+#: crates/ferry-gtk/src/sidebar.rs:106
+msgid "Paused downloads show up here"
+msgstr "Duraklatılan indirmeler burada görünür"
+
+#: crates/ferry-gtk/src/sidebar.rs:107
 msgid "Nothing Finished Yet"
 msgstr "Henüz Biten Yok"
 
-#: crates/ferry-gtk/src/window.rs:226
+#: crates/ferry-gtk/src/sidebar.rs:107
 msgid "Finished downloads show up here"
 msgstr "Biten indirmeler burada görünür"
 
-#: crates/ferry-gtk/src/window.rs:280
+#: crates/ferry-gtk/src/sidebar.rs:109
+msgid "No Failed Downloads"
+msgstr "Başarısız İndirme Yok"
+
+#: crates/ferry-gtk/src/sidebar.rs:109
+msgid "Downloads that could not finish show up here"
+msgstr "Tamamlanamayan indirmeler burada görünür"
+
+#: crates/ferry-gtk/src/sidebar.rs:111
+msgid "Nothing Cancelled"
+msgstr "İptal Edilen Bir Şey Yok"
+
+#: crates/ferry-gtk/src/sidebar.rs:111
+msgid "Cancelled downloads show up here"
+msgstr "İptal edilen indirmeler burada görünür"
+
+#: crates/ferry-gtk/src/sidebar.rs:112
+msgid "No Downloads of This Type"
+msgstr "Bu Türde İndirme Yok"
+
+#: crates/ferry-gtk/src/sidebar.rs:112
+msgid "Downloads of this file type show up here"
+msgstr "Bu dosya türündeki indirmeler burada görünür"
+
+#: crates/ferry-gtk/src/sidebar.rs:127
+msgid "Categories"
+msgstr "Kategoriler"
+
+#: crates/ferry-gtk/src/table.rs:18
+msgid "Name"
+msgstr "Ad"
+
+#: crates/ferry-gtk/src/table.rs:21
+msgid "Progress"
+msgstr "İlerleme"
+
+#: crates/ferry-gtk/src/table.rs:23
+msgid "Time Left"
+msgstr "Kalan Süre"
+
+#: crates/ferry-gtk/src/table.rs:33
+msgid "Waiting"
+msgstr "Sırada"
+
+#: crates/ferry-gtk/src/table.rs:34
+msgctxt "status"
+msgid "Downloading"
+msgstr "İniyor"
+
+#: crates/ferry-gtk/src/table.rs:35
+msgctxt "status"
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+#: crates/ferry-gtk/src/table.rs:36
+msgctxt "status"
+msgid "Finished"
+msgstr "Bitti"
+
+#: crates/ferry-gtk/src/table.rs:39 crates/ferry-gtk/src/table.rs:48
+msgctxt "status"
+msgid "Failed"
+msgstr "Başarısız"
+
+#: crates/ferry-gtk/src/table.rs:41
+msgctxt "status"
+msgid "Cancelled"
+msgstr "İptal edildi"
+
+#. Translators: the placeholder is a number of downloads
+#: crates/ferry-gtk/src/table.rs:391
+#, rust-format
+msgid "{} downloads selected"
+msgstr "{} indirme seçili"
+
+#: crates/ferry-gtk/src/window.rs:43
+msgid "Resume"
+msgstr "Sürdür"
+
+#: crates/ferry-gtk/src/window.rs:44
+msgid "Pause"
+msgstr "Duraklat"
+
+#: crates/ferry-gtk/src/window.rs:45
+msgid "Restart"
+msgstr "Yeniden Başlat"
+
+#: crates/ferry-gtk/src/window.rs:46
+msgid "Cancel"
+msgstr "İptal Et"
+
+#: crates/ferry-gtk/src/window.rs:47
+msgid "Remove"
+msgstr "Kaldır"
+
+#: crates/ferry-gtk/src/window.rs:59
+msgid "_Resume"
+msgstr "_Sürdür"
+
+#: crates/ferry-gtk/src/window.rs:60
+msgid "_Pause"
+msgstr "_Duraklat"
+
+#: crates/ferry-gtk/src/window.rs:61
+msgid "Re_start"
+msgstr "_Yeniden Başlat"
+
+#: crates/ferry-gtk/src/window.rs:65
+msgid "Copy _Address"
+msgstr "Adresi _Kopyala"
+
+#: crates/ferry-gtk/src/window.rs:66
+msgid "_Properties"
+msgstr "_Özellikler"
+
+#: crates/ferry-gtk/src/window.rs:67
+msgid "Remove From _List"
+msgstr "_Listeden Kaldır"
+
+#: crates/ferry-gtk/src/window.rs:78
+msgid "Columns"
+msgstr "Sütunlar"
+
+#: crates/ferry-gtk/src/window.rs:85
+msgid "_Pause All"
+msgstr "_Tümünü Duraklat"
+
+#: crates/ferry-gtk/src/window.rs:86
+msgid "_Resume All"
+msgstr "Tümünü _Sürdür"
+
+#: crates/ferry-gtk/src/window.rs:87
+msgid "_Clear Finished"
+msgstr "_Bitenleri Temizle"
+
+#: crates/ferry-gtk/src/window.rs:90
+msgid "Show _Details"
+msgstr "_Ayrıntıları Göster"
+
+#: crates/ferry-gtk/src/window.rs:93
+msgid "_Preferences"
+msgstr "_Tercihler"
+
+#: crates/ferry-gtk/src/window.rs:94
+msgid "_About Ferry"
+msgstr "Ferry _Hakkında"
+
+#: crates/ferry-gtk/src/window.rs:126
+msgid "_Add Download"
+msgstr "İndirme _Ekle"
+
+#: crates/ferry-gtk/src/window.rs:135
+msgid "No Downloads"
+msgstr "İndirme Yok"
+
+#: crates/ferry-gtk/src/window.rs:137
+msgid "Add a link with the + button, paste one with Ctrl+V or drop it here. With the browser extension, downloads open in Ferry by themselves."
+msgstr "+ düğmesiyle bağlantı ekleyin, Ctrl+V ile yapıştırın ya da buraya sürükleyin. Tarayıcı eklentisiyle indirmeler Ferry'de kendiliğinden açılır."
+
+#: crates/ferry-gtk/src/window.rs:187 crates/ferry-gtk/src/window.rs:188
+msgid "Main Menu"
+msgstr "Ana Menü"
+
+#: crates/ferry-gtk/src/window.rs:529
 msgid "Quit Ferry?"
 msgstr "Ferry'den Çıkılsın mı?"
 
-#: crates/ferry-gtk/src/window.rs:281
-msgid ""
-"Running downloads stop now and continue where they left off the next time "
-"you open Ferry."
+#: crates/ferry-gtk/src/window.rs:530
+msgid "Running downloads stop now and continue where they left off the next time you open Ferry."
 msgstr "Süren indirmeler şimdi durur ve Ferry'yi bir sonraki açışınızda kaldıkları yerden sürer."
 
-#: crates/ferry-gtk/src/window.rs:285
+#: crates/ferry-gtk/src/window.rs:534
 msgid "_Quit"
 msgstr "_Çık"
 
@@ -439,54 +1026,89 @@ msgid "download;manager;accelerator;resume;segment;"
 msgstr "download;manager;accelerator;resume;segment;indirme;yönetici;hızlandırıcı;sürdür;"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:10
-msgid ""
-"Ferry is a download manager for GNOME. It fetches a file over several "
-"connections at once, so big downloads finish sooner, and it picks up where "
-"it stopped after a pause, a lost connection or a restart."
+msgid "Ferry is a download manager for GNOME. It fetches a file over several connections at once, so big downloads finish sooner, and it picks up where it stopped after a pause, a lost connection or a restart."
 msgstr "Ferry, GNOME için bir indirme yöneticisidir. Dosyayı aynı anda birden çok bağlantıyla çeker, böylece büyük indirmeler daha çabuk biter; duraklatma, kopan bağlantı ya da yeniden başlatmadan sonra kaldığı yerden sürer."
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:15
-msgid ""
-"Splits each download into parts and moves idle connections to the slowest "
-"part"
+msgid "Splits each download into parts and moves idle connections to the slowest part"
 msgstr "Her indirmeyi parçalara böler, boşta kalan bağlantıyı en yavaş parçaya kaydırır"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:16
-msgid ""
-"Continues interrupted downloads, and starts over only when the file on the "
-"server changed"
-msgstr "Yarıda kalan indirmeleri sürdürür; yalnızca sunucudaki dosya değiştiyse baştan başlar"
+msgid "Shows every part and connection of a download, and lets you add or remove connections while it runs"
+msgstr "Bir indirmenin her parçasını ve bağlantısını gösterir; indirme sürerken bağlantı eklemenize ya da çıkarmanıza olanak tanır"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:17
+msgid "Continues interrupted downloads, and starts over only when the file on the server changed"
+msgstr "Yarıda kalan indirmeleri sürdürür; yalnızca sunucudaki dosya değiştiyse baştan başlar"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:18
+msgid "Sidebar with download states and file types, a sortable table and a details pane"
+msgstr "İndirme durumları ve dosya türleriyle kenar çubuğu, sıralanabilir tablo ve ayrıntılar bölmesi"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:19
+msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
+msgstr "Sıra, hız sınırları, vekil sunucu, giriş gerektiren siteler ve dosya türüne göre klasörlere ayırma"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:20
 msgid "Works with servers that limit connections"
 msgstr "Bağlantı sınırı koyan sunucularla da çalışır"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Queue, speed limit and sorting into folders by file type"
-msgstr "Kuyruk, hız sınırı ve dosya türüne göre klasörlere ayırma"
-
-#: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid ""
-"Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox "
-"with the browser extension"
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "Tarayıcı eklentisiyle Chrome, Chromium, Brave, Edge, Vivaldi ve Firefox'taki indirmeleri devralır"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:49
+#: data/io.github.codesxlab.Ferry.metainfo.xml:51
 msgid "Downloads in progress"
 msgstr "Süren indirmeler"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:53
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Adding a download"
 msgstr "İndirme ekleme"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:57
+#: data/io.github.codesxlab.Ferry.metainfo.xml:59
 msgid "Preferences"
 msgstr "Tercihler"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:64
+#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+msgid "A new main window and many more settings:"
+msgstr "Yeni bir ana pencere ve çok daha fazla ayar:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
+msgstr "İndirme durumları ve dosya türleriyle kenar çubuğu, sütunlarını seçebileceğiniz sıralanabilir tablo ve araç çubuğu"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
+msgstr "Dosyanın parçalarını gösteren çubuk ve bağlantılarıyla ayrıntılar bölmesi; indirme sürerken bağlantı sayısını değiştirebilirsiniz"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
+msgstr "Var olan dosyalar, bildirimler, yeniden denemeler, zaman aşımları, indirme başına hız sınırları, kullanıcı aracısı, vekil sunucu ve giriş gerektiren siteler için tercihler (parolalar anahtarlıkta kalır)"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "Your own extensions and folders for each file type"
+msgstr "Her dosya türü için kendi uzantılarınız ve klasörleriniz"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Cancelled downloads stay in the list and can be restarted"
+msgstr "İptal edilen indirmeler listede kalır ve yeniden başlatılabilir"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "A new icon"
+msgstr "Yeni bir simge"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+msgid "Sharp icons in the AppImage: it now carries the SVG loader."
+msgstr "AppImage'da keskin simgeler: artık SVG yükleyicisini de içeriyor."
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
+msgstr "Ferry'yi kurmanın yeni yolları: otomatik güncellemeli imzalı Flatpak deposu; Ubuntu 24.04, Linux Mint 22, Debian 13 ve daha yenileri için .deb paketi ve AppImage."
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "First release."
 msgstr "İlk sürüm."

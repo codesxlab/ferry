@@ -4,145 +4,303 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: ferry 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\n"
-"POT-Creation-Date: 2026-12-04 19:27+0300\n"
-"PO-Revision-Date: 2026-12-04 19:00+0300\n"
-"Last-Translator: CodesXlab\n"
-"Language-Team: hi\n"
-"Language: hi\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\nPOT-Creation-Date: 2026-12-05 02:25+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: hi\nLanguage: hi\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: crates/ferry-gtk/src/add_dialog.rs:27
+#: crates/ferry-gtk/src/add_dialog.rs:32
 msgid "Link"
 msgstr "लिंक"
 
-#: crates/ferry-gtk/src/add_dialog.rs:31
+#: crates/ferry-gtk/src/add_dialog.rs:38
 msgid "Save To"
 msgstr "यहाँ सहेजें"
 
-#: crates/ferry-gtk/src/add_dialog.rs:33 crates/ferry-gtk/src/preferences.rs:23
+#: crates/ferry-gtk/src/add_dialog.rs:42
+#: crates/ferry-gtk/src/preferences/downloads.rs:24
 msgid "_Change…"
 msgstr "बदलें(_C)…"
 
-#: crates/ferry-gtk/src/add_dialog.rs:37
+#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/details.rs:126
+#: crates/ferry-gtk/src/preferences/connections.rs:12
+#: crates/ferry-gtk/src/preferences/connections.rs:16
+#: crates/ferry-gtk/src/table.rs:24
 msgid "Connections"
 msgstr "कनेक्शन"
 
-#: crates/ferry-gtk/src/add_dialog.rs:38
+#: crates/ferry-gtk/src/add_dialog.rs:47
 msgid "Used when the server allows it"
 msgstr "सर्वर अनुमति दे तो उपयोग होता है"
 
-#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/window.rs:285
+#: crates/ferry-gtk/src/add_dialog.rs:55
+#: crates/ferry-gtk/src/preferences/network.rs:170
+#: crates/ferry-gtk/src/window.rs:534
 msgid "_Cancel"
 msgstr "रद्द करें(_C)"
 
-#: crates/ferry-gtk/src/add_dialog.rs:47
+#: crates/ferry-gtk/src/add_dialog.rs:56
 msgid "_Download"
 msgstr "डाउनलोड करें(_D)"
 
-#: crates/ferry-gtk/src/add_dialog.rs:66 crates/ferry-gtk/src/window.rs:64
+#: crates/ferry-gtk/src/add_dialog.rs:75 crates/ferry-gtk/src/window.rs:183
+#: crates/ferry-gtk/src/window.rs:184
 msgid "Add Download"
 msgstr "डाउनलोड जोड़ें"
 
-#: crates/ferry-gtk/src/add_dialog.rs:90
+#: crates/ferry-gtk/src/add_dialog.rs:100
 msgid "Save Downloads To"
 msgstr "डाउनलोड यहाँ सहेजें"
 
-#: crates/ferry-gtk/src/application.rs:261
+#: crates/ferry-gtk/src/application.rs:427
 msgid "Download added from the browser"
 msgstr "ब्राउज़र से डाउनलोड जोड़ा गया"
 
+#: crates/ferry-gtk/src/application.rs:566
+msgid "Download Failed"
+msgstr "डाउनलोड विफल"
+
+#. Translators: a notification body, file name and the reason
+#: crates/ferry-gtk/src/application.rs:568
+#, rust-format
+msgid "{}: {}"
+msgstr "{}: {}"
+
 #. Translators: a toast, the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:361
+#: crates/ferry-gtk/src/application.rs:589
 #, rust-format
 msgid "“{}” finished"
 msgstr "“{}” डाउनलोड हो गया"
 
-#: crates/ferry-gtk/src/application.rs:368
+#: crates/ferry-gtk/src/application.rs:596
+#: crates/ferry-gtk/src/application.rs:608
 msgid "Download Finished"
 msgstr "डाउनलोड पूरा हुआ"
 
-#: crates/ferry-gtk/src/application.rs:371 crates/ferry-gtk/src/row.rs:102
+#: crates/ferry-gtk/src/application.rs:599 crates/ferry-gtk/src/window.rs:48
 msgid "Show in Folder"
 msgstr "फ़ोल्डर में दिखाएँ"
 
-#: crates/ferry-gtk/src/application.rs:489
-msgid "Cancel Download?"
-msgstr "डाउनलोड रद्द करें?"
+#: crates/ferry-gtk/src/application.rs:614
+msgid "_Close"
+msgstr "बंद करें(_C)"
+
+#: crates/ferry-gtk/src/application.rs:615 crates/ferry-gtk/src/window.rs:56
+msgid "Show in _Folder"
+msgstr "फ़ोल्डर में दिखाएँ(_F)"
+
+#: crates/ferry-gtk/src/application.rs:616 crates/ferry-gtk/src/window.rs:55
+msgid "_Open"
+msgstr "खोलें(_O)"
 
 #. Translators: the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:491
+#: crates/ferry-gtk/src/application.rs:806
 #, rust-format
 msgid "The partly downloaded “{}” will be deleted."
 msgstr "आंशिक रूप से डाउनलोड की गई “{}” फ़ाइल हटा दी जाएगी।"
 
-#: crates/ferry-gtk/src/application.rs:495
+#: crates/ferry-gtk/src/application.rs:811
+#, rust-format
+msgid "The partly downloaded data of {} download will be deleted."
+msgid_plural "The partly downloaded data of {} downloads will be deleted."
+msgstr[0] "{} डाउनलोड का आंशिक रूप से डाउनलोड किया गया डेटा हटा दिया जाएगा।"
+msgstr[1] "{} डाउनलोडों का आंशिक रूप से डाउनलोड किया गया डेटा हटा दिया जाएगा।"
+
+#: crates/ferry-gtk/src/application.rs:819
+msgid "Cancel Download?"
+msgstr "डाउनलोड रद्द करें?"
+
+#: crates/ferry-gtk/src/application.rs:825
 msgid "_Keep Downloading"
 msgstr "डाउनलोड जारी रखें(_K)"
 
-#: crates/ferry-gtk/src/application.rs:495
+#: crates/ferry-gtk/src/application.rs:825
+#: crates/ferry-gtk/src/application.rs:872
 msgid "_Keep"
 msgstr "रखें(_K)"
 
-#: crates/ferry-gtk/src/application.rs:496
+#: crates/ferry-gtk/src/application.rs:826 crates/ferry-gtk/src/window.rs:62
 msgid "_Cancel Download"
 msgstr "डाउनलोड रद्द करें(_C)"
 
-#: crates/ferry-gtk/src/application.rs:524
+#: crates/ferry-gtk/src/application.rs:865
+msgid "Remove Download?"
+msgid_plural "Remove Downloads?"
+msgstr[0] "डाउनलोड हटाएँ?"
+msgstr[1] "डाउनलोड हटाएँ?"
+
+#: crates/ferry-gtk/src/application.rs:867
+msgid "Unfinished downloads are cancelled and their partly downloaded data is deleted. Finished files stay where they are."
+msgstr "अधूरे डाउनलोड रद्द कर दिए जाते हैं और उनका आंशिक रूप से डाउनलोड किया गया डेटा हटा दिया जाता है। पूरी हो चुकी फ़ाइलें अपनी जगह पर रहती हैं।"
+
+#: crates/ferry-gtk/src/application.rs:872
+msgid "_Remove"
+msgstr "हटाएँ(_R)"
+
+#: crates/ferry-gtk/src/application.rs:897
 msgid "The file could not be opened. Was it moved or deleted?"
 msgstr "फ़ाइल नहीं खुल सकी। क्या उसे हटाया या कहीं और ले जाया गया है?"
 
-#: crates/ferry-gtk/src/application.rs:546
+#: crates/ferry-gtk/src/application.rs:919
 msgid "There is no download link on the clipboard"
 msgstr "क्लिपबोर्ड पर कोई डाउनलोड लिंक नहीं है"
 
 #. Translators: replace with your name, one per line, to be credited in the About dialog
-#: crates/ferry-gtk/src/application.rs:564
+#: crates/ferry-gtk/src/application.rs:937
 msgid "translator-credits"
 msgstr "CodesXlab"
 
-#: crates/ferry-gtk/src/application.rs:580
+#: crates/ferry-gtk/src/application.rs:953
 msgid "This is not a valid download link"
 msgstr "यह मान्य डाउनलोड लिंक नहीं है"
 
-#: crates/ferry-gtk/src/application.rs:585
+#: crates/ferry-gtk/src/application.rs:958
 msgid "The file is not on the server (anymore)"
 msgstr "फ़ाइल सर्वर पर (अब) नहीं है"
 
-#: crates/ferry-gtk/src/application.rs:586
+#: crates/ferry-gtk/src/application.rs:959
 msgid "The server refused access; the link may have expired"
 msgstr "सर्वर ने पहुँच अस्वीकार की; लिंक की अवधि समाप्त हो गई होगी"
 
-#: crates/ferry-gtk/src/application.rs:587
+#: crates/ferry-gtk/src/application.rs:960
 msgid "The server asks to slow down; try again later"
 msgstr "सर्वर धीमा करने को कह रहा है; बाद में फिर से कोशिश करें"
 
 #. Translators: the placeholder is an HTTP status code
-#: crates/ferry-gtk/src/application.rs:589
+#: crates/ferry-gtk/src/application.rs:962
 #, rust-format
 msgid "The server answered with error {}"
 msgstr "सर्वर ने त्रुटि {} के साथ जवाब दिया"
 
-#: crates/ferry-gtk/src/application.rs:590
+#: crates/ferry-gtk/src/application.rs:963
 msgid "The server answered with an error"
 msgstr "सर्वर ने त्रुटि के साथ जवाब दिया"
 
-#: crates/ferry-gtk/src/application.rs:593
+#: crates/ferry-gtk/src/application.rs:966
 msgid "The connection failed; check your internet connection"
 msgstr "कनेक्शन विफल रहा; अपना इंटरनेट कनेक्शन जाँचें"
 
-#: crates/ferry-gtk/src/application.rs:594
+#: crates/ferry-gtk/src/application.rs:967
 msgid "The server sent incomplete data; try again"
 msgstr "सर्वर ने अधूरा डेटा भेजा; फिर से कोशिश करें"
 
-#: crates/ferry-gtk/src/application.rs:596
+#: crates/ferry-gtk/src/application.rs:969
 #, rust-format
 msgid "The file could not be written ({})"
 msgstr "फ़ाइल लिखी नहीं जा सकी ({})"
+
+#: crates/ferry-gtk/src/details.rs:43
+msgid "Address"
+msgstr "पता"
+
+#: crates/ferry-gtk/src/details.rs:44
+msgid "Saved To"
+msgstr "कहाँ सहेजा गया"
+
+#: crates/ferry-gtk/src/details.rs:45 crates/ferry-gtk/src/table.rs:19
+msgid "Size"
+msgstr "आकार"
+
+#: crates/ferry-gtk/src/details.rs:46 crates/ferry-gtk/src/table.rs:20
+msgid "Status"
+msgstr "स्थिति"
+
+#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/preferences/network.rs:33
+msgid "Server"
+msgstr "सर्वर"
+
+#: crates/ferry-gtk/src/details.rs:48
+msgid "Can Resume"
+msgstr "फिर से शुरू हो सकता है"
+
+#: crates/ferry-gtk/src/details.rs:49 crates/ferry-gtk/src/table.rs:25
+msgid "Added"
+msgstr "जोड़ा गया"
+
+#. Translators: the time a download finished
+#: crates/ferry-gtk/src/details.rs:51
+msgctxt "time"
+msgid "Finished"
+msgstr "पूरा हुआ"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Connection"
+msgstr "कनेक्शन"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Range"
+msgstr "सीमा"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Done"
+msgstr "पूर्ण"
+
+#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/preferences/connections.rs:47
+#: crates/ferry-gtk/src/table.rs:22
+msgid "Speed"
+msgstr "गति"
+
+#: crates/ferry-gtk/src/details.rs:113 crates/ferry-gtk/src/details.rs:201
+msgid "No Download Selected"
+msgstr "कोई डाउनलोड चयनित नहीं"
+
+#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
+msgid "Select a download to see its parts and connections"
+msgstr "भाग और कनेक्शन देखने के लिए कोई डाउनलोड चुनें"
+
+#: crates/ferry-gtk/src/details.rs:119
+msgid "Parts"
+msgstr "भाग"
+
+#: crates/ferry-gtk/src/details.rs:120
+msgid "Info"
+msgstr "जानकारी"
+
+#: crates/ferry-gtk/src/details.rs:127
+msgid "Connections for this download"
+msgstr "इस डाउनलोड के लिए कनेक्शन"
+
+#: crates/ferry-gtk/src/details.rs:225
+msgid "Download complete"
+msgstr "डाउनलोड पूरा हुआ"
+
+#: crates/ferry-gtk/src/details.rs:228
+msgid "Waiting for the server"
+msgstr "सर्वर की प्रतीक्षा हो रही है"
+
+#: crates/ferry-gtk/src/details.rs:229
+msgid "The parts show up while the download runs"
+msgstr "डाउनलोड चलने के दौरान भाग यहाँ दिखते हैं"
+
+#: crates/ferry-gtk/src/details.rs:234
+#, rust-format
+msgid "{} of {} part done"
+msgid_plural "{} of {} parts done"
+msgstr[0] "{} भाग पूरा, कुल {}"
+msgstr[1] "{} भाग पूरे, कुल {}"
+
+#: crates/ferry-gtk/src/details.rs:239
+#, rust-format
+msgid "{} connection active"
+msgid_plural "{} connections active"
+msgstr[0] "{} कनेक्शन सक्रिय"
+msgstr[1] "{} कनेक्शन सक्रिय"
+
+#: crates/ferry-gtk/src/details.rs:276
+#, rust-format
+msgid "from {}"
+msgstr "{} से"
+
+#: crates/ferry-gtk/src/details.rs:314
+msgid "Unknown"
+msgstr "अज्ञात"
+
+#: crates/ferry-gtk/src/details.rs:323
+msgid "Yes"
+msgstr "हाँ"
+
+#: crates/ferry-gtk/src/details.rs:325
+msgid "No: the server sends the file in one piece"
+msgstr "नहीं: सर्वर फ़ाइल को एक ही हिस्से में भेजता है"
 
 #. Translators: a download speed, for example "8.2 MB/s"
 #: crates/ferry-gtk/src/format.rs:30
@@ -168,254 +326,683 @@ msgstr "{} मि"
 msgid "{} h {} min"
 msgstr "{} घं {} मि"
 
-#: crates/ferry-gtk/src/preferences.rs:16
-msgid "General"
-msgstr "सामान्य"
+#: crates/ferry-gtk/src/preferences/appearance.rs:12
+msgid "Appearance"
+msgstr "रूप-रंग"
 
-#: crates/ferry-gtk/src/preferences.rs:19 crates/ferry-gtk/src/window.rs:107
-msgid "Downloads"
-msgstr "डाउनलोड"
+#: crates/ferry-gtk/src/preferences/appearance.rs:15
+#: crates/ferry-gtk/src/preferences/appearance.rs:19
+msgid "Style"
+msgstr "शैली"
 
-#: crates/ferry-gtk/src/preferences.rs:20
-#: crates/ferry-gtk/src/preferences.rs:29
-msgid "Download Folder"
-msgstr "डाउनलोड फ़ोल्डर"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Follow System"
+msgstr "सिस्टम के अनुसार"
 
-#: crates/ferry-gtk/src/preferences.rs:42
-msgid "Sort by File Type"
-msgstr "फ़ाइल प्रकार के अनुसार छाँटें"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Light"
+msgstr "हल्का"
 
-#: crates/ferry-gtk/src/preferences.rs:43
-msgid "Music, videos, pictures and documents go to their own folders"
-msgstr "संगीत, वीडियो, चित्र और दस्तावेज़ अपने-अपने फ़ोल्डर में जाते हैं"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Dark"
+msgstr "गहरा"
 
-#: crates/ferry-gtk/src/preferences.rs:47
-msgid "Notify When Finished"
-msgstr "पूरा होने पर सूचित करें"
+#: crates/ferry-gtk/src/preferences/appearance.rs:26
+msgid "Show Total Speed in the Window Title"
+msgstr "विंडो शीर्षक में कुल गति दिखाएँ"
 
-#: crates/ferry-gtk/src/preferences.rs:48
-msgid "Only while Ferry’s window is not in front"
-msgstr "केवल तब जब Ferry की विंडो सामने न हो"
+#: crates/ferry-gtk/src/preferences/appearance.rs:27
+msgid "Visible in the taskbar and the window switcher"
+msgstr "टास्कबार और विंडो स्विचर में दिखाई देता है"
 
-#: crates/ferry-gtk/src/preferences.rs:56
-msgid "Speed"
-msgstr "गति"
-
-#: crates/ferry-gtk/src/preferences.rs:58
-msgid "Connections per Download"
-msgstr "प्रति डाउनलोड कनेक्शन"
-
-#: crates/ferry-gtk/src/preferences.rs:59
-msgid "More connections are faster on most servers"
-msgstr "अधिकांश सर्वर पर अधिक कनेक्शन से गति बढ़ती है"
-
-#: crates/ferry-gtk/src/preferences.rs:62
-msgid "Simultaneous Downloads"
-msgstr "एक साथ डाउनलोड"
-
-#: crates/ferry-gtk/src/preferences.rs:63
-msgid "Others wait in the queue"
-msgstr "बाकी कतार में प्रतीक्षा करते हैं"
-
-#: crates/ferry-gtk/src/preferences.rs:65
-msgid "Limit Download Speed"
-msgstr "डाउनलोड गति सीमित करें"
-
-#: crates/ferry-gtk/src/preferences.rs:68
-msgid "Maximum Speed (KB/s)"
-msgstr "अधिकतम गति (KB/से)"
-
-#: crates/ferry-gtk/src/preferences.rs:69
-msgid "For all downloads together"
-msgstr "सभी डाउनलोड के लिए कुल"
-
-#: crates/ferry-gtk/src/preferences.rs:78
+#: crates/ferry-gtk/src/preferences/browser.rs:12
+#: crates/ferry-gtk/src/preferences/browser.rs:15
 msgid "Browser"
 msgstr "ब्राउज़र"
 
-#: crates/ferry-gtk/src/preferences.rs:79
-msgid ""
-"Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox "
-"open in Ferry."
+#: crates/ferry-gtk/src/preferences/browser.rs:16
+msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
 msgstr "Chrome, Chromium, Brave, Edge, Vivaldi या Firefox में शुरू किए गए डाउनलोड Ferry में खुलते हैं।"
 
-#: crates/ferry-gtk/src/preferences.rs:81
+#: crates/ferry-gtk/src/preferences/browser.rs:18
 msgid "Browser Connection"
 msgstr "ब्राउज़र कनेक्शन"
 
-#: crates/ferry-gtk/src/preferences.rs:84
+#: crates/ferry-gtk/src/preferences/browser.rs:21
 msgid "Run this command once in a terminal"
 msgstr "यह कमांड टर्मिनल में एक बार चलाएँ"
 
-#: crates/ferry-gtk/src/preferences.rs:87
-#: crates/ferry-gtk/src/preferences.rs:91
+#: crates/ferry-gtk/src/preferences/browser.rs:24
+#: crates/ferry-gtk/src/preferences/browser.rs:28
 msgid "Copy Command"
 msgstr "कमांड कॉपी करें"
 
-#: crates/ferry-gtk/src/preferences.rs:97
+#: crates/ferry-gtk/src/preferences/browser.rs:34
 msgid "Command copied. Paste it into a terminal and press Enter."
 msgstr "कमांड कॉपी हो गया। इसे टर्मिनल में चिपकाएँ और Enter दबाएँ।"
 
-#: crates/ferry-gtk/src/preferences.rs:117
+#: crates/ferry-gtk/src/preferences/browser.rs:54
 msgid "_Set Up"
 msgstr "सेट अप करें(_S)"
 
-#: crates/ferry-gtk/src/preferences.rs:123
+#: crates/ferry-gtk/src/preferences/browser.rs:60
 msgid "No supported browser was found"
 msgstr "कोई समर्थित ब्राउज़र नहीं मिला"
 
-#: crates/ferry-gtk/src/preferences.rs:124
+#: crates/ferry-gtk/src/preferences/browser.rs:61
 msgid "Done. Now add the Ferry extension to your browser."
 msgstr "हो गया। अब अपने ब्राउज़र में Ferry एक्सटेंशन जोड़ें।"
 
 #. Translators: the placeholder is a technical error message
-#: crates/ferry-gtk/src/preferences.rs:126
+#: crates/ferry-gtk/src/preferences/browser.rs:63
 #, rust-format
 msgid "Setup failed: {}"
 msgstr "सेटअप विफल: {}"
 
-#: crates/ferry-gtk/src/preferences.rs:134
+#: crates/ferry-gtk/src/preferences/browser.rs:72
 msgid "Get the Browser Extension"
 msgstr "ब्राउज़र एक्सटेंशन पाएँ"
 
-#: crates/ferry-gtk/src/preferences.rs:135
+#: crates/ferry-gtk/src/preferences/browser.rs:73
 msgid "Installation steps on the project page"
 msgstr "इंस्टॉल करने के चरण प्रोजेक्ट पेज पर"
 
-#: crates/ferry-gtk/src/preferences.rs:156
+#: crates/ferry-gtk/src/preferences/browser.rs:91
 msgid "Not set up"
 msgstr "सेट अप नहीं है"
 
 #. Translators: followed by a list of browser names
-#: crates/ferry-gtk/src/preferences.rs:159
+#: crates/ferry-gtk/src/preferences/browser.rs:94
 #, rust-format
 msgid "Set up for {}"
 msgstr "{} के लिए सेट अप है"
 
-#: crates/ferry-gtk/src/row.rs:90
-msgid "Pause"
-msgstr "रोकें"
+#: crates/ferry-gtk/src/preferences/connections.rs:20
+msgid "Connections per Download"
+msgstr "प्रति डाउनलोड कनेक्शन"
 
-#: crates/ferry-gtk/src/row.rs:91 crates/ferry-gtk/src/row.rs:95
-#: crates/ferry-gtk/src/row.rs:99
-msgid "Cancel Download"
-msgstr "डाउनलोड रद्द करें"
+#: crates/ferry-gtk/src/preferences/connections.rs:21
+msgid "More connections are faster on most servers; each download can also be changed while it runs"
+msgstr "अधिकतर सर्वर पर ज़्यादा कनेक्शन तेज़ होते हैं; हर डाउनलोड को चलते समय भी बदला जा सकता है"
 
-#: crates/ferry-gtk/src/row.rs:94
-msgid "Resume"
-msgstr "फिर से शुरू करें"
+#: crates/ferry-gtk/src/preferences/connections.rs:27
+msgid "Retries"
+msgstr "पुनः प्रयास"
 
-#: crates/ferry-gtk/src/row.rs:98
-msgid "Try Again"
-msgstr "फिर से कोशिश करें"
+#: crates/ferry-gtk/src/preferences/connections.rs:28
+msgid "Attempts per part without progress before a download fails"
+msgstr "डाउनलोड विफल होने से पहले, बिना प्रगति के प्रति भाग प्रयास"
 
-#: crates/ferry-gtk/src/row.rs:103
-msgid "Remove From List"
-msgstr "सूची से हटाएँ"
+#: crates/ferry-gtk/src/preferences/connections.rs:34
+msgid "First Retry After (Seconds)"
+msgstr "पहला पुनः प्रयास इतने समय बाद (सेकंड)"
 
-#. Translators: progress, for example "12 MB of 100 MB"
-#: crates/ferry-gtk/src/row.rs:129
+#: crates/ferry-gtk/src/preferences/connections.rs:35
+msgid "Doubles with each retry, up to 30 seconds"
+msgstr "हर पुनः प्रयास के साथ दोगुना होता है, अधिकतम 30 सेकंड तक"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:41
+msgid "Timeout (Seconds)"
+msgstr "समय-सीमा (सेकंड)"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:42
+msgid "A connection without data for this long is opened again"
+msgstr "इतनी देर तक बिना डेटा वाला कनेक्शन फिर से खोला जाता है"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:50
+msgid "Limit Total Speed"
+msgstr "कुल गति सीमित करें"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:57
+msgid "Maximum Speed (KB/s)"
+msgstr "अधिकतम गति (KB/से)"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:58
+msgid "For all downloads together"
+msgstr "सभी डाउनलोड के लिए कुल"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:65
+msgid "Limit per Download (KB/s)"
+msgstr "प्रति डाउनलोड सीमा (KB/से)"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:66
+msgid "For each new download; 0 means no limit"
+msgstr "हर नए डाउनलोड के लिए; 0 का अर्थ है कोई सीमा नहीं"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:72
+msgid "Identification"
+msgstr "पहचान"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:73
+msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
+msgstr "कुछ सर्वर केवल ब्राउज़र को ही फ़ाइलें देते हैं। ब्राउज़र एक्सटेंशन से आए डाउनलोड हमेशा ब्राउज़र की अपनी पहचान का उपयोग करते हैं।"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:78
+msgid "Identify As"
+msgstr "इस रूप में पहचान दें"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:80
+msgid "Custom"
+msgstr "कस्टम"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:83
+msgid "Custom User Agent"
+msgstr "कस्टम यूज़र एजेंट"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:17
+#: crates/ferry-gtk/src/table.rs:235
+msgid "Downloads"
+msgstr "डाउनलोड"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:20
+msgid "Folder"
+msgstr "फ़ोल्डर"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:21
+#: crates/ferry-gtk/src/preferences/downloads.rs:30
+msgid "Download Folder"
+msgstr "डाउनलोड फ़ोल्डर"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:39
+msgid "Sort Into Folders by Type"
+msgstr "प्रकार के अनुसार फ़ोल्डरों में छाँटें"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:40
+msgid "Each file type goes to its own folder, set below"
+msgstr "हर फ़ाइल प्रकार अपने फ़ोल्डर में जाता है, जो नीचे सेट होता है"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:46
+#: crates/ferry-gtk/src/sidebar.rs:154
+msgid "File Types"
+msgstr "फ़ाइल प्रकार"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:48
+msgid "Extensions decide the type of a file in the sidebar and its folder. Your extensions come first."
+msgstr "फ़ाइल एक्सटेंशन से तय होता है कि साइडबार में फ़ाइल किस प्रकार की है और उसका फ़ोल्डर कौन-सा है। आपके एक्सटेंशन को प्राथमिकता मिलती है।"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:57
+msgid "Queue"
+msgstr "कतार"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:61
+msgid "Simultaneous Downloads"
+msgstr "एक साथ डाउनलोड"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:62
+msgid "Others wait in the queue"
+msgstr "बाकी कतार में प्रतीक्षा करते हैं"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:68
+msgid "Ask Before Downloading From the Browser"
+msgstr "ब्राउज़र से डाउनलोड करने से पहले पूछें"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:69
+msgid "Shows the Add Download window instead of starting at once"
+msgstr "तुरंत शुरू करने के बजाय “डाउनलोड जोड़ें” विंडो दिखाता है"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:90
+msgid "Download folder"
+msgstr "डाउनलोड फ़ोल्डर"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:105
+msgid "Built In"
+msgstr "अंतर्निहित"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:107
+msgid "Everything that is not listed elsewhere"
+msgstr "वह सब जो कहीं और सूचीबद्ध नहीं है"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:117
+msgid "Your Extensions, Separated by Commas"
+msgstr "आपके एक्सटेंशन, अल्पविराम से अलग"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:131
+msgid "Folder When Sorting by Type"
+msgstr "प्रकार के अनुसार छाँटने पर फ़ोल्डर"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:136
+#: crates/ferry-gtk/src/preferences/downloads.rs:137
+#: crates/ferry-gtk/src/preferences/downloads.rs:147
+msgid "Choose Folder"
+msgstr "फ़ोल्डर चुनें"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:140
+#: crates/ferry-gtk/src/preferences/downloads.rs:141
+msgid "Use the Default Folder"
+msgstr "डिफ़ॉल्ट फ़ोल्डर उपयोग करें"
+
+#: crates/ferry-gtk/src/preferences/general.rs:12
+msgid "General"
+msgstr "सामान्य"
+
+#: crates/ferry-gtk/src/preferences/general.rs:14
+msgid "While Downloading"
+msgstr "डाउनलोड के दौरान"
+
+#: crates/ferry-gtk/src/preferences/general.rs:18
+msgid "Ask Before Quitting"
+msgstr "बंद करने से पहले पूछें"
+
+#: crates/ferry-gtk/src/preferences/general.rs:19
+msgid "Running downloads continue where they stopped the next time either way"
+msgstr "दोनों ही स्थितियों में, चल रहे डाउनलोड अगली बार वहीं से जारी रहते हैं जहाँ रुके थे"
+
+#: crates/ferry-gtk/src/preferences/general.rs:24
+msgid "When the File Already Exists"
+msgstr "जब फ़ाइल पहले से मौजूद हो"
+
+#: crates/ferry-gtk/src/preferences/general.rs:25
+msgid "For new downloads whose file name is already taken in the folder"
+msgstr "उन नए डाउनलोड के लिए जिनका फ़ाइल नाम फ़ोल्डर में पहले से इस्तेमाल हो चुका है"
+
+#: crates/ferry-gtk/src/preferences/general.rs:30
+msgid "Existing File"
+msgstr "मौजूदा फ़ाइल"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Save Under a New Name"
+msgstr "नए नाम से सहेजें"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Replace It When Complete"
+msgstr "पूरा होने पर उसे बदलें"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Skip the Download"
+msgstr "डाउनलोड छोड़ें"
+
+#: crates/ferry-gtk/src/preferences/general.rs:36
+msgid "When a Download Finishes"
+msgstr "जब डाउनलोड पूरा हो"
+
+#: crates/ferry-gtk/src/preferences/general.rs:40
+msgid "Notify When Finished"
+msgstr "पूरा होने पर सूचित करें"
+
+#: crates/ferry-gtk/src/preferences/general.rs:41
+msgid "Only while Ferry’s window is not in front"
+msgstr "केवल तब जब Ferry की विंडो सामने न हो"
+
+#: crates/ferry-gtk/src/preferences/general.rs:43
+msgid "Notify About Failed Downloads"
+msgstr "विफल डाउनलोड के बारे में सूचित करें"
+
+#: crates/ferry-gtk/src/preferences/general.rs:44
+msgid "Show a Window With Open and Show in Folder"
+msgstr "“खोलें” और “फ़ोल्डर में दिखाएँ” वाली विंडो दिखाएँ"
+
+#: crates/ferry-gtk/src/preferences/general.rs:48
+msgid "Quit When All Downloads Are Done"
+msgstr "सभी डाउनलोड पूरे होने पर बंद करें"
+
+#: crates/ferry-gtk/src/preferences/general.rs:49
+msgid "A few seconds after the last download finishes"
+msgstr "आख़िरी डाउनलोड पूरा होने के कुछ सेकंड बाद"
+
+#: crates/ferry-gtk/src/preferences/network.rs:15
+msgid "Network"
+msgstr "नेटवर्क"
+
+#: crates/ferry-gtk/src/preferences/network.rs:23
+#: crates/ferry-gtk/src/preferences/network.rs:27
+msgid "Proxy"
+msgstr "प्रॉक्सी"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "No Proxy"
+msgstr "कोई प्रॉक्सी नहीं"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "From the System"
+msgstr "सिस्टम से"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "Manual"
+msgstr "मैन्युअल"
+
+#: crates/ferry-gtk/src/preferences/network.rs:31
+msgid "“From the system” uses the http_proxy and https_proxy environment variables"
+msgstr "“सिस्टम से” http_proxy और https_proxy परिवेश चरों का उपयोग करता है"
+
+#: crates/ferry-gtk/src/preferences/network.rs:32
+msgid "Type"
+msgstr "प्रकार"
+
+#: crates/ferry-gtk/src/preferences/network.rs:39
+msgid "Port"
+msgstr "पोर्ट"
+
+#: crates/ferry-gtk/src/preferences/network.rs:42
+msgid "User Name (Optional)"
+msgstr "उपयोगकर्ता नाम (वैकल्पिक)"
+
+#: crates/ferry-gtk/src/preferences/network.rs:51
+#: crates/ferry-gtk/src/preferences/network.rs:158
+msgid "Password"
+msgstr "पासवर्ड"
+
+#: crates/ferry-gtk/src/preferences/network.rs:58
+msgid "Ferry proxy password"
+msgstr "Ferry प्रॉक्सी पासवर्ड"
+
+#: crates/ferry-gtk/src/preferences/network.rs:60
+msgid "Password saved in the keyring"
+msgstr "पासवर्ड कीरिंग में सहेजा गया"
+
+#: crates/ferry-gtk/src/preferences/network.rs:63
+#: crates/ferry-gtk/src/preferences/network.rs:202
 #, rust-format
-msgid "{} of {}"
-msgstr "{} / {}"
+msgid "The password could not be saved in the keyring ({}); it is used until Ferry quits"
+msgstr "पासवर्ड कीरिंग में सहेजा नहीं जा सका ({}); Ferry बंद होने तक इसका उपयोग किया जाएगा"
 
-#: crates/ferry-gtk/src/row.rs:134
-msgid "Waiting"
-msgstr "प्रतीक्षा में"
+#: crates/ferry-gtk/src/preferences/network.rs:95
+msgid "Sites With a Login"
+msgstr "लॉगिन वाली साइटें"
 
-#. Translators: time left, for example "5 min left"
-#: crates/ferry-gtk/src/row.rs:141
+#: crates/ferry-gtk/src/preferences/network.rs:97
+msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
+msgstr "Ferry इन साइटों में उपयोगकर्ता नाम और पासवर्ड से साइन इन करता है (HTTP basic लॉगिन, केवल HTTPS पर)। पासवर्ड आपकी कीरिंग में रखे जाते हैं।"
+
+#: crates/ferry-gtk/src/preferences/network.rs:102
+#: crates/ferry-gtk/src/preferences/network.rs:103
+#: crates/ferry-gtk/src/preferences/network.rs:165
+msgid "Add Site"
+msgstr "साइट जोड़ें"
+
+#: crates/ferry-gtk/src/preferences/network.rs:120
+msgid "No sites yet"
+msgstr "अभी तक कोई साइट नहीं"
+
+#. Translators: the placeholder is a host name
+#: crates/ferry-gtk/src/preferences/network.rs:129
 #, rust-format
-msgid "{} left"
-msgstr "{} बाकी"
+msgid "Remove {}"
+msgstr "{} हटाएँ"
 
-#. Translators: a paused download, followed by its progress
-#: crates/ferry-gtk/src/row.rs:146
+#: crates/ferry-gtk/src/preferences/network.rs:156
+msgid "Site, for Example files.example.com"
+msgstr "साइट, उदाहरण के लिए files.example.com"
+
+#: crates/ferry-gtk/src/preferences/network.rs:157
+msgid "User Name"
+msgstr "उपयोगकर्ता नाम"
+
+#: crates/ferry-gtk/src/preferences/network.rs:170
+msgid "_Add"
+msgstr "जोड़ें(_A)"
+
+#. Translators: the placeholder is a host name; shown in keyring tools
+#: crates/ferry-gtk/src/preferences/network.rs:198
 #, rust-format
-msgid "Paused · {}"
-msgstr "रुका हुआ · {}"
+msgid "Ferry login for {}"
+msgstr "{} के लिए Ferry लॉगिन"
 
-#: crates/ferry-gtk/src/row.rs:150
-msgid "Failed"
-msgstr "विफल"
+#: crates/ferry-gtk/src/sidebar.rs:65
+msgid "All Downloads"
+msgstr "सभी डाउनलोड"
 
-#: crates/ferry-gtk/src/window.rs:41
-msgid "All"
-msgstr "सभी"
+#: crates/ferry-gtk/src/sidebar.rs:66
+msgctxt "sidebar"
+msgid "Downloading"
+msgstr "डाउनलोड हो रहा है"
 
-#: crates/ferry-gtk/src/window.rs:41
-msgid "Active"
-msgstr "सक्रिय"
+#: crates/ferry-gtk/src/sidebar.rs:67
+msgctxt "sidebar"
+msgid "Queued"
+msgstr "कतार में"
 
-#: crates/ferry-gtk/src/window.rs:41
+#: crates/ferry-gtk/src/sidebar.rs:68
+msgctxt "sidebar"
+msgid "Paused"
+msgstr "रुका हुआ"
+
+#: crates/ferry-gtk/src/sidebar.rs:69
+msgctxt "sidebar"
 msgid "Finished"
 msgstr "पूर्ण"
 
-#: crates/ferry-gtk/src/window.rs:68
-msgid "_Pause All"
-msgstr "सभी रोकें(_P)"
+#: crates/ferry-gtk/src/sidebar.rs:70
+msgctxt "sidebar"
+msgid "Failed"
+msgstr "विफल"
 
-#: crates/ferry-gtk/src/window.rs:69
-msgid "_Resume All"
-msgstr "सभी फिर से शुरू करें(_R)"
+#: crates/ferry-gtk/src/sidebar.rs:71
+msgctxt "sidebar"
+msgid "Cancelled"
+msgstr "रद्द"
 
-#: crates/ferry-gtk/src/window.rs:70
-msgid "_Clear Finished"
-msgstr "पूर्ण हटाएँ(_C)"
+#: crates/ferry-gtk/src/sidebar.rs:72
+msgid "Videos"
+msgstr "वीडियो"
 
-#: crates/ferry-gtk/src/window.rs:73
-msgid "_Preferences"
-msgstr "वरीयताएँ(_P)"
+#: crates/ferry-gtk/src/sidebar.rs:73
+msgid "Music"
+msgstr "संगीत"
 
-#: crates/ferry-gtk/src/window.rs:74
-msgid "_About Ferry"
-msgstr "Ferry के बारे में(_A)"
+#: crates/ferry-gtk/src/sidebar.rs:74
+msgid "Documents"
+msgstr "दस्तावेज़"
 
-#: crates/ferry-gtk/src/window.rs:78
-msgid "Main Menu"
-msgstr "मुख्य मेनू"
+#: crates/ferry-gtk/src/sidebar.rs:75
+msgid "Archives"
+msgstr "आर्काइव"
 
-#: crates/ferry-gtk/src/window.rs:128
-msgid "_Add Download"
-msgstr "डाउनलोड जोड़ें(_A)"
+#: crates/ferry-gtk/src/sidebar.rs:76
+msgid "Programs & Disk Images"
+msgstr "प्रोग्राम और डिस्क इमेज"
 
-#: crates/ferry-gtk/src/window.rs:137
-msgid "No Downloads"
-msgstr "कोई डाउनलोड नहीं"
+#: crates/ferry-gtk/src/sidebar.rs:77
+msgid "Pictures"
+msgstr "चित्र"
 
-#: crates/ferry-gtk/src/window.rs:139
-msgid ""
-"Add a link with the + button, paste one with Ctrl+V or drop it here. With "
-"the browser extension, downloads open in Ferry by themselves."
-msgstr "+ बटन से लिंक जोड़ें, Ctrl+V से चिपकाएँ या यहाँ छोड़ें। ब्राउज़र एक्सटेंशन के साथ डाउनलोड अपने आप Ferry में खुलते हैं।"
+#: crates/ferry-gtk/src/sidebar.rs:78
+msgid "Other Files"
+msgstr "अन्य फ़ाइलें"
 
-#: crates/ferry-gtk/src/window.rs:224
+#: crates/ferry-gtk/src/sidebar.rs:104
 msgid "Nothing Downloading"
 msgstr "कुछ भी डाउनलोड नहीं हो रहा"
 
-#: crates/ferry-gtk/src/window.rs:224
-msgid "Running and paused downloads show up here"
-msgstr "चल रहे और रुके हुए डाउनलोड यहाँ दिखते हैं"
+#: crates/ferry-gtk/src/sidebar.rs:104
+msgid "Running downloads show up here"
+msgstr "चल रहे डाउनलोड यहाँ दिखते हैं"
 
-#: crates/ferry-gtk/src/window.rs:226
+#: crates/ferry-gtk/src/sidebar.rs:105
+msgid "Nothing Queued"
+msgstr "कतार में कुछ नहीं"
+
+#: crates/ferry-gtk/src/sidebar.rs:105
+msgid "Downloads waiting for a free slot show up here"
+msgstr "ख़ाली जगह की प्रतीक्षा कर रहे डाउनलोड यहाँ दिखते हैं"
+
+#: crates/ferry-gtk/src/sidebar.rs:106
+msgid "Nothing Paused"
+msgstr "कुछ भी रुका हुआ नहीं"
+
+#: crates/ferry-gtk/src/sidebar.rs:106
+msgid "Paused downloads show up here"
+msgstr "रोके गए डाउनलोड यहाँ दिखते हैं"
+
+#: crates/ferry-gtk/src/sidebar.rs:107
 msgid "Nothing Finished Yet"
 msgstr "अभी तक कुछ पूरा नहीं हुआ"
 
-#: crates/ferry-gtk/src/window.rs:226
+#: crates/ferry-gtk/src/sidebar.rs:107
 msgid "Finished downloads show up here"
 msgstr "पूरे हुए डाउनलोड यहाँ दिखते हैं"
 
-#: crates/ferry-gtk/src/window.rs:280
+#: crates/ferry-gtk/src/sidebar.rs:109
+msgid "No Failed Downloads"
+msgstr "कोई विफल डाउनलोड नहीं"
+
+#: crates/ferry-gtk/src/sidebar.rs:109
+msgid "Downloads that could not finish show up here"
+msgstr "जो डाउनलोड पूरे नहीं हो सके, वे यहाँ दिखते हैं"
+
+#: crates/ferry-gtk/src/sidebar.rs:111
+msgid "Nothing Cancelled"
+msgstr "कुछ भी रद्द नहीं हुआ"
+
+#: crates/ferry-gtk/src/sidebar.rs:111
+msgid "Cancelled downloads show up here"
+msgstr "रद्द किए गए डाउनलोड यहाँ दिखते हैं"
+
+#: crates/ferry-gtk/src/sidebar.rs:112
+msgid "No Downloads of This Type"
+msgstr "इस प्रकार का कोई डाउनलोड नहीं"
+
+#: crates/ferry-gtk/src/sidebar.rs:112
+msgid "Downloads of this file type show up here"
+msgstr "इस फ़ाइल प्रकार के डाउनलोड यहाँ दिखते हैं"
+
+#: crates/ferry-gtk/src/sidebar.rs:127
+msgid "Categories"
+msgstr "श्रेणियाँ"
+
+#: crates/ferry-gtk/src/table.rs:18
+msgid "Name"
+msgstr "नाम"
+
+#: crates/ferry-gtk/src/table.rs:21
+msgid "Progress"
+msgstr "प्रगति"
+
+#: crates/ferry-gtk/src/table.rs:23
+msgid "Time Left"
+msgstr "बचा समय"
+
+#: crates/ferry-gtk/src/table.rs:33
+msgid "Waiting"
+msgstr "प्रतीक्षा में"
+
+#: crates/ferry-gtk/src/table.rs:34
+msgctxt "status"
+msgid "Downloading"
+msgstr "डाउनलोड जारी"
+
+#: crates/ferry-gtk/src/table.rs:35
+msgctxt "status"
+msgid "Paused"
+msgstr "रुका हुआ"
+
+#: crates/ferry-gtk/src/table.rs:36
+msgctxt "status"
+msgid "Finished"
+msgstr "पूर्ण"
+
+#: crates/ferry-gtk/src/table.rs:39 crates/ferry-gtk/src/table.rs:48
+msgctxt "status"
+msgid "Failed"
+msgstr "विफल"
+
+#: crates/ferry-gtk/src/table.rs:41
+msgctxt "status"
+msgid "Cancelled"
+msgstr "रद्द"
+
+#. Translators: the placeholder is a number of downloads
+#: crates/ferry-gtk/src/table.rs:391
+#, rust-format
+msgid "{} downloads selected"
+msgstr "{} डाउनलोड चुने गए"
+
+#: crates/ferry-gtk/src/window.rs:43
+msgid "Resume"
+msgstr "फिर से शुरू करें"
+
+#: crates/ferry-gtk/src/window.rs:44
+msgid "Pause"
+msgstr "रोकें"
+
+#: crates/ferry-gtk/src/window.rs:45
+msgid "Restart"
+msgstr "दोबारा आरंभ करें"
+
+#: crates/ferry-gtk/src/window.rs:46
+msgid "Cancel"
+msgstr "रद्द करें"
+
+#: crates/ferry-gtk/src/window.rs:47
+msgid "Remove"
+msgstr "हटाएँ"
+
+#: crates/ferry-gtk/src/window.rs:59
+msgid "_Resume"
+msgstr "फिर से शुरू करें(_R)"
+
+#: crates/ferry-gtk/src/window.rs:60
+msgid "_Pause"
+msgstr "रोकें(_P)"
+
+#: crates/ferry-gtk/src/window.rs:61
+msgid "Re_start"
+msgstr "दोबारा आरंभ करें(_S)"
+
+#: crates/ferry-gtk/src/window.rs:65
+msgid "Copy _Address"
+msgstr "पता कॉपी करें(_A)"
+
+#: crates/ferry-gtk/src/window.rs:66
+msgid "_Properties"
+msgstr "गुण(_P)"
+
+#: crates/ferry-gtk/src/window.rs:67
+msgid "Remove From _List"
+msgstr "सूची से हटाएँ(_L)"
+
+#: crates/ferry-gtk/src/window.rs:78
+msgid "Columns"
+msgstr "स्तंभ"
+
+#: crates/ferry-gtk/src/window.rs:85
+msgid "_Pause All"
+msgstr "सभी रोकें(_P)"
+
+#: crates/ferry-gtk/src/window.rs:86
+msgid "_Resume All"
+msgstr "सभी फिर से शुरू करें(_R)"
+
+#: crates/ferry-gtk/src/window.rs:87
+msgid "_Clear Finished"
+msgstr "पूर्ण हटाएँ(_C)"
+
+#: crates/ferry-gtk/src/window.rs:90
+msgid "Show _Details"
+msgstr "विवरण दिखाएँ(_D)"
+
+#: crates/ferry-gtk/src/window.rs:93
+msgid "_Preferences"
+msgstr "वरीयताएँ(_P)"
+
+#: crates/ferry-gtk/src/window.rs:94
+msgid "_About Ferry"
+msgstr "Ferry के बारे में(_A)"
+
+#: crates/ferry-gtk/src/window.rs:126
+msgid "_Add Download"
+msgstr "डाउनलोड जोड़ें(_A)"
+
+#: crates/ferry-gtk/src/window.rs:135
+msgid "No Downloads"
+msgstr "कोई डाउनलोड नहीं"
+
+#: crates/ferry-gtk/src/window.rs:137
+msgid "Add a link with the + button, paste one with Ctrl+V or drop it here. With the browser extension, downloads open in Ferry by themselves."
+msgstr "+ बटन से लिंक जोड़ें, Ctrl+V से चिपकाएँ या यहाँ छोड़ें। ब्राउज़र एक्सटेंशन के साथ डाउनलोड अपने आप Ferry में खुलते हैं।"
+
+#: crates/ferry-gtk/src/window.rs:187 crates/ferry-gtk/src/window.rs:188
+msgid "Main Menu"
+msgstr "मुख्य मेनू"
+
+#: crates/ferry-gtk/src/window.rs:529
 msgid "Quit Ferry?"
 msgstr "Ferry बंद करें?"
 
-#: crates/ferry-gtk/src/window.rs:281
-msgid ""
-"Running downloads stop now and continue where they left off the next time "
-"you open Ferry."
+#: crates/ferry-gtk/src/window.rs:530
+msgid "Running downloads stop now and continue where they left off the next time you open Ferry."
 msgstr "चल रहे डाउनलोड अभी रुक जाएँगे और अगली बार Ferry खोलने पर वहीं से जारी रहेंगे जहाँ रुके थे।"
 
-#: crates/ferry-gtk/src/window.rs:285
+#: crates/ferry-gtk/src/window.rs:534
 msgid "_Quit"
 msgstr "बंद करें(_Q)"
 
@@ -439,54 +1026,89 @@ msgid "download;manager;accelerator;resume;segment;"
 msgstr "download;manager;accelerator;resume;segment;डाउनलोड;प्रबंधक;त्वरक;जारी;खंड;"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:10
-msgid ""
-"Ferry is a download manager for GNOME. It fetches a file over several "
-"connections at once, so big downloads finish sooner, and it picks up where "
-"it stopped after a pause, a lost connection or a restart."
+msgid "Ferry is a download manager for GNOME. It fetches a file over several connections at once, so big downloads finish sooner, and it picks up where it stopped after a pause, a lost connection or a restart."
 msgstr "Ferry, GNOME के लिए एक डाउनलोड प्रबंधक है। यह एक फ़ाइल को एक साथ कई कनेक्शन से लाता है, जिससे बड़े डाउनलोड जल्दी पूरे होते हैं, और विराम, टूटे कनेक्शन या रीस्टार्ट के बाद वहीं से जारी रखता है जहाँ रुका था।"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:15
-msgid ""
-"Splits each download into parts and moves idle connections to the slowest "
-"part"
+msgid "Splits each download into parts and moves idle connections to the slowest part"
 msgstr "हर डाउनलोड को भागों में बाँटता है और खाली कनेक्शन को सबसे धीमे भाग पर लगाता है"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:16
-msgid ""
-"Continues interrupted downloads, and starts over only when the file on the "
-"server changed"
-msgstr "रुके हुए डाउनलोड जारी रखता है, और केवल तभी शुरू से करता है जब सर्वर पर फ़ाइल बदल गई हो"
+msgid "Shows every part and connection of a download, and lets you add or remove connections while it runs"
+msgstr "डाउनलोड का हर भाग और कनेक्शन दिखाता है, और उसके चलते समय कनेक्शन जोड़ने या हटाने देता है"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:17
+msgid "Continues interrupted downloads, and starts over only when the file on the server changed"
+msgstr "रुके हुए डाउनलोड जारी रखता है, और केवल तभी शुरू से करता है जब सर्वर पर फ़ाइल बदल गई हो"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:18
+msgid "Sidebar with download states and file types, a sortable table and a details pane"
+msgstr "डाउनलोड स्थितियों और फ़ाइल प्रकारों वाला साइडबार, क्रमबद्ध की जा सकने वाली तालिका और विवरण पैनल"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:19
+msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
+msgstr "कतार, गति सीमाएँ, प्रॉक्सी, लॉगिन वाली साइटें और फ़ाइल प्रकार के अनुसार फ़ोल्डरों में छँटाई"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:20
 msgid "Works with servers that limit connections"
 msgstr "कनेक्शन सीमित करने वाले सर्वर के साथ भी काम करता है"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Queue, speed limit and sorting into folders by file type"
-msgstr "कतार, गति सीमा और फ़ाइल प्रकार के अनुसार फ़ोल्डर में छँटाई"
-
-#: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid ""
-"Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox "
-"with the browser extension"
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "ब्राउज़र एक्सटेंशन के साथ Chrome, Chromium, Brave, Edge, Vivaldi और Firefox से डाउनलोड अपने हाथ में लेता है"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:49
+#: data/io.github.codesxlab.Ferry.metainfo.xml:51
 msgid "Downloads in progress"
 msgstr "जारी डाउनलोड"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:53
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Adding a download"
 msgstr "डाउनलोड जोड़ना"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:57
+#: data/io.github.codesxlab.Ferry.metainfo.xml:59
 msgid "Preferences"
 msgstr "वरीयताएँ"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:64
+#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+msgid "A new main window and many more settings:"
+msgstr "नई मुख्य विंडो और कई नई सेटिंग्स:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
+msgstr "डाउनलोड स्थितियों और फ़ाइल प्रकारों वाला साइडबार, अपनी पसंद के स्तंभों वाली क्रमबद्ध की जा सकने वाली तालिका, और टूलबार"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
+msgstr "फ़ाइल के भागों की पट्टी और उसके कनेक्शन वाला विवरण पैनल; डाउनलोड चलते समय कनेक्शन की संख्या बदलें"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
+msgstr "मौजूदा फ़ाइलों, सूचनाओं, पुनः प्रयासों, समय-सीमाओं, प्रति-डाउनलोड गति सीमाओं, यूज़र एजेंट, प्रॉक्सी और लॉगिन वाली साइटों के लिए वरीयताएँ (पासवर्ड कीरिंग में रहते हैं)"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "Your own extensions and folders for each file type"
+msgstr "हर फ़ाइल प्रकार के लिए आपके अपने एक्सटेंशन और फ़ोल्डर"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Cancelled downloads stay in the list and can be restarted"
+msgstr "रद्द किए गए डाउनलोड सूची में रहते हैं और दोबारा आरंभ किए जा सकते हैं"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "A new icon"
+msgstr "नया आइकन"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+msgid "Sharp icons in the AppImage: it now carries the SVG loader."
+msgstr "AppImage में साफ़ आइकन: अब इसमें SVG लोडर शामिल है।"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
+msgstr "Ferry इंस्टॉल करने के नए तरीके: स्वचालित अपडेट वाली हस्ताक्षरित Flatpak रिपॉज़िटरी, और Ubuntu 24.04, Linux Mint 22, Debian 13 और नए संस्करणों के लिए .deb पैकेज तथा AppImage।"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "First release."
 msgstr "पहली रिलीज़।"

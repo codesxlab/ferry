@@ -4,145 +4,299 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: ferry 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\n"
-"POT-Creation-Date: 2026-12-04 19:27+0300\n"
-"PO-Revision-Date: 2026-12-04 19:00+0300\n"
-"Last-Translator: CodesXlab\n"
-"Language-Team: zh_CN\n"
-"Language: zh_CN\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\nPOT-Creation-Date: 2026-12-05 02:25+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: zh_CN\nLanguage: zh_CN\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
 
-#: crates/ferry-gtk/src/add_dialog.rs:27
+#: crates/ferry-gtk/src/add_dialog.rs:32
 msgid "Link"
 msgstr "链接"
 
-#: crates/ferry-gtk/src/add_dialog.rs:31
+#: crates/ferry-gtk/src/add_dialog.rs:38
 msgid "Save To"
 msgstr "保存到"
 
-#: crates/ferry-gtk/src/add_dialog.rs:33 crates/ferry-gtk/src/preferences.rs:23
+#: crates/ferry-gtk/src/add_dialog.rs:42
+#: crates/ferry-gtk/src/preferences/downloads.rs:24
 msgid "_Change…"
 msgstr "更改(_C)…"
 
-#: crates/ferry-gtk/src/add_dialog.rs:37
+#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/details.rs:126
+#: crates/ferry-gtk/src/preferences/connections.rs:12
+#: crates/ferry-gtk/src/preferences/connections.rs:16
+#: crates/ferry-gtk/src/table.rs:24
 msgid "Connections"
 msgstr "连接数"
 
-#: crates/ferry-gtk/src/add_dialog.rs:38
+#: crates/ferry-gtk/src/add_dialog.rs:47
 msgid "Used when the server allows it"
 msgstr "在服务器允许时使用"
 
-#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/window.rs:285
+#: crates/ferry-gtk/src/add_dialog.rs:55
+#: crates/ferry-gtk/src/preferences/network.rs:170
+#: crates/ferry-gtk/src/window.rs:534
 msgid "_Cancel"
 msgstr "取消(_C)"
 
-#: crates/ferry-gtk/src/add_dialog.rs:47
+#: crates/ferry-gtk/src/add_dialog.rs:56
 msgid "_Download"
 msgstr "下载(_D)"
 
-#: crates/ferry-gtk/src/add_dialog.rs:66 crates/ferry-gtk/src/window.rs:64
+#: crates/ferry-gtk/src/add_dialog.rs:75 crates/ferry-gtk/src/window.rs:183
+#: crates/ferry-gtk/src/window.rs:184
 msgid "Add Download"
 msgstr "添加下载"
 
-#: crates/ferry-gtk/src/add_dialog.rs:90
+#: crates/ferry-gtk/src/add_dialog.rs:100
 msgid "Save Downloads To"
 msgstr "下载保存位置"
 
-#: crates/ferry-gtk/src/application.rs:261
+#: crates/ferry-gtk/src/application.rs:427
 msgid "Download added from the browser"
 msgstr "已从浏览器添加下载"
 
+#: crates/ferry-gtk/src/application.rs:566
+msgid "Download Failed"
+msgstr "下载失败"
+
+#. Translators: a notification body, file name and the reason
+#: crates/ferry-gtk/src/application.rs:568
+#, rust-format
+msgid "{}: {}"
+msgstr "{}：{}"
+
 #. Translators: a toast, the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:361
+#: crates/ferry-gtk/src/application.rs:589
 #, rust-format
 msgid "“{}” finished"
 msgstr "“{}”已下载完成"
 
-#: crates/ferry-gtk/src/application.rs:368
+#: crates/ferry-gtk/src/application.rs:596
+#: crates/ferry-gtk/src/application.rs:608
 msgid "Download Finished"
 msgstr "下载完成"
 
-#: crates/ferry-gtk/src/application.rs:371 crates/ferry-gtk/src/row.rs:102
+#: crates/ferry-gtk/src/application.rs:599 crates/ferry-gtk/src/window.rs:48
 msgid "Show in Folder"
 msgstr "在文件夹中显示"
 
-#: crates/ferry-gtk/src/application.rs:489
-msgid "Cancel Download?"
-msgstr "要取消下载吗？"
+#: crates/ferry-gtk/src/application.rs:614
+msgid "_Close"
+msgstr "关闭(_C)"
+
+#: crates/ferry-gtk/src/application.rs:615 crates/ferry-gtk/src/window.rs:56
+msgid "Show in _Folder"
+msgstr "在文件夹中显示(_F)"
+
+#: crates/ferry-gtk/src/application.rs:616 crates/ferry-gtk/src/window.rs:55
+msgid "_Open"
+msgstr "打开(_O)"
 
 #. Translators: the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:491
+#: crates/ferry-gtk/src/application.rs:806
 #, rust-format
 msgid "The partly downloaded “{}” will be deleted."
 msgstr "已部分下载的“{}”将被删除。"
 
-#: crates/ferry-gtk/src/application.rs:495
+#: crates/ferry-gtk/src/application.rs:811
+#, rust-format
+msgid "The partly downloaded data of {} download will be deleted."
+msgid_plural "The partly downloaded data of {} downloads will be deleted."
+msgstr[0] "{} 个下载已部分下载的数据将被删除。"
+
+#: crates/ferry-gtk/src/application.rs:819
+msgid "Cancel Download?"
+msgstr "要取消下载吗？"
+
+#: crates/ferry-gtk/src/application.rs:825
 msgid "_Keep Downloading"
 msgstr "继续下载(_K)"
 
-#: crates/ferry-gtk/src/application.rs:495
+#: crates/ferry-gtk/src/application.rs:825
+#: crates/ferry-gtk/src/application.rs:872
 msgid "_Keep"
 msgstr "保留(_K)"
 
-#: crates/ferry-gtk/src/application.rs:496
+#: crates/ferry-gtk/src/application.rs:826 crates/ferry-gtk/src/window.rs:62
 msgid "_Cancel Download"
 msgstr "取消下载(_C)"
 
-#: crates/ferry-gtk/src/application.rs:524
+#: crates/ferry-gtk/src/application.rs:865
+msgid "Remove Download?"
+msgid_plural "Remove Downloads?"
+msgstr[0] "要移除下载吗？"
+
+#: crates/ferry-gtk/src/application.rs:867
+msgid "Unfinished downloads are cancelled and their partly downloaded data is deleted. Finished files stay where they are."
+msgstr "未完成的下载将被取消，其已部分下载的数据将被删除。已完成的文件保持原位。"
+
+#: crates/ferry-gtk/src/application.rs:872
+msgid "_Remove"
+msgstr "移除(_R)"
+
+#: crates/ferry-gtk/src/application.rs:897
 msgid "The file could not be opened. Was it moved or deleted?"
 msgstr "无法打开文件。它是否已被移动或删除？"
 
-#: crates/ferry-gtk/src/application.rs:546
+#: crates/ferry-gtk/src/application.rs:919
 msgid "There is no download link on the clipboard"
 msgstr "剪贴板中没有下载链接"
 
 #. Translators: replace with your name, one per line, to be credited in the About dialog
-#: crates/ferry-gtk/src/application.rs:564
+#: crates/ferry-gtk/src/application.rs:937
 msgid "translator-credits"
 msgstr "CodesXlab"
 
-#: crates/ferry-gtk/src/application.rs:580
+#: crates/ferry-gtk/src/application.rs:953
 msgid "This is not a valid download link"
 msgstr "这不是有效的下载链接"
 
-#: crates/ferry-gtk/src/application.rs:585
+#: crates/ferry-gtk/src/application.rs:958
 msgid "The file is not on the server (anymore)"
 msgstr "服务器上没有此文件（或已不存在）"
 
-#: crates/ferry-gtk/src/application.rs:586
+#: crates/ferry-gtk/src/application.rs:959
 msgid "The server refused access; the link may have expired"
 msgstr "服务器拒绝访问；链接可能已过期"
 
-#: crates/ferry-gtk/src/application.rs:587
+#: crates/ferry-gtk/src/application.rs:960
 msgid "The server asks to slow down; try again later"
 msgstr "服务器要求降低速度；请稍后重试"
 
 #. Translators: the placeholder is an HTTP status code
-#: crates/ferry-gtk/src/application.rs:589
+#: crates/ferry-gtk/src/application.rs:962
 #, rust-format
 msgid "The server answered with error {}"
 msgstr "服务器返回错误 {}"
 
-#: crates/ferry-gtk/src/application.rs:590
+#: crates/ferry-gtk/src/application.rs:963
 msgid "The server answered with an error"
 msgstr "服务器返回了错误"
 
-#: crates/ferry-gtk/src/application.rs:593
+#: crates/ferry-gtk/src/application.rs:966
 msgid "The connection failed; check your internet connection"
 msgstr "连接失败；请检查您的网络连接"
 
-#: crates/ferry-gtk/src/application.rs:594
+#: crates/ferry-gtk/src/application.rs:967
 msgid "The server sent incomplete data; try again"
 msgstr "服务器发送的数据不完整；请重试"
 
-#: crates/ferry-gtk/src/application.rs:596
+#: crates/ferry-gtk/src/application.rs:969
 #, rust-format
 msgid "The file could not be written ({})"
 msgstr "无法写入文件（{}）"
+
+#: crates/ferry-gtk/src/details.rs:43
+msgid "Address"
+msgstr "地址"
+
+#: crates/ferry-gtk/src/details.rs:44
+msgid "Saved To"
+msgstr "保存位置"
+
+#: crates/ferry-gtk/src/details.rs:45 crates/ferry-gtk/src/table.rs:19
+msgid "Size"
+msgstr "大小"
+
+#: crates/ferry-gtk/src/details.rs:46 crates/ferry-gtk/src/table.rs:20
+msgid "Status"
+msgstr "状态"
+
+#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/preferences/network.rs:33
+msgid "Server"
+msgstr "服务器"
+
+#: crates/ferry-gtk/src/details.rs:48
+msgid "Can Resume"
+msgstr "可继续"
+
+#: crates/ferry-gtk/src/details.rs:49 crates/ferry-gtk/src/table.rs:25
+msgid "Added"
+msgstr "添加时间"
+
+#. Translators: the time a download finished
+#: crates/ferry-gtk/src/details.rs:51
+msgctxt "time"
+msgid "Finished"
+msgstr "完成时间"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Connection"
+msgstr "连接"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Range"
+msgstr "范围"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Done"
+msgstr "已完成"
+
+#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/preferences/connections.rs:47
+#: crates/ferry-gtk/src/table.rs:22
+msgid "Speed"
+msgstr "速度"
+
+#: crates/ferry-gtk/src/details.rs:113 crates/ferry-gtk/src/details.rs:201
+msgid "No Download Selected"
+msgstr "未选择下载"
+
+#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
+msgid "Select a download to see its parts and connections"
+msgstr "选择一个下载以查看其分段和连接"
+
+#: crates/ferry-gtk/src/details.rs:119
+msgid "Parts"
+msgstr "分段"
+
+#: crates/ferry-gtk/src/details.rs:120
+msgid "Info"
+msgstr "信息"
+
+#: crates/ferry-gtk/src/details.rs:127
+msgid "Connections for this download"
+msgstr "此下载的连接数"
+
+#: crates/ferry-gtk/src/details.rs:225
+msgid "Download complete"
+msgstr "下载完成"
+
+#: crates/ferry-gtk/src/details.rs:228
+msgid "Waiting for the server"
+msgstr "正在等待服务器"
+
+#: crates/ferry-gtk/src/details.rs:229
+msgid "The parts show up while the download runs"
+msgstr "下载进行时会显示分段"
+
+#: crates/ferry-gtk/src/details.rs:234
+#, rust-format
+msgid "{} of {} part done"
+msgid_plural "{} of {} parts done"
+msgstr[0] "已完成 {}/{} 个分段"
+
+#: crates/ferry-gtk/src/details.rs:239
+#, rust-format
+msgid "{} connection active"
+msgid_plural "{} connections active"
+msgstr[0] "{} 个活动连接"
+
+#: crates/ferry-gtk/src/details.rs:276
+#, rust-format
+msgid "from {}"
+msgstr "从 {} 起"
+
+#: crates/ferry-gtk/src/details.rs:314
+msgid "Unknown"
+msgstr "未知"
+
+#: crates/ferry-gtk/src/details.rs:323
+msgid "Yes"
+msgstr "是"
+
+#: crates/ferry-gtk/src/details.rs:325
+msgid "No: the server sends the file in one piece"
+msgstr "否：服务器以单个整体发送文件"
 
 #. Translators: a download speed, for example "8.2 MB/s"
 #: crates/ferry-gtk/src/format.rs:30
@@ -168,254 +322,683 @@ msgstr "{} 分钟"
 msgid "{} h {} min"
 msgstr "{} 小时 {} 分钟"
 
-#: crates/ferry-gtk/src/preferences.rs:16
-msgid "General"
-msgstr "常规"
+#: crates/ferry-gtk/src/preferences/appearance.rs:12
+msgid "Appearance"
+msgstr "外观"
 
-#: crates/ferry-gtk/src/preferences.rs:19 crates/ferry-gtk/src/window.rs:107
-msgid "Downloads"
-msgstr "下载"
+#: crates/ferry-gtk/src/preferences/appearance.rs:15
+#: crates/ferry-gtk/src/preferences/appearance.rs:19
+msgid "Style"
+msgstr "样式"
 
-#: crates/ferry-gtk/src/preferences.rs:20
-#: crates/ferry-gtk/src/preferences.rs:29
-msgid "Download Folder"
-msgstr "下载文件夹"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Follow System"
+msgstr "跟随系统"
 
-#: crates/ferry-gtk/src/preferences.rs:42
-msgid "Sort by File Type"
-msgstr "按文件类型分类"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Light"
+msgstr "浅色"
 
-#: crates/ferry-gtk/src/preferences.rs:43
-msgid "Music, videos, pictures and documents go to their own folders"
-msgstr "音乐、视频、图片和文档会保存到各自的文件夹"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Dark"
+msgstr "深色"
 
-#: crates/ferry-gtk/src/preferences.rs:47
-msgid "Notify When Finished"
-msgstr "完成时通知"
+#: crates/ferry-gtk/src/preferences/appearance.rs:26
+msgid "Show Total Speed in the Window Title"
+msgstr "在窗口标题中显示总速度"
 
-#: crates/ferry-gtk/src/preferences.rs:48
-msgid "Only while Ferry’s window is not in front"
-msgstr "仅在 Ferry 窗口不在前台时"
+#: crates/ferry-gtk/src/preferences/appearance.rs:27
+msgid "Visible in the taskbar and the window switcher"
+msgstr "显示在任务栏和窗口切换器中"
 
-#: crates/ferry-gtk/src/preferences.rs:56
-msgid "Speed"
-msgstr "速度"
-
-#: crates/ferry-gtk/src/preferences.rs:58
-msgid "Connections per Download"
-msgstr "每个下载的连接数"
-
-#: crates/ferry-gtk/src/preferences.rs:59
-msgid "More connections are faster on most servers"
-msgstr "在大多数服务器上，连接越多速度越快"
-
-#: crates/ferry-gtk/src/preferences.rs:62
-msgid "Simultaneous Downloads"
-msgstr "同时下载数"
-
-#: crates/ferry-gtk/src/preferences.rs:63
-msgid "Others wait in the queue"
-msgstr "其余下载在队列中等待"
-
-#: crates/ferry-gtk/src/preferences.rs:65
-msgid "Limit Download Speed"
-msgstr "限制下载速度"
-
-#: crates/ferry-gtk/src/preferences.rs:68
-msgid "Maximum Speed (KB/s)"
-msgstr "最大速度（KB/秒）"
-
-#: crates/ferry-gtk/src/preferences.rs:69
-msgid "For all downloads together"
-msgstr "所有下载的总速度"
-
-#: crates/ferry-gtk/src/preferences.rs:78
+#: crates/ferry-gtk/src/preferences/browser.rs:12
+#: crates/ferry-gtk/src/preferences/browser.rs:15
 msgid "Browser"
 msgstr "浏览器"
 
-#: crates/ferry-gtk/src/preferences.rs:79
-msgid ""
-"Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox "
-"open in Ferry."
+#: crates/ferry-gtk/src/preferences/browser.rs:16
+msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
 msgstr "在 Chrome、Chromium、Brave、Edge、Vivaldi 或 Firefox 中开始的下载将在 Ferry 中打开。"
 
-#: crates/ferry-gtk/src/preferences.rs:81
+#: crates/ferry-gtk/src/preferences/browser.rs:18
 msgid "Browser Connection"
 msgstr "浏览器连接"
 
-#: crates/ferry-gtk/src/preferences.rs:84
+#: crates/ferry-gtk/src/preferences/browser.rs:21
 msgid "Run this command once in a terminal"
 msgstr "在终端中运行一次此命令"
 
-#: crates/ferry-gtk/src/preferences.rs:87
-#: crates/ferry-gtk/src/preferences.rs:91
+#: crates/ferry-gtk/src/preferences/browser.rs:24
+#: crates/ferry-gtk/src/preferences/browser.rs:28
 msgid "Copy Command"
 msgstr "复制命令"
 
-#: crates/ferry-gtk/src/preferences.rs:97
+#: crates/ferry-gtk/src/preferences/browser.rs:34
 msgid "Command copied. Paste it into a terminal and press Enter."
 msgstr "命令已复制。请将其粘贴到终端中并按 Enter 键。"
 
-#: crates/ferry-gtk/src/preferences.rs:117
+#: crates/ferry-gtk/src/preferences/browser.rs:54
 msgid "_Set Up"
 msgstr "设置(_S)"
 
-#: crates/ferry-gtk/src/preferences.rs:123
+#: crates/ferry-gtk/src/preferences/browser.rs:60
 msgid "No supported browser was found"
 msgstr "未找到支持的浏览器"
 
-#: crates/ferry-gtk/src/preferences.rs:124
+#: crates/ferry-gtk/src/preferences/browser.rs:61
 msgid "Done. Now add the Ferry extension to your browser."
 msgstr "完成。现在请将 Ferry 扩展添加到您的浏览器。"
 
 #. Translators: the placeholder is a technical error message
-#: crates/ferry-gtk/src/preferences.rs:126
+#: crates/ferry-gtk/src/preferences/browser.rs:63
 #, rust-format
 msgid "Setup failed: {}"
 msgstr "设置失败：{}"
 
-#: crates/ferry-gtk/src/preferences.rs:134
+#: crates/ferry-gtk/src/preferences/browser.rs:72
 msgid "Get the Browser Extension"
 msgstr "获取浏览器扩展"
 
-#: crates/ferry-gtk/src/preferences.rs:135
+#: crates/ferry-gtk/src/preferences/browser.rs:73
 msgid "Installation steps on the project page"
 msgstr "项目页面上的安装步骤"
 
-#: crates/ferry-gtk/src/preferences.rs:156
+#: crates/ferry-gtk/src/preferences/browser.rs:91
 msgid "Not set up"
 msgstr "未设置"
 
 #. Translators: followed by a list of browser names
-#: crates/ferry-gtk/src/preferences.rs:159
+#: crates/ferry-gtk/src/preferences/browser.rs:94
 #, rust-format
 msgid "Set up for {}"
 msgstr "已为 {} 设置"
 
-#: crates/ferry-gtk/src/row.rs:90
-msgid "Pause"
-msgstr "暂停"
+#: crates/ferry-gtk/src/preferences/connections.rs:20
+msgid "Connections per Download"
+msgstr "每个下载的连接数"
 
-#: crates/ferry-gtk/src/row.rs:91 crates/ferry-gtk/src/row.rs:95
-#: crates/ferry-gtk/src/row.rs:99
-msgid "Cancel Download"
-msgstr "取消下载"
+#: crates/ferry-gtk/src/preferences/connections.rs:21
+msgid "More connections are faster on most servers; each download can also be changed while it runs"
+msgstr "在大多数服务器上，连接越多速度越快；每个下载在进行时也可以更改"
 
-#: crates/ferry-gtk/src/row.rs:94
-msgid "Resume"
-msgstr "继续"
+#: crates/ferry-gtk/src/preferences/connections.rs:27
+msgid "Retries"
+msgstr "重试次数"
 
-#: crates/ferry-gtk/src/row.rs:98
-msgid "Try Again"
-msgstr "重试"
+#: crates/ferry-gtk/src/preferences/connections.rs:28
+msgid "Attempts per part without progress before a download fails"
+msgstr "下载失败前每个分段在无进展情况下的尝试次数"
 
-#: crates/ferry-gtk/src/row.rs:103
-msgid "Remove From List"
-msgstr "从列表中移除"
+#: crates/ferry-gtk/src/preferences/connections.rs:34
+msgid "First Retry After (Seconds)"
+msgstr "首次重试间隔（秒）"
 
-#. Translators: progress, for example "12 MB of 100 MB"
-#: crates/ferry-gtk/src/row.rs:129
+#: crates/ferry-gtk/src/preferences/connections.rs:35
+msgid "Doubles with each retry, up to 30 seconds"
+msgstr "每次重试翻倍，最多 30 秒"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:41
+msgid "Timeout (Seconds)"
+msgstr "超时（秒）"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:42
+msgid "A connection without data for this long is opened again"
+msgstr "无数据达到此时长的连接将被重新打开"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:50
+msgid "Limit Total Speed"
+msgstr "限制总速度"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:57
+msgid "Maximum Speed (KB/s)"
+msgstr "最大速度（KB/秒）"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:58
+msgid "For all downloads together"
+msgstr "所有下载的总速度"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:65
+msgid "Limit per Download (KB/s)"
+msgstr "每个下载的限速（KB/秒）"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:66
+msgid "For each new download; 0 means no limit"
+msgstr "用于每个新下载；0 表示不限速"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:72
+msgid "Identification"
+msgstr "身份标识"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:73
+msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
+msgstr "某些服务器只向浏览器提供文件。来自浏览器扩展的下载始终使用浏览器自身的身份标识。"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:78
+msgid "Identify As"
+msgstr "标识为"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:80
+msgid "Custom"
+msgstr "自定义"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:83
+msgid "Custom User Agent"
+msgstr "自定义用户代理"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:17
+#: crates/ferry-gtk/src/table.rs:235
+msgid "Downloads"
+msgstr "下载"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:20
+msgid "Folder"
+msgstr "文件夹"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:21
+#: crates/ferry-gtk/src/preferences/downloads.rs:30
+msgid "Download Folder"
+msgstr "下载文件夹"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:39
+msgid "Sort Into Folders by Type"
+msgstr "按类型分类到文件夹"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:40
+msgid "Each file type goes to its own folder, set below"
+msgstr "每种文件类型存入各自的文件夹，可在下方设置"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:46
+#: crates/ferry-gtk/src/sidebar.rs:154
+msgid "File Types"
+msgstr "文件类型"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:48
+msgid "Extensions decide the type of a file in the sidebar and its folder. Your extensions come first."
+msgstr "扩展名决定文件在侧边栏中的类型及其文件夹。您的扩展名优先。"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:57
+msgid "Queue"
+msgstr "队列"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:61
+msgid "Simultaneous Downloads"
+msgstr "同时下载数"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:62
+msgid "Others wait in the queue"
+msgstr "其余下载在队列中等待"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:68
+msgid "Ask Before Downloading From the Browser"
+msgstr "从浏览器下载前询问"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:69
+msgid "Shows the Add Download window instead of starting at once"
+msgstr "显示“添加下载”窗口，而不是立即开始"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:90
+msgid "Download folder"
+msgstr "下载文件夹"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:105
+msgid "Built In"
+msgstr "内置"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:107
+msgid "Everything that is not listed elsewhere"
+msgstr "未在其他类型中列出的所有内容"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:117
+msgid "Your Extensions, Separated by Commas"
+msgstr "您的扩展名，以逗号分隔"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:131
+msgid "Folder When Sorting by Type"
+msgstr "按类型分类时的文件夹"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:136
+#: crates/ferry-gtk/src/preferences/downloads.rs:137
+#: crates/ferry-gtk/src/preferences/downloads.rs:147
+msgid "Choose Folder"
+msgstr "选择文件夹"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:140
+#: crates/ferry-gtk/src/preferences/downloads.rs:141
+msgid "Use the Default Folder"
+msgstr "使用默认文件夹"
+
+#: crates/ferry-gtk/src/preferences/general.rs:12
+msgid "General"
+msgstr "常规"
+
+#: crates/ferry-gtk/src/preferences/general.rs:14
+msgid "While Downloading"
+msgstr "下载期间"
+
+#: crates/ferry-gtk/src/preferences/general.rs:18
+msgid "Ask Before Quitting"
+msgstr "退出前询问"
+
+#: crates/ferry-gtk/src/preferences/general.rs:19
+msgid "Running downloads continue where they stopped the next time either way"
+msgstr "无论如何，正在进行的下载下次都会从中断处继续"
+
+#: crates/ferry-gtk/src/preferences/general.rs:24
+msgid "When the File Already Exists"
+msgstr "文件已存在时"
+
+#: crates/ferry-gtk/src/preferences/general.rs:25
+msgid "For new downloads whose file name is already taken in the folder"
+msgstr "适用于文件名在文件夹中已被占用的新下载"
+
+#: crates/ferry-gtk/src/preferences/general.rs:30
+msgid "Existing File"
+msgstr "现有文件"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Save Under a New Name"
+msgstr "以新名称保存"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Replace It When Complete"
+msgstr "完成后替换"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Skip the Download"
+msgstr "跳过下载"
+
+#: crates/ferry-gtk/src/preferences/general.rs:36
+msgid "When a Download Finishes"
+msgstr "下载完成时"
+
+#: crates/ferry-gtk/src/preferences/general.rs:40
+msgid "Notify When Finished"
+msgstr "完成时通知"
+
+#: crates/ferry-gtk/src/preferences/general.rs:41
+msgid "Only while Ferry’s window is not in front"
+msgstr "仅在 Ferry 窗口不在前台时"
+
+#: crates/ferry-gtk/src/preferences/general.rs:43
+msgid "Notify About Failed Downloads"
+msgstr "下载失败时通知"
+
+#: crates/ferry-gtk/src/preferences/general.rs:44
+msgid "Show a Window With Open and Show in Folder"
+msgstr "显示带有“打开”和“在文件夹中显示”的窗口"
+
+#: crates/ferry-gtk/src/preferences/general.rs:48
+msgid "Quit When All Downloads Are Done"
+msgstr "所有下载完成后退出"
+
+#: crates/ferry-gtk/src/preferences/general.rs:49
+msgid "A few seconds after the last download finishes"
+msgstr "最后一个下载完成几秒后"
+
+#: crates/ferry-gtk/src/preferences/network.rs:15
+msgid "Network"
+msgstr "网络"
+
+#: crates/ferry-gtk/src/preferences/network.rs:23
+#: crates/ferry-gtk/src/preferences/network.rs:27
+msgid "Proxy"
+msgstr "代理"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "No Proxy"
+msgstr "不使用代理"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "From the System"
+msgstr "来自系统"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "Manual"
+msgstr "手动"
+
+#: crates/ferry-gtk/src/preferences/network.rs:31
+msgid "“From the system” uses the http_proxy and https_proxy environment variables"
+msgstr "“来自系统”使用 http_proxy 和 https_proxy 环境变量"
+
+#: crates/ferry-gtk/src/preferences/network.rs:32
+msgid "Type"
+msgstr "类型"
+
+#: crates/ferry-gtk/src/preferences/network.rs:39
+msgid "Port"
+msgstr "端口"
+
+#: crates/ferry-gtk/src/preferences/network.rs:42
+msgid "User Name (Optional)"
+msgstr "用户名（可选）"
+
+#: crates/ferry-gtk/src/preferences/network.rs:51
+#: crates/ferry-gtk/src/preferences/network.rs:158
+msgid "Password"
+msgstr "密码"
+
+#: crates/ferry-gtk/src/preferences/network.rs:58
+msgid "Ferry proxy password"
+msgstr "Ferry 代理密码"
+
+#: crates/ferry-gtk/src/preferences/network.rs:60
+msgid "Password saved in the keyring"
+msgstr "密码已保存到密钥环"
+
+#: crates/ferry-gtk/src/preferences/network.rs:63
+#: crates/ferry-gtk/src/preferences/network.rs:202
 #, rust-format
-msgid "{} of {}"
-msgstr "{} / {}"
+msgid "The password could not be saved in the keyring ({}); it is used until Ferry quits"
+msgstr "无法将密码保存到密钥环（{}）；在 Ferry 退出前将继续使用该密码"
 
-#: crates/ferry-gtk/src/row.rs:134
-msgid "Waiting"
-msgstr "等待中"
+#: crates/ferry-gtk/src/preferences/network.rs:95
+msgid "Sites With a Login"
+msgstr "需要登录的网站"
 
-#. Translators: time left, for example "5 min left"
-#: crates/ferry-gtk/src/row.rs:141
+#: crates/ferry-gtk/src/preferences/network.rs:97
+msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
+msgstr "Ferry 使用用户名和密码登录这些网站（HTTP 基本认证，仅通过 HTTPS）。密码保存在您的密钥环中。"
+
+#: crates/ferry-gtk/src/preferences/network.rs:102
+#: crates/ferry-gtk/src/preferences/network.rs:103
+#: crates/ferry-gtk/src/preferences/network.rs:165
+msgid "Add Site"
+msgstr "添加网站"
+
+#: crates/ferry-gtk/src/preferences/network.rs:120
+msgid "No sites yet"
+msgstr "尚无网站"
+
+#. Translators: the placeholder is a host name
+#: crates/ferry-gtk/src/preferences/network.rs:129
 #, rust-format
-msgid "{} left"
-msgstr "剩余 {}"
+msgid "Remove {}"
+msgstr "移除 {}"
 
-#. Translators: a paused download, followed by its progress
-#: crates/ferry-gtk/src/row.rs:146
+#: crates/ferry-gtk/src/preferences/network.rs:156
+msgid "Site, for Example files.example.com"
+msgstr "网站，例如 files.example.com"
+
+#: crates/ferry-gtk/src/preferences/network.rs:157
+msgid "User Name"
+msgstr "用户名"
+
+#: crates/ferry-gtk/src/preferences/network.rs:170
+msgid "_Add"
+msgstr "添加(_A)"
+
+#. Translators: the placeholder is a host name; shown in keyring tools
+#: crates/ferry-gtk/src/preferences/network.rs:198
 #, rust-format
-msgid "Paused · {}"
-msgstr "已暂停 · {}"
+msgid "Ferry login for {}"
+msgstr "{} 的 Ferry 登录信息"
 
-#: crates/ferry-gtk/src/row.rs:150
-msgid "Failed"
-msgstr "失败"
+#: crates/ferry-gtk/src/sidebar.rs:65
+msgid "All Downloads"
+msgstr "所有下载"
 
-#: crates/ferry-gtk/src/window.rs:41
-msgid "All"
-msgstr "全部"
+#: crates/ferry-gtk/src/sidebar.rs:66
+msgctxt "sidebar"
+msgid "Downloading"
+msgstr "正在下载"
 
-#: crates/ferry-gtk/src/window.rs:41
-msgid "Active"
-msgstr "进行中"
+#: crates/ferry-gtk/src/sidebar.rs:67
+msgctxt "sidebar"
+msgid "Queued"
+msgstr "排队中"
 
-#: crates/ferry-gtk/src/window.rs:41
+#: crates/ferry-gtk/src/sidebar.rs:68
+msgctxt "sidebar"
+msgid "Paused"
+msgstr "已暂停"
+
+#: crates/ferry-gtk/src/sidebar.rs:69
+msgctxt "sidebar"
 msgid "Finished"
 msgstr "已完成"
 
-#: crates/ferry-gtk/src/window.rs:68
-msgid "_Pause All"
-msgstr "全部暂停(_P)"
+#: crates/ferry-gtk/src/sidebar.rs:70
+msgctxt "sidebar"
+msgid "Failed"
+msgstr "失败"
 
-#: crates/ferry-gtk/src/window.rs:69
-msgid "_Resume All"
-msgstr "全部继续(_R)"
+#: crates/ferry-gtk/src/sidebar.rs:71
+msgctxt "sidebar"
+msgid "Cancelled"
+msgstr "已取消"
 
-#: crates/ferry-gtk/src/window.rs:70
-msgid "_Clear Finished"
-msgstr "清除已完成(_C)"
+#: crates/ferry-gtk/src/sidebar.rs:72
+msgid "Videos"
+msgstr "视频"
 
-#: crates/ferry-gtk/src/window.rs:73
-msgid "_Preferences"
-msgstr "首选项(_P)"
+#: crates/ferry-gtk/src/sidebar.rs:73
+msgid "Music"
+msgstr "音乐"
 
-#: crates/ferry-gtk/src/window.rs:74
-msgid "_About Ferry"
-msgstr "关于 Ferry(_A)"
+#: crates/ferry-gtk/src/sidebar.rs:74
+msgid "Documents"
+msgstr "文档"
 
-#: crates/ferry-gtk/src/window.rs:78
-msgid "Main Menu"
-msgstr "主菜单"
+#: crates/ferry-gtk/src/sidebar.rs:75
+msgid "Archives"
+msgstr "压缩包"
 
-#: crates/ferry-gtk/src/window.rs:128
-msgid "_Add Download"
-msgstr "添加下载(_A)"
+#: crates/ferry-gtk/src/sidebar.rs:76
+msgid "Programs & Disk Images"
+msgstr "程序和磁盘映像"
 
-#: crates/ferry-gtk/src/window.rs:137
-msgid "No Downloads"
-msgstr "没有下载"
+#: crates/ferry-gtk/src/sidebar.rs:77
+msgid "Pictures"
+msgstr "图片"
 
-#: crates/ferry-gtk/src/window.rs:139
-msgid ""
-"Add a link with the + button, paste one with Ctrl+V or drop it here. With "
-"the browser extension, downloads open in Ferry by themselves."
-msgstr "使用 + 按钮添加链接，按 Ctrl+V 粘贴，或将链接拖放到此处。安装浏览器扩展后，下载会自动在 Ferry 中打开。"
+#: crates/ferry-gtk/src/sidebar.rs:78
+msgid "Other Files"
+msgstr "其他文件"
 
-#: crates/ferry-gtk/src/window.rs:224
+#: crates/ferry-gtk/src/sidebar.rs:104
 msgid "Nothing Downloading"
 msgstr "没有正在进行的下载"
 
-#: crates/ferry-gtk/src/window.rs:224
-msgid "Running and paused downloads show up here"
-msgstr "正在进行和已暂停的下载会显示在这里"
+#: crates/ferry-gtk/src/sidebar.rs:104
+msgid "Running downloads show up here"
+msgstr "正在进行的下载会显示在这里"
 
-#: crates/ferry-gtk/src/window.rs:226
+#: crates/ferry-gtk/src/sidebar.rs:105
+msgid "Nothing Queued"
+msgstr "队列为空"
+
+#: crates/ferry-gtk/src/sidebar.rs:105
+msgid "Downloads waiting for a free slot show up here"
+msgstr "等待空位的下载会显示在这里"
+
+#: crates/ferry-gtk/src/sidebar.rs:106
+msgid "Nothing Paused"
+msgstr "没有已暂停的下载"
+
+#: crates/ferry-gtk/src/sidebar.rs:106
+msgid "Paused downloads show up here"
+msgstr "已暂停的下载会显示在这里"
+
+#: crates/ferry-gtk/src/sidebar.rs:107
 msgid "Nothing Finished Yet"
 msgstr "尚无已完成的下载"
 
-#: crates/ferry-gtk/src/window.rs:226
+#: crates/ferry-gtk/src/sidebar.rs:107
 msgid "Finished downloads show up here"
 msgstr "已完成的下载会显示在这里"
 
-#: crates/ferry-gtk/src/window.rs:280
+#: crates/ferry-gtk/src/sidebar.rs:109
+msgid "No Failed Downloads"
+msgstr "没有失败的下载"
+
+#: crates/ferry-gtk/src/sidebar.rs:109
+msgid "Downloads that could not finish show up here"
+msgstr "未能完成的下载会显示在这里"
+
+#: crates/ferry-gtk/src/sidebar.rs:111
+msgid "Nothing Cancelled"
+msgstr "没有已取消的下载"
+
+#: crates/ferry-gtk/src/sidebar.rs:111
+msgid "Cancelled downloads show up here"
+msgstr "已取消的下载会显示在这里"
+
+#: crates/ferry-gtk/src/sidebar.rs:112
+msgid "No Downloads of This Type"
+msgstr "没有此类型的下载"
+
+#: crates/ferry-gtk/src/sidebar.rs:112
+msgid "Downloads of this file type show up here"
+msgstr "此文件类型的下载会显示在这里"
+
+#: crates/ferry-gtk/src/sidebar.rs:127
+msgid "Categories"
+msgstr "分类"
+
+#: crates/ferry-gtk/src/table.rs:18
+msgid "Name"
+msgstr "名称"
+
+#: crates/ferry-gtk/src/table.rs:21
+msgid "Progress"
+msgstr "进度"
+
+#: crates/ferry-gtk/src/table.rs:23
+msgid "Time Left"
+msgstr "剩余时间"
+
+#: crates/ferry-gtk/src/table.rs:33
+msgid "Waiting"
+msgstr "等待中"
+
+#: crates/ferry-gtk/src/table.rs:34
+msgctxt "status"
+msgid "Downloading"
+msgstr "正在下载"
+
+#: crates/ferry-gtk/src/table.rs:35
+msgctxt "status"
+msgid "Paused"
+msgstr "已暂停"
+
+#: crates/ferry-gtk/src/table.rs:36
+msgctxt "status"
+msgid "Finished"
+msgstr "已完成"
+
+#: crates/ferry-gtk/src/table.rs:39 crates/ferry-gtk/src/table.rs:48
+msgctxt "status"
+msgid "Failed"
+msgstr "失败"
+
+#: crates/ferry-gtk/src/table.rs:41
+msgctxt "status"
+msgid "Cancelled"
+msgstr "已取消"
+
+#. Translators: the placeholder is a number of downloads
+#: crates/ferry-gtk/src/table.rs:391
+#, rust-format
+msgid "{} downloads selected"
+msgstr "已选择 {} 个下载"
+
+#: crates/ferry-gtk/src/window.rs:43
+msgid "Resume"
+msgstr "继续"
+
+#: crates/ferry-gtk/src/window.rs:44
+msgid "Pause"
+msgstr "暂停"
+
+#: crates/ferry-gtk/src/window.rs:45
+msgid "Restart"
+msgstr "重新开始"
+
+#: crates/ferry-gtk/src/window.rs:46
+msgid "Cancel"
+msgstr "取消"
+
+#: crates/ferry-gtk/src/window.rs:47
+msgid "Remove"
+msgstr "移除"
+
+#: crates/ferry-gtk/src/window.rs:59
+msgid "_Resume"
+msgstr "继续(_R)"
+
+#: crates/ferry-gtk/src/window.rs:60
+msgid "_Pause"
+msgstr "暂停(_P)"
+
+#: crates/ferry-gtk/src/window.rs:61
+msgid "Re_start"
+msgstr "重新开始(_S)"
+
+#: crates/ferry-gtk/src/window.rs:65
+msgid "Copy _Address"
+msgstr "复制地址(_A)"
+
+#: crates/ferry-gtk/src/window.rs:66
+msgid "_Properties"
+msgstr "属性(_P)"
+
+#: crates/ferry-gtk/src/window.rs:67
+msgid "Remove From _List"
+msgstr "从列表中移除(_L)"
+
+#: crates/ferry-gtk/src/window.rs:78
+msgid "Columns"
+msgstr "列"
+
+#: crates/ferry-gtk/src/window.rs:85
+msgid "_Pause All"
+msgstr "全部暂停(_P)"
+
+#: crates/ferry-gtk/src/window.rs:86
+msgid "_Resume All"
+msgstr "全部继续(_R)"
+
+#: crates/ferry-gtk/src/window.rs:87
+msgid "_Clear Finished"
+msgstr "清除已完成(_C)"
+
+#: crates/ferry-gtk/src/window.rs:90
+msgid "Show _Details"
+msgstr "显示详细信息(_D)"
+
+#: crates/ferry-gtk/src/window.rs:93
+msgid "_Preferences"
+msgstr "首选项(_P)"
+
+#: crates/ferry-gtk/src/window.rs:94
+msgid "_About Ferry"
+msgstr "关于 Ferry(_A)"
+
+#: crates/ferry-gtk/src/window.rs:126
+msgid "_Add Download"
+msgstr "添加下载(_A)"
+
+#: crates/ferry-gtk/src/window.rs:135
+msgid "No Downloads"
+msgstr "没有下载"
+
+#: crates/ferry-gtk/src/window.rs:137
+msgid "Add a link with the + button, paste one with Ctrl+V or drop it here. With the browser extension, downloads open in Ferry by themselves."
+msgstr "使用 + 按钮添加链接，按 Ctrl+V 粘贴，或将链接拖放到此处。安装浏览器扩展后，下载会自动在 Ferry 中打开。"
+
+#: crates/ferry-gtk/src/window.rs:187 crates/ferry-gtk/src/window.rs:188
+msgid "Main Menu"
+msgstr "主菜单"
+
+#: crates/ferry-gtk/src/window.rs:529
 msgid "Quit Ferry?"
 msgstr "要退出 Ferry 吗？"
 
-#: crates/ferry-gtk/src/window.rs:281
-msgid ""
-"Running downloads stop now and continue where they left off the next time "
-"you open Ferry."
+#: crates/ferry-gtk/src/window.rs:530
+msgid "Running downloads stop now and continue where they left off the next time you open Ferry."
 msgstr "正在进行的下载将立即停止，并在您下次打开 Ferry 时从中断处继续。"
 
-#: crates/ferry-gtk/src/window.rs:285
+#: crates/ferry-gtk/src/window.rs:534
 msgid "_Quit"
 msgstr "退出(_Q)"
 
@@ -439,54 +1022,89 @@ msgid "download;manager;accelerator;resume;segment;"
 msgstr "download;manager;accelerator;resume;segment;下载;管理器;加速器;续传;分段;"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:10
-msgid ""
-"Ferry is a download manager for GNOME. It fetches a file over several "
-"connections at once, so big downloads finish sooner, and it picks up where "
-"it stopped after a pause, a lost connection or a restart."
+msgid "Ferry is a download manager for GNOME. It fetches a file over several connections at once, so big downloads finish sooner, and it picks up where it stopped after a pause, a lost connection or a restart."
 msgstr "Ferry 是一款适用于 GNOME 的下载管理器。它同时通过多个连接获取文件，让大文件更快下载完成；在暂停、连接中断或重启后，它会从中断处继续下载。"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:15
-msgid ""
-"Splits each download into parts and moves idle connections to the slowest "
-"part"
+msgid "Splits each download into parts and moves idle connections to the slowest part"
 msgstr "将每个下载拆分为多个部分，并把空闲的连接转移到最慢的部分"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:16
-msgid ""
-"Continues interrupted downloads, and starts over only when the file on the "
-"server changed"
-msgstr "继续中断的下载，仅在服务器上的文件发生变化时才重新开始"
+msgid "Shows every part and connection of a download, and lets you add or remove connections while it runs"
+msgstr "显示下载的每个分段和连接，并可在下载进行时增加或减少连接"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:17
+msgid "Continues interrupted downloads, and starts over only when the file on the server changed"
+msgstr "继续中断的下载，仅在服务器上的文件发生变化时才重新开始"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:18
+msgid "Sidebar with download states and file types, a sortable table and a details pane"
+msgstr "带有下载状态和文件类型的侧边栏、可排序的表格以及详细信息面板"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:19
+msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
+msgstr "队列、速度限制、代理、需要登录的网站，以及按文件类型分类到文件夹"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:20
 msgid "Works with servers that limit connections"
 msgstr "支持限制连接数的服务器"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Queue, speed limit and sorting into folders by file type"
-msgstr "下载队列、速度限制以及按文件类型分类到文件夹"
-
-#: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid ""
-"Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox "
-"with the browser extension"
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "通过浏览器扩展接管 Chrome、Chromium、Brave、Edge、Vivaldi 和 Firefox 中的下载"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:49
+#: data/io.github.codesxlab.Ferry.metainfo.xml:51
 msgid "Downloads in progress"
 msgstr "正在进行的下载"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:53
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Adding a download"
 msgstr "添加下载"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:57
+#: data/io.github.codesxlab.Ferry.metainfo.xml:59
 msgid "Preferences"
 msgstr "首选项"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:64
+#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+msgid "A new main window and many more settings:"
+msgstr "全新的主窗口和更多设置："
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
+msgstr "带有下载状态和文件类型的侧边栏、可排序且可选择列的表格，以及工具栏"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
+msgstr "详细信息面板显示文件分段条及其连接；可在下载进行时更改连接数"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
+msgstr "针对现有文件、通知、重试、超时、单个下载限速、用户代理、代理和需要登录的网站的首选项（密码保存在密钥环中）"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "Your own extensions and folders for each file type"
+msgstr "为每种文件类型自定义扩展名和文件夹"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Cancelled downloads stay in the list and can be restarted"
+msgstr "已取消的下载会保留在列表中，并可重新开始"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "A new icon"
+msgstr "全新图标"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+msgid "Sharp icons in the AppImage: it now carries the SVG loader."
+msgstr "AppImage 中的图标更清晰：现已内置 SVG 加载器。"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
+msgstr "安装 Ferry 的新方式：支持自动更新的已签名 Flatpak 软件源，以及适用于 Ubuntu 24.04、Linux Mint 22、Debian 13 及更新版本的 .deb 软件包和 AppImage。"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "First release."
 msgstr "首次发布。"

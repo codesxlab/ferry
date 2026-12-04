@@ -4,145 +4,319 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: ferry 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\n"
-"POT-Creation-Date: 2026-12-04 19:27+0300\n"
-"PO-Revision-Date: 2026-12-04 19:00+0300\n"
-"Last-Translator: CodesXlab\n"
-"Language-Team: ar\n"
-"Language: ar\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\nPOT-Creation-Date: 2026-12-05 02:25+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: ar\nLanguage: ar\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
-#: crates/ferry-gtk/src/add_dialog.rs:27
+#: crates/ferry-gtk/src/add_dialog.rs:32
 msgid "Link"
 msgstr "الرابط"
 
-#: crates/ferry-gtk/src/add_dialog.rs:31
+#: crates/ferry-gtk/src/add_dialog.rs:38
 msgid "Save To"
 msgstr "الحفظ في"
 
-#: crates/ferry-gtk/src/add_dialog.rs:33 crates/ferry-gtk/src/preferences.rs:23
+#: crates/ferry-gtk/src/add_dialog.rs:42
+#: crates/ferry-gtk/src/preferences/downloads.rs:24
 msgid "_Change…"
 msgstr "_تغيير…"
 
-#: crates/ferry-gtk/src/add_dialog.rs:37
+#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/details.rs:126
+#: crates/ferry-gtk/src/preferences/connections.rs:12
+#: crates/ferry-gtk/src/preferences/connections.rs:16
+#: crates/ferry-gtk/src/table.rs:24
 msgid "Connections"
 msgstr "عدد الاتصالات"
 
-#: crates/ferry-gtk/src/add_dialog.rs:38
+#: crates/ferry-gtk/src/add_dialog.rs:47
 msgid "Used when the server allows it"
 msgstr "يُستخدم إن سمح الخادم بذلك"
 
-#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/window.rs:285
+#: crates/ferry-gtk/src/add_dialog.rs:55
+#: crates/ferry-gtk/src/preferences/network.rs:170
+#: crates/ferry-gtk/src/window.rs:534
 msgid "_Cancel"
 msgstr "_إلغاء"
 
-#: crates/ferry-gtk/src/add_dialog.rs:47
+#: crates/ferry-gtk/src/add_dialog.rs:56
 msgid "_Download"
 msgstr "_تنزيل"
 
-#: crates/ferry-gtk/src/add_dialog.rs:66 crates/ferry-gtk/src/window.rs:64
+#: crates/ferry-gtk/src/add_dialog.rs:75 crates/ferry-gtk/src/window.rs:183
+#: crates/ferry-gtk/src/window.rs:184
 msgid "Add Download"
 msgstr "إضافة تنزيل"
 
-#: crates/ferry-gtk/src/add_dialog.rs:90
+#: crates/ferry-gtk/src/add_dialog.rs:100
 msgid "Save Downloads To"
 msgstr "حفظ التنزيلات في"
 
-#: crates/ferry-gtk/src/application.rs:261
+#: crates/ferry-gtk/src/application.rs:427
 msgid "Download added from the browser"
 msgstr "أُضيف تنزيل من المتصفح"
 
+#: crates/ferry-gtk/src/application.rs:566
+msgid "Download Failed"
+msgstr "فشل التنزيل"
+
+#. Translators: a notification body, file name and the reason
+#: crates/ferry-gtk/src/application.rs:568
+#, rust-format
+msgid "{}: {}"
+msgstr "{}: {}"
+
 #. Translators: a toast, the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:361
+#: crates/ferry-gtk/src/application.rs:589
 #, rust-format
 msgid "“{}” finished"
 msgstr "اكتمل تنزيل «{}»"
 
-#: crates/ferry-gtk/src/application.rs:368
+#: crates/ferry-gtk/src/application.rs:596
+#: crates/ferry-gtk/src/application.rs:608
 msgid "Download Finished"
 msgstr "اكتمل التنزيل"
 
-#: crates/ferry-gtk/src/application.rs:371 crates/ferry-gtk/src/row.rs:102
+#: crates/ferry-gtk/src/application.rs:599 crates/ferry-gtk/src/window.rs:48
 msgid "Show in Folder"
 msgstr "إظهار في المجلد"
 
-#: crates/ferry-gtk/src/application.rs:489
-msgid "Cancel Download?"
-msgstr "أتريد إلغاء التنزيل؟"
+#: crates/ferry-gtk/src/application.rs:614
+msgid "_Close"
+msgstr "إ_غلاق"
+
+#: crates/ferry-gtk/src/application.rs:615 crates/ferry-gtk/src/window.rs:56
+msgid "Show in _Folder"
+msgstr "إ_ظهار في المجلد"
+
+#: crates/ferry-gtk/src/application.rs:616 crates/ferry-gtk/src/window.rs:55
+msgid "_Open"
+msgstr "_فتح"
 
 #. Translators: the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:491
+#: crates/ferry-gtk/src/application.rs:806
 #, rust-format
 msgid "The partly downloaded “{}” will be deleted."
 msgstr "سيُحذف الجزء المنزَّل من «{}»."
 
-#: crates/ferry-gtk/src/application.rs:495
+#: crates/ferry-gtk/src/application.rs:811
+#, rust-format
+msgid "The partly downloaded data of {} download will be deleted."
+msgid_plural "The partly downloaded data of {} downloads will be deleted."
+msgstr[0] "ستُحذف البيانات المنزَّلة جزئيًا لـ {} تنزيل."
+msgstr[1] "ستُحذف البيانات المنزَّلة جزئيًا لـ {} تنزيل."
+msgstr[2] "ستُحذف البيانات المنزَّلة جزئيًا لـ {} تنزيلين."
+msgstr[3] "ستُحذف البيانات المنزَّلة جزئيًا لـ {} تنزيلات."
+msgstr[4] "ستُحذف البيانات المنزَّلة جزئيًا لـ {} تنزيلًا."
+msgstr[5] "ستُحذف البيانات المنزَّلة جزئيًا لـ {} تنزيل."
+
+#: crates/ferry-gtk/src/application.rs:819
+msgid "Cancel Download?"
+msgstr "أتريد إلغاء التنزيل؟"
+
+#: crates/ferry-gtk/src/application.rs:825
 msgid "_Keep Downloading"
 msgstr "_متابعة التنزيل"
 
-#: crates/ferry-gtk/src/application.rs:495
+#: crates/ferry-gtk/src/application.rs:825
+#: crates/ferry-gtk/src/application.rs:872
 msgid "_Keep"
 msgstr "_إبقاء"
 
-#: crates/ferry-gtk/src/application.rs:496
+#: crates/ferry-gtk/src/application.rs:826 crates/ferry-gtk/src/window.rs:62
 msgid "_Cancel Download"
 msgstr "_إلغاء التنزيل"
 
-#: crates/ferry-gtk/src/application.rs:524
+#: crates/ferry-gtk/src/application.rs:865
+msgid "Remove Download?"
+msgid_plural "Remove Downloads?"
+msgstr[0] "أتريد إزالة التنزيلات؟"
+msgstr[1] "أتريد إزالة التنزيل؟"
+msgstr[2] "أتريد إزالة التنزيلين؟"
+msgstr[3] "أتريد إزالة التنزيلات؟"
+msgstr[4] "أتريد إزالة التنزيلات؟"
+msgstr[5] "أتريد إزالة التنزيلات؟"
+
+#: crates/ferry-gtk/src/application.rs:867
+msgid "Unfinished downloads are cancelled and their partly downloaded data is deleted. Finished files stay where they are."
+msgstr "تُلغى التنزيلات غير المكتملة وتُحذف بياناتها المنزَّلة جزئيًا. أما الملفات المكتملة فتبقى في مكانها."
+
+#: crates/ferry-gtk/src/application.rs:872
+msgid "_Remove"
+msgstr "إ_زالة"
+
+#: crates/ferry-gtk/src/application.rs:897
 msgid "The file could not be opened. Was it moved or deleted?"
 msgstr "تعذّر فتح الملف. هل نُقل أو حُذف؟"
 
-#: crates/ferry-gtk/src/application.rs:546
+#: crates/ferry-gtk/src/application.rs:919
 msgid "There is no download link on the clipboard"
 msgstr "لا يوجد رابط تنزيل في الحافظة"
 
 #. Translators: replace with your name, one per line, to be credited in the About dialog
-#: crates/ferry-gtk/src/application.rs:564
+#: crates/ferry-gtk/src/application.rs:937
 msgid "translator-credits"
 msgstr "CodesXlab"
 
-#: crates/ferry-gtk/src/application.rs:580
+#: crates/ferry-gtk/src/application.rs:953
 msgid "This is not a valid download link"
 msgstr "هذا ليس رابط تنزيل صالحًا"
 
-#: crates/ferry-gtk/src/application.rs:585
+#: crates/ferry-gtk/src/application.rs:958
 msgid "The file is not on the server (anymore)"
 msgstr "الملف غير موجود على الخادم (لم يعد موجودًا)"
 
-#: crates/ferry-gtk/src/application.rs:586
+#: crates/ferry-gtk/src/application.rs:959
 msgid "The server refused access; the link may have expired"
 msgstr "رفض الخادم الوصول؛ ربما انتهت صلاحية الرابط"
 
-#: crates/ferry-gtk/src/application.rs:587
+#: crates/ferry-gtk/src/application.rs:960
 msgid "The server asks to slow down; try again later"
 msgstr "يطلب الخادم الإبطاء؛ حاول مجددًا لاحقًا"
 
 #. Translators: the placeholder is an HTTP status code
-#: crates/ferry-gtk/src/application.rs:589
+#: crates/ferry-gtk/src/application.rs:962
 #, rust-format
 msgid "The server answered with error {}"
 msgstr "ردّ الخادم بالخطأ {}"
 
-#: crates/ferry-gtk/src/application.rs:590
+#: crates/ferry-gtk/src/application.rs:963
 msgid "The server answered with an error"
 msgstr "ردّ الخادم بخطأ"
 
-#: crates/ferry-gtk/src/application.rs:593
+#: crates/ferry-gtk/src/application.rs:966
 msgid "The connection failed; check your internet connection"
 msgstr "فشل الاتصال؛ تحقّق من اتصالك بالإنترنت"
 
-#: crates/ferry-gtk/src/application.rs:594
+#: crates/ferry-gtk/src/application.rs:967
 msgid "The server sent incomplete data; try again"
 msgstr "أرسل الخادم بيانات ناقصة؛ حاول مجددًا"
 
-#: crates/ferry-gtk/src/application.rs:596
+#: crates/ferry-gtk/src/application.rs:969
 #, rust-format
 msgid "The file could not be written ({})"
 msgstr "تعذّرت كتابة الملف ({})"
+
+#: crates/ferry-gtk/src/details.rs:43
+msgid "Address"
+msgstr "العنوان"
+
+#: crates/ferry-gtk/src/details.rs:44
+msgid "Saved To"
+msgstr "محفوظ في"
+
+#: crates/ferry-gtk/src/details.rs:45 crates/ferry-gtk/src/table.rs:19
+msgid "Size"
+msgstr "الحجم"
+
+#: crates/ferry-gtk/src/details.rs:46 crates/ferry-gtk/src/table.rs:20
+msgid "Status"
+msgstr "الحالة"
+
+#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/preferences/network.rs:33
+msgid "Server"
+msgstr "الخادم"
+
+#: crates/ferry-gtk/src/details.rs:48
+msgid "Can Resume"
+msgstr "قابل للاستئناف"
+
+#: crates/ferry-gtk/src/details.rs:49 crates/ferry-gtk/src/table.rs:25
+msgid "Added"
+msgstr "تاريخ الإضافة"
+
+#. Translators: the time a download finished
+#: crates/ferry-gtk/src/details.rs:51
+msgctxt "time"
+msgid "Finished"
+msgstr "تاريخ الاكتمال"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Connection"
+msgstr "الاتصال"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Range"
+msgstr "النطاق"
+
+#: crates/ferry-gtk/src/details.rs:63
+msgid "Done"
+msgstr "المنجَز"
+
+#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/preferences/connections.rs:47
+#: crates/ferry-gtk/src/table.rs:22
+msgid "Speed"
+msgstr "السرعة"
+
+#: crates/ferry-gtk/src/details.rs:113 crates/ferry-gtk/src/details.rs:201
+msgid "No Download Selected"
+msgstr "لم يُحدَّد أي تنزيل"
+
+#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
+msgid "Select a download to see its parts and connections"
+msgstr "حدّد تنزيلًا لترى أجزاءه واتصالاته"
+
+#: crates/ferry-gtk/src/details.rs:119
+msgid "Parts"
+msgstr "الأجزاء"
+
+#: crates/ferry-gtk/src/details.rs:120
+msgid "Info"
+msgstr "معلومات"
+
+#: crates/ferry-gtk/src/details.rs:127
+msgid "Connections for this download"
+msgstr "عدد الاتصالات لهذا التنزيل"
+
+#: crates/ferry-gtk/src/details.rs:225
+msgid "Download complete"
+msgstr "اكتمل التنزيل"
+
+#: crates/ferry-gtk/src/details.rs:228
+msgid "Waiting for the server"
+msgstr "في انتظار الخادم"
+
+#: crates/ferry-gtk/src/details.rs:229
+msgid "The parts show up while the download runs"
+msgstr "تظهر الأجزاء أثناء التنزيل"
+
+#: crates/ferry-gtk/src/details.rs:234
+#, rust-format
+msgid "{} of {} part done"
+msgid_plural "{} of {} parts done"
+msgstr[0] "اكتمل {} من {} جزء"
+msgstr[1] "اكتمل {} من {} جزء"
+msgstr[2] "اكتمل {} من {} جزأين"
+msgstr[3] "اكتمل {} من {} أجزاء"
+msgstr[4] "اكتمل {} من {} جزءًا"
+msgstr[5] "اكتمل {} من {} جزء"
+
+#: crates/ferry-gtk/src/details.rs:239
+#, rust-format
+msgid "{} connection active"
+msgid_plural "{} connections active"
+msgstr[0] "{} اتصال نشط"
+msgstr[1] "{} اتصال نشط"
+msgstr[2] "{} اتصالان نشطان"
+msgstr[3] "{} اتصالات نشطة"
+msgstr[4] "{} اتصالًا نشطًا"
+msgstr[5] "{} اتصال نشط"
+
+#: crates/ferry-gtk/src/details.rs:276
+#, rust-format
+msgid "from {}"
+msgstr "من {}"
+
+#: crates/ferry-gtk/src/details.rs:314
+msgid "Unknown"
+msgstr "غير معروف"
+
+#: crates/ferry-gtk/src/details.rs:323
+msgid "Yes"
+msgstr "نعم"
+
+#: crates/ferry-gtk/src/details.rs:325
+msgid "No: the server sends the file in one piece"
+msgstr "لا: يرسل الخادم الملف قطعة واحدة"
 
 #. Translators: a download speed, for example "8.2 MB/s"
 #: crates/ferry-gtk/src/format.rs:30
@@ -168,254 +342,683 @@ msgstr "{} د"
 msgid "{} h {} min"
 msgstr "{} س {} د"
 
-#: crates/ferry-gtk/src/preferences.rs:16
-msgid "General"
-msgstr "عام"
+#: crates/ferry-gtk/src/preferences/appearance.rs:12
+msgid "Appearance"
+msgstr "المظهر"
 
-#: crates/ferry-gtk/src/preferences.rs:19 crates/ferry-gtk/src/window.rs:107
-msgid "Downloads"
-msgstr "التنزيلات"
+#: crates/ferry-gtk/src/preferences/appearance.rs:15
+#: crates/ferry-gtk/src/preferences/appearance.rs:19
+msgid "Style"
+msgstr "النمط"
 
-#: crates/ferry-gtk/src/preferences.rs:20
-#: crates/ferry-gtk/src/preferences.rs:29
-msgid "Download Folder"
-msgstr "مجلد التنزيلات"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Follow System"
+msgstr "حسب النظام"
 
-#: crates/ferry-gtk/src/preferences.rs:42
-msgid "Sort by File Type"
-msgstr "الفرز حسب نوع الملف"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Light"
+msgstr "فاتح"
 
-#: crates/ferry-gtk/src/preferences.rs:43
-msgid "Music, videos, pictures and documents go to their own folders"
-msgstr "تُحفظ الموسيقى والفيديو والصور والمستندات في مجلداتها الخاصة"
+#: crates/ferry-gtk/src/preferences/appearance.rs:21
+msgid "Dark"
+msgstr "داكن"
 
-#: crates/ferry-gtk/src/preferences.rs:47
-msgid "Notify When Finished"
-msgstr "التنبيه عند الاكتمال"
+#: crates/ferry-gtk/src/preferences/appearance.rs:26
+msgid "Show Total Speed in the Window Title"
+msgstr "إظهار السرعة الإجمالية في عنوان النافذة"
 
-#: crates/ferry-gtk/src/preferences.rs:48
-msgid "Only while Ferry’s window is not in front"
-msgstr "فقط عندما لا تكون نافذة Ferry في المقدمة"
+#: crates/ferry-gtk/src/preferences/appearance.rs:27
+msgid "Visible in the taskbar and the window switcher"
+msgstr "تظهر في شريط المهام ومبدّل النوافذ"
 
-#: crates/ferry-gtk/src/preferences.rs:56
-msgid "Speed"
-msgstr "السرعة"
-
-#: crates/ferry-gtk/src/preferences.rs:58
-msgid "Connections per Download"
-msgstr "الاتصالات لكل تنزيل"
-
-#: crates/ferry-gtk/src/preferences.rs:59
-msgid "More connections are faster on most servers"
-msgstr "المزيد من الاتصالات أسرع على معظم الخوادم"
-
-#: crates/ferry-gtk/src/preferences.rs:62
-msgid "Simultaneous Downloads"
-msgstr "التنزيلات المتزامنة"
-
-#: crates/ferry-gtk/src/preferences.rs:63
-msgid "Others wait in the queue"
-msgstr "تنتظر البقية في قائمة الانتظار"
-
-#: crates/ferry-gtk/src/preferences.rs:65
-msgid "Limit Download Speed"
-msgstr "تحديد سرعة التنزيل"
-
-#: crates/ferry-gtk/src/preferences.rs:68
-msgid "Maximum Speed (KB/s)"
-msgstr "السرعة القصوى (ك.بايت/ث)"
-
-#: crates/ferry-gtk/src/preferences.rs:69
-msgid "For all downloads together"
-msgstr "لكل التنزيلات مجتمعة"
-
-#: crates/ferry-gtk/src/preferences.rs:78
+#: crates/ferry-gtk/src/preferences/browser.rs:12
+#: crates/ferry-gtk/src/preferences/browser.rs:15
 msgid "Browser"
 msgstr "المتصفح"
 
-#: crates/ferry-gtk/src/preferences.rs:79
-msgid ""
-"Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox "
-"open in Ferry."
+#: crates/ferry-gtk/src/preferences/browser.rs:16
+msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
 msgstr "التنزيلات التي تبدؤها في Chrome أو Chromium أو Brave أو Edge أو Vivaldi أو Firefox تُفتح في Ferry."
 
-#: crates/ferry-gtk/src/preferences.rs:81
+#: crates/ferry-gtk/src/preferences/browser.rs:18
 msgid "Browser Connection"
 msgstr "الربط بالمتصفح"
 
-#: crates/ferry-gtk/src/preferences.rs:84
+#: crates/ferry-gtk/src/preferences/browser.rs:21
 msgid "Run this command once in a terminal"
 msgstr "شغّل هذا الأمر مرة واحدة في الطرفية"
 
-#: crates/ferry-gtk/src/preferences.rs:87
-#: crates/ferry-gtk/src/preferences.rs:91
+#: crates/ferry-gtk/src/preferences/browser.rs:24
+#: crates/ferry-gtk/src/preferences/browser.rs:28
 msgid "Copy Command"
 msgstr "نسخ الأمر"
 
-#: crates/ferry-gtk/src/preferences.rs:97
+#: crates/ferry-gtk/src/preferences/browser.rs:34
 msgid "Command copied. Paste it into a terminal and press Enter."
 msgstr "نُسخ الأمر. ألصقه في الطرفية واضغط Enter."
 
-#: crates/ferry-gtk/src/preferences.rs:117
+#: crates/ferry-gtk/src/preferences/browser.rs:54
 msgid "_Set Up"
 msgstr "_إعداد"
 
-#: crates/ferry-gtk/src/preferences.rs:123
+#: crates/ferry-gtk/src/preferences/browser.rs:60
 msgid "No supported browser was found"
 msgstr "لم يُعثر على متصفح مدعوم"
 
-#: crates/ferry-gtk/src/preferences.rs:124
+#: crates/ferry-gtk/src/preferences/browser.rs:61
 msgid "Done. Now add the Ferry extension to your browser."
 msgstr "تم. أضف الآن امتداد Ferry إلى متصفحك."
 
 #. Translators: the placeholder is a technical error message
-#: crates/ferry-gtk/src/preferences.rs:126
+#: crates/ferry-gtk/src/preferences/browser.rs:63
 #, rust-format
 msgid "Setup failed: {}"
 msgstr "فشل الإعداد: {}"
 
-#: crates/ferry-gtk/src/preferences.rs:134
+#: crates/ferry-gtk/src/preferences/browser.rs:72
 msgid "Get the Browser Extension"
 msgstr "احصل على امتداد المتصفح"
 
-#: crates/ferry-gtk/src/preferences.rs:135
+#: crates/ferry-gtk/src/preferences/browser.rs:73
 msgid "Installation steps on the project page"
 msgstr "خطوات التثبيت في صفحة المشروع"
 
-#: crates/ferry-gtk/src/preferences.rs:156
+#: crates/ferry-gtk/src/preferences/browser.rs:91
 msgid "Not set up"
 msgstr "غير مُعدّ"
 
 #. Translators: followed by a list of browser names
-#: crates/ferry-gtk/src/preferences.rs:159
+#: crates/ferry-gtk/src/preferences/browser.rs:94
 #, rust-format
 msgid "Set up for {}"
 msgstr "مُعدّ لـ: {}"
 
-#: crates/ferry-gtk/src/row.rs:90
-msgid "Pause"
-msgstr "إيقاف مؤقت"
+#: crates/ferry-gtk/src/preferences/connections.rs:20
+msgid "Connections per Download"
+msgstr "الاتصالات لكل تنزيل"
 
-#: crates/ferry-gtk/src/row.rs:91 crates/ferry-gtk/src/row.rs:95
-#: crates/ferry-gtk/src/row.rs:99
-msgid "Cancel Download"
-msgstr "إلغاء التنزيل"
+#: crates/ferry-gtk/src/preferences/connections.rs:21
+msgid "More connections are faster on most servers; each download can also be changed while it runs"
+msgstr "الاتصالات الأكثر أسرع على معظم الخوادم؛ ويمكن أيضًا تغيير عددها لكل تنزيل أثناء تشغيله"
 
-#: crates/ferry-gtk/src/row.rs:94
-msgid "Resume"
-msgstr "استئناف"
+#: crates/ferry-gtk/src/preferences/connections.rs:27
+msgid "Retries"
+msgstr "إعادة المحاولات"
 
-#: crates/ferry-gtk/src/row.rs:98
-msgid "Try Again"
-msgstr "إعادة المحاولة"
+#: crates/ferry-gtk/src/preferences/connections.rs:28
+msgid "Attempts per part without progress before a download fails"
+msgstr "عدد المحاولات لكل جزء دون تقدّم قبل أن يفشل التنزيل"
 
-#: crates/ferry-gtk/src/row.rs:103
-msgid "Remove From List"
-msgstr "إزالة من القائمة"
+#: crates/ferry-gtk/src/preferences/connections.rs:34
+msgid "First Retry After (Seconds)"
+msgstr "أول إعادة محاولة بعد (ثوانٍ)"
 
-#. Translators: progress, for example "12 MB of 100 MB"
-#: crates/ferry-gtk/src/row.rs:129
+#: crates/ferry-gtk/src/preferences/connections.rs:35
+msgid "Doubles with each retry, up to 30 seconds"
+msgstr "تتضاعف مع كل محاولة، حتى 30 ثانية"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:41
+msgid "Timeout (Seconds)"
+msgstr "مهلة الانتظار (ثوانٍ)"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:42
+msgid "A connection without data for this long is opened again"
+msgstr "يُعاد فتح الاتصال الذي لا تصله بيانات طوال هذه المدة"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:50
+msgid "Limit Total Speed"
+msgstr "تحديد السرعة الإجمالية"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:57
+msgid "Maximum Speed (KB/s)"
+msgstr "السرعة القصوى (ك.بايت/ث)"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:58
+msgid "For all downloads together"
+msgstr "لكل التنزيلات مجتمعة"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:65
+msgid "Limit per Download (KB/s)"
+msgstr "الحد لكل تنزيل (ك.بايت/ث)"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:66
+msgid "For each new download; 0 means no limit"
+msgstr "لكل تنزيل جديد؛ 0 تعني بلا حد"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:72
+msgid "Identification"
+msgstr "التعريف"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:73
+msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
+msgstr "بعض الخوادم لا تقدّم الملفات إلا للمتصفحات. التنزيلات الواردة من امتداد المتصفح تستخدم دائمًا تعريف المتصفح نفسه."
+
+#: crates/ferry-gtk/src/preferences/connections.rs:78
+msgid "Identify As"
+msgstr "التعريف باسم"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:80
+msgid "Custom"
+msgstr "مخصص"
+
+#: crates/ferry-gtk/src/preferences/connections.rs:83
+msgid "Custom User Agent"
+msgstr "وكيل مستخدم مخصص"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:17
+#: crates/ferry-gtk/src/table.rs:235
+msgid "Downloads"
+msgstr "التنزيلات"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:20
+msgid "Folder"
+msgstr "المجلد"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:21
+#: crates/ferry-gtk/src/preferences/downloads.rs:30
+msgid "Download Folder"
+msgstr "مجلد التنزيلات"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:39
+msgid "Sort Into Folders by Type"
+msgstr "الفرز في مجلدات حسب النوع"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:40
+msgid "Each file type goes to its own folder, set below"
+msgstr "يذهب كل نوع ملفات إلى مجلده الخاص المحدد أدناه"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:46
+#: crates/ferry-gtk/src/sidebar.rs:154
+msgid "File Types"
+msgstr "أنواع الملفات"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:48
+msgid "Extensions decide the type of a file in the sidebar and its folder. Your extensions come first."
+msgstr "تحدد اللواحق نوع الملف في الشريط الجانبي ومجلده. لواحقك لها الأولوية."
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:57
+msgid "Queue"
+msgstr "قائمة الانتظار"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:61
+msgid "Simultaneous Downloads"
+msgstr "التنزيلات المتزامنة"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:62
+msgid "Others wait in the queue"
+msgstr "تنتظر البقية في قائمة الانتظار"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:68
+msgid "Ask Before Downloading From the Browser"
+msgstr "السؤال قبل التنزيل من المتصفح"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:69
+msgid "Shows the Add Download window instead of starting at once"
+msgstr "يعرض نافذة «إضافة تنزيل» بدلًا من البدء فورًا"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:90
+msgid "Download folder"
+msgstr "مجلد التنزيلات"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:105
+msgid "Built In"
+msgstr "مدمجة"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:107
+msgid "Everything that is not listed elsewhere"
+msgstr "كل ما لم يُدرج في مكان آخر"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:117
+msgid "Your Extensions, Separated by Commas"
+msgstr "لواحقك، مفصولة بفواصل"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:131
+msgid "Folder When Sorting by Type"
+msgstr "المجلد عند الفرز حسب النوع"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:136
+#: crates/ferry-gtk/src/preferences/downloads.rs:137
+#: crates/ferry-gtk/src/preferences/downloads.rs:147
+msgid "Choose Folder"
+msgstr "اختيار مجلد"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:140
+#: crates/ferry-gtk/src/preferences/downloads.rs:141
+msgid "Use the Default Folder"
+msgstr "استخدام المجلد الافتراضي"
+
+#: crates/ferry-gtk/src/preferences/general.rs:12
+msgid "General"
+msgstr "عام"
+
+#: crates/ferry-gtk/src/preferences/general.rs:14
+msgid "While Downloading"
+msgstr "أثناء التنزيل"
+
+#: crates/ferry-gtk/src/preferences/general.rs:18
+msgid "Ask Before Quitting"
+msgstr "السؤال قبل الإنهاء"
+
+#: crates/ferry-gtk/src/preferences/general.rs:19
+msgid "Running downloads continue where they stopped the next time either way"
+msgstr "في كلتا الحالتين تُستأنف التنزيلات الجارية من حيث توقفت في المرة القادمة"
+
+#: crates/ferry-gtk/src/preferences/general.rs:24
+msgid "When the File Already Exists"
+msgstr "عندما يكون الملف موجودًا مسبقًا"
+
+#: crates/ferry-gtk/src/preferences/general.rs:25
+msgid "For new downloads whose file name is already taken in the folder"
+msgstr "للتنزيلات الجديدة التي يوجد اسم ملفها في المجلد مسبقًا"
+
+#: crates/ferry-gtk/src/preferences/general.rs:30
+msgid "Existing File"
+msgstr "الملف الموجود"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Save Under a New Name"
+msgstr "الحفظ باسم جديد"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Replace It When Complete"
+msgstr "استبداله عند الاكتمال"
+
+#: crates/ferry-gtk/src/preferences/general.rs:32
+msgid "Skip the Download"
+msgstr "تخطي التنزيل"
+
+#: crates/ferry-gtk/src/preferences/general.rs:36
+msgid "When a Download Finishes"
+msgstr "عند اكتمال تنزيل"
+
+#: crates/ferry-gtk/src/preferences/general.rs:40
+msgid "Notify When Finished"
+msgstr "التنبيه عند الاكتمال"
+
+#: crates/ferry-gtk/src/preferences/general.rs:41
+msgid "Only while Ferry’s window is not in front"
+msgstr "فقط عندما لا تكون نافذة Ferry في المقدمة"
+
+#: crates/ferry-gtk/src/preferences/general.rs:43
+msgid "Notify About Failed Downloads"
+msgstr "التنبيه عند فشل التنزيلات"
+
+#: crates/ferry-gtk/src/preferences/general.rs:44
+msgid "Show a Window With Open and Show in Folder"
+msgstr "إظهار نافذة فيها «فتح» و«إظهار في المجلد»"
+
+#: crates/ferry-gtk/src/preferences/general.rs:48
+msgid "Quit When All Downloads Are Done"
+msgstr "الإنهاء عند اكتمال كل التنزيلات"
+
+#: crates/ferry-gtk/src/preferences/general.rs:49
+msgid "A few seconds after the last download finishes"
+msgstr "بعد ثوانٍ من اكتمال آخر تنزيل"
+
+#: crates/ferry-gtk/src/preferences/network.rs:15
+msgid "Network"
+msgstr "الشبكة"
+
+#: crates/ferry-gtk/src/preferences/network.rs:23
+#: crates/ferry-gtk/src/preferences/network.rs:27
+msgid "Proxy"
+msgstr "الوسيط"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "No Proxy"
+msgstr "بلا وسيط"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "From the System"
+msgstr "من النظام"
+
+#: crates/ferry-gtk/src/preferences/network.rs:29
+msgid "Manual"
+msgstr "يدوي"
+
+#: crates/ferry-gtk/src/preferences/network.rs:31
+msgid "“From the system” uses the http_proxy and https_proxy environment variables"
+msgstr "يستخدم خيار «من النظام» متغيرَي البيئة http_proxy و https_proxy"
+
+#: crates/ferry-gtk/src/preferences/network.rs:32
+msgid "Type"
+msgstr "النوع"
+
+#: crates/ferry-gtk/src/preferences/network.rs:39
+msgid "Port"
+msgstr "المنفذ"
+
+#: crates/ferry-gtk/src/preferences/network.rs:42
+msgid "User Name (Optional)"
+msgstr "اسم المستخدم (اختياري)"
+
+#: crates/ferry-gtk/src/preferences/network.rs:51
+#: crates/ferry-gtk/src/preferences/network.rs:158
+msgid "Password"
+msgstr "كلمة السر"
+
+#: crates/ferry-gtk/src/preferences/network.rs:58
+msgid "Ferry proxy password"
+msgstr "كلمة سر وسيط Ferry"
+
+#: crates/ferry-gtk/src/preferences/network.rs:60
+msgid "Password saved in the keyring"
+msgstr "حُفظت كلمة السر في حلقة المفاتيح"
+
+#: crates/ferry-gtk/src/preferences/network.rs:63
+#: crates/ferry-gtk/src/preferences/network.rs:202
 #, rust-format
-msgid "{} of {}"
-msgstr "{} من {}"
+msgid "The password could not be saved in the keyring ({}); it is used until Ferry quits"
+msgstr "تعذّر حفظ كلمة السر في حلقة المفاتيح ({})؛ ستُستخدم حتى إنهاء Ferry"
 
-#: crates/ferry-gtk/src/row.rs:134
-msgid "Waiting"
-msgstr "في الانتظار"
+#: crates/ferry-gtk/src/preferences/network.rs:95
+msgid "Sites With a Login"
+msgstr "مواقع تتطلب تسجيل الدخول"
 
-#. Translators: time left, for example "5 min left"
-#: crates/ferry-gtk/src/row.rs:141
+#: crates/ferry-gtk/src/preferences/network.rs:97
+msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
+msgstr "يسجّل Ferry الدخول إلى هذه المواقع باسم المستخدم وكلمة السر (مصادقة HTTP الأساسية، عبر HTTPS فقط). تُحفظ كلمات السر في حلقة مفاتيحك."
+
+#: crates/ferry-gtk/src/preferences/network.rs:102
+#: crates/ferry-gtk/src/preferences/network.rs:103
+#: crates/ferry-gtk/src/preferences/network.rs:165
+msgid "Add Site"
+msgstr "إضافة موقع"
+
+#: crates/ferry-gtk/src/preferences/network.rs:120
+msgid "No sites yet"
+msgstr "لا توجد مواقع بعد"
+
+#. Translators: the placeholder is a host name
+#: crates/ferry-gtk/src/preferences/network.rs:129
 #, rust-format
-msgid "{} left"
-msgstr "بقي {}"
+msgid "Remove {}"
+msgstr "إزالة {}"
 
-#. Translators: a paused download, followed by its progress
-#: crates/ferry-gtk/src/row.rs:146
+#: crates/ferry-gtk/src/preferences/network.rs:156
+msgid "Site, for Example files.example.com"
+msgstr "الموقع، مثلًا files.example.com"
+
+#: crates/ferry-gtk/src/preferences/network.rs:157
+msgid "User Name"
+msgstr "اسم المستخدم"
+
+#: crates/ferry-gtk/src/preferences/network.rs:170
+msgid "_Add"
+msgstr "إ_ضافة"
+
+#. Translators: the placeholder is a host name; shown in keyring tools
+#: crates/ferry-gtk/src/preferences/network.rs:198
 #, rust-format
-msgid "Paused · {}"
-msgstr "متوقف مؤقتًا · {}"
+msgid "Ferry login for {}"
+msgstr "تسجيل دخول Ferry إلى {}"
 
-#: crates/ferry-gtk/src/row.rs:150
-msgid "Failed"
-msgstr "فشل"
+#: crates/ferry-gtk/src/sidebar.rs:65
+msgid "All Downloads"
+msgstr "كل التنزيلات"
 
-#: crates/ferry-gtk/src/window.rs:41
-msgid "All"
-msgstr "الكل"
+#: crates/ferry-gtk/src/sidebar.rs:66
+msgctxt "sidebar"
+msgid "Downloading"
+msgstr "قيد التنزيل"
 
-#: crates/ferry-gtk/src/window.rs:41
-msgid "Active"
-msgstr "النشطة"
+#: crates/ferry-gtk/src/sidebar.rs:67
+msgctxt "sidebar"
+msgid "Queued"
+msgstr "في قائمة الانتظار"
 
-#: crates/ferry-gtk/src/window.rs:41
+#: crates/ferry-gtk/src/sidebar.rs:68
+msgctxt "sidebar"
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+#: crates/ferry-gtk/src/sidebar.rs:69
+msgctxt "sidebar"
 msgid "Finished"
 msgstr "المكتملة"
 
-#: crates/ferry-gtk/src/window.rs:68
-msgid "_Pause All"
-msgstr "_إيقاف الكل مؤقتًا"
+#: crates/ferry-gtk/src/sidebar.rs:70
+msgctxt "sidebar"
+msgid "Failed"
+msgstr "فشل"
 
-#: crates/ferry-gtk/src/window.rs:69
-msgid "_Resume All"
-msgstr "ا_ستئناف الكل"
+#: crates/ferry-gtk/src/sidebar.rs:71
+msgctxt "sidebar"
+msgid "Cancelled"
+msgstr "ملغى"
 
-#: crates/ferry-gtk/src/window.rs:70
-msgid "_Clear Finished"
-msgstr "_مسح المكتملة"
+#: crates/ferry-gtk/src/sidebar.rs:72
+msgid "Videos"
+msgstr "الفيديوهات"
 
-#: crates/ferry-gtk/src/window.rs:73
-msgid "_Preferences"
-msgstr "_التفضيلات"
+#: crates/ferry-gtk/src/sidebar.rs:73
+msgid "Music"
+msgstr "الموسيقى"
 
-#: crates/ferry-gtk/src/window.rs:74
-msgid "_About Ferry"
-msgstr "_عن Ferry"
+#: crates/ferry-gtk/src/sidebar.rs:74
+msgid "Documents"
+msgstr "المستندات"
 
-#: crates/ferry-gtk/src/window.rs:78
-msgid "Main Menu"
-msgstr "القائمة الرئيسية"
+#: crates/ferry-gtk/src/sidebar.rs:75
+msgid "Archives"
+msgstr "الأرشيفات"
 
-#: crates/ferry-gtk/src/window.rs:128
-msgid "_Add Download"
-msgstr "إ_ضافة تنزيل"
+#: crates/ferry-gtk/src/sidebar.rs:76
+msgid "Programs & Disk Images"
+msgstr "البرامج وصور الأقراص"
 
-#: crates/ferry-gtk/src/window.rs:137
-msgid "No Downloads"
-msgstr "لا توجد تنزيلات"
+#: crates/ferry-gtk/src/sidebar.rs:77
+msgid "Pictures"
+msgstr "الصور"
 
-#: crates/ferry-gtk/src/window.rs:139
-msgid ""
-"Add a link with the + button, paste one with Ctrl+V or drop it here. With "
-"the browser extension, downloads open in Ferry by themselves."
-msgstr "أضف رابطًا بالزر +، أو ألصقه بـ Ctrl+V، أو أفلته هنا. مع امتداد المتصفح تُفتح التنزيلات في Ferry تلقائيًا."
+#: crates/ferry-gtk/src/sidebar.rs:78
+msgid "Other Files"
+msgstr "ملفات أخرى"
 
-#: crates/ferry-gtk/src/window.rs:224
+#: crates/ferry-gtk/src/sidebar.rs:104
 msgid "Nothing Downloading"
 msgstr "لا شيء قيد التنزيل"
 
-#: crates/ferry-gtk/src/window.rs:224
-msgid "Running and paused downloads show up here"
-msgstr "تظهر هنا التنزيلات الجارية والمتوقفة مؤقتًا"
+#: crates/ferry-gtk/src/sidebar.rs:104
+msgid "Running downloads show up here"
+msgstr "تظهر هنا التنزيلات الجارية"
 
-#: crates/ferry-gtk/src/window.rs:226
+#: crates/ferry-gtk/src/sidebar.rs:105
+msgid "Nothing Queued"
+msgstr "لا شيء في قائمة الانتظار"
+
+#: crates/ferry-gtk/src/sidebar.rs:105
+msgid "Downloads waiting for a free slot show up here"
+msgstr "تظهر هنا التنزيلات التي تنتظر مكانًا شاغرًا"
+
+#: crates/ferry-gtk/src/sidebar.rs:106
+msgid "Nothing Paused"
+msgstr "لا شيء متوقف مؤقتًا"
+
+#: crates/ferry-gtk/src/sidebar.rs:106
+msgid "Paused downloads show up here"
+msgstr "تظهر هنا التنزيلات المتوقفة مؤقتًا"
+
+#: crates/ferry-gtk/src/sidebar.rs:107
 msgid "Nothing Finished Yet"
 msgstr "لم يكتمل شيء بعد"
 
-#: crates/ferry-gtk/src/window.rs:226
+#: crates/ferry-gtk/src/sidebar.rs:107
 msgid "Finished downloads show up here"
 msgstr "تظهر هنا التنزيلات المكتملة"
 
-#: crates/ferry-gtk/src/window.rs:280
+#: crates/ferry-gtk/src/sidebar.rs:109
+msgid "No Failed Downloads"
+msgstr "لا توجد تنزيلات فاشلة"
+
+#: crates/ferry-gtk/src/sidebar.rs:109
+msgid "Downloads that could not finish show up here"
+msgstr "تظهر هنا التنزيلات التي تعذّر إكمالها"
+
+#: crates/ferry-gtk/src/sidebar.rs:111
+msgid "Nothing Cancelled"
+msgstr "لا شيء ملغى"
+
+#: crates/ferry-gtk/src/sidebar.rs:111
+msgid "Cancelled downloads show up here"
+msgstr "تظهر هنا التنزيلات الملغاة"
+
+#: crates/ferry-gtk/src/sidebar.rs:112
+msgid "No Downloads of This Type"
+msgstr "لا توجد تنزيلات من هذا النوع"
+
+#: crates/ferry-gtk/src/sidebar.rs:112
+msgid "Downloads of this file type show up here"
+msgstr "تظهر هنا تنزيلات هذا النوع من الملفات"
+
+#: crates/ferry-gtk/src/sidebar.rs:127
+msgid "Categories"
+msgstr "الفئات"
+
+#: crates/ferry-gtk/src/table.rs:18
+msgid "Name"
+msgstr "الاسم"
+
+#: crates/ferry-gtk/src/table.rs:21
+msgid "Progress"
+msgstr "التقدّم"
+
+#: crates/ferry-gtk/src/table.rs:23
+msgid "Time Left"
+msgstr "الوقت المتبقي"
+
+#: crates/ferry-gtk/src/table.rs:33
+msgid "Waiting"
+msgstr "في الانتظار"
+
+#: crates/ferry-gtk/src/table.rs:34
+msgctxt "status"
+msgid "Downloading"
+msgstr "قيد التنزيل"
+
+#: crates/ferry-gtk/src/table.rs:35
+msgctxt "status"
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+#: crates/ferry-gtk/src/table.rs:36
+msgctxt "status"
+msgid "Finished"
+msgstr "مكتمل"
+
+#: crates/ferry-gtk/src/table.rs:39 crates/ferry-gtk/src/table.rs:48
+msgctxt "status"
+msgid "Failed"
+msgstr "فشل"
+
+#: crates/ferry-gtk/src/table.rs:41
+msgctxt "status"
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. Translators: the placeholder is a number of downloads
+#: crates/ferry-gtk/src/table.rs:391
+#, rust-format
+msgid "{} downloads selected"
+msgstr "التنزيلات المحددة: {}"
+
+#: crates/ferry-gtk/src/window.rs:43
+msgid "Resume"
+msgstr "استئناف"
+
+#: crates/ferry-gtk/src/window.rs:44
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+#: crates/ferry-gtk/src/window.rs:45
+msgid "Restart"
+msgstr "إعادة البدء"
+
+#: crates/ferry-gtk/src/window.rs:46
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: crates/ferry-gtk/src/window.rs:47
+msgid "Remove"
+msgstr "إزالة"
+
+#: crates/ferry-gtk/src/window.rs:59
+msgid "_Resume"
+msgstr "ا_ستئناف"
+
+#: crates/ferry-gtk/src/window.rs:60
+msgid "_Pause"
+msgstr "إ_يقاف مؤقت"
+
+#: crates/ferry-gtk/src/window.rs:61
+msgid "Re_start"
+msgstr "إ_عادة البدء"
+
+#: crates/ferry-gtk/src/window.rs:65
+msgid "Copy _Address"
+msgstr "_نسخ العنوان"
+
+#: crates/ferry-gtk/src/window.rs:66
+msgid "_Properties"
+msgstr "_خصائص"
+
+#: crates/ferry-gtk/src/window.rs:67
+msgid "Remove From _List"
+msgstr "إ_زالة من القائمة"
+
+#: crates/ferry-gtk/src/window.rs:78
+msgid "Columns"
+msgstr "الأعمدة"
+
+#: crates/ferry-gtk/src/window.rs:85
+msgid "_Pause All"
+msgstr "_إيقاف الكل مؤقتًا"
+
+#: crates/ferry-gtk/src/window.rs:86
+msgid "_Resume All"
+msgstr "ا_ستئناف الكل"
+
+#: crates/ferry-gtk/src/window.rs:87
+msgid "_Clear Finished"
+msgstr "_مسح المكتملة"
+
+#: crates/ferry-gtk/src/window.rs:90
+msgid "Show _Details"
+msgstr "إ_ظهار التفاصيل"
+
+#: crates/ferry-gtk/src/window.rs:93
+msgid "_Preferences"
+msgstr "_التفضيلات"
+
+#: crates/ferry-gtk/src/window.rs:94
+msgid "_About Ferry"
+msgstr "_عن Ferry"
+
+#: crates/ferry-gtk/src/window.rs:126
+msgid "_Add Download"
+msgstr "إ_ضافة تنزيل"
+
+#: crates/ferry-gtk/src/window.rs:135
+msgid "No Downloads"
+msgstr "لا توجد تنزيلات"
+
+#: crates/ferry-gtk/src/window.rs:137
+msgid "Add a link with the + button, paste one with Ctrl+V or drop it here. With the browser extension, downloads open in Ferry by themselves."
+msgstr "أضف رابطًا بالزر +، أو ألصقه بـ Ctrl+V، أو أفلته هنا. مع امتداد المتصفح تُفتح التنزيلات في Ferry تلقائيًا."
+
+#: crates/ferry-gtk/src/window.rs:187 crates/ferry-gtk/src/window.rs:188
+msgid "Main Menu"
+msgstr "القائمة الرئيسية"
+
+#: crates/ferry-gtk/src/window.rs:529
 msgid "Quit Ferry?"
 msgstr "أتريد إنهاء Ferry؟"
 
-#: crates/ferry-gtk/src/window.rs:281
-msgid ""
-"Running downloads stop now and continue where they left off the next time "
-"you open Ferry."
+#: crates/ferry-gtk/src/window.rs:530
+msgid "Running downloads stop now and continue where they left off the next time you open Ferry."
 msgstr "تتوقف التنزيلات الجارية الآن وتُستأنف من حيث توقفت في المرة القادمة التي تفتح فيها Ferry."
 
-#: crates/ferry-gtk/src/window.rs:285
+#: crates/ferry-gtk/src/window.rs:534
 msgid "_Quit"
 msgstr "إ_نهاء"
 
@@ -439,54 +1042,89 @@ msgid "download;manager;accelerator;resume;segment;"
 msgstr "download;manager;accelerator;resume;segment;تنزيل;تحميل;مدير;مسرّع;استئناف;"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:10
-msgid ""
-"Ferry is a download manager for GNOME. It fetches a file over several "
-"connections at once, so big downloads finish sooner, and it picks up where "
-"it stopped after a pause, a lost connection or a restart."
+msgid "Ferry is a download manager for GNOME. It fetches a file over several connections at once, so big downloads finish sooner, and it picks up where it stopped after a pause, a lost connection or a restart."
 msgstr "Ferry مدير تنزيلات لـ GNOME. يجلب الملف عبر عدة اتصالات في آن واحد، فتنتهي التنزيلات الكبيرة أسرع، ويستأنف من حيث توقف بعد إيقاف مؤقت أو انقطاع الاتصال أو إعادة التشغيل."
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:15
-msgid ""
-"Splits each download into parts and moves idle connections to the slowest "
-"part"
+msgid "Splits each download into parts and moves idle connections to the slowest part"
 msgstr "يقسم كل تنزيل إلى أجزاء وينقل الاتصالات الخاملة إلى الجزء الأبطأ"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:16
-msgid ""
-"Continues interrupted downloads, and starts over only when the file on the "
-"server changed"
-msgstr "يستأنف التنزيلات المنقطعة، ولا يبدأ من جديد إلا إذا تغيّر الملف على الخادم"
+msgid "Shows every part and connection of a download, and lets you add or remove connections while it runs"
+msgstr "يعرض كل أجزاء التنزيل واتصالاته، ويتيح لك إضافة اتصالات أو إزالتها أثناء التنزيل"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:17
+msgid "Continues interrupted downloads, and starts over only when the file on the server changed"
+msgstr "يستأنف التنزيلات المنقطعة، ولا يبدأ من جديد إلا إذا تغيّر الملف على الخادم"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:18
+msgid "Sidebar with download states and file types, a sortable table and a details pane"
+msgstr "شريط جانبي بحالات التنزيل وأنواع الملفات، وجدول قابل للفرز، ولوحة تفاصيل"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:19
+msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
+msgstr "قائمة انتظار، وحدود للسرعة، ووسيط، ومواقع تتطلب تسجيل الدخول، وفرز في مجلدات حسب نوع الملف"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:20
 msgid "Works with servers that limit connections"
 msgstr "يعمل مع الخوادم التي تحدّ من عدد الاتصالات"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Queue, speed limit and sorting into folders by file type"
-msgstr "قائمة انتظار وتحديد للسرعة وفرز في مجلدات حسب نوع الملف"
-
-#: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid ""
-"Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox "
-"with the browser extension"
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "يتولى التنزيلات من Chrome و Chromium و Brave و Edge و Vivaldi و Firefox عبر امتداد المتصفح"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:49
+#: data/io.github.codesxlab.Ferry.metainfo.xml:51
 msgid "Downloads in progress"
 msgstr "تنزيلات جارية"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:53
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Adding a download"
 msgstr "إضافة تنزيل"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:57
+#: data/io.github.codesxlab.Ferry.metainfo.xml:59
 msgid "Preferences"
 msgstr "التفضيلات"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:64
+#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+msgid "A new main window and many more settings:"
+msgstr "نافذة رئيسية جديدة وإعدادات أكثر بكثير:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
+msgstr "شريط جانبي بحالات التنزيل وأنواع الملفات، وجدول قابل للفرز بأعمدة تختارها، وشريط أدوات"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
+msgstr "لوحة تفاصيل فيها شريط لأجزاء الملف واتصالاته؛ غيّر عدد الاتصالات أثناء التنزيل"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
+msgstr "تفضيلات للملفات الموجودة، والتنبيهات، وإعادة المحاولات، ومهلات الانتظار، وحدود السرعة لكل تنزيل، ووكيل المستخدم، والوسيط، والمواقع التي تتطلب تسجيل الدخول (تبقى كلمات السر في حلقة المفاتيح)"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "Your own extensions and folders for each file type"
+msgstr "لواحقك ومجلداتك الخاصة لكل نوع ملفات"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Cancelled downloads stay in the list and can be restarted"
+msgstr "تبقى التنزيلات الملغاة في القائمة ويمكن إعادة بدئها"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "A new icon"
+msgstr "أيقونة جديدة"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+msgid "Sharp icons in the AppImage: it now carries the SVG loader."
+msgstr "أيقونات حادة في AppImage: صار يتضمن مُحمِّل SVG."
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
+msgstr "طرق جديدة لتثبيت Ferry: مستودع Flatpak موقَّع بتحديثات تلقائية، وحزمة .deb و AppImage لـ Ubuntu 24.04 و Linux Mint 22 و Debian 13 والأحدث."
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "First release."
 msgstr "الإصدار الأول."

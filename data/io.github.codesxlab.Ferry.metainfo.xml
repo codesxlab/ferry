@@ -13,9 +13,11 @@
     </p>
     <ul>
       <li>Splits each download into parts and moves idle connections to the slowest part</li>
+      <li>Shows every part and connection of a download, and lets you add or remove connections while it runs</li>
       <li>Continues interrupted downloads, and starts over only when the file on the server changed</li>
+      <li>Sidebar with download states and file types, a sortable table and a details pane</li>
+      <li>Queue, speed limits, proxy, sites with a login and sorting into folders by file type</li>
       <li>Works with servers that limit connections</li>
-      <li>Queue, speed limit and sorting into folders by file type</li>
       <li>Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension</li>
     </ul>
   </description>
@@ -59,6 +61,19 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.2.0" date="2026-12-05">
+      <description>
+        <p>A new main window and many more settings:</p>
+        <ul>
+          <li>Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar</li>
+          <li>Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs</li>
+          <li>Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)</li>
+          <li>Your own extensions and folders for each file type</li>
+          <li>Cancelled downloads stay in the list and can be restarted</li>
+          <li>A new icon</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.2" date="2026-12-05">
       <description>
         <p>Sharp icons in the AppImage: it now carries the SVG loader.</p>

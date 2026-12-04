@@ -13,7 +13,7 @@ and takes over downloads from your browser.
 
 [Türkçe](#türkçe)
 
-<img src="docs/screenshots/main.png" alt="Ferry with three downloads running and one finished">
+<img src="docs/screenshots/main.png" alt="Ferry with its sidebar of states and file types, the download table, and the parts and connections of a running download">
 
 </div>
 
@@ -23,8 +23,13 @@ Download managers on Linux are mostly Electron, Java or Flutter apps. Ferry is a
 Rust: it looks and behaves like the rest of your GNOME desktop, starts instantly, and its engine is its own (no
 aria2 underneath).
 
-- **Faster on most servers.** A file is fetched over up to 16 HTTP connections at once. When a connection finishes
+- **Faster on most servers.** A file is fetched over up to 32 HTTP connections at once. When a connection finishes
   its part, it takes over half of the slowest remaining part, so all connections stay busy until the end.
+- **See every part and connection.** The details pane draws the file as a bar of its parts and lists each
+  connection with its range, progress and speed. Add or remove connections while the download runs.
+- **A classic download manager layout.** A sidebar with download states and file types (with counts), a table
+  with sortable columns you can show or hide, a toolbar and a right-click menu. On a narrow window or a phone it
+  folds into a single column.
 - **Never starts over by accident.** Progress is saved next to the file (`name.part` + `name.ferry`). After a pause,
   a dropped connection, closing the app or a reboot, the download continues where it stopped. It only starts over
   when the server's file really changed (ETag, Last-Modified or size).
@@ -34,10 +39,29 @@ aria2 underneath).
 - **Browser integration.** With the extension for Chrome, Chromium, Brave, Edge, Vivaldi and Firefox, downloads you
   start in the browser open in Ferry, with the cookies and referrer of the page (for downloads behind a login).
   If Ferry is not reachable, the download simply stays in the browser.
-- **Queue, speed limit, folders by file type,** notifications, light and dark style, phone-sized windows.
+- **Settings for the details:** what to do when a file already exists, notifications and a "finished" window,
+  retries and timeouts, total and per-download speed limits, the user agent, a proxy (HTTP or SOCKS5) and sites
+  with a login. Passwords stay in your system keyring. Each file type gets your own extensions and folder.
 - **22 languages:** English, Arabic, Chinese (Simplified), Czech, Dutch, French, German, Hindi, Hungarian,
   Indonesian, Italian, Japanese, Korean, Persian, Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Turkish,
   Ukrainian and Vietnamese, with right-to-left layout for Arabic and Persian.
+
+## Coming from FlareGet?
+
+[FlareGet](https://flareget.com/) was a popular download manager on Linux; its last version came out in April 2020,
+and its Pro edition was needed for 16 connections and browser integration. Ferry has the same kind of window (states
+and file types on the left, a table, the parts of each download) and is free software with everything included:
+
+| | FlareGet 5.0 | Ferry |
+|---|---|---|
+| Connections per download | up to 16 (Pro) | up to 32, changeable while running |
+| Browser integration | Pro | included (Chromium-based browsers, Firefox) |
+| Parts and connections view | yes | yes |
+| Proxy, sites with a login | yes | yes, passwords in the system keyring |
+| Toolkit, license | Qt, proprietary | GTK 4 / libadwaita, GPL-3.0-or-later |
+| Last release | April 2020 | actively developed |
+
+Still to come in Ferry: a scheduler, clipboard watching and batch import, and video downloads with yt-dlp.
 
 ## Measured
 
@@ -167,8 +191,13 @@ Linux'taki indirme yöneticilerinin çoğu Electron, Java ya da Flutter uygulama
 GTK 4 / libadwaita uygulaması: GNOME masaüstünün geri kalanı gibi görünür ve davranır, anında açılır. İndirme motoru
 da kendisine ait, altında aria2 yok.
 
-- **Çoğu sunucuda daha hızlı.** Dosya aynı anda en çok 16 HTTP bağlantısıyla çekilir. Kendi parçasını bitiren
+- **Çoğu sunucuda daha hızlı.** Dosya aynı anda en çok 32 HTTP bağlantısıyla çekilir. Kendi parçasını bitiren
   bağlantı, en yavaş kalan parçanın yarısını devralır. Böylece bütün bağlantılar sonuna kadar çalışır.
+- **Her parçayı ve bağlantıyı görürsünüz.** Ayrıntı paneli dosyayı parçalardan oluşan bir şerit olarak çizer ve
+  her bağlantının aralığını, ilerlemesini ve hızını listeler. İndirme sürerken bağlantı ekleyip çıkarabilirsiniz.
+- **Klasik indirme yöneticisi düzeni.** Solda indirme durumları ve dosya türleri (sayaçlı), gösterip
+  gizleyebileceğiniz sıralanabilir sütunlu bir tablo, araç çubuğu ve sağ tık menüsü. Dar pencerede ya da telefonda
+  tek sütuna iner.
 - **Yanlışlıkla baştan başlamaz.** İlerleme dosyanın yanında saklanır (`ad.part` + `ad.ferry`). Duraklatma, kopan
   bağlantı, uygulamayı kapatma ya da bilgisayarı yeniden başlatmadan sonra indirme kaldığı yerden sürer. Yalnız
   sunucudaki dosya gerçekten değiştiyse (ETag, Last-Modified ya da boyut) baştan başlar.
@@ -178,10 +207,22 @@ da kendisine ait, altında aria2 yok.
 - **Tarayıcı entegrasyonu.** Chrome, Chromium, Brave, Edge, Vivaldi ve Firefox eklentisiyle tarayıcıda başlattığınız
   indirmeler, sayfanın çerezleri ve referansıyla birlikte Ferry'de açılır (oturum isteyen indirmeler için).
   Ferry'ye ulaşılamazsa indirme tarayıcıda kalır.
-- **Kuyruk, hız sınırı, dosya türüne göre klasörler,** bildirimler, açık ve koyu tema, telefon boyutunda pencere.
+- **Ayrıntılı ayarlar:** dosya zaten varsa ne yapılacağı, bildirimler ve "indirme bitti" penceresi, yeniden
+  deneme ve zaman aşımı, toplam ve indirme başına hız sınırı, kullanıcı aracısı, proxy (HTTP ya da SOCKS5) ve giriş
+  gerektiren siteler. Parolalar sistem anahtarlığında durur. Her dosya türüne kendi uzantılarınızı ve klasörünüzü
+  verebilirsiniz.
 - **22 dil:** İngilizce, Almanca, Arapça, Çekçe, Çince (Basitleştirilmiş), Endonezce, Farsça, Felemenkçe, Fransızca,
   Hintçe, İspanyolca, İtalyanca, Japonca, Korece, Lehçe, Macarca, Portekizce (Brezilya), Romence, Rusça, Türkçe,
   Ukraynaca ve Vietnamca; Arapça ve Farsçada sağdan sola düzen.
+
+### FlareGet'ten mi geliyorsunuz?
+
+[FlareGet](https://flareget.com/) Linux'ta sevilen bir indirme yöneticisiydi; son sürümü Nisan 2020'de çıktı ve
+16 bağlantı ile tarayıcı entegrasyonu için Pro sürümü gerekiyordu. Ferry aynı tür pencereye sahiptir (solda durumlar
+ve dosya türleri, tablo, her indirmenin parçaları) ve her şeyi içinde olan özgür bir yazılımdır: indirme başına 32
+bağlantıya kadar (indirme sürerken değiştirilebilir), ücretsiz tarayıcı entegrasyonu, proxy ve giriş gerektiren
+siteler (parolalar sistem anahtarlığında). Sırada zamanlayıcı, pano izleme ve toplu ekleme, yt-dlp ile video
+indirme var.
 
 ### Ölçümler
 

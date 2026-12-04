@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.2.0 – 2026-12-05
+
+A classic download manager window and many more settings.
+
+- **Main window:** sidebar with download states (all, downloading, queued, paused, finished, failed, cancelled)
+  and file types, each with a count; a table with sortable, resizable columns you can show or hide (name, size,
+  status, progress, speed, time left, connections, added); a toolbar and a right-click menu for the selection;
+  folds into one column on narrow windows.
+- **Details pane:** a bar of the file's parts and a table of its connections (range, progress, speed, server); the
+  number of connections can be changed while the download runs; an info tab with address, location, server and
+  times.
+- **Preferences** on six pages: what to do when a file exists (new name, replace when complete, skip),
+  notifications for finished and failed downloads, an optional "finished" window, quit when all are done; your own
+  extensions and folder per file type; retries, timeouts, total and per-download speed limits, user agent; proxy
+  (environment, manual HTTP or SOCKS5 with login) and sites with a login (HTTPS only), with passwords in the system
+  keyring; light or dark style, total speed in the window title.
+- Cancelled downloads stay in the list and can be restarted; restart and remove work on several downloads at once.
+- Up to 32 connections per download. New icon.
+- Engine: live connection changes respect servers that limit connections; downloads never share a partial file,
+  also when overwriting; links are parsed once, with the engine's own URL parser.
+- Translations of all new text in the 21 languages (machine-assisted, corrections welcome).
+
+### Türkçe
+
+Klasik indirme yöneticisi penceresi ve çok daha fazla ayar: solda durum ve dosya türü kategorileri, sıralanabilir
+sütunlu tablo, araç çubuğu ve sağ tık menüsü; seçili indirmenin parça şeridi ve bağlantı tablosu, indirme sürerken
+değiştirilebilen bağlantı sayısı; altı sayfalık ayarlar (dosya varsa ne yapılacağı, bildirimler, yeniden deneme ve
+zaman aşımı, hız sınırları, kullanıcı aracısı, proxy ve giriş gerektiren siteler, dosya türü başına uzantı ve
+klasör, görünüm). İndirme başına 32 bağlantı, yeni simge, 21 dilde çeviri.
+
 ## 0.1.2 – 2026-12-05
 
 - AppImage: icons were blurry because the SVG loader of gdk-pixbuf was missing; it is bundled now, and the
