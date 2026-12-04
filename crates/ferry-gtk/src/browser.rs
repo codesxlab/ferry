@@ -1,19 +1,18 @@
 //! Registers Ferry as a native messaging host, so the browser extension can hand over downloads.
 //!
-//! Each browser looks for `io.github.codesxlab.ferry.json` in its own folder. Inside Flatpak the manifest points at the
-//! launcher Flatpak itself exports (`…/flatpak/exports/bin/io.github.codesxlab.Ferry`), which the sandbox cannot write:
-//! the app never writes code that the browser would run outside the sandbox. The browser passes its extension origin
+//! Each browser looks for `io.github.codesxlab.ferry.json` in its own folder. The browser passes its extension origin
 //! (Chromium) or the manifest path and extension id (Firefox), which switches Ferry into native-host mode.
+//!
+//! Inside Flatpak the app has no write access to these folders on purpose: a manifest decides which program the
+//! browser runs outside the sandbox. Setup is a one-line command the user runs on the host ([`FLATPAK_SETUP_COMMAND`]);
+//! it reads the script from the read-only `/app` and points the manifests at the launcher Flatpak exports for Ferry.
 
 use std::io::Write;
-use std::path::PathBuf;
 
 use gtk::glib;
 
-use crate::config::APP_ID;
-
 pub const HOST_NAME: &str = "io.github.codesxlab.ferry";
-/// Fixed by the public key in `browser/chromium/manifest.json`.
+/// Fixed by the public key in `browser/manifest.chromium.json`.
 pub const CHROMIUM_EXTENSION_ID: &str = "ejkbckelbbhdpdjmbjboaagbgjflcboi";
 pub const FIREFOX_EXTENSION_ID: &str = "ferry@codesxlab.github.io";
 
@@ -27,19 +26,22 @@ const CHROMIUM_BROWSERS: [(&str, &str); 6] = [
 ];
 const FIREFOX_BROWSERS: [(&str, &str); 2] = [("Firefox", ".mozilla"), ("LibreWolf", ".librewolf")];
 
-fn in_flatpak() -> bool {
+/// The host-side setup for the Flatpak build; see `data/install-browser-host.sh`.
+pub const FLATPAK_SETUP_COMMAND: &str =
+    "flatpak run --command=cat io.github.codesxlab.Ferry /app/share/ferry/install-browser-host.sh | sh";
+
+pub fn in_flatpak() -> bool {
     std::env::var_os("FLATPAK_ID").is_some()
 }
 
-/// Writes the manifests for every browser found (inside Flatpak: for all of them, their folders are not visible).
-/// Returns the browser names.
+/// Writes the manifests for every browser found (not inside Flatpak, see the module notes). Returns the browser names.
 pub fn install() -> std::io::Result<Vec<String>> {
     let home = glib::home_dir();
-    let host = host_executable()?;
+    let host = std::env::current_exe()?;
     let mut done = Vec::new();
     for (name, dir) in CHROMIUM_BROWSERS {
         let base = home.join(dir);
-        if !in_flatpak() && !base.exists() {
+        if !base.exists() {
             continue;
         }
         let manifest = serde_json::json!({
@@ -55,7 +57,7 @@ pub fn install() -> std::io::Result<Vec<String>> {
     }
     for (name, dir) in FIREFOX_BROWSERS {
         let base = home.join(dir);
-        if !in_flatpak() && !base.exists() {
+        if !base.exists() {
             continue;
         }
         let manifest = serde_json::json!({
@@ -72,7 +74,7 @@ pub fn install() -> std::io::Result<Vec<String>> {
     Ok(done)
 }
 
-/// Browsers that have our manifest.
+/// Browsers that have our manifest (outside Flatpak; the sandbox cannot see these folders).
 pub fn installed_browsers() -> Vec<String> {
     let home = glib::home_dir();
     let file = format!("{HOST_NAME}.json");
@@ -85,21 +87,4 @@ fn write_manifest(dir: &std::path::Path, manifest: &serde_json::Value) -> std::i
     std::fs::create_dir_all(dir)?;
     let mut f = std::fs::File::create(dir.join(format!("{HOST_NAME}.json")))?;
     f.write_all(serde_json::to_string_pretty(manifest).map_err(std::io::Error::other)?.as_bytes())
-}
-
-/// The program the browser starts. Outside Flatpak: this binary. Inside: Flatpak's exported launcher for the app,
-/// in the user or the system installation, whichever this app was installed to.
-fn host_executable() -> std::io::Result<PathBuf> {
-    if !in_flatpak() {
-        return std::env::current_exe();
-    }
-    let info = std::fs::read_to_string("/.flatpak-info").unwrap_or_default();
-    let app_path = info.lines().find_map(|l| l.strip_prefix("app-path=")).map(PathBuf::from).unwrap_or_default();
-    let user_installation = glib::home_dir().join(".local/share/flatpak");
-    let exports = if app_path.starts_with(&user_installation) {
-        user_installation.join("exports/bin")
-    } else {
-        PathBuf::from("/var/lib/flatpak/exports/bin")
-    };
-    Ok(exports.join(APP_ID))
 }

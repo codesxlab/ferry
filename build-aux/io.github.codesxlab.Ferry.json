@@ -3,7 +3,9 @@
   "runtime": "org.gnome.Platform",
   "runtime-version": "50",
   "sdk": "org.gnome.Sdk",
-  "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
+  "sdk-extensions": [
+    "org.freedesktop.Sdk.Extension.rust-stable"
+  ],
   "command": "ferry",
   "finish-args": [
     "--share=network",
@@ -15,15 +17,7 @@
     "--filesystem=xdg-music",
     "--filesystem=xdg-videos",
     "--filesystem=xdg-pictures",
-    "--filesystem=xdg-documents",
-    "--filesystem=~/.config/google-chrome/NativeMessagingHosts:create",
-    "--filesystem=~/.config/chromium/NativeMessagingHosts:create",
-    "--filesystem=~/.config/BraveSoftware/Brave-Browser/NativeMessagingHosts:create",
-    "--filesystem=~/.config/microsoft-edge/NativeMessagingHosts:create",
-    "--filesystem=~/.config/vivaldi/NativeMessagingHosts:create",
-    "--filesystem=~/.config/opera/NativeMessagingHosts:create",
-    "--filesystem=~/.mozilla/native-messaging-hosts:create",
-    "--filesystem=~/.librewolf/native-messaging-hosts:create"
+    "--filesystem=xdg-documents"
   ],
   "build-options": {
     "append-path": "/usr/lib/sdk/rust-stable/bin",
@@ -33,7 +27,9 @@
       "FERRY_LOCALEDIR": "/app/share/locale"
     }
   },
-  "cleanup": ["/share/doc"],
+  "cleanup": [
+    "/share/doc"
+  ],
   "modules": [
     {
       "name": "ferry",
@@ -49,13 +45,19 @@
         "install -Dm644 data/io.github.codesxlab.Ferry.service -t /app/share/dbus-1/services",
         "install -Dm644 data/icons/hicolor/scalable/apps/io.github.codesxlab.Ferry.svg -t /app/share/icons/hicolor/scalable/apps",
         "install -Dm644 data/icons/hicolor/symbolic/apps/io.github.codesxlab.Ferry-symbolic.svg -t /app/share/icons/hicolor/symbolic/apps",
+        "install -Dm644 data/install-browser-host.sh -t /app/share/ferry",
         "for lang in $(cat po/LINGUAS); do install -d /app/share/locale/$lang/LC_MESSAGES && msgfmt -o /app/share/locale/$lang/LC_MESSAGES/ferry.mo po/$lang.po; done"
       ],
       "sources": [
         {
           "type": "dir",
           "path": "..",
-          "skip": ["target", ".flatpak-builder", "build-dir", "repo"]
+          "skip": [
+            "target",
+            ".flatpak-builder",
+            "build-dir",
+            "repo"
+          ]
         },
         "cargo-sources.json"
       ]

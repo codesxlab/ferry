@@ -72,8 +72,16 @@ flatpak run org.flatpak.Builder --user --install --force-clean build-dir build-a
 
 ## Browser extension
 
-1. In Ferry, open **Preferences › Browser** and click **Set Up**. This registers Ferry with your browsers
-   (native messaging); nothing is sent anywhere.
+1. Register Ferry with your browsers (native messaging; nothing is sent anywhere). With the Flatpak, run this once
+   in a terminal (it is also shown in **Preferences › Browser** with a copy button):
+
+   ```sh
+   flatpak run --command=cat io.github.codesxlab.Ferry /app/share/ferry/install-browser-host.sh | sh
+   ```
+
+   The sandboxed app cannot write browser settings itself on purpose: a native messaging manifest decides which
+   program the browser runs outside the sandbox. The script comes from Ferry's read-only app files. When Ferry is
+   built from source without Flatpak, **Preferences › Browser › Set Up** does it directly.
 2. Download `ferry-extension-chromium-0.1.0.zip` or `ferry-extension-firefox-0.1.0.zip` from the
    [latest release](https://github.com/codesxlab/ferry/releases/latest) and unzip it.
 3. **Chrome, Chromium, Brave, Edge, Vivaldi:** open `chrome://extensions`, turn on **Developer mode**, click
@@ -103,7 +111,7 @@ data/, po/          desktop file, AppStream metadata, settings schema, icons, tr
 - Credentials from the browser (cookies, authorization) are only sent to the origin they belong to; https → http
   redirects are refused; file names are cleaned of path separators and invisible Unicode control characters.
 - Inside Flatpak, the browser's native messaging manifest points at the launcher Flatpak exports for the app
-  (`…/flatpak/exports/bin/io.github.codesxlab.Ferry`), which the sandbox cannot change. Cookies from the browser go
+  (`…/flatpak/exports/bin/io.github.codesxlab.Ferry`), and the sandbox has no write access to the manifest folders. Cookies from the browser go
   to the app in a private file, never on a command line, and are not stored with the download list.
 
 Run the engine tests (no GTK needed): `cargo test -p ferry-core`. They include a local HTTP server that simulates
@@ -175,8 +183,16 @@ Flathub'a eklenmesi planlanıyor. Kaynaktan derleme için yukarıdaki İngilizce
 
 ### Tarayıcı eklentisi
 
-1. Ferry'de **Tercihler › Tarayıcı** bölümünü açıp **Kur**'a tıklayın. Bu, Ferry'yi tarayıcılarınıza tanıtır
-   (native messaging); hiçbir yere veri gönderilmez.
+1. Ferry'yi tarayıcılarınıza tanıtın (native messaging; hiçbir yere veri gönderilmez). Flatpak sürümünde bir uçbirimde
+   şunu bir kez çalıştırın (komut **Tercihler › Tarayıcı** bölümünde kopyalama düğmesiyle de gösterilir):
+
+   ```sh
+   flatpak run --command=cat io.github.codesxlab.Ferry /app/share/ferry/install-browser-host.sh | sh
+   ```
+
+   Sandbox içindeki uygulamanın tarayıcı ayarlarını kendisinin yazamaması bilinçli bir tercih: yerel mesajlaşma
+   manifesti, tarayıcının sandbox dışında hangi programı çalıştıracağını belirler. Betik, Ferry'nin salt okunur uygulama
+   dosyalarından gelir. Flatpak olmadan kaynaktan derlenen Ferry'de **Tercihler › Tarayıcı › Kur** bunu doğrudan yapar.
 2. [Son sürümden](https://github.com/codesxlab/ferry/releases/latest) `ferry-extension-chromium-0.1.0.zip` ya da
    `ferry-extension-firefox-0.1.0.zip` dosyasını indirip açın.
 3. **Chrome, Chromium, Brave, Edge, Vivaldi:** `chrome://extensions` sayfasında **Geliştirici modu**nu açın,
@@ -198,7 +214,7 @@ başlatamadığı için eklenti yalnız dağıtımın ya da üreticinin paketind
 - Tarayıcıdan gelen kimlik bilgileri (çerez, yetki) yalnız ait oldukları kökene gönderilir; https'den http'ye
   yönlendirme reddedilir; dosya adlarından yol ayırıcıları ve görünmez Unicode denetim karakterleri temizlenir.
 - Flatpak içinde tarayıcının yerel mesajlaşma manifesti, Flatpak'ın uygulama için dışa aktardığı başlatıcıyı
-  (`…/flatpak/exports/bin/io.github.codesxlab.Ferry`) gösterir; sandbox bu dosyayı değiştiremez. Tarayıcıdan gelen
+  (`…/flatpak/exports/bin/io.github.codesxlab.Ferry`) gösterir; sandbox'ın manifest klasörlerine yazma izni yoktur. Tarayıcıdan gelen
   çerezler uygulamaya özel bir dosyayla iletilir, hiçbir zaman komut satırında görünmez ve indirme listesiyle saklanmaz.
 
 Motor testleri GTK gerektirmez: `cargo test -p ferry-core`.
