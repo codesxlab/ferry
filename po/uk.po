@@ -1,0 +1,492 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the ferry package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ferry 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\n"
+"POT-Creation-Date: 2026-12-04 19:27+0300\n"
+"PO-Revision-Date: 2026-12-04 19:00+0300\n"
+"Last-Translator: CodesXlab\n"
+"Language-Team: uk\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: crates/ferry-gtk/src/add_dialog.rs:27
+msgid "Link"
+msgstr "Посилання"
+
+#: crates/ferry-gtk/src/add_dialog.rs:31
+msgid "Save To"
+msgstr "Зберегти в"
+
+#: crates/ferry-gtk/src/add_dialog.rs:33 crates/ferry-gtk/src/preferences.rs:23
+msgid "_Change…"
+msgstr "_Змінити…"
+
+#: crates/ferry-gtk/src/add_dialog.rs:37
+msgid "Connections"
+msgstr "Кількість з’єднань"
+
+#: crates/ferry-gtk/src/add_dialog.rs:38
+msgid "Used when the server allows it"
+msgstr "Використовується, якщо сервер це дозволяє"
+
+#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/window.rs:285
+msgid "_Cancel"
+msgstr "_Скасувати"
+
+#: crates/ferry-gtk/src/add_dialog.rs:47
+msgid "_Download"
+msgstr "_Завантажити"
+
+#: crates/ferry-gtk/src/add_dialog.rs:66 crates/ferry-gtk/src/window.rs:64
+msgid "Add Download"
+msgstr "Додати завантаження"
+
+#: crates/ferry-gtk/src/add_dialog.rs:90
+msgid "Save Downloads To"
+msgstr "Зберігати завантаження в"
+
+#: crates/ferry-gtk/src/application.rs:261
+msgid "Download added from the browser"
+msgstr "Завантаження додано з браузера"
+
+#. Translators: a toast, the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:361
+#, rust-format
+msgid "“{}” finished"
+msgstr "Файл «{}» завантажено"
+
+#: crates/ferry-gtk/src/application.rs:368
+msgid "Download Finished"
+msgstr "Завантаження завершено"
+
+#: crates/ferry-gtk/src/application.rs:371 crates/ferry-gtk/src/row.rs:102
+msgid "Show in Folder"
+msgstr "Показати в теці"
+
+#: crates/ferry-gtk/src/application.rs:489
+msgid "Cancel Download?"
+msgstr "Скасувати завантаження?"
+
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:491
+#, rust-format
+msgid "The partly downloaded “{}” will be deleted."
+msgstr "Частково завантажений файл «{}» буде видалено."
+
+#: crates/ferry-gtk/src/application.rs:495
+msgid "_Keep Downloading"
+msgstr "_Продовжити завантаження"
+
+#: crates/ferry-gtk/src/application.rs:495
+msgid "_Keep"
+msgstr "_Залишити"
+
+#: crates/ferry-gtk/src/application.rs:496
+msgid "_Cancel Download"
+msgstr "_Скасувати завантаження"
+
+#: crates/ferry-gtk/src/application.rs:524
+msgid "The file could not be opened. Was it moved or deleted?"
+msgstr "Не вдалося відкрити файл. Можливо, його переміщено або видалено?"
+
+#: crates/ferry-gtk/src/application.rs:546
+msgid "There is no download link on the clipboard"
+msgstr "У буфері обміну немає посилання для завантаження"
+
+#. Translators: replace with your name, one per line, to be credited in the About dialog
+#: crates/ferry-gtk/src/application.rs:564
+msgid "translator-credits"
+msgstr "CodesXlab"
+
+#: crates/ferry-gtk/src/application.rs:580
+msgid "This is not a valid download link"
+msgstr "Це неправильне посилання для завантаження"
+
+#: crates/ferry-gtk/src/application.rs:585
+msgid "The file is not on the server (anymore)"
+msgstr "Файлу немає на сервері (або вже немає)"
+
+#: crates/ferry-gtk/src/application.rs:586
+msgid "The server refused access; the link may have expired"
+msgstr "Сервер відмовив у доступі; можливо, термін дії посилання минув"
+
+#: crates/ferry-gtk/src/application.rs:587
+msgid "The server asks to slow down; try again later"
+msgstr "Сервер просить зменшити частоту запитів; спробуйте пізніше"
+
+#. Translators: the placeholder is an HTTP status code
+#: crates/ferry-gtk/src/application.rs:589
+#, rust-format
+msgid "The server answered with error {}"
+msgstr "Сервер повернув помилку {}"
+
+#: crates/ferry-gtk/src/application.rs:590
+msgid "The server answered with an error"
+msgstr "Сервер повернув помилку"
+
+#: crates/ferry-gtk/src/application.rs:593
+msgid "The connection failed; check your internet connection"
+msgstr "Не вдалося з’єднатися; перевірте з’єднання з інтернетом"
+
+#: crates/ferry-gtk/src/application.rs:594
+msgid "The server sent incomplete data; try again"
+msgstr "Сервер надіслав неповні дані; спробуйте ще раз"
+
+#: crates/ferry-gtk/src/application.rs:596
+#, rust-format
+msgid "The file could not be written ({})"
+msgstr "Не вдалося записати файл ({})"
+
+#. Translators: a download speed, for example "8.2 MB/s"
+#: crates/ferry-gtk/src/format.rs:30
+#, rust-format
+msgid "{}/s"
+msgstr "{}/с"
+
+#. Translators: seconds, keep it short
+#: crates/ferry-gtk/src/format.rs:37
+#, rust-format
+msgid "{} s"
+msgstr "{} с"
+
+#. Translators: minutes, keep it short
+#: crates/ferry-gtk/src/format.rs:40
+#, rust-format
+msgid "{} min"
+msgstr "{} хв"
+
+#. Translators: hours and minutes, keep it short
+#: crates/ferry-gtk/src/format.rs:44
+#, rust-format
+msgid "{} h {} min"
+msgstr "{} год {} хв"
+
+#: crates/ferry-gtk/src/preferences.rs:16
+msgid "General"
+msgstr "Загальні"
+
+#: crates/ferry-gtk/src/preferences.rs:19 crates/ferry-gtk/src/window.rs:107
+msgid "Downloads"
+msgstr "Завантаження"
+
+#: crates/ferry-gtk/src/preferences.rs:20
+#: crates/ferry-gtk/src/preferences.rs:29
+msgid "Download Folder"
+msgstr "Тека завантажень"
+
+#: crates/ferry-gtk/src/preferences.rs:42
+msgid "Sort by File Type"
+msgstr "Сортувати за типом файлу"
+
+#: crates/ferry-gtk/src/preferences.rs:43
+msgid "Music, videos, pictures and documents go to their own folders"
+msgstr "Музика, відео, зображення й документи зберігаються в окремих теках"
+
+#: crates/ferry-gtk/src/preferences.rs:47
+msgid "Notify When Finished"
+msgstr "Сповіщати про завершення"
+
+#: crates/ferry-gtk/src/preferences.rs:48
+msgid "Only while Ferry’s window is not in front"
+msgstr "Лише коли вікно Ferry не на передньому плані"
+
+#: crates/ferry-gtk/src/preferences.rs:56
+msgid "Speed"
+msgstr "Швидкість"
+
+#: crates/ferry-gtk/src/preferences.rs:58
+msgid "Connections per Download"
+msgstr "З’єднань на завантаження"
+
+#: crates/ferry-gtk/src/preferences.rs:59
+msgid "More connections are faster on most servers"
+msgstr "На більшості серверів більше з’єднань — вища швидкість"
+
+#: crates/ferry-gtk/src/preferences.rs:62
+msgid "Simultaneous Downloads"
+msgstr "Одночасні завантаження"
+
+#: crates/ferry-gtk/src/preferences.rs:63
+msgid "Others wait in the queue"
+msgstr "Решта чекає в черзі"
+
+#: crates/ferry-gtk/src/preferences.rs:65
+msgid "Limit Download Speed"
+msgstr "Обмежити швидкість завантаження"
+
+#: crates/ferry-gtk/src/preferences.rs:68
+msgid "Maximum Speed (KB/s)"
+msgstr "Максимальна швидкість (КБ/с)"
+
+#: crates/ferry-gtk/src/preferences.rs:69
+msgid "For all downloads together"
+msgstr "Для всіх завантажень разом"
+
+#: crates/ferry-gtk/src/preferences.rs:78
+msgid "Browser"
+msgstr "Браузер"
+
+#: crates/ferry-gtk/src/preferences.rs:79
+msgid ""
+"Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox "
+"open in Ferry."
+msgstr "Завантаження, розпочаті в Chrome, Chromium, Brave, Edge, Vivaldi або Firefox, відкриваються у Ferry."
+
+#: crates/ferry-gtk/src/preferences.rs:81
+msgid "Browser Connection"
+msgstr "З’єднання з браузером"
+
+#: crates/ferry-gtk/src/preferences.rs:84
+msgid "Run this command once in a terminal"
+msgstr "Виконайте цю команду один раз у терміналі"
+
+#: crates/ferry-gtk/src/preferences.rs:87
+#: crates/ferry-gtk/src/preferences.rs:91
+msgid "Copy Command"
+msgstr "Копіювати команду"
+
+#: crates/ferry-gtk/src/preferences.rs:97
+msgid "Command copied. Paste it into a terminal and press Enter."
+msgstr "Команду скопійовано. Вставте її в термінал і натисніть Enter."
+
+#: crates/ferry-gtk/src/preferences.rs:117
+msgid "_Set Up"
+msgstr "_Налаштувати"
+
+#: crates/ferry-gtk/src/preferences.rs:123
+msgid "No supported browser was found"
+msgstr "Підтримуваного браузера не знайдено"
+
+#: crates/ferry-gtk/src/preferences.rs:124
+msgid "Done. Now add the Ferry extension to your browser."
+msgstr "Готово. Тепер додайте розширення Ferry до браузера."
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/preferences.rs:126
+#, rust-format
+msgid "Setup failed: {}"
+msgstr "Не вдалося налаштувати: {}"
+
+#: crates/ferry-gtk/src/preferences.rs:134
+msgid "Get the Browser Extension"
+msgstr "Отримати розширення для браузера"
+
+#: crates/ferry-gtk/src/preferences.rs:135
+msgid "Installation steps on the project page"
+msgstr "Інструкція зі встановлення на сторінці проєкту"
+
+#: crates/ferry-gtk/src/preferences.rs:156
+msgid "Not set up"
+msgstr "Не налаштовано"
+
+#. Translators: followed by a list of browser names
+#: crates/ferry-gtk/src/preferences.rs:159
+#, rust-format
+msgid "Set up for {}"
+msgstr "Налаштовано для: {}"
+
+#: crates/ferry-gtk/src/row.rs:90
+msgid "Pause"
+msgstr "Призупинити"
+
+#: crates/ferry-gtk/src/row.rs:91 crates/ferry-gtk/src/row.rs:95
+#: crates/ferry-gtk/src/row.rs:99
+msgid "Cancel Download"
+msgstr "Скасувати завантаження"
+
+#: crates/ferry-gtk/src/row.rs:94
+msgid "Resume"
+msgstr "Відновити"
+
+#: crates/ferry-gtk/src/row.rs:98
+msgid "Try Again"
+msgstr "Повторити"
+
+#: crates/ferry-gtk/src/row.rs:103
+msgid "Remove From List"
+msgstr "Вилучити зі списку"
+
+#. Translators: progress, for example "12 MB of 100 MB"
+#: crates/ferry-gtk/src/row.rs:129
+#, rust-format
+msgid "{} of {}"
+msgstr "{} з {}"
+
+#: crates/ferry-gtk/src/row.rs:134
+msgid "Waiting"
+msgstr "У черзі"
+
+#. Translators: time left, for example "5 min left"
+#: crates/ferry-gtk/src/row.rs:141
+#, rust-format
+msgid "{} left"
+msgstr "Залишилося: {}"
+
+#. Translators: a paused download, followed by its progress
+#: crates/ferry-gtk/src/row.rs:146
+#, rust-format
+msgid "Paused · {}"
+msgstr "Призупинено · {}"
+
+#: crates/ferry-gtk/src/row.rs:150
+msgid "Failed"
+msgstr "Помилка"
+
+#: crates/ferry-gtk/src/window.rs:41
+msgid "All"
+msgstr "Усі"
+
+#: crates/ferry-gtk/src/window.rs:41
+msgid "Active"
+msgstr "Активні"
+
+#: crates/ferry-gtk/src/window.rs:41
+msgid "Finished"
+msgstr "Завершені"
+
+#: crates/ferry-gtk/src/window.rs:68
+msgid "_Pause All"
+msgstr "_Призупинити всі"
+
+#: crates/ferry-gtk/src/window.rs:69
+msgid "_Resume All"
+msgstr "_Відновити всі"
+
+#: crates/ferry-gtk/src/window.rs:70
+msgid "_Clear Finished"
+msgstr "_Очистити завершені"
+
+#: crates/ferry-gtk/src/window.rs:73
+msgid "_Preferences"
+msgstr "_Параметри"
+
+#: crates/ferry-gtk/src/window.rs:74
+msgid "_About Ferry"
+msgstr "_Про Ferry"
+
+#: crates/ferry-gtk/src/window.rs:78
+msgid "Main Menu"
+msgstr "Головне меню"
+
+#: crates/ferry-gtk/src/window.rs:128
+msgid "_Add Download"
+msgstr "_Додати завантаження"
+
+#: crates/ferry-gtk/src/window.rs:137
+msgid "No Downloads"
+msgstr "Немає завантажень"
+
+#: crates/ferry-gtk/src/window.rs:139
+msgid ""
+"Add a link with the + button, paste one with Ctrl+V or drop it here. With "
+"the browser extension, downloads open in Ferry by themselves."
+msgstr "Додайте посилання кнопкою +, вставте його за допомогою Ctrl+V або перетягніть сюди. З розширенням для браузера завантаження відкриваються у Ferry автоматично."
+
+#: crates/ferry-gtk/src/window.rs:224
+msgid "Nothing Downloading"
+msgstr "Нічого не завантажується"
+
+#: crates/ferry-gtk/src/window.rs:224
+msgid "Running and paused downloads show up here"
+msgstr "Тут з’являться поточні та призупинені завантаження"
+
+#: crates/ferry-gtk/src/window.rs:226
+msgid "Nothing Finished Yet"
+msgstr "Ще нічого не завершено"
+
+#: crates/ferry-gtk/src/window.rs:226
+msgid "Finished downloads show up here"
+msgstr "Тут з’являться завершені завантаження"
+
+#: crates/ferry-gtk/src/window.rs:280
+msgid "Quit Ferry?"
+msgstr "Вийти з Ferry?"
+
+#: crates/ferry-gtk/src/window.rs:281
+msgid ""
+"Running downloads stop now and continue where they left off the next time "
+"you open Ferry."
+msgstr "Поточні завантаження зупиняться й продовжаться з того самого місця, коли ви наступного разу відкриєте Ferry."
+
+#: crates/ferry-gtk/src/window.rs:285
+msgid "_Quit"
+msgstr "_Вийти"
+
+#: data/io.github.codesxlab.Ferry.desktop:2
+#: data/io.github.codesxlab.Ferry.metainfo.xml:7
+msgid "Ferry"
+msgstr "Ferry"
+
+#: data/io.github.codesxlab.Ferry.desktop:3
+msgid "Download Manager"
+msgstr "Менеджер завантажень"
+
+#: data/io.github.codesxlab.Ferry.desktop:4
+#: data/io.github.codesxlab.Ferry.metainfo.xml:8
+msgid "Download files faster and continue them any time"
+msgstr "Завантажуйте файли швидше й продовжуйте будь-коли"
+
+#. Translators: search terms, separated by semicolons; keep the English ones and add yours
+#: data/io.github.codesxlab.Ferry.desktop:11
+msgid "download;manager;accelerator;resume;segment;"
+msgstr "download;manager;accelerator;resume;segment;завантаження;менеджер;прискорювач;докачування;"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:10
+msgid ""
+"Ferry is a download manager for GNOME. It fetches a file over several "
+"connections at once, so big downloads finish sooner, and it picks up where "
+"it stopped after a pause, a lost connection or a restart."
+msgstr "Ferry — менеджер завантажень для GNOME. Він завантажує файл одразу через кілька з’єднань, тож великі завантаження завершуються швидше, і продовжує з того самого місця після паузи, обриву з’єднання чи перезапуску."
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:15
+msgid ""
+"Splits each download into parts and moves idle connections to the slowest "
+"part"
+msgstr "Ділить кожне завантаження на частини й перенаправляє вільні з’єднання на найповільнішу частину"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:16
+msgid ""
+"Continues interrupted downloads, and starts over only when the file on the "
+"server changed"
+msgstr "Продовжує перервані завантаження й починає заново, лише якщо файл на сервері змінився"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:17
+msgid "Works with servers that limit connections"
+msgstr "Працює з серверами, що обмежують кількість з’єднань"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:18
+msgid "Queue, speed limit and sorting into folders by file type"
+msgstr "Черга, обмеження швидкості та сортування за теками відповідно до типу файлу"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:19
+msgid ""
+"Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox "
+"with the browser extension"
+msgstr "Перехоплює завантаження з Chrome, Chromium, Brave, Edge, Vivaldi та Firefox за допомогою розширення для браузера"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "CodesXlab"
+msgstr "CodesXlab"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:49
+msgid "Downloads in progress"
+msgstr "Поточні завантаження"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:53
+msgid "Adding a download"
+msgstr "Додавання завантаження"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:57
+msgid "Preferences"
+msgstr "Параметри"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:64
+msgid "First release."
+msgstr "Перший випуск."

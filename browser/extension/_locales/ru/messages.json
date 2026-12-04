@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry — менеджер загрузок"
+  },
+  "extDescription": {
+    "message": "Передаёт ваши загрузки в Ferry — быстрый менеджер загрузок для Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Скачать с помощью Ferry"
+  },
+  "popupEnabled": {
+    "message": "Передавать загрузки в Ferry"
+  },
+  "popupChecking": {
+    "message": "Поиск Ferry…"
+  },
+  "popupConnected": {
+    "message": "Подключено к Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry недоступен"
+  },
+  "popupSetupHelp": {
+    "message": "Откройте Ferry › Параметры › Браузер и нажмите «Настроить». До этого загрузки остаются в браузере."
+  }
+}

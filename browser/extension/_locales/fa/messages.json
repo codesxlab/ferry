@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – مدیر بارگیری"
+  },
+  "extDescription": {
+    "message": "بارگیری‌هایتان را به Ferry، مدیر بارگیری سریع برای Linux، می‌سپارد."
+  },
+  "menuDownloadWithFerry": {
+    "message": "بارگیری با Ferry"
+  },
+  "popupEnabled": {
+    "message": "سپردن بارگیری‌ها به Ferry"
+  },
+  "popupChecking": {
+    "message": "در جست‌وجوی Ferry…"
+  },
+  "popupConnected": {
+    "message": "متصل به Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry در دسترس نیست"
+  },
+  "popupSetupHelp": {
+    "message": "Ferry › ترجیحات › مرورگر را باز کنید و روی «راه‌اندازی» بزنید. تا آن موقع بارگیری‌ها در مرورگر می‌مانند."
+  }
+}

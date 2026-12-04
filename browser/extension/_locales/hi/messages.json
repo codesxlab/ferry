@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – डाउनलोड प्रबंधक"
+  },
+  "extDescription": {
+    "message": "आपके डाउनलोड Ferry को सौंपता है, जो Linux के लिए तेज़ डाउनलोड प्रबंधक है।"
+  },
+  "menuDownloadWithFerry": {
+    "message": "Ferry से डाउनलोड करें"
+  },
+  "popupEnabled": {
+    "message": "डाउनलोड Ferry को सौंपें"
+  },
+  "popupChecking": {
+    "message": "Ferry खोजा जा रहा है…"
+  },
+  "popupConnected": {
+    "message": "Ferry $VERSION$ से जुड़ा है",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry तक नहीं पहुँचा जा सका"
+  },
+  "popupSetupHelp": {
+    "message": "Ferry › वरीयताएँ › ब्राउज़र खोलें और सेट अप करें पर क्लिक करें। तब तक डाउनलोड ब्राउज़र में ही रहेंगे।"
+  }
+}

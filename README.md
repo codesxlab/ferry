@@ -34,8 +34,10 @@ aria2 underneath).
 - **Browser integration.** With the extension for Chrome, Chromium, Brave, Edge, Vivaldi and Firefox, downloads you
   start in the browser open in Ferry, with the cookies and referrer of the page (for downloads behind a login).
   If Ferry is not reachable, the download simply stays in the browser.
-- **Queue, speed limit, folders by file type,** notifications, light and dark style, phone-sized windows,
-  English, German and Turkish.
+- **Queue, speed limit, folders by file type,** notifications, light and dark style, phone-sized windows.
+- **22 languages:** English, Arabic, Chinese (Simplified), Czech, Dutch, French, German, Hindi, Hungarian,
+  Indonesian, Italian, Japanese, Korean, Persian, Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Turkish,
+  Ukrainian and Vietnamese, with right-to-left layout for Arabic and Persian.
 
 ## Measured
 
@@ -119,8 +121,9 @@ range support, throttling, dropped connections, connection limits and files that
 
 ## Translations
 
-Translations live in [`po/`](po). To add a language, copy `po/ferry.pot` to `po/<code>.po`, translate it and add the
-code to `po/LINGUAS`. The browser extension's strings are in `browser/extension/_locales/`.
+Translations live in [`po/`](po). Most of them were made with machine assistance and have not yet been reviewed by
+native speakers: corrections are very welcome as pull requests. To add a language, copy `po/ferry.pot` to
+`po/<code>.po`, translate it and add the code to `po/LINGUAS`. The browser extension's strings are in `browser/extension/_locales/`.
 
 ## License
 
@@ -153,8 +156,10 @@ da kendisine ait, altında aria2 yok.
 - **Tarayıcı entegrasyonu.** Chrome, Chromium, Brave, Edge, Vivaldi ve Firefox eklentisiyle tarayıcıda başlattığınız
   indirmeler, sayfanın çerezleri ve referansıyla birlikte Ferry'de açılır (oturum isteyen indirmeler için).
   Ferry'ye ulaşılamazsa indirme tarayıcıda kalır.
-- **Kuyruk, hız sınırı, dosya türüne göre klasörler,** bildirimler, açık ve koyu tema, telefon boyutunda pencere,
-  İngilizce, Almanca ve Türkçe.
+- **Kuyruk, hız sınırı, dosya türüne göre klasörler,** bildirimler, açık ve koyu tema, telefon boyutunda pencere.
+- **22 dil:** İngilizce, Almanca, Arapça, Çekçe, Çince (Basitleştirilmiş), Endonezce, Farsça, Felemenkçe, Fransızca,
+  Hintçe, İspanyolca, İtalyanca, Japonca, Korece, Lehçe, Macarca, Portekizce (Brezilya), Romence, Rusça, Türkçe,
+  Ukraynaca ve Vietnamca; Arapça ve Farsçada sağdan sola düzen.
 
 ### Ölçümler
 
@@ -221,7 +226,8 @@ Motor testleri GTK gerektirmez: `cargo test -p ferry-core`.
 
 ### Çeviriler
 
-Çeviriler [`po/`](po) klasöründe. Yeni dil eklemek için `po/ferry.pot` dosyasını `po/<kod>.po` olarak kopyalayıp
+Çeviriler [`po/`](po) klasöründe. Çoğu makine desteğiyle yapıldı ve henüz anadili konuşanlarca gözden geçirilmedi;
+düzeltmeler pull request olarak memnuniyetle kabul edilir. Yeni dil eklemek için `po/ferry.pot` dosyasını `po/<kod>.po` olarak kopyalayıp
 çevirin ve kodu `po/LINGUAS` dosyasına ekleyin. Eklentinin metinleri `browser/extension/_locales/` altında.
 
 ### Lisans

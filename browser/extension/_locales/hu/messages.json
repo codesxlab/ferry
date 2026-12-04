@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – letöltéskezelő"
+  },
+  "extDescription": {
+    "message": "Átadja a letöltéseket a Ferry alkalmazásnak, a gyors letöltéskezelőnek Linuxra."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Letöltés a Ferry alkalmazással"
+  },
+  "popupEnabled": {
+    "message": "Letöltések átadása a Ferry alkalmazásnak"
+  },
+  "popupChecking": {
+    "message": "A Ferry keresése…"
+  },
+  "popupConnected": {
+    "message": "Kapcsolódva: Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "A Ferry nem érhető el"
+  },
+  "popupSetupHelp": {
+    "message": "Nyissa meg a Ferry › Beállítások › Böngésző lapot, és kattintson a „Beállítás” gombra. Addig a letöltések a böngészőben maradnak."
+  }
+}

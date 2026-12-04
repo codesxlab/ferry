@@ -1,0 +1,492 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the ferry package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ferry 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\n"
+"POT-Creation-Date: 2026-12-04 19:27+0300\n"
+"PO-Revision-Date: 2026-12-04 19:00+0300\n"
+"Last-Translator: CodesXlab\n"
+"Language-Team: ro\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: crates/ferry-gtk/src/add_dialog.rs:27
+msgid "Link"
+msgstr "Legătură"
+
+#: crates/ferry-gtk/src/add_dialog.rs:31
+msgid "Save To"
+msgstr "Salvează în"
+
+#: crates/ferry-gtk/src/add_dialog.rs:33 crates/ferry-gtk/src/preferences.rs:23
+msgid "_Change…"
+msgstr "_Schimbă…"
+
+#: crates/ferry-gtk/src/add_dialog.rs:37
+msgid "Connections"
+msgstr "Număr de conexiuni"
+
+#: crates/ferry-gtk/src/add_dialog.rs:38
+msgid "Used when the server allows it"
+msgstr "Folosit când serverul permite"
+
+#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/window.rs:285
+msgid "_Cancel"
+msgstr "_Anulează"
+
+#: crates/ferry-gtk/src/add_dialog.rs:47
+msgid "_Download"
+msgstr "_Descarcă"
+
+#: crates/ferry-gtk/src/add_dialog.rs:66 crates/ferry-gtk/src/window.rs:64
+msgid "Add Download"
+msgstr "Adaugă o descărcare"
+
+#: crates/ferry-gtk/src/add_dialog.rs:90
+msgid "Save Downloads To"
+msgstr "Salvează descărcările în"
+
+#: crates/ferry-gtk/src/application.rs:261
+msgid "Download added from the browser"
+msgstr "Descărcare adăugată din browser"
+
+#. Translators: a toast, the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:361
+#, rust-format
+msgid "“{}” finished"
+msgstr "„{}” a fost descărcat"
+
+#: crates/ferry-gtk/src/application.rs:368
+msgid "Download Finished"
+msgstr "Descărcare finalizată"
+
+#: crates/ferry-gtk/src/application.rs:371 crates/ferry-gtk/src/row.rs:102
+msgid "Show in Folder"
+msgstr "Arată în dosar"
+
+#: crates/ferry-gtk/src/application.rs:489
+msgid "Cancel Download?"
+msgstr "Anulați descărcarea?"
+
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:491
+#, rust-format
+msgid "The partly downloaded “{}” will be deleted."
+msgstr "Fișierul descărcat parțial „{}” va fi șters."
+
+#: crates/ferry-gtk/src/application.rs:495
+msgid "_Keep Downloading"
+msgstr "_Continuă descărcarea"
+
+#: crates/ferry-gtk/src/application.rs:495
+msgid "_Keep"
+msgstr "_Păstrează"
+
+#: crates/ferry-gtk/src/application.rs:496
+msgid "_Cancel Download"
+msgstr "_Anulează descărcarea"
+
+#: crates/ferry-gtk/src/application.rs:524
+msgid "The file could not be opened. Was it moved or deleted?"
+msgstr "Fișierul nu a putut fi deschis. A fost mutat sau șters?"
+
+#: crates/ferry-gtk/src/application.rs:546
+msgid "There is no download link on the clipboard"
+msgstr "Nu există nicio legătură de descărcare în clipboard"
+
+#. Translators: replace with your name, one per line, to be credited in the About dialog
+#: crates/ferry-gtk/src/application.rs:564
+msgid "translator-credits"
+msgstr "CodesXlab"
+
+#: crates/ferry-gtk/src/application.rs:580
+msgid "This is not a valid download link"
+msgstr "Aceasta nu este o legătură de descărcare validă"
+
+#: crates/ferry-gtk/src/application.rs:585
+msgid "The file is not on the server (anymore)"
+msgstr "Fișierul nu (mai) este pe server"
+
+#: crates/ferry-gtk/src/application.rs:586
+msgid "The server refused access; the link may have expired"
+msgstr "Serverul a refuzat accesul; este posibil ca legătura să fi expirat"
+
+#: crates/ferry-gtk/src/application.rs:587
+msgid "The server asks to slow down; try again later"
+msgstr "Serverul cere încetinirea; încercați din nou mai târziu"
+
+#. Translators: the placeholder is an HTTP status code
+#: crates/ferry-gtk/src/application.rs:589
+#, rust-format
+msgid "The server answered with error {}"
+msgstr "Serverul a răspuns cu eroarea {}"
+
+#: crates/ferry-gtk/src/application.rs:590
+msgid "The server answered with an error"
+msgstr "Serverul a răspuns cu o eroare"
+
+#: crates/ferry-gtk/src/application.rs:593
+msgid "The connection failed; check your internet connection"
+msgstr "Conexiunea a eșuat; verificați conexiunea la internet"
+
+#: crates/ferry-gtk/src/application.rs:594
+msgid "The server sent incomplete data; try again"
+msgstr "Serverul a trimis date incomplete; încercați din nou"
+
+#: crates/ferry-gtk/src/application.rs:596
+#, rust-format
+msgid "The file could not be written ({})"
+msgstr "Fișierul nu a putut fi scris ({})"
+
+#. Translators: a download speed, for example "8.2 MB/s"
+#: crates/ferry-gtk/src/format.rs:30
+#, rust-format
+msgid "{}/s"
+msgstr "{}/s"
+
+#. Translators: seconds, keep it short
+#: crates/ferry-gtk/src/format.rs:37
+#, rust-format
+msgid "{} s"
+msgstr "{} s"
+
+#. Translators: minutes, keep it short
+#: crates/ferry-gtk/src/format.rs:40
+#, rust-format
+msgid "{} min"
+msgstr "{} min"
+
+#. Translators: hours and minutes, keep it short
+#: crates/ferry-gtk/src/format.rs:44
+#, rust-format
+msgid "{} h {} min"
+msgstr "{} h {} min"
+
+#: crates/ferry-gtk/src/preferences.rs:16
+msgid "General"
+msgstr "General"
+
+#: crates/ferry-gtk/src/preferences.rs:19 crates/ferry-gtk/src/window.rs:107
+msgid "Downloads"
+msgstr "Descărcări"
+
+#: crates/ferry-gtk/src/preferences.rs:20
+#: crates/ferry-gtk/src/preferences.rs:29
+msgid "Download Folder"
+msgstr "Dosar pentru descărcări"
+
+#: crates/ferry-gtk/src/preferences.rs:42
+msgid "Sort by File Type"
+msgstr "Sortează după tipul fișierului"
+
+#: crates/ferry-gtk/src/preferences.rs:43
+msgid "Music, videos, pictures and documents go to their own folders"
+msgstr "Muzica, videoclipurile, imaginile și documentele ajung în dosare proprii"
+
+#: crates/ferry-gtk/src/preferences.rs:47
+msgid "Notify When Finished"
+msgstr "Notifică la finalizare"
+
+#: crates/ferry-gtk/src/preferences.rs:48
+msgid "Only while Ferry’s window is not in front"
+msgstr "Doar când fereastra Ferry nu este în prim-plan"
+
+#: crates/ferry-gtk/src/preferences.rs:56
+msgid "Speed"
+msgstr "Viteză"
+
+#: crates/ferry-gtk/src/preferences.rs:58
+msgid "Connections per Download"
+msgstr "Conexiuni per descărcare"
+
+#: crates/ferry-gtk/src/preferences.rs:59
+msgid "More connections are faster on most servers"
+msgstr "Pe majoritatea serverelor, mai multe conexiuni înseamnă viteză mai mare"
+
+#: crates/ferry-gtk/src/preferences.rs:62
+msgid "Simultaneous Downloads"
+msgstr "Descărcări simultane"
+
+#: crates/ferry-gtk/src/preferences.rs:63
+msgid "Others wait in the queue"
+msgstr "Celelalte așteaptă în coadă"
+
+#: crates/ferry-gtk/src/preferences.rs:65
+msgid "Limit Download Speed"
+msgstr "Limitează viteza de descărcare"
+
+#: crates/ferry-gtk/src/preferences.rs:68
+msgid "Maximum Speed (KB/s)"
+msgstr "Viteză maximă (KB/s)"
+
+#: crates/ferry-gtk/src/preferences.rs:69
+msgid "For all downloads together"
+msgstr "Pentru toate descărcările împreună"
+
+#: crates/ferry-gtk/src/preferences.rs:78
+msgid "Browser"
+msgstr "Browser"
+
+#: crates/ferry-gtk/src/preferences.rs:79
+msgid ""
+"Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox "
+"open in Ferry."
+msgstr "Descărcările pornite în Chrome, Chromium, Brave, Edge, Vivaldi sau Firefox se deschid în Ferry."
+
+#: crates/ferry-gtk/src/preferences.rs:81
+msgid "Browser Connection"
+msgstr "Conexiune cu browserul"
+
+#: crates/ferry-gtk/src/preferences.rs:84
+msgid "Run this command once in a terminal"
+msgstr "Rulați această comandă o singură dată într-un terminal"
+
+#: crates/ferry-gtk/src/preferences.rs:87
+#: crates/ferry-gtk/src/preferences.rs:91
+msgid "Copy Command"
+msgstr "Copiază comanda"
+
+#: crates/ferry-gtk/src/preferences.rs:97
+msgid "Command copied. Paste it into a terminal and press Enter."
+msgstr "Comanda a fost copiată. Lipiți-o într-un terminal și apăsați Enter."
+
+#: crates/ferry-gtk/src/preferences.rs:117
+msgid "_Set Up"
+msgstr "_Configurează"
+
+#: crates/ferry-gtk/src/preferences.rs:123
+msgid "No supported browser was found"
+msgstr "Nu a fost găsit niciun browser compatibil"
+
+#: crates/ferry-gtk/src/preferences.rs:124
+msgid "Done. Now add the Ferry extension to your browser."
+msgstr "Gata. Acum adăugați extensia Ferry în browser."
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/preferences.rs:126
+#, rust-format
+msgid "Setup failed: {}"
+msgstr "Configurarea a eșuat: {}"
+
+#: crates/ferry-gtk/src/preferences.rs:134
+msgid "Get the Browser Extension"
+msgstr "Obțineți extensia pentru browser"
+
+#: crates/ferry-gtk/src/preferences.rs:135
+msgid "Installation steps on the project page"
+msgstr "Pașii de instalare pe pagina proiectului"
+
+#: crates/ferry-gtk/src/preferences.rs:156
+msgid "Not set up"
+msgstr "Neconfigurat"
+
+#. Translators: followed by a list of browser names
+#: crates/ferry-gtk/src/preferences.rs:159
+#, rust-format
+msgid "Set up for {}"
+msgstr "Configurat pentru: {}"
+
+#: crates/ferry-gtk/src/row.rs:90
+msgid "Pause"
+msgstr "Pauză"
+
+#: crates/ferry-gtk/src/row.rs:91 crates/ferry-gtk/src/row.rs:95
+#: crates/ferry-gtk/src/row.rs:99
+msgid "Cancel Download"
+msgstr "Anulează descărcarea"
+
+#: crates/ferry-gtk/src/row.rs:94
+msgid "Resume"
+msgstr "Reia"
+
+#: crates/ferry-gtk/src/row.rs:98
+msgid "Try Again"
+msgstr "Încearcă din nou"
+
+#: crates/ferry-gtk/src/row.rs:103
+msgid "Remove From List"
+msgstr "Elimină din listă"
+
+#. Translators: progress, for example "12 MB of 100 MB"
+#: crates/ferry-gtk/src/row.rs:129
+#, rust-format
+msgid "{} of {}"
+msgstr "{} din {}"
+
+#: crates/ferry-gtk/src/row.rs:134
+msgid "Waiting"
+msgstr "În așteptare"
+
+#. Translators: time left, for example "5 min left"
+#: crates/ferry-gtk/src/row.rs:141
+#, rust-format
+msgid "{} left"
+msgstr "Timp rămas: {}"
+
+#. Translators: a paused download, followed by its progress
+#: crates/ferry-gtk/src/row.rs:146
+#, rust-format
+msgid "Paused · {}"
+msgstr "În pauză · {}"
+
+#: crates/ferry-gtk/src/row.rs:150
+msgid "Failed"
+msgstr "Eșuat"
+
+#: crates/ferry-gtk/src/window.rs:41
+msgid "All"
+msgstr "Toate"
+
+#: crates/ferry-gtk/src/window.rs:41
+msgid "Active"
+msgstr "Active"
+
+#: crates/ferry-gtk/src/window.rs:41
+msgid "Finished"
+msgstr "Finalizate"
+
+#: crates/ferry-gtk/src/window.rs:68
+msgid "_Pause All"
+msgstr "_Întrerupe toate"
+
+#: crates/ferry-gtk/src/window.rs:69
+msgid "_Resume All"
+msgstr "_Reia toate"
+
+#: crates/ferry-gtk/src/window.rs:70
+msgid "_Clear Finished"
+msgstr "_Elimină finalizatele"
+
+#: crates/ferry-gtk/src/window.rs:73
+msgid "_Preferences"
+msgstr "_Preferințe"
+
+#: crates/ferry-gtk/src/window.rs:74
+msgid "_About Ferry"
+msgstr "_Despre Ferry"
+
+#: crates/ferry-gtk/src/window.rs:78
+msgid "Main Menu"
+msgstr "Meniu principal"
+
+#: crates/ferry-gtk/src/window.rs:128
+msgid "_Add Download"
+msgstr "_Adaugă o descărcare"
+
+#: crates/ferry-gtk/src/window.rs:137
+msgid "No Downloads"
+msgstr "Nicio descărcare"
+
+#: crates/ferry-gtk/src/window.rs:139
+msgid ""
+"Add a link with the + button, paste one with Ctrl+V or drop it here. With "
+"the browser extension, downloads open in Ferry by themselves."
+msgstr "Adăugați o legătură cu butonul +, lipiți-o cu Ctrl+V sau trageți-o aici. Cu extensia pentru browser, descărcările se deschid singure în Ferry."
+
+#: crates/ferry-gtk/src/window.rs:224
+msgid "Nothing Downloading"
+msgstr "Nu se descarcă nimic"
+
+#: crates/ferry-gtk/src/window.rs:224
+msgid "Running and paused downloads show up here"
+msgstr "Descărcările în curs și cele întrerupte apar aici"
+
+#: crates/ferry-gtk/src/window.rs:226
+msgid "Nothing Finished Yet"
+msgstr "Nimic finalizat încă"
+
+#: crates/ferry-gtk/src/window.rs:226
+msgid "Finished downloads show up here"
+msgstr "Descărcările finalizate apar aici"
+
+#: crates/ferry-gtk/src/window.rs:280
+msgid "Quit Ferry?"
+msgstr "Ieșiți din Ferry?"
+
+#: crates/ferry-gtk/src/window.rs:281
+msgid ""
+"Running downloads stop now and continue where they left off the next time "
+"you open Ferry."
+msgstr "Descărcările în curs se opresc acum și continuă de unde au rămas data viitoare când deschideți Ferry."
+
+#: crates/ferry-gtk/src/window.rs:285
+msgid "_Quit"
+msgstr "_Ieși"
+
+#: data/io.github.codesxlab.Ferry.desktop:2
+#: data/io.github.codesxlab.Ferry.metainfo.xml:7
+msgid "Ferry"
+msgstr "Ferry"
+
+#: data/io.github.codesxlab.Ferry.desktop:3
+msgid "Download Manager"
+msgstr "Manager de descărcări"
+
+#: data/io.github.codesxlab.Ferry.desktop:4
+#: data/io.github.codesxlab.Ferry.metainfo.xml:8
+msgid "Download files faster and continue them any time"
+msgstr "Descărcați fișiere mai rapid și continuați oricând"
+
+#. Translators: search terms, separated by semicolons; keep the English ones and add yours
+#: data/io.github.codesxlab.Ferry.desktop:11
+msgid "download;manager;accelerator;resume;segment;"
+msgstr "download;manager;accelerator;resume;segment;descărcare;descărcări;accelerare;reluare;"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:10
+msgid ""
+"Ferry is a download manager for GNOME. It fetches a file over several "
+"connections at once, so big downloads finish sooner, and it picks up where "
+"it stopped after a pause, a lost connection or a restart."
+msgstr "Ferry este un manager de descărcări pentru GNOME. Descarcă un fișier prin mai multe conexiuni simultan, astfel încât descărcările mari se termină mai repede, și continuă de unde a rămas după o pauză, o conexiune pierdută sau o repornire."
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:15
+msgid ""
+"Splits each download into parts and moves idle connections to the slowest "
+"part"
+msgstr "Împarte fiecare descărcare în părți și mută conexiunile libere către partea cea mai lentă"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:16
+msgid ""
+"Continues interrupted downloads, and starts over only when the file on the "
+"server changed"
+msgstr "Continuă descărcările întrerupte și o ia de la capăt doar dacă fișierul de pe server s-a schimbat"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:17
+msgid "Works with servers that limit connections"
+msgstr "Funcționează cu serverele care limitează conexiunile"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:18
+msgid "Queue, speed limit and sorting into folders by file type"
+msgstr "Coadă, limită de viteză și sortare în dosare după tipul fișierului"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:19
+msgid ""
+"Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox "
+"with the browser extension"
+msgstr "Preia descărcările din Chrome, Chromium, Brave, Edge, Vivaldi și Firefox cu ajutorul extensiei pentru browser"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "CodesXlab"
+msgstr "CodesXlab"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:49
+msgid "Downloads in progress"
+msgstr "Descărcări în curs"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:53
+msgid "Adding a download"
+msgstr "Adăugarea unei descărcări"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:57
+msgid "Preferences"
+msgstr "Preferințe"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:64
+msgid "First release."
+msgstr "Prima versiune."

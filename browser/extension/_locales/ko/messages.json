@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – 다운로드 관리자"
+  },
+  "extDescription": {
+    "message": "다운로드를 Linux용 빠른 다운로드 관리자인 Ferry에 넘깁니다."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Ferry로 다운로드"
+  },
+  "popupEnabled": {
+    "message": "다운로드를 Ferry에 넘기기"
+  },
+  "popupChecking": {
+    "message": "Ferry를 찾는 중…"
+  },
+  "popupConnected": {
+    "message": "Ferry $VERSION$에 연결됨",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry에 연결할 수 없습니다"
+  },
+  "popupSetupHelp": {
+    "message": "Ferry › 기본 설정 › 브라우저를 열고 ‘설정’을 누르세요. 그전까지는 다운로드가 브라우저에서 진행됩니다."
+  }
+}

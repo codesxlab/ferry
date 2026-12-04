@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – مدير التنزيلات"
+  },
+  "extDescription": {
+    "message": "يسلّم تنزيلاتك إلى Ferry، مدير التنزيلات السريع لـ Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "التنزيل باستخدام Ferry"
+  },
+  "popupEnabled": {
+    "message": "تسليم التنزيلات إلى Ferry"
+  },
+  "popupChecking": {
+    "message": "جارٍ البحث عن Ferry…"
+  },
+  "popupConnected": {
+    "message": "متصل بـ Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "تعذّر الوصول إلى Ferry"
+  },
+  "popupSetupHelp": {
+    "message": "افتح Ferry › التفضيلات › المتصفح وانقر «إعداد». وحتى ذلك الحين تبقى التنزيلات في المتصفح."
+  }
+}

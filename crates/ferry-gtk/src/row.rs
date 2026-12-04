@@ -75,7 +75,13 @@ impl RowParts {
             None if state == DownloadState::Downloading && d.downloaded() > 0 => self.progress.pulse(),
             None => self.progress.set_fraction(0.0),
         }
-        self.status.set_label(&status_line(d));
+        let mut line = status_line(d);
+        if is_rtl(&self.status) {
+            // The line often starts with Latin digits and units ("12 MB of …"), which would make Pango lay it out
+            // left to right. A right-to-left mark fixes the paragraph direction for Arabic, Persian and the like.
+            line.insert(0, '\u{200F}');
+        }
+        self.status.set_label(&line);
         if state == DownloadState::Failed {
             self.status.add_css_class("error");
             self.status.remove_css_class("dimmed");
@@ -110,6 +116,14 @@ impl RowParts {
         self.row.set_activatable(state == DownloadState::Completed);
         self.row.set_action_name(if state == DownloadState::Completed { Some("app.open") } else { None });
         self.row.set_action_target_value(Some(&target));
+    }
+}
+
+fn is_rtl(widget: &impl IsA<gtk::Widget>) -> bool {
+    match widget.direction() {
+        gtk::TextDirection::Rtl => true,
+        gtk::TextDirection::Ltr => false,
+        _ => gtk::Widget::default_direction() == gtk::TextDirection::Rtl,
     }
 }
 

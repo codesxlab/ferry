@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – správce stahování"
+  },
+  "extDescription": {
+    "message": "Předává vaše stahování aplikaci Ferry, rychlému správci stahování pro Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Stáhnout pomocí Ferry"
+  },
+  "popupEnabled": {
+    "message": "Předávat stahování aplikaci Ferry"
+  },
+  "popupChecking": {
+    "message": "Hledání aplikace Ferry…"
+  },
+  "popupConnected": {
+    "message": "Připojeno k Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry není dostupné"
+  },
+  "popupSetupHelp": {
+    "message": "Otevřete Ferry › Předvolby › Prohlížeč a klikněte na „Nastavit“. Do té doby zůstávají stahování v prohlížeči."
+  }
+}

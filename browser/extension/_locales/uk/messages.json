@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry — менеджер завантажень"
+  },
+  "extDescription": {
+    "message": "Передає ваші завантаження у Ferry — швидкий менеджер завантажень для Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Завантажити за допомогою Ferry"
+  },
+  "popupEnabled": {
+    "message": "Передавати завантаження у Ferry"
+  },
+  "popupChecking": {
+    "message": "Пошук Ferry…"
+  },
+  "popupConnected": {
+    "message": "З’єднано з Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry недоступний"
+  },
+  "popupSetupHelp": {
+    "message": "Відкрийте Ferry › Параметри › Браузер і натисніть «Налаштувати». Доти завантаження залишаються в браузері."
+  }
+}

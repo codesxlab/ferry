@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – menedżer pobierania"
+  },
+  "extDescription": {
+    "message": "Przekazuje pobierane pliki do programu Ferry, szybkiego menedżera pobierania dla systemu Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Pobierz za pomocą programu Ferry"
+  },
+  "popupEnabled": {
+    "message": "Przekazywanie pobierania do programu Ferry"
+  },
+  "popupChecking": {
+    "message": "Wyszukiwanie programu Ferry…"
+  },
+  "popupConnected": {
+    "message": "Połączono z programem Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Program Ferry jest niedostępny"
+  },
+  "popupSetupHelp": {
+    "message": "Proszę otworzyć Ferry › Preferencje › Przeglądarka i kliknąć „Skonfiguruj”. Do tego czasu pliki są pobierane w przeglądarce."
+  }
+}

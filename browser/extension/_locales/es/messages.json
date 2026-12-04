@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – gestor de descargas"
+  },
+  "extDescription": {
+    "message": "Envía tus descargas a Ferry, el gestor de descargas rápido para Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Descargar con Ferry"
+  },
+  "popupEnabled": {
+    "message": "Enviar las descargas a Ferry"
+  },
+  "popupChecking": {
+    "message": "Buscando Ferry…"
+  },
+  "popupConnected": {
+    "message": "Conectado a Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "No se puede contactar con Ferry"
+  },
+  "popupSetupHelp": {
+    "message": "Abre Ferry › Preferencias › Navegador y pulsa Configurar. Hasta entonces, las descargas se quedan en el navegador."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – trình quản lý tải xuống"
+  },
+  "extDescription": {
+    "message": "Chuyển các tải xuống của bạn sang Ferry, trình quản lý tải xuống nhanh cho Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Tải xuống bằng Ferry"
+  },
+  "popupEnabled": {
+    "message": "Chuyển tải xuống sang Ferry"
+  },
+  "popupChecking": {
+    "message": "Đang tìm Ferry…"
+  },
+  "popupConnected": {
+    "message": "Đã kết nối với Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Không thể kết nối với Ferry"
+  },
+  "popupSetupHelp": {
+    "message": "Mở Ferry › Tùy chỉnh › Trình duyệt rồi nhấn Thiết lập. Cho đến lúc đó, tải xuống vẫn ở trong trình duyệt."
+  }
+}

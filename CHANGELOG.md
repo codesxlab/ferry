@@ -12,10 +12,10 @@ First release.
   preferences, notifications, the list survives restarts, quit confirmation, narrow-window layout.
 - Browser extension for Chromium-based browsers and Firefox via native messaging, with cookies and referrer of the
   page; downloads stay in the browser when Ferry is not reachable.
-- Translations: English, German, Turkish.
+- 22 languages (English plus 21 translations, right-to-left layout for Arabic and Persian).
 
 ### Türkçe
 
 İlk sürüm: birden çok bağlantıyla parçalı indirme ve kaldığı yerden sürdürme yapan motor, GNOME uygulaması (liste,
-ekleme penceresi, tercihler, bildirimler), Chromium tabanlı tarayıcılar ve Firefox için eklenti; İngilizce, Almanca
-ve Türkçe arayüz.
+ekleme penceresi, tercihler, bildirimler), Chromium tabanlı tarayıcılar ve Firefox için eklenti; 22 dilde arayüz
+(Arapça ve Farsçada sağdan sola düzen).

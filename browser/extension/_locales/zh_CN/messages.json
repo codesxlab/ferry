@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – 下载管理器"
+  },
+  "extDescription": {
+    "message": "将您的下载交给 Ferry——适用于 Linux 的快速下载管理器。"
+  },
+  "menuDownloadWithFerry": {
+    "message": "使用 Ferry 下载"
+  },
+  "popupEnabled": {
+    "message": "将下载交给 Ferry"
+  },
+  "popupChecking": {
+    "message": "正在查找 Ferry…"
+  },
+  "popupConnected": {
+    "message": "已连接到 Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "无法连接到 Ferry"
+  },
+  "popupSetupHelp": {
+    "message": "打开 Ferry › 首选项 › 浏览器，然后点击“设置”。在此之前，下载仍会在浏览器中进行。"
+  }
+}

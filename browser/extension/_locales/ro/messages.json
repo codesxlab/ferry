@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – manager de descărcări"
+  },
+  "extDescription": {
+    "message": "Trimite descărcările către Ferry, managerul de descărcări rapid pentru Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Descarcă cu Ferry"
+  },
+  "popupEnabled": {
+    "message": "Trimite descărcările către Ferry"
+  },
+  "popupChecking": {
+    "message": "Se caută Ferry…"
+  },
+  "popupConnected": {
+    "message": "Conectat la Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry nu este accesibil"
+  },
+  "popupSetupHelp": {
+    "message": "Deschideți Ferry › Preferințe › Browser și apăsați „Configurează”. Până atunci, descărcările rămân în browser."
+  }
+}

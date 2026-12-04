@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – downloadbeheerder"
+  },
+  "extDescription": {
+    "message": "Geeft je downloads door aan Ferry, de snelle downloadbeheerder voor Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Downloaden met Ferry"
+  },
+  "popupEnabled": {
+    "message": "Downloads doorgeven aan Ferry"
+  },
+  "popupChecking": {
+    "message": "Ferry zoeken…"
+  },
+  "popupConnected": {
+    "message": "Verbonden met Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry is niet bereikbaar"
+  },
+  "popupSetupHelp": {
+    "message": "Open Ferry › Voorkeuren › Browser en klik op Instellen. Tot die tijd blijven downloads in de browser."
+  }
+}

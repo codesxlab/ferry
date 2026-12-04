@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – pengelola unduhan"
+  },
+  "extDescription": {
+    "message": "Menyerahkan unduhan Anda ke Ferry, pengelola unduhan cepat untuk Linux."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Unduh dengan Ferry"
+  },
+  "popupEnabled": {
+    "message": "Serahkan unduhan ke Ferry"
+  },
+  "popupChecking": {
+    "message": "Mencari Ferry…"
+  },
+  "popupConnected": {
+    "message": "Terhubung ke Ferry $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry tidak dapat dijangkau"
+  },
+  "popupSetupHelp": {
+    "message": "Buka Ferry › Preferensi › Peramban lalu klik Siapkan. Sampai saat itu, unduhan tetap di peramban."
+  }
+}
