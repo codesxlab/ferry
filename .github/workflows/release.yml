@@ -142,10 +142,19 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Only our three artifacts: the Pages artifact of this run is not a release file.
       - uses: actions/download-artifact@v8
         with:
+          name: flatpak
           path: assets
-          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux
+          path: assets
+      - uses: actions/download-artifact@v8
+        with:
+          name: extension
+          path: assets
       - name: Checksums and upload
         env:
           GH_TOKEN: ${{ github.token }}
@@ -153,4 +162,4 @@ jobs:
           cd assets
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
-          gh release upload "$TAG" -- * --clobber -R "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" --clobber -R "$GITHUB_REPOSITORY" -- *
