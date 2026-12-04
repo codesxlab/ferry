@@ -38,20 +38,6 @@ struct Parts {
     ferry: Ferry,
 }
 
-/// GTK 4.14 gives wrapping labels without `max-width-chars` almost no natural width, so status page texts end up
-/// in a column as narrow as their widest word. Newer GTK sizes them by the available width.
-#[cfg(not(feature = "gnome-50"))]
-fn widen_labels(widget: &gtk::Widget) {
-    let mut child = widget.first_child();
-    while let Some(w) = child {
-        if let Some(label) = w.downcast_ref::<gtk::Label>() {
-            label.set_max_width_chars(40);
-        }
-        widen_labels(&w);
-        child = w.next_sibling();
-    }
-}
-
 impl FerryWindow {
     pub fn new(ferry: &Ferry) -> Self {
         let settings = ferry.settings();
@@ -149,11 +135,6 @@ impl FerryWindow {
             .build();
         let filtered_empty = adw::StatusPage::builder().icon_name("folder-download-symbolic").build();
         filtered_empty.add_css_class("compact");
-
-        #[cfg(not(feature = "gnome-50"))]
-        for page in [&empty, &filtered_empty] {
-            widen_labels(page.upcast_ref());
-        }
 
         let stack = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade).build();
         stack.add_named(&empty, Some("empty"));
