@@ -28,6 +28,18 @@ impl Segment {
     }
 }
 
+/// A segment as the UI sees it: its range, how far it got, whether a connection works on it and how fast.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SegmentView {
+    pub start: u64,
+    /// `u64::MAX` while the end is unknown (a single open-ended stream).
+    pub end: u64,
+    pub pos: u64,
+    pub busy: bool,
+    /// Bytes per second over the last progress interval.
+    pub speed: u64,
+}
+
 /// The segments of one download plus which of them a connection is working on.
 #[derive(Clone, Debug, Default)]
 pub struct SegmentMap {
@@ -78,6 +90,20 @@ impl SegmentMap {
 
     pub fn is_complete(&self) -> bool {
         self.segments.iter().all(Segment::is_done)
+    }
+
+    pub fn is_busy(&self, index: usize) -> bool {
+        self.busy[index]
+    }
+
+    /// Whether another connection would find something to do: an idle unfinished segment, or one big enough to split.
+    pub fn has_work(&self, min_split: u64) -> bool {
+        let idle = (0..self.segments.len()).any(|i| !self.busy[i] && !self.segments[i].is_done());
+        idle || self
+            .segments
+            .iter()
+            .filter(|s| !s.is_done() && s.end != u64::MAX)
+            .any(|s| s.remaining() >= min_split.max(1) * 2)
     }
 
     /// Takes an unfinished segment nobody works on.
@@ -219,6 +245,20 @@ mod tests {
         let a = map.claim_idle().unwrap();
         map.advance(a, 90);
         assert!(map.steal(10).is_none());
+    }
+
+    #[test]
+    fn has_work_sees_idle_and_splittable_segments() {
+        let mut map = SegmentMap::split(100, 2, 10);
+        assert!(map.has_work(10));
+        let a = map.claim_idle().unwrap();
+        let b = map.claim_idle().unwrap();
+        // Both halves are taken but each is still big enough to split.
+        assert!(map.has_work(10));
+        assert!(!map.has_work(30));
+        map.advance(a, 50);
+        map.advance(b, 50);
+        assert!(!map.has_work(1));
     }
 
     #[test]

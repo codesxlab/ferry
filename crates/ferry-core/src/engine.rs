@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
@@ -18,9 +19,46 @@ use crate::download::{self, JobContext, JobNote, Outcome};
 use crate::error::{Error, ErrorKind, Result};
 use crate::http;
 use crate::limiter::RateLimiter;
+use crate::segments::SegmentView;
 use crate::state;
 
 pub type DownloadId = u64;
+
+/// How the engine reaches the internet.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum Proxy {
+    /// Direct connections, even when the environment names a proxy.
+    None,
+    /// The proxy from the environment (`http_proxy`, `https_proxy`, `all_proxy`, `no_proxy`), if any.
+    #[default]
+    System,
+    Manual {
+        kind: ProxyKind,
+        host: String,
+        port: u16,
+        username: Option<String>,
+        password: Option<String>,
+    },
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ProxyKind {
+    #[default]
+    Http,
+    Socks5,
+}
+
+/// What a new download does when its file name is already taken in the target folder.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ExistsPolicy {
+    /// Saves as `name (1).ext`.
+    #[default]
+    Rename,
+    /// Replaces the existing file once the download is complete.
+    Overwrite,
+    /// Does not download; the download ends as [`Status::Skipped`].
+    Skip,
+}
 
 #[derive(Clone, Debug)]
 pub struct Settings {
@@ -38,6 +76,11 @@ pub struct Settings {
     pub retry_base: Duration,
     pub user_agent: String,
     pub progress_interval: Duration,
+    pub proxy: Proxy,
+    pub connect_timeout: Duration,
+    /// Longest wait for the next bytes of a response before the connection counts as broken.
+    pub read_timeout: Duration,
+    pub on_exists: ExistsPolicy,
 }
 
 impl Default for Settings {
@@ -51,6 +94,10 @@ impl Default for Settings {
             retry_base: Duration::from_secs(1),
             user_agent: format!("Ferry/{} (+https://github.com/codesxlab/ferry)", env!("CARGO_PKG_VERSION")),
             progress_interval: Duration::from_millis(500),
+            proxy: Proxy::System,
+            connect_timeout: Duration::from_secs(20),
+            read_timeout: Duration::from_secs(30),
+            on_exists: ExistsPolicy::Rename,
         }
     }
 }
@@ -90,6 +137,16 @@ pub enum Command {
     SetGlobalRate(u64),
     SetMaxActive(usize),
     SetConnections(usize),
+    /// Changes the connections of one download, also while it runs: extra connections start at once, surplus ones
+    /// leave after their current chunk and hand their unfinished part to the others.
+    SetDownloadConnections {
+        id: DownloadId,
+        connections: usize,
+    },
+    /// Starts a download over from the first byte. A completed file is kept; the new copy gets a free name.
+    Restart(DownloadId),
+    /// Replaces all settings; the HTTP client is rebuilt for proxy and timeout changes.
+    UpdateSettings(Box<Settings>),
     Shutdown,
 }
 
@@ -98,9 +155,19 @@ pub enum Status {
     Queued,
     Downloading,
     Paused,
-    Completed { path: PathBuf, size: u64 },
-    Failed { kind: ErrorKind, message: String },
+    Completed {
+        path: PathBuf,
+        size: u64,
+    },
+    Failed {
+        kind: ErrorKind,
+        message: String,
+    },
     Cancelled,
+    /// Not downloaded because the file already existed ([`ExistsPolicy::Skip`]).
+    Skipped {
+        path: PathBuf,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -111,6 +178,8 @@ pub enum Event {
         path: PathBuf,
         size: Option<u64>,
         resumable: bool,
+        /// The server the data comes from (after redirects).
+        host: String,
     },
     Progress {
         id: DownloadId,
@@ -118,6 +187,7 @@ pub enum Event {
         size: Option<u64>,
         speed: u64,
         connections: usize,
+        segments: Vec<SegmentView>,
     },
     Status {
         id: DownloadId,
@@ -134,7 +204,7 @@ pub struct EngineHandle {
 
 impl EngineHandle {
     pub fn start(settings: Settings) -> Result<Self> {
-        let client = http::client(&settings.user_agent)?;
+        let client = http::client(&settings)?;
         let (commands, command_rx) = async_channel::unbounded();
         let (event_tx, events) = async_channel::unbounded();
         let thread = std::thread::Builder::new()
@@ -193,6 +263,7 @@ enum Phase {
 enum StopReason {
     Pause,
     Cancel,
+    Restart,
     Shutdown,
 }
 
@@ -203,6 +274,8 @@ struct Entry {
     stop_reason: Option<StopReason>,
     limiter: Arc<RateLimiter>,
     path: Option<PathBuf>,
+    /// Connections the running job should have; shared with it.
+    target: Arc<AtomicUsize>,
 }
 
 struct Actor {
@@ -263,7 +336,9 @@ impl Actor {
                     return;
                 }
                 let phase = if paused { Phase::Paused } else { Phase::Queued };
+                let connections = spec.connections.unwrap_or(self.settings.connections).clamp(1, 32);
                 let entry = Entry {
+                    target: Arc::new(AtomicUsize::new(connections)),
                     limiter: Arc::new(RateLimiter::new(spec.rate)),
                     path: spec.resume_path.clone(),
                     spec,
@@ -300,7 +375,16 @@ impl Actor {
                 self.global.set_rate(rate);
             }
             Command::SetMaxActive(n) => self.settings.max_active = n.max(1),
-            Command::SetConnections(n) => self.settings.connections = n.clamp(1, 32),
+            Command::SetConnections(n) => self.set_default_connections(n),
+            Command::SetDownloadConnections { id, connections } => {
+                if let Some(e) = self.entries.get_mut(&id) {
+                    let n = connections.clamp(1, 32);
+                    e.spec.connections = Some(n);
+                    e.target.store(n, Ordering::SeqCst);
+                }
+            }
+            Command::Restart(id) => self.stop_or(id, StopReason::Restart, |a, id| a.restart(id)),
+            Command::UpdateSettings(settings) => self.update_settings(*settings),
             Command::Shutdown => {}
         }
     }
@@ -317,6 +401,41 @@ impl Actor {
             Some(_) => otherwise(self, id),
             None => {}
         }
+    }
+
+    /// Downloads without their own connection count follow the default.
+    fn set_default_connections(&mut self, n: usize) {
+        let n = n.clamp(1, 32);
+        self.settings.connections = n;
+        for e in self.entries.values().filter(|e| e.spec.connections.is_none()) {
+            e.target.store(n, Ordering::SeqCst);
+        }
+    }
+
+    fn update_settings(&mut self, settings: Settings) {
+        match http::client(&settings) {
+            Ok(client) => self.client = client,
+            // Keep the old client: a bad proxy setting should not stop the engine.
+            Err(e) => eprintln!("ferry: keeping the previous HTTP client: {e}"),
+        }
+        self.global.set_rate(settings.global_rate);
+        let connections = settings.connections;
+        self.settings = Settings { max_active: settings.max_active.max(1), ..settings };
+        self.set_default_connections(connections);
+    }
+
+    /// Throws away the partial data of a download that is not running and queues it again.
+    fn restart(&mut self, id: DownloadId) {
+        let Some(e) = self.entries.get_mut(&id) else { return };
+        if let Some(path) = e.path.take()
+            && e.phase != Phase::Done
+        {
+            let _ = std::fs::remove_file(state::part_path(&path));
+            let _ = std::fs::remove_file(state::state_path(&path));
+        }
+        e.spec.resume_path = None;
+        e.phase = Phase::Queued;
+        self.emit(id, Status::Queued);
     }
 
     fn finish_cancel(&mut self, id: DownloadId) {
@@ -356,6 +475,7 @@ impl Actor {
             client: self.client.clone(),
             global: self.global.clone(),
             local: entry.limiter.clone(),
+            target: entry.target.clone(),
             events: self.events.clone(),
             notes: self.notes_tx.clone(),
             cancel: token,
@@ -389,9 +509,18 @@ impl Actor {
                 entry.path = Some(path.clone());
                 self.emit(id, Status::Completed { path, size });
             }
+            (_, Outcome::Skipped { path }) => {
+                entry.phase = Phase::Done;
+                entry.path = Some(path.clone());
+                self.emit(id, Status::Skipped { path });
+            }
             (Some(StopReason::Cancel), _) => {
                 entry.phase = Phase::Paused;
                 self.finish_cancel(id);
+            }
+            (Some(StopReason::Restart), _) => {
+                entry.phase = Phase::Paused;
+                self.restart(id);
             }
             (Some(StopReason::Pause | StopReason::Shutdown) | None, Outcome::Stopped) => {
                 entry.phase = Phase::Paused;

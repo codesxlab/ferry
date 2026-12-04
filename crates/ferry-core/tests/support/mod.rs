@@ -41,6 +41,8 @@ pub struct State {
     pub bytes_served: AtomicU64,
     pub active: AtomicUsize,
     pub max_active: AtomicUsize,
+    /// Requests in absolute form (`GET http://host/path`), as a client sends them to an HTTP proxy.
+    pub proxied: AtomicUsize,
     drops_left: AtomicUsize,
     connections: AtomicUsize,
 }
@@ -59,6 +61,7 @@ impl Server {
             bytes_served: AtomicU64::new(0),
             active: AtomicUsize::new(0),
             max_active: AtomicUsize::new(0),
+            proxied: AtomicUsize::new(0),
             connections: AtomicUsize::new(0),
         });
         let s = state.clone();
@@ -102,7 +105,12 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
     let request_line = lines.next().unwrap_or_default();
     let mut parts = request_line.split_whitespace();
     let method = parts.next().unwrap_or_default().to_string();
-    let path = parts.next().unwrap_or_default().to_string();
+    let mut path = parts.next().unwrap_or_default().to_string();
+    // Acting as an HTTP proxy for plain http: serve the request as if it came directly.
+    if let Some(rest) = path.strip_prefix("http://") {
+        state.proxied.fetch_add(1, Ordering::SeqCst);
+        path = rest.find('/').map(|i| rest[i..].to_string()).unwrap_or_else(|| "/".into());
+    }
     let range = lines
         .filter_map(|l| l.split_once(':'))
         .find(|(k, _)| k.trim().eq_ignore_ascii_case("range"))

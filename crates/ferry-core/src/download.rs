@@ -14,12 +14,12 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
 
-use crate::engine::{DownloadId, DownloadSpec, Event, Settings};
+use crate::engine::{DownloadId, DownloadSpec, Event, ExistsPolicy, Settings};
 use crate::error::{Error, Result};
 use crate::http::{self, ProbeInfo};
 use crate::limiter::RateLimiter;
 use crate::naming;
-use crate::segments::SegmentMap;
+use crate::segments::{SegmentMap, SegmentView};
 use crate::state::{self, ResumeState};
 
 const STATE_SAVE_EVERY: Duration = Duration::from_secs(2);
@@ -34,6 +34,8 @@ pub(crate) struct JobContext {
     pub client: Client,
     pub global: Arc<RateLimiter>,
     pub local: Arc<RateLimiter>,
+    /// Connections this download should have; the UI can change it while the download runs.
+    pub target: Arc<AtomicUsize>,
     pub events: async_channel::Sender<Event>,
     pub notes: UnboundedSender<(DownloadId, JobNote)>,
     pub cancel: CancellationToken,
@@ -46,6 +48,7 @@ pub(crate) enum JobNote {
 
 pub(crate) enum Outcome {
     Completed { path: PathBuf, size: u64 },
+    Skipped { path: PathBuf },
     Stopped,
     Failed(Error),
 }
@@ -82,12 +85,25 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     // Segments go straight to the redirect target: do not hand it cookies meant for another origin.
     let headers = http::headers_for(&url, &info.final_url, &headers);
     let resumable = info.ranges && info.size.is_some_and(|s| s > 0);
-    let connections = ctx.spec.connections.unwrap_or(ctx.settings.connections).clamp(1, 32);
+    let connections = ctx.target.load(Ordering::SeqCst).clamp(1, 32);
+    let host = info.final_url.host_str().unwrap_or_default().to_string();
 
     // Where the file goes, and whether an earlier partial download can be continued.
-    let (target, map, resumed) = prepare_target(ctx, &info, resumable, connections)?;
+    let (target, map, resumed) = match prepare_target(ctx, &info, resumable, connections)? {
+        Prepared::Ready { target, map, resumed } => (target, map, resumed),
+        Prepared::Exists(path) => {
+            let _ = ctx.events.try_send(Event::Resolved {
+                id: ctx.id,
+                path: path.clone(),
+                size: info.size,
+                resumable,
+                host,
+            });
+            return Ok(Outcome::Skipped { path });
+        }
+    };
     let _ = ctx.notes.send((ctx.id, JobNote::Resolved(target.clone())));
-    let _ = ctx.events.try_send(Event::Resolved { id: ctx.id, path: target.clone(), size: info.size, resumable });
+    let _ = ctx.events.try_send(Event::Resolved { id: ctx.id, path: target.clone(), size: info.size, resumable, host });
 
     let part = state::part_path(&target);
     let file = OpenOptions::new().create(true).write(true).truncate(!resumed).open(&part)?;
@@ -132,7 +148,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
 
     let mut ticker = tokio::time::interval(ctx.settings.progress_interval);
     ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-    let mut meter = SpeedMeter::new(shared.map.lock().unwrap().downloaded());
+    let mut meter = SpeedMeter::new(&shared.map.lock().unwrap());
     let mut last_save = Instant::now();
     let result: Result<()> = loop {
         tokio::select! {
@@ -143,6 +159,14 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
                 Some(Err(e)) => break Err(Error::Other(format!("connection task failed: {e}"))),
             },
             _ = ticker.tick() => {
+                // More connections were asked for: start them while there is work to share.
+                while resumable
+                    && shared.alive.load(Ordering::SeqCst) < ctx.target.load(Ordering::SeqCst).clamp(1, 32)
+                    && shared.map.lock().unwrap().has_work(ctx.settings.min_split)
+                {
+                    shared.alive.fetch_add(1, Ordering::SeqCst);
+                    set.spawn(worker(ctx.clone(), shared.clone(), stop.clone()));
+                }
                 emit_progress(ctx, &shared, &info, &mut meter);
                 if last_save.elapsed() >= STATE_SAVE_EVERY {
                     save(&shared)?;
@@ -173,7 +197,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     shared.file.sync_all()?;
     drop(shared);
     // The name may have been taken while we downloaded.
-    let final_path = if target.exists() {
+    let final_path = if target.exists() && ctx.settings.on_exists != ExistsPolicy::Overwrite {
         naming::unique_path(target.parent().unwrap_or(&target), &file_name(&target))
     } else {
         target.clone()
@@ -209,13 +233,18 @@ async fn probe_with_retries(ctx: &JobContext, url: &Url, headers: &HeaderMap) ->
     }
 }
 
+enum Prepared {
+    Ready {
+        target: PathBuf,
+        map: SegmentMap,
+        resumed: bool,
+    },
+    /// The file exists and the policy says skip.
+    Exists(PathBuf),
+}
+
 /// Picks the target path and the segment map: a valid earlier state is continued, anything else starts fresh.
-fn prepare_target(
-    ctx: &JobContext,
-    info: &ProbeInfo,
-    resumable: bool,
-    connections: usize,
-) -> Result<(PathBuf, SegmentMap, bool)> {
+fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connections: usize) -> Result<Prepared> {
     let fresh = || {
         if resumable {
             SegmentMap::split(info.size.unwrap_or(0), connections, ctx.settings.min_split)
@@ -230,7 +259,7 @@ fn prepare_target(
             .filter(|s| s.matches(info.size, info.etag.as_deref(), info.last_modified.as_deref()))
             .filter(|_| state::part_path(&target).exists());
         if let Some(saved) = saved {
-            return Ok((target, SegmentMap::from_segments(saved.segments), true));
+            return Ok(Prepared::Ready { target, map: SegmentMap::from_segments(saved.segments), resumed: true });
         }
         // The remote file changed or nothing usable was kept: start over under the same name.
         let _ = std::fs::remove_file(state::state_path(&target));
@@ -238,7 +267,7 @@ fn prepare_target(
         if let Some(dir) = target.parent() {
             std::fs::create_dir_all(dir)?;
         }
-        return Ok((target, fresh(), false));
+        return Ok(Prepared::Ready { target, map: fresh(), resumed: false });
     }
     let name = naming::sanitize(
         &ctx.spec
@@ -250,7 +279,14 @@ fn prepare_target(
     );
     let dir = ctx.spec.dirs.dir_for(&name);
     std::fs::create_dir_all(&dir)?;
-    Ok((naming::unique_path(&dir, &name), fresh(), false))
+    let taken = dir.join(&name);
+    let target = match ctx.settings.on_exists {
+        ExistsPolicy::Skip if taken.exists() => return Ok(Prepared::Exists(taken)),
+        // Replaced only when complete: until then the old file stays as it is.
+        ExistsPolicy::Overwrite => taken,
+        _ => naming::unique_path(&dir, &name),
+    };
+    Ok(Prepared::Ready { target, map: fresh(), resumed: false })
 }
 
 /// One connection: works on a free segment, then keeps stealing halves of the largest remaining one.
@@ -262,7 +298,10 @@ async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationTok
                 map.claim_idle().or_else(|| if shared.ranged { map.steal(ctx.settings.min_split) } else { None });
             match next {
                 Some(i) => i,
-                None => return Ok(()),
+                None => {
+                    shared.alive.fetch_sub(1, Ordering::SeqCst);
+                    return Ok(());
+                }
             }
         };
         shared.active.fetch_add(1, Ordering::Relaxed);
@@ -270,11 +309,18 @@ async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationTok
         shared.active.fetch_sub(1, Ordering::Relaxed);
         shared.map.lock().unwrap().release(index);
         match result? {
+            Fetch::Done if try_leave(&ctx, &shared) => return Ok(()),
             Fetch::Done => {}
             // The segment stays unfinished and idle; the remaining connections pick it up.
             Fetch::Retired => return Ok(()),
         }
     }
+}
+
+/// Leaves the download when it has more connections than asked for (the count was lowered while it ran).
+fn try_leave(ctx: &JobContext, shared: &Shared) -> bool {
+    let target = ctx.target.load(Ordering::SeqCst).max(1);
+    shared.alive.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| (n > target).then(|| n - 1)).is_ok()
 }
 
 enum Fetch {
@@ -298,7 +344,9 @@ async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &C
     loop {
         let before = shared.map.lock().unwrap().get(index).pos;
         let err = match fetch_once(ctx, shared, index, stop).await {
-            Ok(()) => return Ok(Fetch::Done),
+            Ok(Read::Done) => return Ok(Fetch::Done),
+            // Already counted out by `try_leave`.
+            Ok(Read::Left) => return Ok(Fetch::Retired),
             Err(e) => e,
         };
         if matches!(err, Error::Stopped) {
@@ -342,10 +390,16 @@ async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &C
     }
 }
 
-async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &CancellationToken) -> Result<()> {
+enum Read {
+    Done,
+    /// Stopped early because the download has more connections than asked for.
+    Left,
+}
+
+async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &CancellationToken) -> Result<Read> {
     let seg = shared.map.lock().unwrap().get(index);
     if seg.is_done() {
-        return Ok(());
+        return Ok(Read::Done);
     }
     let mut req = ctx.client.get(shared.url.clone()).headers(shared.headers.clone());
     if shared.ranged {
@@ -409,22 +463,25 @@ async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &Canc
             }
         };
         if done {
-            return Ok(());
+            return Ok(Read::Done);
+        }
+        if try_leave(ctx, shared) {
+            return Ok(Read::Left);
         }
     }
     let mut map = shared.map.lock().unwrap();
     let s = map.get(index);
     if s.end == u64::MAX {
         map.close_open_end(index);
-        return Ok(());
+        return Ok(Read::Done);
     }
-    if s.is_done() { Ok(()) } else { Err(Error::Incomplete) }
+    if s.is_done() { Ok(Read::Done) } else { Err(Error::Incomplete) }
 }
 
 fn emit_progress(ctx: &JobContext, shared: &Shared, info: &ProbeInfo, meter: &mut SpeedMeter) {
-    let (downloaded, complete) = {
+    let (downloaded, complete, segments) = {
         let map = shared.map.lock().unwrap();
-        (map.downloaded(), map.is_complete())
+        (map.downloaded(), map.is_complete(), meter.segments(&map))
     };
     let size = info.size.or(complete.then_some(downloaded));
     let _ = ctx.events.try_send(Event::Progress {
@@ -433,6 +490,7 @@ fn emit_progress(ctx: &JobContext, shared: &Shared, info: &ProbeInfo, meter: &mu
         size,
         speed: meter.update(downloaded),
         connections: shared.active.load(Ordering::Relaxed),
+        segments,
     });
 }
 
@@ -440,17 +498,27 @@ fn file_name(path: &std::path::Path) -> String {
     path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| naming::FALLBACK_NAME.into())
 }
 
-/// Smoothed bytes per second.
+/// Smoothed bytes per second for the download, and plain bytes per second for each segment.
 struct SpeedMeter {
     last_bytes: u64,
     last_time: Instant,
     speed: f64,
     primed: bool,
+    segment_pos: Vec<u64>,
+    segment_time: Instant,
 }
 
 impl SpeedMeter {
-    fn new(bytes: u64) -> Self {
-        Self { last_bytes: bytes, last_time: Instant::now(), speed: 0.0, primed: false }
+    fn new(map: &SegmentMap) -> Self {
+        let now = Instant::now();
+        Self {
+            last_bytes: map.downloaded(),
+            last_time: now,
+            speed: 0.0,
+            primed: false,
+            segment_pos: map.segments().iter().map(|s| s.pos).collect(),
+            segment_time: now,
+        }
     }
 
     fn update(&mut self, bytes: u64) -> u64 {
@@ -464,5 +532,29 @@ impl SpeedMeter {
             self.last_time = now;
         }
         self.speed as u64
+    }
+
+    /// The segments with their speed since the previous call (stealing appends segments, so indexes stay put).
+    fn segments(&mut self, map: &SegmentMap) -> Vec<SegmentView> {
+        let now = Instant::now();
+        let dt = now.duration_since(self.segment_time).as_secs_f64().max(0.001);
+        self.segment_time = now;
+        let views = map
+            .segments()
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                let before = self.segment_pos.get(i).copied().unwrap_or(s.start);
+                SegmentView {
+                    start: s.start,
+                    end: s.end,
+                    pos: s.pos,
+                    busy: map.is_busy(i),
+                    speed: (s.pos.saturating_sub(before) as f64 / dt) as u64,
+                }
+            })
+            .collect();
+        self.segment_pos = map.segments().iter().map(|s| s.pos).collect();
+        views
     }
 }

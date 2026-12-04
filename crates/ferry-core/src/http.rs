@@ -1,7 +1,6 @@
 //! The HTTP client and the first request that finds out what we are downloading.
 
 use std::sync::Once;
-use std::time::Duration;
 
 use reqwest::header::{
     ACCEPT_RANGES, CONTENT_DISPOSITION, CONTENT_RANGE, CONTENT_TYPE, ETAG, HeaderMap, HeaderName, HeaderValue,
@@ -9,6 +8,7 @@ use reqwest::header::{
 };
 use reqwest::{Client, StatusCode, Url};
 
+use crate::engine::{Proxy, ProxyKind, Settings};
 use crate::error::{Error, Result};
 use crate::naming;
 
@@ -16,18 +16,49 @@ static CRYPTO: Once = Once::new();
 
 /// One client for the whole engine. HTTP/1.1 only, on purpose: each segment must get its own TCP connection,
 /// which is where the speed-up comes from. HTTP/2 would multiplex them all into one.
-pub(crate) fn client(user_agent: &str) -> Result<Client> {
+pub(crate) fn client(settings: &Settings) -> Result<Client> {
     CRYPTO.call_once(|| {
         let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     });
-    Client::builder()
-        .user_agent(user_agent)
+    let mut builder = Client::builder()
+        .user_agent(&settings.user_agent)
         .http1_only()
-        .connect_timeout(Duration::from_secs(20))
-        .read_timeout(Duration::from_secs(30))
-        .redirect(redirect_policy())
-        .build()
-        .map_err(|e| Error::Other(format!("cannot create the HTTP client: {e}")))
+        .connect_timeout(settings.connect_timeout)
+        .read_timeout(settings.read_timeout)
+        .redirect(redirect_policy());
+    builder = match &settings.proxy {
+        Proxy::None => builder.no_proxy(),
+        // reqwest reads the environment by default.
+        Proxy::System => builder,
+        Proxy::Manual { kind, host, port, username, password } => {
+            builder.proxy(manual_proxy(*kind, host, *port, username, password)?)
+        }
+    };
+    builder.build().map_err(|e| Error::Other(format!("cannot create the HTTP client: {e}")))
+}
+
+fn manual_proxy(
+    kind: ProxyKind,
+    host: &str,
+    port: u16,
+    username: &Option<String>,
+    password: &Option<String>,
+) -> Result<reqwest::Proxy> {
+    let host = host.trim();
+    if host.is_empty() || host.contains(['/', '@', ' ']) {
+        return Err(Error::Other(format!("invalid proxy host: {host:?}")));
+    }
+    // socks5h: the proxy resolves names too, so DNS does not leak around it.
+    let scheme = match kind {
+        ProxyKind::Http => "http",
+        ProxyKind::Socks5 => "socks5h",
+    };
+    let mut proxy = reqwest::Proxy::all(format!("{scheme}://{host}:{port}"))
+        .map_err(|e| Error::Other(format!("invalid proxy: {e}")))?;
+    if let Some(user) = username.as_deref().filter(|u| !u.is_empty()) {
+        proxy = proxy.basic_auth(user, password.as_deref().unwrap_or(""));
+    }
+    Ok(proxy)
 }
 
 /// Follows up to 10 redirects but never from https down to http.

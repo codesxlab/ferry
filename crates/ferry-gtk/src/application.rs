@@ -286,7 +286,7 @@ impl Ferry {
 
     fn on_event(&self, event: Event) {
         match event {
-            Event::Resolved { id, path, size, resumable } => {
+            Event::Resolved { id, path, size, resumable, .. } => {
                 if let Some(d) = self.get(id) {
                     d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                     d.set_path(path.to_string_lossy().into_owned());
@@ -295,7 +295,7 @@ impl Ferry {
                     self.schedule_save();
                 }
             }
-            Event::Progress { id, downloaded, size, speed, connections } => {
+            Event::Progress { id, downloaded, size, speed, connections, .. } => {
                 if let Some(d) = self.get(id) {
                     d.set_downloaded(downloaded);
                     if let Some(size) = size {
@@ -330,6 +330,12 @@ impl Ferry {
             Status::Failed { kind, message } => {
                 d.set_error(error_text(kind, &message));
                 DownloadState::Failed
+            }
+            // The file was already there: show it as finished, without a notification.
+            Status::Skipped { path } => {
+                d.set_path(path.to_string_lossy().into_owned());
+                d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
+                DownloadState::Completed
             }
             Status::Cancelled => unreachable!(),
         };

@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
+use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
+use ferry_core::segments::SegmentView;
 use ferry_core::{Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status, state};
 use sha2::{Digest, Sha256};
 use support::{Options, Server, data, temp_dir};
@@ -35,6 +37,8 @@ struct Seen {
     last_size: Option<u64>,
     downloaded: u64,
     status: Option<Status>,
+    segments: Vec<SegmentView>,
+    host: Option<String>,
 }
 
 /// Reads events until `done` says stop (or 20 s pass).
@@ -45,14 +49,16 @@ async fn watch(engine: &EngineHandle, seen: &mut Seen, done: impl Fn(&Seen) -> b
         let left = deadline.saturating_duration_since(Instant::now());
         let event = tokio::time::timeout(left, events.recv()).await.expect("timed out").expect("engine gone");
         match event {
-            Event::Resolved { path, resumable, size, .. } => {
+            Event::Resolved { path, resumable, size, host, .. } => {
                 seen.path = Some(path);
                 seen.resumable = Some(resumable);
                 seen.last_size = size;
+                seen.host = Some(host);
             }
-            Event::Progress { downloaded, size, .. } => {
+            Event::Progress { downloaded, size, segments, .. } => {
                 seen.downloaded = downloaded;
                 seen.last_size = size;
+                seen.segments = segments;
             }
             Event::Status { status, .. } => seen.status = Some(status),
         }
@@ -60,7 +66,10 @@ async fn watch(engine: &EngineHandle, seen: &mut Seen, done: impl Fn(&Seen) -> b
 }
 
 fn finished(s: &Seen) -> bool {
-    matches!(s.status, Some(Status::Completed { .. } | Status::Failed { .. } | Status::Cancelled))
+    matches!(
+        s.status,
+        Some(Status::Completed { .. } | Status::Failed { .. } | Status::Cancelled | Status::Skipped { .. })
+    )
 }
 
 fn completed_path(s: &Seen) -> PathBuf {
@@ -321,4 +330,122 @@ async fn a_connection_limit_on_the_server_is_respected() {
     // Two connections at 4 MiB/s each: about half a second, not retry backoffs.
     assert!(start.elapsed() < Duration::from_secs(3), "took {:?}", start.elapsed());
     assert!(server.state.max_active.load(Ordering::SeqCst) <= 2);
+}
+
+async fn download_with(settings: Settings, server: &Server, path: &str, dir: &Path, connections: usize) -> Seen {
+    let engine = EngineHandle::start(settings).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url(path), dir, connections), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    seen
+}
+
+#[tokio::test]
+async fn segment_views_cover_the_file_without_gaps() {
+    let body = data(3 * MIB, 20);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("views");
+    let seen = download(&server, "/views.bin", &dir, 6).await;
+    completed_path(&seen);
+    let mut views = seen.segments.clone();
+    views.sort_by_key(|v| v.start);
+    let mut at = 0;
+    for v in views.iter().filter(|v| v.end > v.start) {
+        assert_eq!(v.start, at, "gap or overlap in {views:?}");
+        assert_eq!(v.pos, v.end, "unfinished segment in the last progress event");
+        at = v.end;
+    }
+    assert_eq!(at, body.len() as u64);
+    assert_eq!(seen.host.as_deref(), Some("127.0.0.1"));
+}
+
+#[tokio::test]
+async fn connections_change_while_the_download_runs() {
+    let body = data(6 * MIB, 21);
+    // 1 MiB/s per connection: two connections need three seconds, enough time to change the count.
+    let opts = Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("live");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/live.bin"), &dir, 2), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 0).await;
+    assert!(server.state.max_active.load(Ordering::SeqCst) <= 2);
+    engine.send(Command::SetDownloadConnections { id: 1, connections: 6 });
+    watch(&engine, &mut seen, |s| s.downloaded > 2 * MIB as u64).await;
+    let raised = server.state.max_active.load(Ordering::SeqCst);
+    assert!(raised >= 5, "only {raised} connections after raising to 6");
+    engine.send(Command::SetDownloadConnections { id: 1, connections: 1 });
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+#[tokio::test]
+async fn existing_file_is_overwritten_when_asked() {
+    let body = data(MIB, 22);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("overwrite");
+    std::fs::write(dir.join("same.bin"), b"old").unwrap();
+    let seen =
+        download_with(Settings { on_exists: ExistsPolicy::Overwrite, ..settings() }, &server, "/same.bin", &dir, 4)
+            .await;
+    assert_eq!(completed_path(&seen), dir.join("same.bin"));
+    assert_eq!(sha(&std::fs::read(dir.join("same.bin")).unwrap()), sha(&body));
+}
+
+#[tokio::test]
+async fn existing_file_is_skipped_when_asked() {
+    let body = data(MIB, 23);
+    let server = Server::start(body, Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("skip");
+    std::fs::write(dir.join("keep.bin"), b"old").unwrap();
+    let seen =
+        download_with(Settings { on_exists: ExistsPolicy::Skip, ..settings() }, &server, "/keep.bin", &dir, 4).await;
+    assert_eq!(seen.status, Some(Status::Skipped { path: dir.join("keep.bin") }));
+    assert_eq!(std::fs::read(dir.join("keep.bin")).unwrap(), b"old");
+    assert_eq!(server.state.body_requests.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
+async fn downloads_go_through_a_manual_http_proxy() {
+    let body = data(2 * MIB, 24);
+    let proxy = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("proxy");
+    let settings = Settings {
+        proxy: Proxy::Manual {
+            kind: ProxyKind::Http,
+            host: "127.0.0.1".into(),
+            port: proxy.addr.port(),
+            username: None,
+            password: None,
+        },
+        ..settings()
+    };
+    let engine = EngineHandle::start(settings).unwrap();
+    // This host does not resolve: the download only works through the proxy.
+    let url = "http://ferry-proxy-test.invalid/via-proxy.bin".to_string();
+    engine.send(Command::Add { id: 1, spec: spec(url, &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert!(proxy.state.proxied.load(Ordering::SeqCst) >= 2);
+}
+
+#[tokio::test]
+async fn restart_downloads_again_and_keeps_the_finished_file() {
+    let body = data(MIB, 25);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("restart");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/again.bin"), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    let first = completed_path(&seen);
+    engine.send(Command::Restart(1));
+    seen.status = None;
+    watch(&engine, &mut seen, |s| matches!(s.status, Some(Status::Completed { .. }))).await;
+    let second = completed_path(&seen);
+    assert_ne!(first, second);
+    assert!(first.exists());
+    assert_eq!(sha(&std::fs::read(second).unwrap()), sha(&body));
 }
