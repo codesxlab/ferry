@@ -46,6 +46,9 @@ pub struct Inner {
     /// From the keyring, loaded at start-up: the manual proxy's password and the site logins (host -> user, password).
     proxy_password: RefCell<Option<String>>,
     site_logins: RefCell<HashMap<String, (String, String)>>,
+    /// Failed downloads restored from the list: the engine reports them as paused once, which must not hide the
+    /// failure.
+    restored_failed: RefCell<std::collections::HashSet<u64>>,
 }
 
 pub fn run() -> glib::ExitCode {
@@ -61,6 +64,7 @@ pub fn run() -> glib::ExitCode {
         save_pending: Cell::new(false),
         proxy_password: RefCell::new(None),
         site_logins: RefCell::new(HashMap::new()),
+        restored_failed: RefCell::new(std::collections::HashSet::new()),
         app: app.clone(),
     }));
     let f = ferry.clone();
@@ -436,6 +440,9 @@ impl Ferry {
                 continue;
             }
             let spec = self.spec_for(&object, true);
+            if s.state == StoredState::Failed {
+                self.0.restored_failed.borrow_mut().insert(s.id);
+            }
             self.send(Command::Add { id: s.id, spec, paused: s.state != StoredState::Queued });
         }
         self.0.next_id.set(max_id + 1);
@@ -487,6 +494,9 @@ impl Ferry {
 
     fn on_status(&self, id: u64, status: Status) {
         let Some(d) = self.get(id) else { return };
+        if status == Status::Paused && self.0.restored_failed.borrow_mut().remove(&id) {
+            return;
+        }
         let state = match status {
             Status::Queued => DownloadState::Queued,
             Status::Downloading => DownloadState::Downloading,

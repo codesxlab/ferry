@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use gettextrs::{gettext, ngettext};
+use gettextrs::{gettext, ngettext, pgettext};
 use gtk::prelude::*;
 use gtk::{glib, pango};
 
@@ -47,7 +47,8 @@ fn info_keys() -> [(&'static str, String); 8] {
         ("host", gettext("Server")),
         ("resumable", gettext("Can Resume")),
         ("added", gettext("Added")),
-        ("finished", gettext("Finished")),
+        // Translators: the time a download finished
+        ("finished", pgettext("time", "Finished")),
     ]
 }
 

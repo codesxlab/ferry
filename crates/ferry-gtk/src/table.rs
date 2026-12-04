@@ -3,7 +3,7 @@
 use std::cmp::Ordering;
 use std::rc::Rc;
 
-use gettextrs::gettext;
+use gettextrs::{gettext, pgettext};
 use gtk::prelude::*;
 use gtk::{gio, glib, pango};
 
@@ -31,14 +31,22 @@ pub fn column_title(id: &str) -> String {
 pub fn status_text(d: &DownloadObject) -> String {
     match d.state() {
         DownloadState::Queued => gettext("Waiting"),
-        DownloadState::Downloading => gettext("Downloading"),
-        DownloadState::Paused => gettext("Paused"),
-        DownloadState::Completed => gettext("Finished"),
+        DownloadState::Downloading => pgettext("status", "Downloading"),
+        DownloadState::Paused => pgettext("status", "Paused"),
+        DownloadState::Completed => pgettext("status", "Finished"),
         DownloadState::Failed => {
             let error = d.error();
-            if error.is_empty() { gettext("Failed") } else { error }
+            if error.is_empty() { pgettext("status", "Failed") } else { error }
         }
-        DownloadState::Cancelled => gettext("Cancelled"),
+        DownloadState::Cancelled => pgettext("status", "Cancelled"),
+    }
+}
+
+/// The state in one or two words, for the narrow status column (the reason of a failure goes in the tooltip).
+fn status_short(d: &DownloadObject) -> String {
+    match d.state() {
+        DownloadState::Failed => pgettext("status", "Failed"),
+        _ => status_text(d),
     }
 }
 
@@ -115,6 +123,7 @@ fn text_factory(
     xalign: f32,
     numeric: bool,
     text: fn(&DownloadObject) -> String,
+    tooltip: fn(&DownloadObject) -> String,
     open_menu: Opener,
 ) -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
@@ -125,7 +134,7 @@ fn text_factory(
             label.add_css_class("numeric");
         }
         item_expression(deps, text).bind(&label, "label", Some(cell));
-        item_expression(deps, text).bind(&label, "tooltip-text", Some(cell));
+        item_expression(deps, tooltip).bind(&label, "tooltip-text", Some(cell));
         attach_menu(label.upcast_ref(), cell, open_menu.clone());
         cell.set_child(Some(&label));
     });
@@ -265,13 +274,13 @@ impl Table {
         );
         add(
             "size",
-            text_factory(&["size"], 1.0, true, size_text, open_menu.clone()),
+            text_factory(&["size"], 1.0, true, size_text, size_text, open_menu.clone()),
             sorter(|a, b| a.size().cmp(&b.size())),
             false,
         );
         add(
             "status",
-            text_factory(&["state", "error"], 0.0, false, status_text, open_menu.clone()),
+            text_factory(&["state", "error"], 0.0, false, status_short, status_text, open_menu.clone()),
             sorter(|a, b| (a.state() as i32).cmp(&(b.state() as i32))),
             false,
         );
@@ -288,25 +297,25 @@ impl Table {
         );
         add(
             "speed",
-            text_factory(&["speed", "state"], 1.0, true, speed_text, open_menu.clone()),
+            text_factory(&["speed", "state"], 1.0, true, speed_text, speed_text, open_menu.clone()),
             sorter(|a, b| a.speed().cmp(&b.speed())),
             false,
         );
         add(
             "eta",
-            text_factory(&["speed", "downloaded", "size", "state"], 1.0, true, eta_text, open_menu.clone()),
+            text_factory(&["speed", "downloaded", "size", "state"], 1.0, true, eta_text, eta_text, open_menu.clone()),
             sorter(|a, b| eta_seconds(a).unwrap_or(u64::MAX).cmp(&eta_seconds(b).unwrap_or(u64::MAX))),
             false,
         );
         add(
             "connections",
-            text_factory(&["connections", "state"], 1.0, true, connections_text, open_menu.clone()),
+            text_factory(&["connections", "state"], 1.0, true, connections_text, connections_text, open_menu.clone()),
             sorter(|a, b| a.connections().cmp(&b.connections())),
             false,
         );
         add(
             "added",
-            text_factory(&["added"], 1.0, true, |d| time_text(d.added()), open_menu.clone()),
+            text_factory(&["added"], 1.0, true, |d| time_text(d.added()), |d| time_text(d.added()), open_menu.clone()),
             sorter(|a, b| a.added().cmp(&b.added()).then(a.id().cmp(&b.id()))),
             false,
         );

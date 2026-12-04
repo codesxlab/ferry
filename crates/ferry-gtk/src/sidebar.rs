@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use ferry_core::Category;
-use gettextrs::gettext;
+use gettextrs::{gettext, pgettext};
 use gtk::prelude::*;
 use gtk::{gio, pango};
 
@@ -63,12 +63,12 @@ impl Section {
     pub fn title(self) -> String {
         match self {
             Section::All => gettext("All Downloads"),
-            Section::Downloading => gettext("Downloading"),
-            Section::Queued => gettext("Queued"),
-            Section::Paused => gettext("Paused"),
-            Section::Finished => gettext("Finished"),
-            Section::Failed => gettext("Failed"),
-            Section::Cancelled => gettext("Cancelled"),
+            Section::Downloading => pgettext("sidebar", "Downloading"),
+            Section::Queued => pgettext("sidebar", "Queued"),
+            Section::Paused => pgettext("sidebar", "Paused"),
+            Section::Finished => pgettext("sidebar", "Finished"),
+            Section::Failed => pgettext("sidebar", "Failed"),
+            Section::Cancelled => pgettext("sidebar", "Cancelled"),
             Section::Kind(Category::Video) => gettext("Videos"),
             Section::Kind(Category::Audio) => gettext("Music"),
             Section::Kind(Category::Document) => gettext("Documents"),
