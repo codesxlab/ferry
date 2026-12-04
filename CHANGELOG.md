@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 – 2026-12-05
+
+- AppImage: icons were blurry because the SVG loader of gdk-pixbuf was missing; it is bundled now, and the
+  release workflow checks for it. The `.deb` depends on `librsvg2-common` explicitly. Flatpak and `.deb` were
+  not affected.
+
+### Türkçe
+
+AppImage'da SVG yükleyicisi eksik olduğu için simgeler bulanıktı; artık pakette ve sürüm iş akışı bunu denetliyor.
+`.deb` paketi `librsvg2-common`'a açıkça bağlı. Flatpak ve `.deb` bundan etkilenmemişti.
+
 ## 0.1.1 – 2026-12-04
 
 Packaging release; the app works as in 0.1.0.

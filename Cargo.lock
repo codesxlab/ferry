@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "ferry-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "async-channel",
  "futures-util",
@@ -342,7 +342,7 @@ dependencies = [
 
 [[package]]
 name = "ferry-gtk"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "async-channel",
  "ferry-core",
