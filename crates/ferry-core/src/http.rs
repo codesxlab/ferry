@@ -61,6 +61,29 @@ fn manual_proxy(
     Ok(proxy)
 }
 
+/// A download link as the engine reads it (WHATWG URL rules, the same parser reqwest uses).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Link {
+    /// Normalised; this is what should be handed to the engine.
+    pub url: String,
+    /// Lower case.
+    pub host: String,
+    pub https: bool,
+}
+
+/// Parses an http(s) link with a host, or `None`. Use the result for anything that depends on the host (logins), so
+/// the UI and the engine can never disagree about where a request goes.
+pub fn parse_link(text: &str) -> Option<Link> {
+    let url = Url::parse(text.trim()).ok()?;
+    let https = match url.scheme() {
+        "https" => true,
+        "http" => false,
+        _ => return None,
+    };
+    let host = url.host_str().filter(|h| !h.is_empty())?.to_ascii_lowercase();
+    Some(Link { url: url.as_str().to_string(), host, https })
+}
+
 /// Follows up to 10 redirects but never from https down to http.
 fn redirect_policy() -> reqwest::redirect::Policy {
     reqwest::redirect::Policy::custom(|attempt| {
@@ -171,6 +194,19 @@ pub(crate) fn header_map(pairs: &[(String, String)]) -> HeaderMap {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_are_read_like_the_engine_reads_them() {
+        let l = parse_link(" https://Files.Example.com/a b.iso ").unwrap();
+        assert_eq!(l.host, "files.example.com");
+        assert!(l.https);
+        assert_eq!(l.url, "https://files.example.com/a%20b.iso");
+        // A backslash ends the host for WHATWG parsers: the login must not go to the name after the "@".
+        assert_eq!(parse_link("https://evil.example\\@site.example/x").unwrap().host, "evil.example");
+        assert!(parse_link("ftp://example.com/x").is_none());
+        assert!(parse_link("file:///etc/passwd").is_none());
+        assert!(parse_link("not a link").is_none());
+    }
 
     fn headers(name: HeaderName, value: &str) -> HeaderMap {
         let mut h = HeaderMap::new();

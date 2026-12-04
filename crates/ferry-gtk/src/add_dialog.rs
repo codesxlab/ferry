@@ -10,13 +10,11 @@ use gtk::{gdk, gio, glib};
 
 use crate::application::{Ferry, NewDownload};
 
-/// Returns the text as a download link if it is a single http(s) URL with a host.
+/// Returns the text as a download link if it is a single http(s) URL with a host, normalised the way the engine reads
+/// it (so the host the UI sees is the host the engine connects to).
 pub fn download_url(text: &str) -> Option<String> {
     let candidate = text.trim().lines().next()?.trim();
-    let uri = glib::Uri::parse(candidate, glib::UriFlags::NONE).ok()?;
-    let scheme = uri.scheme().to_ascii_lowercase();
-    let has_host = uri.host().is_some_and(|h| !h.is_empty());
-    (matches!(scheme.as_str(), "http" | "https") && has_host).then(|| candidate.to_string())
+    ferry_core::parse_link(candidate).map(|link| link.url)
 }
 
 pub fn show(ferry: &Ferry, url: Option<String>) {

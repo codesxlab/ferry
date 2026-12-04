@@ -309,15 +309,15 @@ impl Ferry {
         });
     }
 
-    /// Basic login for a saved site; only over HTTPS, so the password never travels in clear text.
+    /// Basic login for a saved site; only over HTTPS, so the password never travels in clear text. The host comes
+    /// from the engine's own URL parser, so a crafted link cannot make the two disagree about the server.
     fn site_header(&self, url: &str) -> Option<(String, String)> {
-        let uri = glib::Uri::parse(url, glib::UriFlags::NONE).ok()?;
-        if !uri.scheme().eq_ignore_ascii_case("https") {
+        let link = ferry_core::parse_link(url)?;
+        if !link.https {
             return None;
         }
-        let host = uri.host()?.to_ascii_lowercase();
         let logins = self.0.site_logins.borrow();
-        let (user, password) = logins.get(&host)?;
+        let (user, password) = logins.get(&link.host)?;
         let token = glib::base64_encode(format!("{user}:{password}").as_bytes());
         Some(("Authorization".into(), format!("Basic {token}")))
     }
@@ -356,7 +356,10 @@ impl Ferry {
         dirs
     }
 
-    pub fn add(&self, new: NewDownload) {
+    pub fn add(&self, mut new: NewDownload) {
+        // Everything below (the list entry, the login, the engine) uses the link as the engine parses it.
+        let Some(link) = ferry_core::parse_link(&new.url) else { return };
+        new.url = link.url;
         let id = self.0.next_id.get();
         self.0.next_id.set(id + 1);
         let name = new

@@ -20,4 +20,4 @@ pub mod state;
 pub use category::{Category, DestDirs, Rules, builtin_extensions, category_for};
 pub use engine::{Command, DownloadId, DownloadSpec, EngineHandle, Event, Settings, Status};
 pub use error::{Error, ErrorKind};
-pub use http::ProbeInfo;
+pub use http::{Link, ProbeInfo, parse_link};
