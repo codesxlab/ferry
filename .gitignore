@@ -1,0 +1,20 @@
+# build output
+/target/
+/build-dir/
+/.flatpak-builder/
+/repo/
+*.flatpak
+
+# environment variables and secrets (never commit these)
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store

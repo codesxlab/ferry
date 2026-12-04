@@ -1,0 +1,136 @@
+//! The HTTP client and the first request that finds out what we are downloading.
+
+use std::sync::Once;
+use std::time::Duration;
+
+use reqwest::header::{
+    ACCEPT_RANGES, CONTENT_DISPOSITION, CONTENT_RANGE, CONTENT_TYPE, ETAG, HeaderMap, HeaderName, HeaderValue,
+    LAST_MODIFIED, RANGE, RETRY_AFTER,
+};
+use reqwest::{Client, StatusCode, Url};
+
+use crate::error::{Error, Result};
+use crate::naming;
+
+static CRYPTO: Once = Once::new();
+
+/// One client for the whole engine. HTTP/1.1 only, on purpose: each segment must get its own TCP connection,
+/// which is where the speed-up comes from. HTTP/2 would multiplex them all into one.
+pub(crate) fn client(user_agent: &str) -> Result<Client> {
+    CRYPTO.call_once(|| {
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    });
+    Client::builder()
+        .user_agent(user_agent)
+        .http1_only()
+        .connect_timeout(Duration::from_secs(20))
+        .read_timeout(Duration::from_secs(30))
+        .redirect(reqwest::redirect::Policy::limited(10))
+        .build()
+        .map_err(|e| Error::Other(format!("cannot create the HTTP client: {e}")))
+}
+
+/// What the server told us about the file.
+#[derive(Clone, Debug)]
+pub struct ProbeInfo {
+    /// After redirects. Segments are fetched from here.
+    pub final_url: Url,
+    pub size: Option<u64>,
+    /// The server answered a byte-range request with 206.
+    pub ranges: bool,
+    pub etag: Option<String>,
+    pub last_modified: Option<String>,
+    pub filename: Option<String>,
+    pub content_type: Option<String>,
+}
+
+/// Asks for the first byte only. A 206 answer proves range support and carries the full size in `Content-Range`.
+pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Result<ProbeInfo> {
+    let mut resp = client.get(url.clone()).headers(headers.clone()).header(RANGE, "bytes=0-0").send().await?;
+    if matches!(resp.status(), StatusCode::RANGE_NOT_SATISFIABLE | StatusCode::NOT_IMPLEMENTED) {
+        // Some servers refuse ranges outright (or the file is empty): ask for the whole thing.
+        resp = client.get(url).headers(headers.clone()).send().await?;
+    }
+    let status = resp.status();
+    if status == StatusCode::TOO_MANY_REQUESTS {
+        return Err(Error::RateLimited(retry_after(resp.headers())));
+    }
+    if !status.is_success() {
+        return Err(Error::Status(status.as_u16()));
+    }
+    let h = resp.headers();
+    let ranges = status == StatusCode::PARTIAL_CONTENT;
+    let size = if ranges { content_range_total(h) } else { resp.content_length() };
+    let text = |name: HeaderName| h.get(name).and_then(|v| v.to_str().ok()).map(str::to_string);
+    let info = ProbeInfo {
+        final_url: resp.url().clone(),
+        size,
+        ranges: ranges && accepts_ranges(h),
+        etag: text(ETAG),
+        last_modified: text(LAST_MODIFIED),
+        filename: text(CONTENT_DISPOSITION).as_deref().and_then(naming::from_content_disposition),
+        content_type: text(CONTENT_TYPE),
+    };
+    // Dropping the response closes the connection without reading the body.
+    Ok(info)
+}
+
+/// `Retry-After` in seconds (the HTTP-date form is ignored).
+pub(crate) fn retry_after(h: &HeaderMap) -> Option<u64> {
+    h.get(RETRY_AFTER)?.to_str().ok()?.trim().parse().ok()
+}
+
+/// `Content-Range: bytes 0-0/12345` -> 12345; `*` (unknown) -> None.
+fn content_range_total(h: &HeaderMap) -> Option<u64> {
+    h.get(CONTENT_RANGE)?.to_str().ok()?.rsplit('/').next()?.trim().parse().ok()
+}
+
+/// `Content-Range: bytes 500-999/1000` -> 500.
+pub(crate) fn content_range_start(h: &HeaderMap) -> Option<u64> {
+    let v = h.get(CONTENT_RANGE)?.to_str().ok()?;
+    let range = v.trim().strip_prefix("bytes")?.trim();
+    range.split('-').next()?.trim().parse().ok()
+}
+
+/// A 206 already proves range support; only an explicit `Accept-Ranges: none` overrides it.
+fn accepts_ranges(h: &HeaderMap) -> bool {
+    h.get(ACCEPT_RANGES).and_then(|v| v.to_str().ok()).is_none_or(|v| !v.eq_ignore_ascii_case("none"))
+}
+
+/// Builds request headers from name/value pairs, skipping any that are not valid HTTP.
+pub(crate) fn header_map(pairs: &[(String, String)]) -> HeaderMap {
+    let mut map = HeaderMap::new();
+    for (name, value) in pairs {
+        if let (Ok(n), Ok(v)) = (HeaderName::try_from(name.as_str()), HeaderValue::try_from(value.as_str())) {
+            map.append(n, v);
+        }
+    }
+    map
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn headers(name: HeaderName, value: &str) -> HeaderMap {
+        let mut h = HeaderMap::new();
+        h.insert(name, HeaderValue::from_str(value).unwrap());
+        h
+    }
+
+    #[test]
+    fn parses_content_range() {
+        let h = headers(CONTENT_RANGE, "bytes 0-0/12345");
+        assert_eq!(content_range_total(&h), Some(12345));
+        assert_eq!(content_range_start(&h), Some(0));
+        let h = headers(CONTENT_RANGE, "bytes 500-999/*");
+        assert_eq!(content_range_total(&h), None);
+        assert_eq!(content_range_start(&h), Some(500));
+    }
+
+    #[test]
+    fn header_map_skips_invalid_pairs() {
+        let map = header_map(&[("Referer".into(), "https://a/".into()), ("Bad Name".into(), "x".into())]);
+        assert_eq!(map.len(), 1);
+    }
+}

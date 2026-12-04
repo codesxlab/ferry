@@ -1,0 +1,323 @@
+mod support;
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering;
+use std::time::{Duration, Instant};
+
+use ferry_core::{Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status, state};
+use sha2::{Digest, Sha256};
+use support::{Options, Server, data, temp_dir};
+
+const MIB: usize = 1 << 20;
+
+fn settings() -> Settings {
+    Settings {
+        min_split: 64 * 1024,
+        retry_base: Duration::from_millis(50),
+        progress_interval: Duration::from_millis(50),
+        ..Settings::default()
+    }
+}
+
+fn spec(url: String, dir: &Path, connections: usize) -> DownloadSpec {
+    DownloadSpec { url, dirs: DestDirs::new(dir.to_path_buf()), connections: Some(connections), ..Default::default() }
+}
+
+fn sha(bytes: &[u8]) -> Vec<u8> {
+    Sha256::digest(bytes).to_vec()
+}
+
+/// What the test saw of one download.
+#[derive(Default, Debug)]
+struct Seen {
+    path: Option<PathBuf>,
+    resumable: Option<bool>,
+    last_size: Option<u64>,
+    downloaded: u64,
+    status: Option<Status>,
+}
+
+/// Reads events until `done` says stop (or 20 s pass).
+async fn watch(engine: &EngineHandle, seen: &mut Seen, done: impl Fn(&Seen) -> bool) {
+    let events = engine.events();
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !done(seen) {
+        let left = deadline.saturating_duration_since(Instant::now());
+        let event = tokio::time::timeout(left, events.recv()).await.expect("timed out").expect("engine gone");
+        match event {
+            Event::Resolved { path, resumable, size, .. } => {
+                seen.path = Some(path);
+                seen.resumable = Some(resumable);
+                seen.last_size = size;
+            }
+            Event::Progress { downloaded, size, .. } => {
+                seen.downloaded = downloaded;
+                seen.last_size = size;
+            }
+            Event::Status { status, .. } => seen.status = Some(status),
+        }
+    }
+}
+
+fn finished(s: &Seen) -> bool {
+    matches!(s.status, Some(Status::Completed { .. } | Status::Failed { .. } | Status::Cancelled))
+}
+
+fn completed_path(s: &Seen) -> PathBuf {
+    match &s.status {
+        Some(Status::Completed { path, .. }) => path.clone(),
+        other => panic!("not completed: {other:?}"),
+    }
+}
+
+async fn download(server: &Server, path: &str, dir: &Path, connections: usize) -> Seen {
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url(path), dir, connections), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    seen
+}
+
+#[tokio::test]
+async fn segmented_download_matches_the_source() {
+    let body = data(3 * MIB, 1);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(4 * MIB as u64), ..Default::default() })
+            .await;
+    let dir = temp_dir("segmented");
+    let seen = download(&server, "/file.bin", &dir, 8).await;
+    let path = completed_path(&seen);
+    assert_eq!(path, dir.join("file.bin"));
+    assert_eq!(sha(&std::fs::read(&path).unwrap()), sha(&body));
+    assert_eq!(seen.resumable, Some(true));
+    assert!(server.state.max_active.load(Ordering::SeqCst) >= 4, "segments were not fetched in parallel");
+    assert!(!state::part_path(&path).exists() && !state::state_path(&path).exists(), "leftover partial files");
+}
+
+#[tokio::test]
+async fn single_connection_matches_too() {
+    let body = data(MIB + 123, 2);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("single");
+    let seen = download(&server, "/one.bin", &dir, 1).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(server.state.max_active.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn server_without_ranges_uses_one_connection() {
+    let body = data(2 * MIB, 3);
+    let server = Server::start(body.clone(), Options { ranges: false, send_length: true, ..Default::default() }).await;
+    let dir = temp_dir("noranges");
+    let seen = download(&server, "/plain.bin", &dir, 8).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(seen.resumable, Some(false));
+    assert_eq!(server.state.max_active.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn unknown_size_is_streamed_to_the_end() {
+    let body = data(700_000, 4);
+    let server = Server::start(body.clone(), Options { ranges: false, send_length: false, ..Default::default() }).await;
+    let dir = temp_dir("unknown");
+    let seen = download(&server, "/stream", &dir, 8).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(seen.last_size, Some(body.len() as u64));
+}
+
+#[tokio::test]
+async fn pause_and_resume_continues_where_it_stopped() {
+    let body = data(4 * MIB, 5);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("pause");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 7, spec: spec(server.url("/big.bin"), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > MIB as u64).await;
+    engine.send(Command::Pause(7));
+    watch(&engine, &mut seen, |s| s.status == Some(Status::Paused)).await;
+    let path = seen.path.clone().unwrap();
+    assert!(state::part_path(&path).exists() && state::state_path(&path).exists());
+    engine.send(Command::Resume(7));
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let served = server.state.bytes_served.load(Ordering::SeqCst);
+    assert!(served < (body.len() as u64) * 5 / 4, "resume refetched too much: {served}");
+}
+
+#[tokio::test]
+async fn resume_survives_an_engine_restart() {
+    let body = data(4 * MIB, 6);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("restart");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/iso.bin"), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > MIB as u64).await;
+    let path = seen.path.clone().unwrap();
+    engine.shutdown(); // saves state, like closing the app mid-download
+    assert!(state::state_path(&path).exists());
+
+    let engine = EngineHandle::start(settings()).unwrap();
+    let mut again = spec(server.url("/iso.bin"), &dir, 4);
+    again.resume_path = Some(path.clone());
+    engine.send(Command::Add { id: 1, spec: again, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(completed_path(&seen), path);
+    assert_eq!(sha(&std::fs::read(&path).unwrap()), sha(&body));
+    let served = server.state.bytes_served.load(Ordering::SeqCst);
+    assert!(served < (body.len() as u64) * 5 / 4, "restart refetched too much: {served}");
+}
+
+#[tokio::test]
+async fn changed_remote_file_starts_over() {
+    let body = data(3 * MIB, 7);
+    let server = Server::start(body, Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("changed");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/v.bin"), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 512 * 1024).await;
+    engine.send(Command::Pause(1));
+    watch(&engine, &mut seen, |s| s.status == Some(Status::Paused)).await;
+    let new_body = data(3 * MIB - 1000, 8);
+    server.replace(new_body.clone(), "\"v2\"");
+    engine.send(Command::Resume(1));
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&new_body));
+}
+
+#[tokio::test]
+async fn dropped_connections_are_retried() {
+    let body = data(2 * MIB, 9);
+    let opts = Options { ranges: true, drop_count: 3, drop_after: 100_000, ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("drops");
+    let seen = download(&server, "/flaky.bin", &dir, 4).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+#[tokio::test]
+async fn a_fast_connection_takes_over_work() {
+    let body = data(4 * MIB, 10);
+    let opts = Options { ranges: true, throttle: Some(MIB as u64), first_unthrottled: true, ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("steal");
+    let seen = download(&server, "/steal.bin", &dir, 4).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let requests = server.state.body_requests.load(Ordering::SeqCst);
+    assert!(requests > 4, "no dynamic split happened ({requests} body requests)");
+}
+
+#[tokio::test]
+async fn global_rate_limit_holds() {
+    let body = data(MIB, 11);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("rate");
+    let engine = EngineHandle::start(Settings { global_rate: 512 * 1024, ..settings() }).unwrap();
+    let start = Instant::now();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/slow.bin"), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    let secs = start.elapsed().as_secs_f64();
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert!((1.8..2.4).contains(&secs), "1 MiB at 512 KiB/s took {secs:.2} s");
+}
+
+#[tokio::test]
+async fn missing_file_fails_with_an_http_error() {
+    let server = Server::start(data(10, 12), Options::default()).await;
+    let dir = temp_dir("missing");
+    let seen = download(&server, "/missing", &dir, 4).await;
+    match seen.status {
+        Some(Status::Failed { kind, message }) => {
+            assert_eq!(kind, ErrorKind::Http);
+            assert!(message.contains("404"), "{message}");
+        }
+        other => panic!("expected failure, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn server_name_is_used_and_kept_unique() {
+    let body = data(1000, 13);
+    let opts = Options {
+        ranges: true,
+        content_disposition: Some("attachment; filename=\"report.pdf\"".into()),
+        ..Default::default()
+    };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("names");
+    std::fs::write(dir.join("report.pdf"), b"older").unwrap();
+    let seen = download(&server, "/get?id=1", &dir, 4).await;
+    assert_eq!(completed_path(&seen), dir.join("report (1).pdf"));
+    assert_eq!(std::fs::read(dir.join("report.pdf")).unwrap(), b"older");
+}
+
+#[tokio::test]
+async fn cancel_removes_partial_files() {
+    let body = data(4 * MIB, 14);
+    let server = Server::start(body, Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("cancel");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 3, spec: spec(server.url("/c.bin"), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 256 * 1024).await;
+    engine.send(Command::Cancel(3));
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(seen.status, Some(Status::Cancelled));
+    let path = seen.path.unwrap();
+    assert!(!state::part_path(&path).exists() && !state::state_path(&path).exists() && !path.exists());
+}
+
+#[tokio::test]
+async fn queue_runs_at_most_max_active() {
+    let body = data(MIB, 15);
+    let server =
+        Server::start(body, Options { ranges: true, throttle: Some(2 * MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("queue");
+    let engine = EngineHandle::start(Settings { max_active: 1, ..settings() }).unwrap();
+    for id in 1..=3 {
+        engine.send(Command::Add { id, spec: spec(server.url(&format!("/q{id}.bin")), &dir, 1), paused: false });
+    }
+    let events = engine.events();
+    let mut running = std::collections::HashSet::new();
+    let mut done = 0;
+    let mut max_running = 0;
+    while done < 3 {
+        let e = tokio::time::timeout(Duration::from_secs(20), events.recv()).await.unwrap().unwrap();
+        if let Event::Status { id, status } = e {
+            match status {
+                Status::Downloading => {
+                    running.insert(id);
+                }
+                Status::Completed { .. } => {
+                    running.remove(&id);
+                    done += 1;
+                }
+                Status::Failed { message, .. } => panic!("{message}"),
+                _ => {}
+            }
+            max_running = max_running.max(running.len());
+        }
+    }
+    assert_eq!(max_running, 1);
+}
+
+#[tokio::test]
+async fn a_connection_limit_on_the_server_is_respected() {
+    // Like public mirrors that allow two connections per client and answer the rest with 429.
+    let body = data(4 * MIB, 16);
+    let opts = Options { ranges: true, throttle: Some(4 * MIB as u64), max_connections: Some(2), ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("limit");
+    let start = Instant::now();
+    let seen = download(&server, "/limited.bin", &dir, 8).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    // Two connections at 4 MiB/s each: about half a second, not retry backoffs.
+    assert!(start.elapsed() < Duration::from_secs(3), "took {:?}", start.elapsed());
+    assert!(server.state.max_active.load(Ordering::SeqCst) <= 2);
+}

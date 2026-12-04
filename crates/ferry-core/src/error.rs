@@ -1,0 +1,82 @@
+use serde::{Deserialize, Serialize};
+
+/// Why a download failed, coarse enough for the UI to show a translated message.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ErrorKind {
+    InvalidUrl,
+    /// The server answered with an HTTP error status.
+    Http,
+    Network,
+    /// The server misbehaved: ignored a byte range, ended a response early.
+    Server,
+    Disk,
+    Other,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error("invalid URL: {0}")]
+    InvalidUrl(String),
+    #[error("the server answered HTTP {0}")]
+    Status(u16),
+    /// HTTP 429, with the `Retry-After` delay in seconds when the server sent one.
+    #[error("the server asked to slow down (HTTP 429)")]
+    RateLimited(Option<u64>),
+    #[error("network error: {0}")]
+    Network(String),
+    #[error("the connection ended before the data was complete")]
+    Incomplete,
+    #[error("the server did not honour the byte range")]
+    RangeIgnored,
+    #[error("file error: {0}")]
+    Io(#[from] std::io::Error),
+    #[error("{0}")]
+    Other(String),
+    #[error("stopped")]
+    Stopped,
+}
+
+impl Error {
+    pub fn kind(&self) -> ErrorKind {
+        match self {
+            Error::InvalidUrl(_) => ErrorKind::InvalidUrl,
+            Error::Status(_) | Error::RateLimited(_) => ErrorKind::Http,
+            Error::Network(_) => ErrorKind::Network,
+            Error::Incomplete | Error::RangeIgnored => ErrorKind::Server,
+            Error::Io(_) => ErrorKind::Disk,
+            Error::Other(_) | Error::Stopped => ErrorKind::Other,
+        }
+    }
+
+    /// Worth another try after a pause: network trouble, an early end, or a temporary server error.
+    pub fn is_retryable(&self) -> bool {
+        match self {
+            Error::Network(_) | Error::Incomplete | Error::RateLimited(_) => true,
+            Error::Status(code) => *code >= 500 || *code == 408 || *code == 429,
+            _ => false,
+        }
+    }
+}
+
+impl From<reqwest::Error> for Error {
+    fn from(e: reqwest::Error) -> Self {
+        if e.is_builder() {
+            return Error::InvalidUrl(e.to_string());
+        }
+        if let Some(status) = e.status() {
+            return Error::Status(status.as_u16());
+        }
+        // Include the cause chain: reqwest's own message is often just "error sending request".
+        let mut message = e.to_string();
+        let mut source = std::error::Error::source(&e);
+        while let Some(s) = source {
+            message.push_str(": ");
+            message.push_str(&s.to_string());
+            source = s.source();
+        }
+        Error::Network(message)
+    }
+}
+
+pub type Result<T, E = Error> = std::result::Result<T, E>;

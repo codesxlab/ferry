@@ -1,0 +1,23 @@
+//! Ferry's download engine.
+//!
+//! - **Dynamic segmentation:** a file is fetched over several HTTP/1.1 connections; a connection that finishes takes
+//!   over half of the largest remaining range ([`segments`]).
+//! - **Resume:** progress is kept next to the partial file (`name.part` + `name.ferry`) and continued after a restart,
+//!   unless the server's file changed ([`state`]).
+//! - **Retries** with exponential backoff, **rate limits** per download and for all downloads ([`limiter`]),
+//!   and a **queue** with a maximum number of active downloads ([`engine`]).
+
+pub mod category;
+mod download;
+pub mod engine;
+pub mod error;
+mod http;
+pub mod limiter;
+pub mod naming;
+pub mod segments;
+pub mod state;
+
+pub use category::{Category, DestDirs, category_for};
+pub use engine::{Command, DownloadId, DownloadSpec, EngineHandle, Event, Settings, Status};
+pub use error::{Error, ErrorKind};
+pub use http::ProbeInfo;
