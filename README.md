@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="data/icons/hicolor/scalable/apps/io.github.codesxlab.Ferry.svg" width="96" alt="">
+<img src="docs/images/banner.webp" alt="Ferry: fast, native download manager for Linux">
 
 # Ferry
 
