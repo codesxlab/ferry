@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "Ferry",
+  "version": "0.1.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": { "id": "ferry@codesxlab.github.io", "strict_min_version": "128.0" }
+  },
+  "permissions": ["downloads", "nativeMessaging", "contextMenus", "storage", "cookies"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "scripts": ["background.js"], "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "Ferry" },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

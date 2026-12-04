@@ -1,0 +1,208 @@
+<div align="center">
+
+<img src="data/icons/hicolor/scalable/apps/io.github.codesxlab.Ferry.svg" width="96" alt="">
+
+# Ferry
+
+**A fast, native download manager for GNOME.**<br>
+Splits downloads over several connections, continues them after a pause, a lost connection or a restart,
+and takes over downloads from your browser.
+
+[![CI](https://github.com/codesxlab/ferry/actions/workflows/ci.yml/badge.svg)](https://github.com/codesxlab/ferry/actions/workflows/ci.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+[Türkçe](#türkçe)
+
+<img src="docs/screenshots/main.png" alt="Ferry with three downloads running and one finished">
+
+</div>
+
+## Why Ferry
+
+Download managers on Linux are mostly Electron, Java or Flutter apps. Ferry is a GTK 4 / libadwaita app written in
+Rust: it looks and behaves like the rest of your GNOME desktop, starts instantly, and its engine is its own (no
+aria2 underneath).
+
+- **Faster on most servers.** A file is fetched over up to 16 HTTP connections at once. When a connection finishes
+  its part, it takes over half of the slowest remaining part, so all connections stay busy until the end.
+- **Never starts over by accident.** Progress is saved next to the file (`name.part` + `name.ferry`). After a pause,
+  a dropped connection, closing the app or a reboot, the download continues where it stopped. It only starts over
+  when the server's file really changed (ETag, Last-Modified or size).
+- **Polite with strict servers.** Many mirrors allow two connections per client and answer the rest with
+  `429 Too Many Requests`. Ferry lets the extra connections go and reads on with the ones that work, instead of
+  hammering the server.
+- **Browser integration.** With the extension for Chrome, Chromium, Brave, Edge, Vivaldi and Firefox, downloads you
+  start in the browser open in Ferry, with the cookies and referrer of the page (for downloads behind a login).
+  If Ferry is not reachable, the download simply stays in the browser.
+- **Queue, speed limit, folders by file type,** notifications, light and dark style, phone-sized windows,
+  English, German and Turkish.
+
+## Measured
+
+Same file, same machine, run back to back. The numbers depend on the server and on your line: if one connection
+already fills your bandwidth, more connections cannot make it faster.
+
+| File | Server | 1 connection | Ferry, 8 connections | curl |
+|---|---|---|---|---|
+| `linux-6.12.tar.xz`, 148 MB | cdn.kernel.org | 1.48 – 1.72 s | **0.44 – 0.47 s** | 2.07 s |
+| `ubuntu-24.04.5.1-desktop-amd64.iso`, 6.25 GB | releases.ubuntu.com | – | **about 8 s** | – |
+
+Measured on 2026-12-04 on a datacenter server with a fast uplink (OVH). Every downloaded file was compared with the
+publisher's SHA-256 sum. Ferry uses about 55 MB of memory while idle after a 6 GB download (measured with GTK's
+Broadway backend) and is a 6 MB binary.
+
+## Install
+
+**Flatpak (recommended).** Download `ferry-0.1.0.flatpak` from the
+[latest release](https://github.com/codesxlab/ferry/releases/latest) and install it:
+
+```sh
+flatpak install --user ferry-0.1.0.flatpak
+```
+
+A Flathub listing is planned.
+
+**From source.** You need the GNOME 50 SDK (or GTK ≥ 4.20 and libadwaita ≥ 1.8 development files) and Rust ≥ 1.95.
+
+```sh
+flatpak install --user flathub org.gnome.Sdk//50 org.gnome.Platform//50 \
+  org.freedesktop.Sdk.Extension.rust-stable//25.08 org.flatpak.Builder
+flatpak run org.flatpak.Builder --user --install --force-clean build-dir build-aux/io.github.codesxlab.Ferry.json
+```
+
+## Browser extension
+
+1. In Ferry, open **Preferences › Browser** and click **Set Up**. This registers Ferry with your browsers
+   (native messaging); nothing is sent anywhere.
+2. Download `ferry-extension-chromium-0.1.0.zip` or `ferry-extension-firefox-0.1.0.zip` from the
+   [latest release](https://github.com/codesxlab/ferry/releases/latest) and unzip it.
+3. **Chrome, Chromium, Brave, Edge, Vivaldi:** open `chrome://extensions`, turn on **Developer mode**, click
+   **Load unpacked** and pick the unzipped folder.
+   **Firefox:** open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on…** (until the
+   extension is signed on addons.mozilla.org, Firefox removes it when it closes).
+4. Click the Ferry icon in the toolbar: it should say **Connected to Ferry**.
+
+Browser store listings are planned. Browsers installed as Flatpak or Snap cannot start other programs, so the
+extension only works with browsers installed from your distribution or the vendor's package.
+
+## How it works
+
+```
+crates/ferry-core   the engine: probe, dynamic segmentation, resume, retries, rate limits, queue (no GTK)
+crates/ferry-gtk    the GNOME app; also the native messaging host (`ferry --native-host`)
+browser/            the extension (one source, manifests for Chromium and Firefox)
+data/, po/          desktop file, AppStream metadata, settings schema, icons, translations
+```
+
+- The first request asks for one byte (`Range: bytes=0-0`). A `206` answer proves range support and carries the
+  size. Without range support Ferry uses one connection and starts over if it drops.
+- Each connection asks for an open-ended range (`bytes=N-`). When it reaches the end of its part and the next part
+  is idle and untouched, it just keeps reading the same response: no new request, which matters on servers that
+  rate-limit requests.
+- Connections are HTTP/1.1 on purpose: HTTP/2 would multiplex them into one TCP connection and lose the speed-up.
+- Credentials from the browser (cookies, authorization) are only sent to the origin they belong to; https → http
+  redirects are refused; file names are cleaned of path separators and invisible Unicode control characters.
+
+Run the engine tests (no GTK needed): `cargo test -p ferry-core`. They include a local HTTP server that simulates
+range support, throttling, dropped connections, connection limits and files that change between sessions.
+
+## Translations
+
+Translations live in [`po/`](po). To add a language, copy `po/ferry.pot` to `po/<code>.po`, translate it and add the
+code to `po/LINGUAS`. The browser extension's strings are in `browser/extension/_locales/`.
+
+## License
+
+Ferry is free software under the [GNU General Public License v3.0 or later](LICENSE).
+© 2026 CodesXlab. Ferry is an independent project and not affiliated with any other download manager.
+
+---
+
+## Türkçe
+
+**Ferry, GNOME için hızlı ve yerel bir indirme yöneticisidir.** Dosyayı aynı anda birden çok bağlantıyla indirir;
+duraklatma, kopan bağlantı ya da yeniden başlatmadan sonra kaldığı yerden sürer ve tarayıcıdaki indirmeleri devralır.
+
+<img src="docs/screenshots/dark-narrow.png" width="300" alt="Ferry, koyu tema ve dar pencere">
+
+### Neden Ferry
+
+Linux'taki indirme yöneticilerinin çoğu Electron, Java ya da Flutter uygulaması. Ferry ise Rust ile yazılmış bir
+GTK 4 / libadwaita uygulaması: GNOME masaüstünün geri kalanı gibi görünür ve davranır, anında açılır. İndirme motoru
+da kendisine ait, altında aria2 yok.
+
+- **Çoğu sunucuda daha hızlı.** Dosya aynı anda en çok 16 HTTP bağlantısıyla çekilir. Kendi parçasını bitiren
+  bağlantı, en yavaş kalan parçanın yarısını devralır. Böylece bütün bağlantılar sonuna kadar çalışır.
+- **Yanlışlıkla baştan başlamaz.** İlerleme dosyanın yanında saklanır (`ad.part` + `ad.ferry`). Duraklatma, kopan
+  bağlantı, uygulamayı kapatma ya da bilgisayarı yeniden başlatmadan sonra indirme kaldığı yerden sürer. Yalnız
+  sunucudaki dosya gerçekten değiştiyse (ETag, Last-Modified ya da boyut) baştan başlar.
+- **Katı sunuculara saygılı.** Birçok ayna sunucu istemci başına iki bağlantıya izin verir, fazlasına
+  `429 Too Many Requests` döner. Ferry fazla bağlantıları bırakır ve çalışanlarla okumaya devam eder; sunucuyu
+  yüklenmez.
+- **Tarayıcı entegrasyonu.** Chrome, Chromium, Brave, Edge, Vivaldi ve Firefox eklentisiyle tarayıcıda başlattığınız
+  indirmeler, sayfanın çerezleri ve referansıyla birlikte Ferry'de açılır (oturum isteyen indirmeler için).
+  Ferry'ye ulaşılamazsa indirme tarayıcıda kalır.
+- **Kuyruk, hız sınırı, dosya türüne göre klasörler,** bildirimler, açık ve koyu tema, telefon boyutunda pencere,
+  İngilizce, Almanca ve Türkçe.
+
+### Ölçümler
+
+Aynı dosya, aynı makine, art arda ölçüldü. Sonuç sunucuya ve bağlantınıza göre değişir: tek bağlantı bant
+genişliğinizi zaten dolduruyorsa daha çok bağlantı hızlandıramaz.
+
+| Dosya | Sunucu | 1 bağlantı | Ferry, 8 bağlantı | curl |
+|---|---|---|---|---|
+| `linux-6.12.tar.xz`, 148 MB | cdn.kernel.org | 1,48 – 1,72 sn | **0,44 – 0,47 sn** | 2,07 sn |
+| `ubuntu-24.04.5.1-desktop-amd64.iso`, 6,25 GB | releases.ubuntu.com | – | **yaklaşık 8 sn** | – |
+
+4 Aralık 2026'da hızlı bağlantılı bir veri merkezi sunucusunda (OVH) ölçüldü. İndirilen her dosya yayıncının SHA-256
+değeriyle karşılaştırıldı. Ferry 6 GB'lık bir indirmeden sonra boştayken yaklaşık 55 MB bellek kullanır (GTK'nın
+Broadway arka ucuyla ölçüldü), program dosyası 6 MB'tır.
+
+### Kurulum
+
+**Flatpak (önerilen).** [Son sürümden](https://github.com/codesxlab/ferry/releases/latest) `ferry-0.1.0.flatpak`
+dosyasını indirip kurun:
+
+```sh
+flatpak install --user ferry-0.1.0.flatpak
+```
+
+Flathub'a eklenmesi planlanıyor. Kaynaktan derleme için yukarıdaki İngilizce bölümdeki komutlar geçerli.
+
+### Tarayıcı eklentisi
+
+1. Ferry'de **Tercihler › Tarayıcı** bölümünü açıp **Kur**'a tıklayın. Bu, Ferry'yi tarayıcılarınıza tanıtır
+   (native messaging); hiçbir yere veri gönderilmez.
+2. [Son sürümden](https://github.com/codesxlab/ferry/releases/latest) `ferry-extension-chromium-0.1.0.zip` ya da
+   `ferry-extension-firefox-0.1.0.zip` dosyasını indirip açın.
+3. **Chrome, Chromium, Brave, Edge, Vivaldi:** `chrome://extensions` sayfasında **Geliştirici modu**nu açın,
+   **Paketlenmemiş öğe yükle** ile açtığınız klasörü seçin.
+   **Firefox:** `about:debugging#/runtime/this-firefox` sayfasında **Geçici Eklenti Yükle…**'ye tıklayın (eklenti
+   addons.mozilla.org'da imzalanana kadar Firefox kapanınca kaldırılır).
+4. Araç çubuğundaki Ferry simgesine tıklayın: **Ferry ile bağlı** yazmalı.
+
+Tarayıcı mağazalarında yayın planlanıyor. Flatpak ya da Snap olarak kurulmuş tarayıcılar başka program
+başlatamadığı için eklenti yalnız dağıtımın ya da üreticinin paketinden kurulan tarayıcılarla çalışır.
+
+### Nasıl çalışır
+
+- İlk istek yalnız bir bayt ister (`Range: bytes=0-0`). `206` yanıtı aralık desteğini kanıtlar ve boyutu verir.
+  Aralık desteği yoksa Ferry tek bağlantı kullanır, bağlantı koparsa baştan başlar.
+- Her bağlantı açık uçlu bir aralık ister (`bytes=N-`). Kendi parçasının sonuna geldiğinde sonraki parça boşta ve
+  hiç başlanmamışsa aynı yanıttan okumaya devam eder: yeni istek açılmaz, bu da istek sınırı koyan sunucularda önemli.
+- Bağlantılar bilerek HTTP/1.1: HTTP/2 hepsini tek TCP bağlantısında toplar ve hızlanma kaybolur.
+- Tarayıcıdan gelen kimlik bilgileri (çerez, yetki) yalnız ait oldukları kökene gönderilir; https'den http'ye
+  yönlendirme reddedilir; dosya adlarından yol ayırıcıları ve görünmez Unicode denetim karakterleri temizlenir.
+
+Motor testleri GTK gerektirmez: `cargo test -p ferry-core`.
+
+### Çeviriler
+
+Çeviriler [`po/`](po) klasöründe. Yeni dil eklemek için `po/ferry.pot` dosyasını `po/<kod>.po` olarak kopyalayıp
+çevirin ve kodu `po/LINGUAS` dosyasına ekleyin. Eklentinin metinleri `browser/extension/_locales/` altında.
+
+### Lisans
+
+Ferry, [GNU Genel Kamu Lisansı v3.0 veya sonrası](LICENSE) altında özgür yazılımdır. © 2026 CodesXlab. Ferry bağımsız
+bir projedir, başka bir indirme yöneticisiyle bağlantısı yoktur.

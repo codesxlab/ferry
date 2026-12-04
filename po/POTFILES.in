@@ -1,0 +1,15 @@
+crates/ferry-gtk/src/add_dialog.rs
+crates/ferry-gtk/src/application.rs
+crates/ferry-gtk/src/browser.rs
+crates/ferry-gtk/src/config.rs
+crates/ferry-gtk/src/download_object.rs
+crates/ferry-gtk/src/format.rs
+crates/ferry-gtk/src/main.rs
+crates/ferry-gtk/src/native_host.rs
+crates/ferry-gtk/src/preferences.rs
+crates/ferry-gtk/src/row.rs
+crates/ferry-gtk/src/store.rs
+crates/ferry-gtk/src/window.rs
+data/io.github.codesxlab.Ferry.desktop
+data/io.github.codesxlab.Ferry.metainfo.xml
+data/io.github.codesxlab.Ferry.gschema.xml

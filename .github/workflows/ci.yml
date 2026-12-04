@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: Engine (fmt, clippy, tests)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy -p ferry-core --all-targets -- -D warnings
+      - run: cargo test -p ferry-core
+
+  flatpak:
+    name: Flatpak (app, translations, metadata)
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cargo sources are up to date
+        run: |
+          python3 build-aux/generate-cargo-sources.py
+          git diff --exit-code build-aux/cargo-sources.json
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: ferry.flatpak
+          manifest-path: build-aux/io.github.codesxlab.Ferry.json
+          cache-key: flatpak-builder-${{ github.sha }}

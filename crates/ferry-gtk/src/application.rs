@@ -1,0 +1,597 @@
+//! The application: owns the engine, the download list and the actions the UI triggers.
+
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::rc::{Rc, Weak};
+
+use adw::prelude::*;
+use ferry_core::{Category, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status};
+use gettextrs::gettext;
+use gtk::{gdk, gio, glib};
+
+use crate::config::{self, APP_ID};
+use crate::download_object::{DownloadObject, DownloadState};
+use crate::format::fill;
+use crate::native_host::Request;
+use crate::store::{self, StoredDownload, StoredState};
+use crate::window::FerryWindow;
+use crate::{add_dialog, preferences};
+
+/// A download to add, from the dialog, the command line or the browser.
+#[derive(Default)]
+pub struct NewDownload {
+    pub url: String,
+    pub filename: Option<String>,
+    pub dir: Option<PathBuf>,
+    pub connections: Option<usize>,
+    pub headers: Vec<(String, String)>,
+}
+
+#[derive(Clone)]
+pub struct Ferry(Rc<Inner>);
+
+pub struct Inner {
+    app: adw::Application,
+    settings: gio::Settings,
+    model: gio::ListStore,
+    engine: RefCell<Option<EngineHandle>>,
+    by_id: RefCell<HashMap<u64, DownloadObject>>,
+    next_id: Cell<u64>,
+    window: RefCell<Option<FerryWindow>>,
+    save_pending: Cell<bool>,
+}
+
+pub fn run() -> glib::ExitCode {
+    let app =
+        adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
+    let ferry = Ferry(Rc::new(Inner {
+        settings: gio::Settings::new(APP_ID),
+        model: gio::ListStore::new::<DownloadObject>(),
+        engine: RefCell::new(None),
+        by_id: RefCell::new(HashMap::new()),
+        next_id: Cell::new(1),
+        window: RefCell::new(None),
+        save_pending: Cell::new(false),
+        app: app.clone(),
+    }));
+    let f = ferry.clone();
+    app.connect_startup(move |_| f.startup());
+    let f = ferry.clone();
+    app.connect_activate(move |_| f.present());
+    let f = ferry.clone();
+    app.connect_command_line(move |_, cmd| f.command_line(cmd));
+    let f = ferry.clone();
+    app.connect_shutdown(move |_| f.shutdown());
+    app.run()
+}
+
+impl Ferry {
+    pub fn app(&self) -> &adw::Application {
+        &self.0.app
+    }
+
+    pub fn settings(&self) -> &gio::Settings {
+        &self.0.settings
+    }
+
+    pub fn model(&self) -> &gio::ListStore {
+        &self.0.model
+    }
+
+    pub fn window(&self) -> Option<FerryWindow> {
+        self.0.window.borrow().clone()
+    }
+
+    fn weak(&self) -> Weak<Inner> {
+        Rc::downgrade(&self.0)
+    }
+
+    fn send(&self, command: Command) {
+        if let Some(engine) = self.0.engine.borrow().as_ref() {
+            engine.send(command);
+        }
+    }
+
+    fn get(&self, id: u64) -> Option<DownloadObject> {
+        self.0.by_id.borrow().get(&id).cloned()
+    }
+
+    pub fn has_active_downloads(&self) -> bool {
+        self.0.by_id.borrow().values().any(|d| d.state().is_active())
+    }
+
+    // ---- life cycle ----
+
+    fn startup(&self) {
+        let provider = gtk::CssProvider::new();
+        provider.load_from_string(include_str!("style.css"));
+        if let Some(display) = gdk::Display::default() {
+            gtk::style_context_add_provider_for_display(&display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        }
+        self.setup_actions();
+        self.start_engine();
+        self.restore();
+    }
+
+    fn present(&self) {
+        let window = self.0.window.borrow().clone();
+        let window = window.unwrap_or_else(|| {
+            let w = FerryWindow::new(self);
+            *self.0.window.borrow_mut() = Some(w.clone());
+            w
+        });
+        window.window().present();
+    }
+
+    fn command_line(&self, cmd: &gio::ApplicationCommandLine) -> glib::ExitCode {
+        let mut args = cmd.arguments().into_iter().skip(1).map(|a| a.to_string_lossy().into_owned());
+        while let Some(arg) = args.next() {
+            if arg == "--request" {
+                if let Some(path) = args.next() {
+                    self.add_request_file(Path::new(&path));
+                }
+            } else if let Some(url) = add_dialog::download_url(&arg) {
+                self.add(NewDownload { url, ..Default::default() });
+            }
+        }
+        self.present();
+        glib::ExitCode::SUCCESS
+    }
+
+    fn shutdown(&self) {
+        self.save_now();
+        // Running downloads save their resume state before the engine thread ends.
+        if let Some(engine) = self.0.engine.borrow_mut().take() {
+            engine.shutdown();
+        }
+    }
+
+    // ---- engine ----
+
+    fn start_engine(&self) {
+        let s = &self.0.settings;
+        let settings = Settings {
+            connections: s.int("connections").clamp(1, 16) as usize,
+            max_active: s.int("max-active").clamp(1, 10) as usize,
+            global_rate: self.speed_limit(),
+            ..Settings::default()
+        };
+        let engine = match EngineHandle::start(settings) {
+            Ok(e) => e,
+            Err(e) => {
+                eprintln!("ferry: cannot start the download engine: {e}");
+                return;
+            }
+        };
+        let events = engine.events();
+        *self.0.engine.borrow_mut() = Some(engine);
+
+        let weak = self.weak();
+        glib::spawn_future_local(async move {
+            while let Ok(event) = events.recv().await {
+                let Some(inner) = weak.upgrade() else { break };
+                Ferry(inner).on_event(event);
+            }
+        });
+
+        let weak = self.weak();
+        s.connect_changed(None, move |s, key| {
+            let Some(inner) = weak.upgrade() else { return };
+            let f = Ferry(inner);
+            match key {
+                "connections" => f.send(Command::SetConnections(s.int(key).clamp(1, 16) as usize)),
+                "max-active" => f.send(Command::SetMaxActive(s.int(key).clamp(1, 10) as usize)),
+                "speed-limit" | "speed-limit-enabled" => f.send(Command::SetGlobalRate(f.speed_limit())),
+                _ => {}
+            }
+        });
+    }
+
+    fn speed_limit(&self) -> u64 {
+        let s = &self.0.settings;
+        if s.boolean("speed-limit-enabled") { s.int("speed-limit").max(1) as u64 * 1024 } else { 0 }
+    }
+
+    /// Default folder (setting, else the XDG download folder), plus per-type folders when sorting is on.
+    pub fn dest_dirs(&self) -> DestDirs {
+        let custom = self.0.settings.string("download-dir");
+        let default = if custom.is_empty() {
+            glib::user_special_dir(glib::UserDirectory::Downloads).unwrap_or_else(|| glib::home_dir().join("Downloads"))
+        } else {
+            PathBuf::from(custom.as_str())
+        };
+        let mut dirs = DestDirs::new(default);
+        if self.0.settings.boolean("sort-by-type") {
+            for (category, dir) in [
+                (Category::Audio, glib::UserDirectory::Music),
+                (Category::Video, glib::UserDirectory::Videos),
+                (Category::Image, glib::UserDirectory::Pictures),
+                (Category::Document, glib::UserDirectory::Documents),
+            ] {
+                if let Some(path) = glib::user_special_dir(dir) {
+                    dirs.by_category.insert(category, path);
+                }
+            }
+        }
+        dirs
+    }
+
+    pub fn add(&self, new: NewDownload) {
+        let id = self.0.next_id.get();
+        self.0.next_id.set(id + 1);
+        let name = new
+            .filename
+            .clone()
+            .or_else(|| glib::Uri::parse(&new.url, glib::UriFlags::NONE).ok().and_then(|u| url_name(&u.path())))
+            .unwrap_or_else(|| new.url.clone());
+        let object = DownloadObject::new(id, &new.url, &name);
+        self.0.model.insert(0, &object);
+        self.0.by_id.borrow_mut().insert(id, object);
+        let spec = DownloadSpec {
+            url: new.url,
+            filename: new.filename,
+            dirs: new.dir.map(DestDirs::new).unwrap_or_else(|| self.dest_dirs()),
+            connections: new.connections,
+            headers: new.headers,
+            ..Default::default()
+        };
+        self.send(Command::Add { id, spec, paused: false });
+        self.schedule_save();
+    }
+
+    /// A request file written by the native messaging host (the browser extension). Only our own files are read.
+    fn add_request_file(&self, path: &Path) {
+        let dir = Request::dir();
+        let ours = path.parent() == Some(dir.as_path())
+            && path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(Request::PREFIX));
+        if !ours {
+            return;
+        }
+        let request = std::fs::read(path).ok().and_then(|b| serde_json::from_slice::<Request>(&b).ok());
+        let _ = std::fs::remove_file(path);
+        let Some(request) = request else { return };
+        let Some(url) = add_dialog::download_url(&request.url) else { return };
+        let headers = request.headers();
+        self.add(NewDownload { url, filename: request.filename, headers, ..Default::default() });
+        if let Some(w) = self.window() {
+            w.toast(&gettext("Download added from the browser"));
+        }
+    }
+
+    fn restore(&self) {
+        let saved = store::load();
+        let mut max_id = 0;
+        for s in &saved {
+            max_id = max_id.max(s.id);
+            let object = s.to_object();
+            self.0.model.append(&object);
+            self.0.by_id.borrow_mut().insert(s.id, object);
+            if s.state == StoredState::Completed {
+                continue;
+            }
+            let spec = DownloadSpec {
+                url: s.url.clone(),
+                dirs: self.dest_dirs(),
+                resume_path: s.path.clone().map(PathBuf::from),
+                ..Default::default()
+            };
+            self.send(Command::Add { id: s.id, spec, paused: s.state != StoredState::Queued });
+        }
+        self.0.next_id.set(max_id + 1);
+    }
+
+    fn on_event(&self, event: Event) {
+        match event {
+            Event::Resolved { id, path, size, resumable } => {
+                if let Some(d) = self.get(id) {
+                    d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
+                    d.set_path(path.to_string_lossy().into_owned());
+                    d.set_size(size.unwrap_or(0));
+                    d.set_resumable(resumable);
+                    self.schedule_save();
+                }
+            }
+            Event::Progress { id, downloaded, size, speed, connections } => {
+                if let Some(d) = self.get(id) {
+                    d.set_downloaded(downloaded);
+                    if let Some(size) = size {
+                        d.set_size(size);
+                    }
+                    d.set_speed(speed);
+                    d.set_connections(connections as u32);
+                }
+            }
+            Event::Status { id, status } => self.on_status(id, status),
+        }
+    }
+
+    fn on_status(&self, id: u64, status: Status) {
+        if status == Status::Cancelled {
+            self.remove_object(id);
+            return;
+        }
+        let Some(d) = self.get(id) else { return };
+        let state = match status {
+            Status::Queued => DownloadState::Queued,
+            Status::Downloading => DownloadState::Downloading,
+            Status::Paused => DownloadState::Paused,
+            Status::Completed { path, size } => {
+                d.set_path(path.to_string_lossy().into_owned());
+                d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
+                d.set_size(size);
+                d.set_downloaded(size);
+                self.notify_finished(&d);
+                DownloadState::Completed
+            }
+            Status::Failed { kind, message } => {
+                d.set_error(error_text(kind, &message));
+                DownloadState::Failed
+            }
+            Status::Cancelled => unreachable!(),
+        };
+        if state != DownloadState::Failed {
+            d.set_error("");
+        }
+        d.set_speed(0);
+        d.set_state(state);
+        if let Some(w) = self.window() {
+            w.refilter();
+        }
+        self.schedule_save();
+    }
+
+    fn remove_object(&self, id: u64) {
+        if let Some(d) = self.0.by_id.borrow_mut().remove(&id)
+            && let Some(pos) = self.0.model.find(&d)
+        {
+            self.0.model.remove(pos);
+        }
+        self.schedule_save();
+    }
+
+    fn notify_finished(&self, d: &DownloadObject) {
+        let window_active = self.window().is_some_and(|w| w.window().is_active());
+        if window_active {
+            if let Some(w) = self.window() {
+                // Translators: a toast, the placeholder is a file name
+                w.toast(&fill(&gettext("“{}” finished"), &[&d.name()]));
+            }
+            return;
+        }
+        if !self.0.settings.boolean("notify") {
+            return;
+        }
+        let n = gio::Notification::new(&gettext("Download Finished"));
+        n.set_body(Some(&d.name()));
+        n.set_default_action_and_target_value("app.open", Some(&d.id().to_variant()));
+        n.add_button_with_target_value(&gettext("Show in Folder"), "app.show-in-folder", Some(&d.id().to_variant()));
+        self.0.app.send_notification(Some(&format!("finished-{}", d.id())), &n);
+    }
+
+    // ---- persistence ----
+
+    fn schedule_save(&self) {
+        if self.0.save_pending.replace(true) {
+            return;
+        }
+        let weak = self.weak();
+        glib::timeout_add_seconds_local_once(1, move || {
+            if let Some(inner) = weak.upgrade() {
+                Ferry(inner).save_now();
+            }
+        });
+    }
+
+    fn save_now(&self) {
+        self.0.save_pending.set(false);
+        let downloads: Vec<StoredDownload> = (0..self.0.model.n_items())
+            .filter_map(|i| self.0.model.item(i).and_downcast::<DownloadObject>())
+            .map(|d| StoredDownload::from_object(&d))
+            .collect();
+        if let Err(e) = store::save(&downloads) {
+            eprintln!("ferry: cannot save the download list: {e}");
+        }
+    }
+
+    // ---- actions ----
+
+    fn setup_actions(&self) {
+        self.id_action("pause", |f, id| f.send(Command::Pause(id)));
+        self.id_action("resume", |f, id| f.send(Command::Resume(id)));
+        self.id_action("cancel", |f, id| f.confirm_cancel(id));
+        self.id_action("remove", |f, id| {
+            if f.get(id).is_some_and(|d| d.state() == DownloadState::Completed) {
+                // The file stays where it is; only the list entry goes.
+                f.remove_object(id);
+                f.send(Command::Cancel(id));
+            }
+        });
+        self.id_action("open", |f, id| f.launch(id, false));
+        self.id_action("show-in-folder", |f, id| f.launch(id, true));
+        self.string_action("add-request", |f, path| f.add_request_file(Path::new(path)));
+
+        self.action("add", |f| add_dialog::show(f, None));
+        self.action("paste", |f| f.paste());
+        self.action("pause-all", |f| f.for_each(|d| d.state().is_active(), Command::Pause));
+        self.action("resume-all", |f| {
+            f.for_each(|d| matches!(d.state(), DownloadState::Paused | DownloadState::Failed), Command::Resume)
+        });
+        self.action("clear-finished", |f| {
+            let done: Vec<u64> =
+                f.0.by_id.borrow().values().filter(|d| d.state() == DownloadState::Completed).map(|d| d.id()).collect();
+            for id in done {
+                f.remove_object(id);
+                f.send(Command::Cancel(id));
+            }
+        });
+        self.action("preferences", preferences::show);
+        self.action("about", |f| f.about());
+        self.action("quit", |f| match f.window() {
+            Some(w) => w.request_quit(),
+            None => f.0.app.quit(),
+        });
+
+        let app = &self.0.app;
+        app.set_accels_for_action("app.add", &["<Control>n"]);
+        app.set_accels_for_action("app.paste", &["<Control>v"]);
+        app.set_accels_for_action("app.preferences", &["<Control>comma"]);
+        app.set_accels_for_action("app.quit", &["<Control>q"]);
+        app.set_accels_for_action("window.close", &["<Control>w"]);
+    }
+
+    fn action(&self, name: &str, f: impl Fn(&Ferry) + 'static) {
+        let action = gio::SimpleAction::new(name, None);
+        let weak = self.weak();
+        action.connect_activate(move |_, _| {
+            if let Some(inner) = weak.upgrade() {
+                f(&Ferry(inner));
+            }
+        });
+        self.0.app.add_action(&action);
+    }
+
+    fn id_action(&self, name: &str, f: impl Fn(&Ferry, u64) + 'static) {
+        let action = gio::SimpleAction::new(name, Some(glib::VariantTy::UINT64));
+        let weak = self.weak();
+        action.connect_activate(move |_, param| {
+            if let (Some(inner), Some(id)) = (weak.upgrade(), param.and_then(|p| p.get::<u64>())) {
+                f(&Ferry(inner), id);
+            }
+        });
+        self.0.app.add_action(&action);
+    }
+
+    fn string_action(&self, name: &str, f: impl Fn(&Ferry, &str) + 'static) {
+        let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
+        let weak = self.weak();
+        action.connect_activate(move |_, param| {
+            if let (Some(inner), Some(s)) = (weak.upgrade(), param.and_then(|p| p.get::<String>())) {
+                f(&Ferry(inner), &s);
+            }
+        });
+        self.0.app.add_action(&action);
+    }
+
+    fn for_each(&self, select: impl Fn(&DownloadObject) -> bool, command: impl Fn(u64) -> Command) {
+        let ids: Vec<u64> = self.0.by_id.borrow().values().filter(|d| select(d)).map(|d| d.id()).collect();
+        for id in ids {
+            self.send(command(id));
+        }
+    }
+
+    fn confirm_cancel(&self, id: u64) {
+        let Some(d) = self.get(id) else { return };
+        let dialog = adw::AlertDialog::builder()
+            .heading(gettext("Cancel Download?"))
+            // Translators: the placeholder is a file name
+            .body(fill(&gettext("The partly downloaded “{}” will be deleted."), &[&d.name()]))
+            .default_response("keep")
+            .close_response("keep")
+            .build();
+        let keep = if d.state().is_active() { gettext("_Keep Downloading") } else { gettext("_Keep") };
+        dialog.add_responses(&[("keep", &keep), ("cancel", &gettext("_Cancel Download"))]);
+        dialog.set_response_appearance("cancel", adw::ResponseAppearance::Destructive);
+        let weak = self.weak();
+        dialog.connect_response(None, move |_, response| {
+            if response == "cancel"
+                && let Some(inner) = weak.upgrade()
+            {
+                Ferry(inner).send(Command::Cancel(id));
+            }
+        });
+        dialog.present(self.window().map(|w| w.window().clone()).as_ref());
+    }
+
+    fn launch(&self, id: u64, folder: bool) {
+        let Some(d) = self.get(id) else { return };
+        let path = d.path();
+        if path.is_empty() {
+            return;
+        }
+        let file = gio::File::for_path(&path);
+        let launcher = gtk::FileLauncher::new(Some(&file));
+        let parent = self.window().map(|w| w.window().clone());
+        let weak = self.weak();
+        let done = move |result: Result<(), glib::Error>| {
+            if let (Err(e), Some(inner)) = (result, weak.upgrade())
+                && !e.matches(gtk::DialogError::Dismissed)
+                && let Some(w) = Ferry(inner).window()
+            {
+                w.toast(&gettext("The file could not be opened. Was it moved or deleted?"));
+            }
+        };
+        if folder {
+            launcher.open_containing_folder(parent.as_ref(), gio::Cancellable::NONE, done);
+        } else {
+            launcher.launch(parent.as_ref(), gio::Cancellable::NONE, done);
+        }
+    }
+
+    fn paste(&self) {
+        let Some(display) = gdk::Display::default() else { return };
+        let clipboard = display.clipboard();
+        let weak = self.weak();
+        glib::spawn_future_local(async move {
+            let text = clipboard.read_text_future().await.ok().flatten();
+            let Some(inner) = weak.upgrade() else { return };
+            let f = Ferry(inner);
+            match text.as_deref().and_then(add_dialog::download_url) {
+                Some(url) => add_dialog::show(&f, Some(url)),
+                None => {
+                    if let Some(w) = f.window() {
+                        w.toast(&gettext("There is no download link on the clipboard"));
+                    }
+                }
+            }
+        });
+    }
+
+    fn about(&self) {
+        let about = adw::AboutDialog::builder()
+            .application_name("Ferry")
+            .application_icon(APP_ID)
+            .developer_name("CodesXlab")
+            .version(config::VERSION)
+            .website(config::WEBSITE)
+            .issue_url(config::ISSUES)
+            .license_type(gtk::License::Gpl30)
+            .copyright("© 2026 CodesXlab")
+            // Translators: replace with your name, one per line, to be credited in the About dialog
+            .translator_credits(gettext("translator-credits"))
+            .build();
+        about.present(self.window().map(|w| w.window().clone()).as_ref());
+    }
+}
+
+/// The last path segment of a URL path, percent-decoded, as a first guess at the file name.
+fn url_name(path: &str) -> Option<String> {
+    let last = path.rsplit('/').find(|s| !s.is_empty())?;
+    let decoded = glib::Uri::unescape_string(last, None::<&str>).map(|s| s.to_string()).unwrap_or_else(|| last.into());
+    (!decoded.is_empty()).then_some(decoded)
+}
+
+/// A translated sentence for the failure, with the technical detail in brackets where it helps.
+fn error_text(kind: ErrorKind, message: &str) -> String {
+    match kind {
+        ErrorKind::InvalidUrl => gettext("This is not a valid download link"),
+        ErrorKind::Http => {
+            let code =
+                message.split("HTTP ").nth(1).map(|c| c.chars().take_while(char::is_ascii_digit).collect::<String>());
+            match code.as_deref() {
+                Some("404") | Some("410") => gettext("The file is not on the server (anymore)"),
+                Some("401") | Some("403") => gettext("The server refused access; the link may have expired"),
+                Some("429") => gettext("The server asks to slow down; try again later"),
+                // Translators: the placeholder is an HTTP status code
+                Some(c) if !c.is_empty() => fill(&gettext("The server answered with error {}"), &[c]),
+                _ => gettext("The server answered with an error"),
+            }
+        }
+        ErrorKind::Network => gettext("The connection failed; check your internet connection"),
+        ErrorKind::Server => gettext("The server sent incomplete data; try again"),
+        ErrorKind::Disk => {
+            fill(&gettext("The file could not be written ({})"), &[message.trim_start_matches("file error: ")])
+        }
+        ErrorKind::Other => message.to_string(),
+    }
+}

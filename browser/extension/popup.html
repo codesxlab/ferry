@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/32.png" width="24" height="24" alt="" />
+      <h1>Ferry</h1>
+    </header>
+    <label class="row">
+      <span data-i18n="popupEnabled"></span>
+      <input id="enabled" type="checkbox" role="switch" />
+    </label>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="help" class="help" hidden data-i18n="popupSetupHelp"></p>
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

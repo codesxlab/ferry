@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=Ferry
+GenericName=Download Manager
+Comment=Download files faster and continue them any time
+Exec=ferry %U
+Icon=io.github.codesxlab.Ferry
+Terminal=false
+Type=Application
+Categories=Network;FileTransfer;GTK;GNOME;
+# Translators: search terms, separated by semicolons; keep the English ones and add yours
+Keywords=download;manager;accelerator;resume;segment;
+StartupNotify=true
+DBusActivatable=true
+X-GNOME-UsesNotifications=true

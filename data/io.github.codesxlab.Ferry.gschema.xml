@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="ferry">
+  <schema id="io.github.codesxlab.Ferry" path="/io/github/codesxlab/Ferry/">
+    <key name="download-dir" type="s">
+      <default>""</default>
+      <summary>Download folder</summary>
+      <description>Empty means the XDG download folder.</description>
+    </key>
+    <key name="sort-by-type" type="b">
+      <default>false</default>
+      <summary>Sort finished files into the music, video, picture and document folders</summary>
+    </key>
+    <key name="notify" type="b">
+      <default>true</default>
+      <summary>Notify when a download finishes</summary>
+    </key>
+    <key name="connections" type="i">
+      <range min="1" max="16"/>
+      <default>8</default>
+      <summary>Connections per download</summary>
+    </key>
+    <key name="max-active" type="i">
+      <range min="1" max="10"/>
+      <default>3</default>
+      <summary>Downloads running at the same time</summary>
+    </key>
+    <key name="speed-limit-enabled" type="b">
+      <default>false</default>
+      <summary>Limit the total download speed</summary>
+    </key>
+    <key name="speed-limit" type="i">
+      <range min="64" max="1000000"/>
+      <default>2048</default>
+      <summary>Total speed limit in KiB/s</summary>
+    </key>
+    <key name="window-width" type="i">
+      <default>720</default>
+      <summary>Window width</summary>
+    </key>
+    <key name="window-height" type="i">
+      <default>560</default>
+      <summary>Window height</summary>
+    </key>
+    <key name="window-maximized" type="b">
+      <default>false</default>
+      <summary>Window maximized</summary>
+    </key>
+  </schema>
+</schemalist>

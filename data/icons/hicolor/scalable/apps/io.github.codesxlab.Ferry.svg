@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#62a0ea"/>
+      <stop offset="1" stop-color="#3584e4"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c71d8"/>
+      <stop offset="1" stop-color="#1a5fb4"/>
+    </linearGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa348"/>
+      <stop offset="1" stop-color="#e66100"/>
+    </linearGradient>
+    <clipPath id="tile">
+      <rect x="12" y="12" width="104" height="100" rx="22"/>
+    </clipPath>
+  </defs>
+  <!-- depth: the tile's lower edge -->
+  <rect x="12" y="16" width="104" height="100" rx="22" fill="#1a5fb4"/>
+  <g clip-path="url(#tile)">
+    <rect x="12" y="12" width="104" height="100" fill="url(#sky)"/>
+    <!-- arrow: the file coming down -->
+    <path d="M57 24h14v30h12L64 74 45 54h12z" fill="#ffffff"/>
+    <!-- hull of the ferry -->
+    <path d="M30 70h68l-9 20H39z" fill="url(#hull)"/>
+    <rect x="30" y="68" width="68" height="5" rx="2.5" fill="#c64600"/>
+    <!-- sea -->
+    <path d="M12 88c8 0 12-5 20-5s12 5 20 5 12-5 20-5 12 5 20 5 12-5 20-5 12 5 12 5v30H12z" fill="url(#sea)"/>
+    <path d="M12 98c8 0 12-4 20-4s12 4 20 4 12-4 20-4 12 4 20 4 12-4 20-4 12 4 12 4" fill="none" stroke="#99c1f1" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  </g>
+</svg>

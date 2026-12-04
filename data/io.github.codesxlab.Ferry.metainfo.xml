@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 CodesXlab -->
+<component type="desktop-application">
+  <id>io.github.codesxlab.Ferry</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Ferry</name>
+  <summary>Download files faster and continue them any time</summary>
+  <description>
+    <p>
+      Ferry is a download manager for GNOME. It fetches a file over several connections at once, so big
+      downloads finish sooner, and it picks up where it stopped after a pause, a lost connection or a restart.
+    </p>
+    <ul>
+      <li>Splits each download into parts and moves idle connections to the slowest part</li>
+      <li>Continues interrupted downloads, and starts over only when the file on the server changed</li>
+      <li>Works with servers that limit connections</li>
+      <li>Queue, speed limit and sorting into folders by file type</li>
+      <li>Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension</li>
+    </ul>
+  </description>
+  <developer id="io.github.codesxlab">
+    <name>CodesXlab</name>
+  </developer>
+  <launchable type="desktop-id">io.github.codesxlab.Ferry.desktop</launchable>
+  <url type="homepage">https://github.com/codesxlab/ferry</url>
+  <url type="bugtracker">https://github.com/codesxlab/ferry/issues</url>
+  <url type="vcs-browser">https://github.com/codesxlab/ferry</url>
+  <url type="translate">https://github.com/codesxlab/ferry/tree/main/po</url>
+  <translation type="gettext">ferry</translation>
+  <provides>
+    <binary>ferry</binary>
+  </provides>
+  <branding>
+    <color type="primary" scheme_preference="light">#99c1f1</color>
+    <color type="primary" scheme_preference="dark">#1a5fb4</color>
+  </branding>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Downloads in progress</caption>
+      <image>https://raw.githubusercontent.com/codesxlab/ferry/main/docs/screenshots/main.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Adding a download</caption>
+      <image>https://raw.githubusercontent.com/codesxlab/ferry/main/docs/screenshots/add.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Preferences</caption>
+      <image>https://raw.githubusercontent.com/codesxlab/ferry/main/docs/screenshots/preferences.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.1.0" date="2026-12-04">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

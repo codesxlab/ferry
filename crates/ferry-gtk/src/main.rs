@@ -1,0 +1,33 @@
+mod add_dialog;
+mod application;
+mod browser;
+mod config;
+mod download_object;
+mod format;
+mod native_host;
+mod preferences;
+mod row;
+mod store;
+mod window;
+
+use gettextrs::{LocaleCategory, bind_textdomain_codeset, bindtextdomain, setlocale, textdomain};
+use gtk::glib;
+
+fn main() -> glib::ExitCode {
+    // A browser starts us as its native messaging host: answer on stdin/stdout, no window.
+    let args: Vec<String> = std::env::args().collect();
+    if native_host::is_native_host_call(&args) {
+        return native_host::run();
+    }
+
+    // SAFETY: called once at start-up, before any other thread exists.
+    unsafe {
+        setlocale(LocaleCategory::LcAll, "");
+    }
+    let _ = bindtextdomain(config::GETTEXT_PACKAGE, config::locale_dir());
+    let _ = bind_textdomain_codeset(config::GETTEXT_PACKAGE, "UTF-8");
+    let _ = textdomain(config::GETTEXT_PACKAGE);
+    glib::set_application_name("Ferry");
+
+    application::run()
+}

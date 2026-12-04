@@ -1,0 +1,64 @@
+{
+  "id": "io.github.codesxlab.Ferry",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "50",
+  "sdk": "org.gnome.Sdk",
+  "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
+  "command": "ferry",
+  "finish-args": [
+    "--share=network",
+    "--share=ipc",
+    "--socket=fallback-x11",
+    "--socket=wayland",
+    "--device=dri",
+    "--filesystem=xdg-download",
+    "--filesystem=xdg-music",
+    "--filesystem=xdg-videos",
+    "--filesystem=xdg-pictures",
+    "--filesystem=xdg-documents",
+    "--filesystem=~/.config/google-chrome/NativeMessagingHosts:create",
+    "--filesystem=~/.config/chromium/NativeMessagingHosts:create",
+    "--filesystem=~/.config/BraveSoftware/Brave-Browser/NativeMessagingHosts:create",
+    "--filesystem=~/.config/microsoft-edge/NativeMessagingHosts:create",
+    "--filesystem=~/.config/vivaldi/NativeMessagingHosts:create",
+    "--filesystem=~/.config/opera/NativeMessagingHosts:create",
+    "--filesystem=~/.mozilla/native-messaging-hosts:create",
+    "--filesystem=~/.librewolf/native-messaging-hosts:create"
+  ],
+  "build-options": {
+    "append-path": "/usr/lib/sdk/rust-stable/bin",
+    "env": {
+      "CARGO_HOME": "/run/build/ferry/cargo",
+      "CARGO_NET_OFFLINE": "true",
+      "FERRY_LOCALEDIR": "/app/share/locale"
+    }
+  },
+  "cleanup": ["/share/doc"],
+  "modules": [
+    {
+      "name": "ferry",
+      "buildsystem": "simple",
+      "build-commands": [
+        "cargo --offline build --release --locked -p ferry-gtk",
+        "install -Dm755 target/release/ferry -t /app/bin",
+        "install -Dm644 data/io.github.codesxlab.Ferry.gschema.xml -t /app/share/glib-2.0/schemas",
+        "glib-compile-schemas /app/share/glib-2.0/schemas",
+        "install -d /app/share/applications /app/share/metainfo",
+        "msgfmt --desktop --template data/io.github.codesxlab.Ferry.desktop -d po -o /app/share/applications/io.github.codesxlab.Ferry.desktop",
+        "msgfmt --xml --template data/io.github.codesxlab.Ferry.metainfo.xml -d po -o /app/share/metainfo/io.github.codesxlab.Ferry.metainfo.xml",
+        "install -Dm644 data/io.github.codesxlab.Ferry.service -t /app/share/dbus-1/services",
+        "install -Dm644 data/icons/hicolor/scalable/apps/io.github.codesxlab.Ferry.svg -t /app/share/icons/hicolor/scalable/apps",
+        "install -Dm644 data/icons/hicolor/symbolic/apps/io.github.codesxlab.Ferry-symbolic.svg -t /app/share/icons/hicolor/symbolic/apps",
+        "for lang in $(cat po/LINGUAS); do install -d /app/share/locale/$lang/LC_MESSAGES && msgfmt -o /app/share/locale/$lang/LC_MESSAGES/ferry.mo po/$lang.po; done"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "..",
+          "skip": ["target", ".flatpak-builder", "build-dir", "repo"]
+        },
+        "cargo-sources.json"
+      ]
+    }
+  ]
+}

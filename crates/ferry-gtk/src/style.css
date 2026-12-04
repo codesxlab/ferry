@@ -1,0 +1,10 @@
+/* Rows stay calm while numbers change: tabular figures keep the status line from jittering. */
+.numeric {
+  font-feature-settings: "tnum";
+}
+
+/* A slimmer progress bar inside list rows. */
+row progressbar trough,
+row progressbar progress {
+  min-height: 6px;
+}

@@ -1,0 +1,22 @@
+[package]
+name = "ferry-gtk"
+description = "Ferry: a fast, native download manager for GNOME"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "ferry"
+path = "src/main.rs"
+
+[dependencies]
+adw = { package = "libadwaita", version = "0.9", features = ["v1_8"] }
+async-channel = "2.5"
+ferry-core = { path = "../ferry-core" }
+gettext-rs = { version = "0.9", features = ["gettext-system"] }
+gtk = { package = "gtk4", version = "0.11", features = ["v4_20"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

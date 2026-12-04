@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Ferry – indirme yöneticisi"
+  },
+  "extDescription": {
+    "message": "İndirmelerinizi Linux için hızlı indirme yöneticisi Ferry'ye aktarır."
+  },
+  "menuDownloadWithFerry": {
+    "message": "Ferry ile indir"
+  },
+  "popupEnabled": {
+    "message": "İndirmeleri Ferry'ye aktar"
+  },
+  "popupChecking": {
+    "message": "Ferry aranıyor…"
+  },
+  "popupConnected": {
+    "message": "Ferry $VERSION$ ile bağlı",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "popupNotConnected": {
+    "message": "Ferry'ye ulaşılamıyor"
+  },
+  "popupSetupHelp": {
+    "message": "Ferry › Tercihler › Tarayıcı bölümünde Kur'a tıklayın. O zamana kadar indirmeler tarayıcıda kalır."
+  }
+}
