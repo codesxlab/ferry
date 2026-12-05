@@ -952,3 +952,88 @@ async fn a_learned_connection_limit_applies_to_the_next_download_from_that_serve
     // Two connections, plus a moment of overlap while a finished answer is still being counted out.
     assert!(server.state.max_active.load(Ordering::SeqCst) <= 3);
 }
+
+/// Bytes complete from the start of the file without a gap.
+fn front(segments: &[SegmentView]) -> u64 {
+    let mut sorted: Vec<&SegmentView> = segments.iter().filter(|s| s.end > s.start).collect();
+    sorted.sort_by_key(|s| s.start);
+    let mut done = 0;
+    for s in sorted {
+        if s.start > done {
+            break;
+        }
+        done = done.max(s.pos);
+        if s.pos < s.end {
+            break;
+        }
+    }
+    done
+}
+
+/// Downloads until `at` bytes are in and returns the complete front at that moment.
+async fn front_at(engine: &EngineHandle, seen: &mut Seen, at: u64) -> u64 {
+    watch(engine, seen, |s| s.downloaded >= at).await;
+    front(&seen.segments)
+}
+
+#[tokio::test]
+async fn in_order_the_start_of_the_file_is_complete_first() {
+    let body = data(4 * MIB, 60);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("in-order");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let s = DownloadSpec { sequential: true, ..spec(server.url("/movie.mkv"), &dir, 4) };
+    engine.send(Command::Add { id: 1, spec: s, paused: false });
+    let mut seen = Seen::default();
+    let at = 2 * MIB as u64;
+    let complete = front_at(&engine, &mut seen, at).await;
+    // Four connections each hold at most one 256 KiB chunk ahead of the front.
+    assert!(complete + MIB as u64 >= seen.downloaded, "front {complete} of {} downloaded", seen.downloaded);
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+#[tokio::test]
+async fn switching_to_in_order_while_running_moves_the_connections_to_the_front() {
+    let body = data(4 * MIB, 61);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("in-order-switch");
+    // 32 KiB splits: in-order chunks of 128 KiB.
+    let engine = EngineHandle::start(Settings { min_split: 32 * 1024, ..settings() }).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/switch.mkv"), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    let before = front_at(&engine, &mut seen, MIB as u64 / 2).await;
+    // Spread out over four quarters: the front is a fraction of what came in.
+    assert!(before * 2 < seen.downloaded, "front {before} of {}", seen.downloaded);
+    engine.send(Command::SetSequential { id: 1, on: true });
+    // Kept in quarters, the front would be under 1 MiB here.
+    let after = front_at(&engine, &mut seen, 7 * MIB as u64 / 2).await;
+    assert!(after >= 2 * MIB as u64, "front {after} of {} after switching", seen.downloaded);
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+#[tokio::test]
+async fn an_in_order_download_resumes_from_its_compact_state() {
+    let body = data(4 * MIB, 62);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("in-order-resume");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let s = DownloadSpec { sequential: true, ..spec(server.url("/series.mkv"), &dir, 4) };
+    engine.send(Command::Add { id: 1, spec: s, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 2 * MIB as u64).await;
+    engine.send(Command::Pause(1));
+    watch(&engine, &mut seen, |s| s.status == Some(Status::Paused)).await;
+    let path = seen.path.clone().unwrap();
+    let saved = state::load(&state::state_path(&path)).unwrap();
+    assert!(saved.segments.len() <= 6, "the resume file kept {} segments", saved.segments.len());
+    engine.send(Command::Resume(1));
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let served = server.state.bytes_served.load(Ordering::SeqCst);
+    assert!(served < (body.len() as u64) * 5 / 4, "resume refetched too much: {served}");
+}

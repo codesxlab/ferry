@@ -3,7 +3,7 @@
 use std::fs::{File, OpenOptions};
 use std::os::unix::fs::FileExt;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -49,6 +49,19 @@ pub(crate) struct JobContext {
     /// The proxy of the general settings, for hosts without a rule of their own.
     pub general_proxy: Proxy,
     pub host_limits: Arc<HostLimits>,
+    /// Fetch in order from the front; the UI can switch it while the download runs.
+    pub sequential: Arc<AtomicBool>,
+}
+
+impl JobContext {
+    fn in_order(&self) -> bool {
+        self.sequential.load(Ordering::Relaxed)
+    }
+
+    /// The size of the chunks an in-order download is fetched in.
+    fn chunk(&self) -> u64 {
+        self.settings.min_split.max(1).saturating_mul(4)
+    }
 }
 
 pub(crate) enum JobNote {
@@ -186,7 +199,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         if !resumable {
             return Ok(());
         }
-        let segments = shared.map.lock().unwrap().segments().to_vec();
+        let segments = shared.map.lock().unwrap().compacted();
         // Data before state: never record bytes that are not on disk yet.
         shared.file.sync_data()?;
         let st = ResumeState::new(
@@ -212,6 +225,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let mut meter = SpeedMeter::new(&shared.map.lock().unwrap());
     let mut slow_watch = SlowWatch::new(ctx.settings.slow_window);
+    let mut was_in_order = ctx.in_order();
     let mut last_save = Instant::now();
     let mut last_target = ctx.target.load(Ordering::SeqCst);
     let result: Result<()> = loop {
@@ -230,6 +244,12 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
                     shared.cap.store(usize::MAX, Ordering::SeqCst);
                     ctx.host_limits.forget(&shared.host);
                 }
+                // Switched to in order: connections far ahead finish their chunk and come back to the front.
+                let in_order = ctx.in_order();
+                if in_order && !was_in_order && resumable {
+                    shared.map.lock().unwrap().make_sequential(ctx.chunk());
+                }
+                was_in_order = in_order;
                 // A connection far behind the others is replaced (not while a speed limit evens them out).
                 let running: Vec<(u64, u64)> = shared.meters.lock().unwrap().iter().map(|(&i, &b)| (i, b)).collect();
                 let slow = slow_watch.check(&running);
@@ -375,7 +395,10 @@ enum Prepared {
 /// Picks the target path and the segment map: a valid earlier state is continued, anything else starts fresh.
 fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connections: usize) -> Result<Prepared> {
     let fresh = || {
-        if resumable {
+        if resumable && ctx.in_order() {
+            // One range from the front; connections cut their chunks off it.
+            SegmentMap::split(info.size.unwrap_or(0), 1, 1)
+        } else if resumable {
             SegmentMap::split(info.size.unwrap_or(0), connections, ctx.settings.min_split)
         } else {
             SegmentMap::single(info.size)
@@ -399,7 +422,10 @@ fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connectio
             .filter(|s| s.matches(info.size, info.etag.as_deref(), info.last_modified.as_deref()))
             .filter(|_| state::part_path(&target).exists());
         if let Some(saved) = saved {
-            let map = SegmentMap::from_segments(saved.segments);
+            let mut map = SegmentMap::from_segments(saved.segments);
+            if ctx.in_order() {
+                map.make_sequential(ctx.chunk());
+            }
             return Ok(Prepared::Ready { target, dest, map, resumed: true });
         }
         // A replacement link must not cost the user what was already downloaded.
@@ -446,8 +472,8 @@ async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationTok
     loop {
         let index = {
             let mut map = shared.map.lock().unwrap();
-            let next =
-                map.claim_idle().or_else(|| if shared.ranged { map.steal(ctx.settings.min_split) } else { None });
+            let first = if ctx.in_order() { map.claim_front(ctx.chunk()) } else { map.claim_idle() };
+            let next = first.or_else(|| if shared.ranged { map.steal(ctx.settings.min_split) } else { None });
             match next {
                 Some(i) => i,
                 None => {
@@ -625,7 +651,12 @@ async fn fetch_once(
                     break false;
                 }
                 // The rest of the stream is the next segment's data: keep it if nobody works on that one.
-                if !map.extend_into_next(index) {
+                let extended = if ctx.in_order() {
+                    map.extend_into_next_chunk(index, ctx.chunk())
+                } else {
+                    map.extend_into_next(index)
+                };
+                if !extended {
                     break true;
                 }
                 if data.is_empty() {

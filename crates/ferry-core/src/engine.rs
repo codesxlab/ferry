@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
@@ -157,6 +157,8 @@ pub struct DownloadSpec {
     pub queue: QueueId,
     /// A video page to fetch with yt-dlp instead of a file to download directly.
     pub video: Option<VideoRequest>,
+    /// Fetch the file from the front in order, so it can be watched or listened to while it downloads.
+    pub sequential: bool,
 }
 
 #[derive(Debug)]
@@ -194,6 +196,11 @@ pub enum Command {
     SetUrl {
         id: DownloadId,
         url: String,
+    },
+    /// Fetches a download in order from the front (or back to the fastest order), also while it runs.
+    SetSequential {
+        id: DownloadId,
+        on: bool,
     },
     /// Starts a download over from the first byte. A completed file is kept; the new copy gets a free name.
     Restart(DownloadId),
@@ -360,6 +367,8 @@ struct Entry {
     target: Arc<AtomicUsize>,
     /// The link was replaced: the next run may only continue the same file, never silently start over.
     relinked: bool,
+    /// Download in order; shared with the running job.
+    sequential: Arc<AtomicBool>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -446,6 +455,7 @@ impl Actor {
                     target: Arc::new(AtomicUsize::new(connections)),
                     limiter: Arc::new(RateLimiter::new(spec.rate)),
                     path: spec.resume_path.clone(),
+                    sequential: Arc::new(AtomicBool::new(spec.sequential)),
                     spec,
                     phase,
                     cancel: None,
@@ -490,6 +500,12 @@ impl Actor {
                 }
             }
             Command::SetUrl { id, url } => self.set_url(id, url),
+            Command::SetSequential { id, on } => {
+                if let Some(e) = self.entries.get_mut(&id) {
+                    e.spec.sequential = on;
+                    e.sequential.store(on, Ordering::SeqCst);
+                }
+            }
             Command::Restart(id) => self.stop_or(id, StopReason::Restart, |a, id| a.restart(id)),
             Command::SetQueues(configs) => self.set_queues(configs),
             Command::SetQueueRunning { queue, running } => self.set_queue_running(queue, running),
@@ -718,7 +734,7 @@ impl Actor {
         let same_file = std::mem::take(&mut entry.relinked);
         let mut spec = entry.spec.clone();
         spec.resume_path = entry.path.clone();
-        let (target, limiter) = (entry.target.clone(), entry.limiter.clone());
+        let (target, limiter, sequential) = (entry.target.clone(), entry.limiter.clone(), entry.sequential.clone());
         let rule = rules::find_for_url(&self.settings.site_rules, &spec.url).cloned();
         let own_headers = spec.headers.clone();
         if let Some(rule) = &rule {
@@ -746,6 +762,7 @@ impl Actor {
             same_file,
             general_proxy: self.settings.proxy.clone(),
             host_limits: self.host_limits.clone(),
+            sequential,
             own_headers,
         };
         let notes = self.notes_tx.clone();
