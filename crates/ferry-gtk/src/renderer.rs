@@ -33,9 +33,15 @@ pub fn choose() {
     if only_virtual(&render_drivers()) {
         // SAFETY: called at start-up, before any other thread exists.
         unsafe {
-            std::env::set_var("GSK_RENDERER", "ngl");
+            std::env::set_var("GSK_RENDERER", gl_name(gtk::minor_version()));
         }
     }
+}
+
+/// GTK's name for its OpenGL renderer: "ngl" up to 4.16 ("gl" was the old one there), "gl" since 4.18 (where "ngl"
+/// only lives on as a deprecated alias).
+fn gl_name(gtk_minor: u32) -> &'static str {
+    if gtk_minor >= 18 { "gl" } else { "ngl" }
 }
 
 /// The kernel drivers of the render nodes (`/sys/class/drm/renderD*`).
@@ -65,5 +71,13 @@ mod tests {
         assert!(only_virtual(&["vmwgfx".into()]));
         assert!(only_virtual(&["virtio_gpu".into()]));
         assert!(only_virtual(&[]));
+    }
+
+    #[test]
+    fn names_the_gl_renderer_for_each_gtk() {
+        assert_eq!(gl_name(14), "ngl");
+        assert_eq!(gl_name(16), "ngl");
+        assert_eq!(gl_name(18), "gl");
+        assert_eq!(gl_name(22), "gl");
     }
 }
