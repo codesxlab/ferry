@@ -712,12 +712,19 @@ impl FerryWindow {
     }
 
     pub fn toast(&self, text: &str) {
-        self.0.toasts.add_toast(adw::Toast::new(text));
+        // Plain text: file names and links must never be read as markup.
+        self.0.toasts.add_toast(adw::Toast::builder().title(text).use_markup(false).build());
     }
 
     /// A toast with a button that runs `action`.
     pub fn toast_action(&self, text: &str, button: &str, action: &str) {
-        let toast = adw::Toast::builder().title(text).button_label(button).action_name(action).timeout(8).build();
+        let toast = adw::Toast::builder()
+            .title(text)
+            .use_markup(false)
+            .button_label(button)
+            .action_name(action)
+            .timeout(8)
+            .build();
         self.0.toasts.add_toast(toast);
     }
 
