@@ -1,11 +1,12 @@
-//! The sidebar: download states and file types, each with a count. The selected entry filters the table.
+//! The sidebar: download states, queues and file types, each with a count. The selected entry filters the table.
 
+use std::cell::RefCell;
 use std::rc::Rc;
 
-use ferry_core::Category;
+use ferry_core::{Category, QueueId};
 use gettextrs::{gettext, pgettext};
 use gtk::prelude::*;
-use gtk::{gio, pango};
+use gtk::{gdk, gio, glib, pango};
 
 use crate::download_object::{DownloadObject, DownloadState};
 
@@ -18,6 +19,7 @@ pub enum Section {
     Finished,
     Failed,
     Cancelled,
+    Queue(QueueId),
     Kind(Category),
 }
 
@@ -56,6 +58,7 @@ impl Section {
             Section::Finished => state == DownloadState::Completed,
             Section::Failed => state == DownloadState::Failed,
             Section::Cancelled => state == DownloadState::Cancelled,
+            Section::Queue(q) => d.queue() == q,
             Section::Kind(k) => d.category() == k,
         }
     }
@@ -69,6 +72,8 @@ impl Section {
             Section::Finished => pgettext("sidebar", "Finished"),
             Section::Failed => pgettext("sidebar", "Failed"),
             Section::Cancelled => pgettext("sidebar", "Cancelled"),
+            // Queues are named by the user; the sidebar knows their names.
+            Section::Queue(_) => gettext("Queue"),
             Section::Kind(Category::Video) => gettext("Videos"),
             Section::Kind(Category::Audio) => gettext("Music"),
             Section::Kind(Category::Document) => gettext("Documents"),
@@ -88,6 +93,7 @@ impl Section {
             Section::Finished => "object-select-symbolic",
             Section::Failed => "dialog-warning-symbolic",
             Section::Cancelled => "process-stop-symbolic",
+            Section::Queue(_) => "view-list-symbolic",
             Section::Kind(Category::Video) => "video-x-generic-symbolic",
             Section::Kind(Category::Audio) => "audio-x-generic-symbolic",
             Section::Kind(Category::Document) => "x-office-document-symbolic",
@@ -109,15 +115,34 @@ impl Section {
                 (gettext("No Failed Downloads"), gettext("Downloads that could not finish show up here"))
             }
             Section::Cancelled => (gettext("Nothing Cancelled"), gettext("Cancelled downloads show up here")),
+            Section::Queue(_) => {
+                (gettext("Nothing in This Queue"), gettext("Downloads you put in this queue show up here"))
+            }
             _ => (gettext("No Downloads of This Type"), gettext("Downloads of this file type show up here")),
         }
     }
 }
 
+/// A queue as the sidebar shows it.
+pub struct QueueEntry {
+    pub id: QueueId,
+    pub title: String,
+    pub running: bool,
+    pub main: bool,
+}
+
+struct Row {
+    row: gtk::ListBoxRow,
+    section: Section,
+    count: gtk::Label,
+    title: String,
+    running: bool,
+}
+
 #[derive(Clone)]
 pub struct Sidebar {
     list: gtk::ListBox,
-    counts: Rc<Vec<(Section, gtk::Label)>>,
+    rows: Rc<RefCell<Vec<Row>>>,
 }
 
 impl Sidebar {
@@ -125,63 +150,150 @@ impl Sidebar {
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::Single).build();
         list.add_css_class("navigation-sidebar");
         list.update_property(&[gtk::accessible::Property::Label(&gettext("Categories"))]);
-        let mut counts = Vec::new();
+        let rows: Rc<RefCell<Vec<Row>>> = Rc::new(RefCell::new(Vec::new()));
         for section in Section::all() {
-            let icon = gtk::Image::from_icon_name(section.icon());
-            let title = gtk::Label::builder()
-                .label(section.title())
-                .xalign(0.0)
-                .hexpand(true)
-                .ellipsize(pango::EllipsizeMode::End)
-                .build();
-            let count = gtk::Label::new(Some("0"));
-            count.add_css_class("dimmed");
-            count.add_css_class("numeric");
-            count.add_css_class("caption");
-            let row_box = gtk::Box::builder().spacing(12).build();
-            row_box.append(&icon);
-            row_box.append(&title);
-            row_box.append(&count);
-            let row = gtk::ListBoxRow::builder().child(&row_box).build();
-            list.append(&row);
-            counts.push((section, count));
+            let row = make_row(section, &section.title(), true);
+            list.append(&row.row);
+            rows.borrow_mut().push(row);
         }
-        // A heading above the file types.
-        let first_kind = Section::all().iter().position(|s| matches!(s, Section::Kind(_))).unwrap_or(usize::MAX);
-        list.set_header_func(move |row, _| {
-            if row.index() as usize == first_kind {
-                let header = gtk::Label::builder()
-                    .label(gettext("File Types"))
-                    .xalign(0.0)
-                    .margin_top(12)
-                    .margin_bottom(6)
-                    .margin_start(12)
-                    .build();
-                header.add_css_class("heading");
-                header.add_css_class("dimmed");
-                row.set_header(Some(&header));
-            } else {
-                row.set_header(None::<&gtk::Widget>);
+        // Headings above the queues and above the file types.
+        let r = rows.clone();
+        list.set_header_func(move |row, before| {
+            let rows = r.borrow();
+            let section_of = |w: &gtk::ListBoxRow| rows.iter().find(|x| x.row == *w).map(|x| x.section);
+            let (this, prev) = (section_of(row), before.and_then(section_of));
+            let title = match (this, prev) {
+                (Some(Section::Queue(_)), p) if !matches!(p, Some(Section::Queue(_))) => Some(gettext("Queues")),
+                (Some(Section::Kind(_)), p) if !matches!(p, Some(Section::Kind(_))) => Some(gettext("File Types")),
+                _ => None,
+            };
+            match title {
+                Some(t) => {
+                    let header = gtk::Label::builder()
+                        .label(t)
+                        .xalign(0.0)
+                        .margin_top(12)
+                        .margin_bottom(6)
+                        .margin_start(12)
+                        .build();
+                    header.add_css_class("heading");
+                    header.add_css_class("dimmed");
+                    row.set_header(Some(&header));
+                }
+                None => row.set_header(None::<&gtk::Widget>),
             }
         });
         if let Some(first) = list.row_at_index(0) {
             list.select_row(Some(&first));
         }
-        Self { list, counts: Rc::new(counts) }
+        let this = Self { list, rows };
+        this.setup_queue_menu();
+        this
     }
 
     pub fn widget(&self) -> &gtk::ListBox {
         &self.list
     }
 
+    /// The title of a section as shown in the sidebar (queues by their own name).
+    pub fn title(&self, section: Section) -> String {
+        self.rows.borrow().iter().find(|r| r.section == section).map(|r| r.title.clone()).unwrap_or(section.title())
+    }
+
+    /// Replaces the queue rows. The selection moves to "All Downloads" when its queue is gone.
+    pub fn set_queues(&self, queues: &[QueueEntry]) {
+        let selected = self.selected();
+        // The list is changed only after the borrow ends: removing the selected row selects another one, and the
+        // selection and header callbacks read the rows.
+        let (old, new, at) = {
+            let mut rows = self.rows.borrow_mut();
+            let old: Vec<gtk::ListBoxRow> =
+                rows.iter().filter(|r| matches!(r.section, Section::Queue(_))).map(|r| r.row.clone()).collect();
+            rows.retain(|r| !matches!(r.section, Section::Queue(_)));
+            let at = rows.iter().position(|r| matches!(r.section, Section::Kind(_))).unwrap_or(rows.len());
+            let mut new = Vec::new();
+            for (i, q) in queues.iter().enumerate() {
+                let row = make_row(Section::Queue(q.id), &q.title, q.running || q.main);
+                new.push(row.row.clone());
+                rows.insert(at + i, row);
+            }
+            (old, new, at)
+        };
+        for row in &old {
+            self.list.remove(row);
+        }
+        for (i, row) in new.iter().enumerate() {
+            self.list.insert(row, (at + i) as i32);
+        }
+        self.list.invalidate_headers();
+        let still_there = selected.is_some_and(|s| self.rows.borrow().iter().any(|r| r.section == s));
+        if !still_there && let Some(first) = self.list.row_at_index(0) {
+            self.list.select_row(Some(&first));
+        } else if let Some(s) = selected
+            && let Some(r) = self.rows.borrow().iter().find(|r| r.section == s)
+        {
+            self.list.select_row(Some(&r.row));
+        }
+    }
+
+    fn selected(&self) -> Option<Section> {
+        let row = self.list.selected_row()?;
+        self.rows.borrow().iter().find(|r| r.row == row).map(|r| r.section)
+    }
+
+    /// Right-click or long press on a queue: start or stop it, or edit the queues.
+    fn setup_queue_menu(&self) {
+        let show = {
+            let (list, rows) = (self.list.clone(), self.rows.clone());
+            move |x: f64, y: f64| {
+                let Some(row) = list.row_at_y(y as i32) else { return };
+                let Some((id, running, main)) =
+                    rows.borrow().iter().find(|r| r.row == row).and_then(|r| match r.section {
+                        Section::Queue(id) => Some((id, r.running, id == ferry_core::MAIN_QUEUE)),
+                        _ => None,
+                    })
+                else {
+                    return;
+                };
+                let menu = gio::Menu::new();
+                if !main {
+                    let (label, action) = if running {
+                        (gettext("_Stop Queue"), "app.queue-stop")
+                    } else {
+                        (gettext("_Start Queue"), "app.queue-start")
+                    };
+                    let item = gio::MenuItem::new(Some(&label), None);
+                    item.set_action_and_target_value(Some(action), Some(&id.to_variant()));
+                    menu.append_item(&item);
+                }
+                menu.append(Some(&gettext("_Edit Queues…")), Some("app.queues"));
+                let popover = gtk::PopoverMenu::from_model(Some(&menu));
+                popover.set_parent(&list);
+                popover.set_has_arrow(false);
+                popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+                popover.connect_closed(|p| {
+                    let p = p.clone();
+                    glib::idle_add_local_once(move || p.unparent());
+                });
+                popover.popup();
+            }
+        };
+        let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
+        let s = show.clone();
+        click.connect_pressed(move |_, _, x, y| s(x, y));
+        self.list.add_controller(click);
+        let long = gtk::GestureLongPress::builder().touch_only(true).build();
+        long.connect_pressed(move |_, x, y| show(x, y));
+        self.list.add_controller(long);
+    }
+
     /// Calls `f` with the new section whenever the selection changes (mouse or keyboard).
     pub fn connect_changed(&self, f: impl Fn(Section) + 'static) {
-        let counts = self.counts.clone();
+        let rows = self.rows.clone();
         self.list.connect_row_selected(move |_, row| {
-            if let Some(row) = row
-                && let Some((section, _)) = counts.get(row.index() as usize)
-            {
-                f(*section);
+            let section = row.and_then(|row| rows.borrow().iter().find(|r| r.row == *row).map(|r| r.section));
+            if let Some(section) = section {
+                f(section);
             }
         });
     }
@@ -193,9 +305,33 @@ impl Sidebar {
 
     pub fn update_counts(&self, model: &gio::ListStore) {
         let items: Vec<DownloadObject> = (0..model.n_items()).filter_map(|i| model.item(i).and_downcast()).collect();
-        for (section, label) in self.counts.iter() {
-            let n = items.iter().filter(|d| section.matches(d)).count();
-            label.set_label(&n.to_string());
+        for r in self.rows.borrow().iter() {
+            let n = items.iter().filter(|d| r.section.matches(d)).count();
+            r.count.set_label(&n.to_string());
         }
     }
+}
+
+/// A sidebar row: icon, title and count. A stopped queue is dimmed and says so to screen readers.
+fn make_row(section: Section, title: &str, running: bool) -> Row {
+    let icon = gtk::Image::from_icon_name(section.icon());
+    let label =
+        gtk::Label::builder().label(title).xalign(0.0).hexpand(true).ellipsize(pango::EllipsizeMode::End).build();
+    let count = gtk::Label::new(Some("0"));
+    count.add_css_class("dimmed");
+    count.add_css_class("numeric");
+    count.add_css_class("caption");
+    let row_box = gtk::Box::builder().spacing(12).build();
+    row_box.append(&icon);
+    row_box.append(&label);
+    row_box.append(&count);
+    let row = gtk::ListBoxRow::builder().child(&row_box).build();
+    if !running {
+        label.add_css_class("dimmed");
+        icon.add_css_class("dimmed");
+        let stopped = gettext("Stopped");
+        row.set_tooltip_text(Some(&stopped));
+        row.update_property(&[gtk::accessible::Property::Description(&stopped)]);
+    }
+    Row { row, section, count, title: title.to_string(), running }
 }

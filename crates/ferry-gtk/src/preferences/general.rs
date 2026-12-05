@@ -1,4 +1,4 @@
-//! General: quitting, existing files, what happens when a download finishes.
+//! General: quitting, sleep, existing files, what happens when a download finishes.
 
 use adw::prelude::*;
 use gettextrs::gettext;
@@ -17,6 +17,12 @@ pub fn page(ferry: &Ferry) -> adw::PreferencesPage {
         "confirm-quit",
         &gettext("Ask Before Quitting"),
         Some(&gettext("Running downloads continue where they stopped the next time either way")),
+    ));
+    running.add(&switch_row(
+        s,
+        "prevent-sleep",
+        &gettext("Keep the Computer Awake"),
+        Some(&gettext("While downloads run, the computer does not go to sleep on its own")),
     ));
     page.add(&running);
 
@@ -42,12 +48,6 @@ pub fn page(ferry: &Ferry) -> adw::PreferencesPage {
     ));
     finished.add(&switch_row(s, "notify-errors", &gettext("Notify About Failed Downloads"), None));
     finished.add(&switch_row(s, "finished-dialog", &gettext("Show a Window With Open and Show in Folder"), None));
-    finished.add(&switch_row(
-        s,
-        "quit-when-done",
-        &gettext("Quit When All Downloads Are Done"),
-        Some(&gettext("A few seconds after the last download finishes")),
-    ));
     page.add(&finished);
     page
 }

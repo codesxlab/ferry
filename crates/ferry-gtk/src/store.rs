@@ -44,6 +44,9 @@ pub struct StoredDownload {
     /// 0 = the default from the settings.
     #[serde(default)]
     pub connections: u32,
+    /// 0 = the main queue.
+    #[serde(default)]
+    pub queue: u32,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -103,6 +106,7 @@ impl StoredDownload {
             finished: o.finished(),
             host: o.host(),
             connections: o.wanted_connections(),
+            queue: o.queue(),
         }
     }
 
@@ -115,6 +119,7 @@ impl StoredDownload {
         o.set_finished(self.finished);
         o.set_host(self.host.clone());
         o.set_wanted_connections(self.connections);
+        o.set_queue(self.queue);
         o.set_error(self.error.clone().unwrap_or_default());
         o.set_state(match self.state {
             StoredState::Queued => DownloadState::Queued,

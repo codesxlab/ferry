@@ -13,7 +13,7 @@ use crate::application::Ferry;
 use crate::config::APP_ID;
 use crate::details::Details;
 use crate::download_object::{DownloadObject, DownloadState};
-use crate::sidebar::{Section, Sidebar};
+use crate::sidebar::{QueueEntry, Section, Sidebar};
 use crate::table::{self, Table};
 
 #[derive(Clone)]
@@ -34,6 +34,8 @@ struct Parts {
     table: Table,
     details: Details,
     paned: gtk::Paned,
+    /// "Move to Queue" in the row menu: one item per queue, rebuilt when the queues change.
+    queue_menu: gio::Menu,
     ferry: Ferry,
 }
 
@@ -49,7 +51,7 @@ fn toolbar_actions() -> [(&'static str, &'static str, String); 6] {
     ]
 }
 
-fn row_menu() -> gio::Menu {
+fn row_menu(queue_menu: &gio::Menu) -> gio::Menu {
     let menu = gio::Menu::new();
     let open = gio::Menu::new();
     open.append(Some(&gettext("_Open")), Some("win.open"));
@@ -62,6 +64,7 @@ fn row_menu() -> gio::Menu {
     control.append(Some(&gettext("_Cancel Download")), Some("win.cancel"));
     menu.append_section(None, &control);
     let more = gio::Menu::new();
+    more.append_submenu(Some(&gettext("Move to _Queue")), queue_menu);
     more.append(Some(&gettext("Copy _Address")), Some("win.copy-url"));
     more.append(Some(&gettext("_Properties")), Some("win.properties"));
     more.append(Some(&gettext("Remove From _List")), Some("win.remove"));
@@ -85,6 +88,7 @@ fn main_menu() -> gio::Menu {
     downloads.append(Some(&gettext("_Pause All")), Some("app.pause-all"));
     downloads.append(Some(&gettext("_Resume All")), Some("app.resume-all"));
     downloads.append(Some(&gettext("_Clear Finished")), Some("app.clear-finished"));
+    downloads.append(Some(&gettext("_Queues and Schedules")), Some("app.queues"));
     menu.append_section(None, &downloads);
     let view = gio::Menu::new();
     view.append(Some(&gettext("Show _Details")), Some("win.show-details"));
@@ -118,7 +122,8 @@ impl FerryWindow {
             item.downcast_ref::<DownloadObject>().is_some_and(|d| s.get().matches(d))
         });
         let filtered = gtk::FilterListModel::new(Some(model.clone()), Some(filter.clone()));
-        let table = Table::new(&filtered, &row_menu().upcast(), &header_menu().upcast());
+        let queue_menu = gio::Menu::new();
+        let table = Table::new(&filtered, &row_menu(&queue_menu).upcast(), &header_menu().upcast());
         let scrolled = gtk::ScrolledWindow::builder().vexpand(true).child(table.widget()).build();
 
         // ---- empty states ----
@@ -255,13 +260,14 @@ impl FerryWindow {
             table,
             details,
             paned,
+            queue_menu,
             ferry: ferry.clone(),
         }));
         this.setup_actions();
         this.setup_signals();
         this.setup_drop();
         this.setup_close();
-        this.refilter();
+        this.queues_changed();
         this
     }
 
@@ -271,7 +277,7 @@ impl FerryWindow {
         p.sidebar.connect_changed(move |section| {
             let Some(p) = weak.upgrade() else { return };
             p.section.set(section);
-            p.content_page.set_title(&section.title());
+            p.content_page.set_title(&p.sidebar.title(section));
             FerryWindow(p).refilter();
         });
         let weak = Rc::downgrade(&self.0);
@@ -385,6 +391,15 @@ impl FerryWindow {
                 display.clipboard().set_text(&urls.join("\n"));
             }
         });
+        let action = gio::SimpleAction::new("move-to-queue", Some(glib::VariantTy::UINT32));
+        let weak = Rc::downgrade(&self.0);
+        action.connect_activate(move |_, param| {
+            if let (Some(p), Some(queue)) = (weak.upgrade(), param.and_then(|v| v.get::<u32>())) {
+                p.ferry.move_to_queue(&p.table.selected(), queue);
+            }
+        });
+        window.add_action(&action);
+
         let action = gio::SimpleAction::new("properties", None);
         let weak = Rc::downgrade(&self.0);
         action.connect_activate(move |_, _| {
@@ -437,6 +452,7 @@ impl FerryWindow {
             ("open", single_done),
             ("open-folder", selected.first().is_some_and(|d| !d.path().is_empty())),
             ("copy-url", !selected.is_empty()),
+            ("move-to-queue", selected.iter().any(|d| !d.state().is_over())),
             ("properties", selected.len() == 1),
         ];
         for (name, on) in enabled {
@@ -452,6 +468,31 @@ impl FerryWindow {
 
     pub fn toast(&self, text: &str) {
         self.0.toasts.add_toast(adw::Toast::new(text));
+    }
+
+    /// The queues were added, renamed, started or stopped: the sidebar and the "Move to Queue" menu follow.
+    pub fn queues_changed(&self) {
+        let p = &self.0;
+        let ferry = &p.ferry;
+        let queues = ferry.queues();
+        let entries: Vec<QueueEntry> = queues
+            .iter()
+            .map(|q| QueueEntry { id: q.id, title: q.title(), running: ferry.queue_running(q.id), main: q.is_main() })
+            .collect();
+        p.sidebar.set_queues(&entries);
+        p.queue_menu.remove_all();
+        let items = gio::Menu::new();
+        for q in &queues {
+            let item = gio::MenuItem::new(Some(&q.title()), None);
+            item.set_action_and_target_value(Some("win.move-to-queue"), Some(&q.id.to_variant()));
+            items.append_item(&item);
+        }
+        p.queue_menu.append_section(None, &items);
+        let manage = gio::Menu::new();
+        manage.append(Some(&gettext("_Edit Queues…")), Some("app.queues"));
+        p.queue_menu.append_section(None, &manage);
+        p.content_page.set_title(&p.sidebar.title(p.section.get()));
+        self.refilter();
     }
 
     /// Re-evaluates the filter, the counts and the actions after a state change.

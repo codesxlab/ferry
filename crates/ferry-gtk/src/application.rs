@@ -7,7 +7,9 @@ use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
 use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
-use ferry_core::{Category, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status};
+use ferry_core::{
+    Category, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, MAIN_QUEUE, QueueId, Settings, Status,
+};
 use gettextrs::{gettext, ngettext};
 use gtk::{gdk, gio, glib};
 
@@ -15,10 +17,11 @@ use crate::config::{self, APP_ID};
 use crate::download_object::{DownloadObject, DownloadState};
 use crate::format::fill;
 use crate::native_host::Request;
+use crate::queues::{self, Queue, WhenDone};
 use crate::secrets;
 use crate::store::{self, StoredDownload, StoredState};
 use crate::window::FerryWindow;
-use crate::{add_dialog, preferences};
+use crate::{add_dialog, preferences, queue_dialog};
 use crate::{categories, format};
 
 /// A download to add, from the dialog, the command line or the browser.
@@ -29,6 +32,8 @@ pub struct NewDownload {
     pub dir: Option<PathBuf>,
     pub connections: Option<usize>,
     pub headers: Vec<(String, String)>,
+    /// None: the main queue.
+    pub queue: Option<QueueId>,
 }
 
 #[derive(Clone)]
@@ -49,6 +54,15 @@ pub struct Inner {
     /// Failed downloads restored from the list: the engine reports them as paused once, which must not hide the
     /// failure.
     restored_failed: RefCell<std::collections::HashSet<u64>>,
+    /// The queues, the main one first, and which of the others run.
+    queues: RefCell<Vec<Queue>>,
+    queue_running: RefCell<HashMap<QueueId, bool>>,
+    /// Whether each scheduled queue's window was open at the last look at the clock.
+    queue_open: RefCell<HashMap<QueueId, bool>>,
+    /// Keeps the computer awake while downloads run (0: not asked).
+    inhibit_cookie: Cell<u32>,
+    /// A "shut down in a minute" question is on screen.
+    power_pending: Cell<bool>,
 }
 
 pub fn run() -> glib::ExitCode {
@@ -65,6 +79,11 @@ pub fn run() -> glib::ExitCode {
         proxy_password: RefCell::new(None),
         site_logins: RefCell::new(HashMap::new()),
         restored_failed: RefCell::new(std::collections::HashSet::new()),
+        queues: RefCell::new(Vec::new()),
+        queue_running: RefCell::new(HashMap::new()),
+        queue_open: RefCell::new(HashMap::new()),
+        inhibit_cookie: Cell::new(0),
+        power_pending: Cell::new(false),
         app: app.clone(),
     }));
     let f = ferry.clone();
@@ -125,6 +144,7 @@ impl Ferry {
         self.apply_color_scheme();
         self.setup_actions();
         self.start_engine();
+        self.load_queues();
         self.restore();
         self.load_secrets();
     }
@@ -210,6 +230,7 @@ impl Ferry {
                     }
                 }
                 "color-scheme" => f.apply_color_scheme(),
+                "prevent-sleep" => f.update_inhibit(),
                 _ => {}
             }
         });
@@ -387,6 +408,8 @@ impl Ferry {
         if let Some(n) = new.connections {
             object.set_wanted_connections(n as u32);
         }
+        let queue = new.queue.filter(|q| self.0.queues.borrow().iter().any(|x| x.id == *q)).unwrap_or(MAIN_QUEUE);
+        object.set_queue(queue);
         let spec = DownloadSpec {
             url: new.url,
             filename: new.filename,
@@ -394,6 +417,7 @@ impl Ferry {
             connections: new.connections,
             rate: self.0.settings.int("speed-limit-per-download").max(0) as u64 * 1024,
             headers,
+            queue,
             ..Default::default()
         };
         self.send(Command::Add { id, spec, paused: false });
@@ -457,6 +481,7 @@ impl Ferry {
             connections: (d.wanted_connections() > 0).then(|| d.wanted_connections() as usize),
             resume_path: (resume && !path.is_empty()).then(|| PathBuf::from(path)),
             headers: self.site_header(&d.url()).into_iter().collect(),
+            queue: d.queue(),
             ..Default::default()
         }
     }
@@ -489,8 +514,7 @@ impl Ferry {
                 }
             }
             Event::Status { id, status } => self.on_status(id, status),
-            // Queue end actions come with the queues in the app.
-            Event::QueueDone { .. } => {}
+            Event::QueueDone { queue } => self.queue_done(queue),
         }
     }
 
@@ -540,23 +564,248 @@ impl Ferry {
             w.refilter();
         }
         self.schedule_save();
-        if matches!(state, DownloadState::Completed | DownloadState::Failed) {
-            self.quit_if_all_done();
+        self.update_inhibit();
+    }
+
+    /// Keeps the computer from going to sleep on its own while downloads run (when the preference says so).
+    fn update_inhibit(&self) {
+        let want = self.0.settings.boolean("prevent-sleep") && self.has_active_downloads();
+        let cookie = self.0.inhibit_cookie.get();
+        if want && cookie == 0 {
+            let window = self.window().map(|w| w.window().clone());
+            let cookie = self.0.app.inhibit(
+                window.as_ref(),
+                gtk::ApplicationInhibitFlags::SUSPEND,
+                Some(&gettext("Downloads are running")),
+            );
+            self.0.inhibit_cookie.set(cookie);
+        } else if !want && cookie != 0 {
+            self.0.app.uninhibit(cookie);
+            self.0.inhibit_cookie.set(0);
         }
     }
 
-    /// "Quit when all downloads are done": a few seconds after the last one, so the notification still shows.
-    fn quit_if_all_done(&self) {
-        if !self.0.settings.boolean("quit-when-done") || self.has_active_downloads() {
+    // ---- queues ----
+
+    fn load_queues(&self) {
+        *self.0.queues.borrow_mut() = queues::load(&self.0.settings);
+        self.send(Command::SetQueues(self.0.queues.borrow().iter().map(Queue::config).collect()));
+        self.tick_schedules();
+        let weak = self.weak();
+        glib::timeout_add_seconds_local(20, move || {
+            let Some(inner) = weak.upgrade() else { return glib::ControlFlow::Break };
+            Ferry(inner).tick_schedules();
+            glib::ControlFlow::Continue
+        });
+    }
+
+    pub fn queues(&self) -> Vec<Queue> {
+        self.0.queues.borrow().clone()
+    }
+
+    pub fn queue_running(&self, id: QueueId) -> bool {
+        id == MAIN_QUEUE || self.0.queue_running.borrow().get(&id).copied().unwrap_or(false)
+    }
+
+    pub fn set_queue_running(&self, id: QueueId, running: bool) {
+        if id == MAIN_QUEUE || self.queue_running(id) == running {
             return;
         }
+        self.0.queue_running.borrow_mut().insert(id, running);
+        self.send(Command::SetQueueRunning { queue: id, running });
+        if let Some(w) = self.window() {
+            w.queues_changed();
+        }
+    }
+
+    /// A new queue, saved at once, named "Queue 2" and so on.
+    pub fn new_queue(&self) -> Queue {
+        let queue = {
+            let queues = self.0.queues.borrow();
+            let id = queues.iter().map(|q| q.id).max().unwrap_or(MAIN_QUEUE) + 1;
+            // Translators: the name of a new queue, the placeholder is a number
+            let name = fill(&gettext("Queue {}"), &[&(queues.len() + 1).to_string()]);
+            Queue { id, name, ..Queue::main() }
+        };
+        self.0.queues.borrow_mut().push(queue.clone());
+        self.commit_queues();
+        queue
+    }
+
+    pub fn update_queue(&self, queue: Queue) {
+        let changed_schedule = {
+            let mut queues = self.0.queues.borrow_mut();
+            let Some(slot) = queues.iter_mut().find(|q| q.id == queue.id) else { return };
+            let changed = slot.schedule != queue.schedule;
+            *slot = queue.clone();
+            changed
+        };
+        if changed_schedule {
+            // Looked at again as if new: a window that is open now starts the queue.
+            self.0.queue_open.borrow_mut().remove(&queue.id);
+        }
+        self.commit_queues();
+        self.tick_schedules();
+    }
+
+    /// Deletes a queue; its downloads move to the main queue.
+    pub fn remove_queue(&self, id: QueueId) {
+        if id == MAIN_QUEUE {
+            return;
+        }
+        self.0.queues.borrow_mut().retain(|q| q.id != id);
+        self.0.queue_running.borrow_mut().remove(&id);
+        self.0.queue_open.borrow_mut().remove(&id);
+        for d in self.0.by_id.borrow().values().filter(|d| d.queue() == id) {
+            d.set_queue(MAIN_QUEUE);
+        }
+        self.commit_queues();
+        self.schedule_save();
+    }
+
+    fn commit_queues(&self) {
+        if let Err(e) = queues::save(&self.0.queues.borrow()) {
+            eprintln!("ferry: cannot save the queues: {e}");
+        }
+        self.send(Command::SetQueues(self.0.queues.borrow().iter().map(Queue::config).collect()));
+        if let Some(w) = self.window() {
+            w.queues_changed();
+        }
+    }
+
+    pub fn move_to_queue(&self, list: &[DownloadObject], queue: QueueId) {
+        if !self.0.queues.borrow().iter().any(|q| q.id == queue) {
+            return;
+        }
+        for d in list.iter().filter(|d| !d.state().is_over()) {
+            d.set_queue(queue);
+            self.send(Command::MoveToQueue { id: d.id(), queue });
+        }
+        if let Some(w) = self.window() {
+            w.refilter();
+        }
+        self.schedule_save();
+    }
+
+    /// Starts and stops scheduled queues when their window opens or closes. A queue started or stopped by hand
+    /// stays so until the next change of its window.
+    fn tick_schedules(&self) {
+        let (day, minute) = queues::local_now();
+        let scheduled: Vec<(QueueId, ferry_core::Schedule)> =
+            self.0.queues.borrow().iter().filter_map(|q| q.schedule.map(|s| (q.id, s))).collect();
+        for (id, schedule) in scheduled {
+            let open = schedule.is_open(day, minute);
+            let before = self.0.queue_open.borrow_mut().insert(id, open);
+            match before {
+                None if open => self.set_queue_running(id, true),
+                Some(was) if was != open && open => self.set_queue_running(id, true),
+                // An open-ended window lets the queue run until it is done.
+                Some(was) if was != open && schedule.stop.is_some() => self.set_queue_running(id, false),
+                _ => {}
+            }
+        }
+    }
+
+    /// A queue ran out of downloads: its "when done" action, if nothing else is downloading.
+    fn queue_done(&self, id: QueueId) {
+        let Some(queue) = self.0.queues.borrow().iter().find(|q| q.id == id).cloned() else { return };
+        if queue.when_done == WhenDone::Nothing || self.has_active_downloads() {
+            return;
+        }
+        match queue.when_done {
+            // A few seconds later, so the last notification still shows.
+            WhenDone::Quit => {
+                let weak = self.weak();
+                glib::timeout_add_seconds_local_once(5, move || {
+                    if let Some(inner) = weak.upgrade() {
+                        let f = Ferry(inner);
+                        if !f.has_active_downloads() {
+                            f.0.app.quit();
+                        }
+                    }
+                });
+            }
+            WhenDone::Suspend | WhenDone::PowerOff => self.confirm_power(queue.when_done, &queue.title()),
+            WhenDone::Nothing => {}
+        }
+    }
+
+    /// Counts down a minute before suspending or shutting down, so the user can cancel.
+    fn confirm_power(&self, action: WhenDone, queue: &str) {
+        if self.0.power_pending.replace(true) {
+            return;
+        }
+        self.present();
+        let (heading, body_template, now) = match action {
+            WhenDone::Suspend => (
+                gettext("Suspend the Computer?"),
+                // Translators: a queue name, then a number of seconds
+                gettext("“{}” is done. The computer suspends in {} seconds."),
+                gettext("_Suspend Now"),
+            ),
+            _ => (
+                gettext("Shut Down the Computer?"),
+                // Translators: a queue name, then a number of seconds
+                gettext("“{}” is done. The computer shuts down in {} seconds."),
+                gettext("_Shut Down Now"),
+            ),
+        };
+        let left = Rc::new(Cell::new(60u32));
+        let body = move |n: u32, queue: &str| fill(&body_template, &[queue, &n.to_string()]);
+        let dialog = adw::AlertDialog::builder()
+            .heading(heading)
+            .body(body(60, queue))
+            .default_response("cancel")
+            .close_response("cancel")
+            .build();
+        dialog.add_responses(&[("cancel", &gettext("_Cancel")), ("now", &now)]);
+        dialog.set_response_appearance("now", adw::ResponseAppearance::Destructive);
+        let timer: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
+        let (d, l, q, t) = (dialog.clone(), left.clone(), queue.to_string(), timer.clone());
+        let source = glib::timeout_add_seconds_local(1, move || {
+            let n = l.get().saturating_sub(1);
+            l.set(n);
+            if n == 0 {
+                // The source ends with this call: nothing left to remove.
+                t.borrow_mut().take();
+                d.force_close();
+                return glib::ControlFlow::Break;
+            }
+            d.set_body(&body(n, &q));
+            glib::ControlFlow::Continue
+        });
+        *timer.borrow_mut() = Some(source);
+        // "Now" ends the countdown at once; closing the dialog any other way before it runs out cancels.
+        let l = left.clone();
+        dialog.connect_response(None, move |_, response| {
+            if response == "now" {
+                l.set(0);
+            }
+        });
         let weak = self.weak();
-        glib::timeout_add_seconds_local_once(5, move || {
-            if let Some(inner) = weak.upgrade() {
-                let f = Ferry(inner);
-                if !f.has_active_downloads() {
-                    f.0.app.quit();
-                }
+        dialog.connect_closed(move |_| {
+            let Some(inner) = weak.upgrade() else { return };
+            let f = Ferry(inner);
+            f.0.power_pending.set(false);
+            if let Some(source) = timer.borrow_mut().take() {
+                source.remove();
+            }
+            if left.get() == 0 {
+                f.power(action);
+            }
+        });
+        dialog.present(self.window().map(|w| w.window().clone()).as_ref());
+    }
+
+    fn power(&self, action: WhenDone) {
+        let weak = self.weak();
+        glib::spawn_future_local(async move {
+            if let Err(e) = queues::power_action(action).await
+                && let Some(inner) = weak.upgrade()
+                && let Some(w) = Ferry(inner).window()
+            {
+                // Translators: the placeholder is a technical error message
+                w.toast(&fill(&gettext("The computer could not be suspended or shut down ({})"), &[e.message()]));
             }
         });
     }
@@ -690,6 +939,9 @@ impl Ferry {
             }
         });
         self.action("preferences", preferences::show);
+        self.action("queues", queue_dialog::show);
+        self.u32_action("queue-start", |f, id| f.set_queue_running(id, true));
+        self.u32_action("queue-stop", |f, id| f.set_queue_running(id, false));
         self.action("about", |f| f.about());
         self.action("quit", |f| match f.window() {
             Some(w) => w.request_quit(),
@@ -720,6 +972,17 @@ impl Ferry {
         let weak = self.weak();
         action.connect_activate(move |_, param| {
             if let (Some(inner), Some(id)) = (weak.upgrade(), param.and_then(|p| p.get::<u64>())) {
+                f(&Ferry(inner), id);
+            }
+        });
+        self.0.app.add_action(&action);
+    }
+
+    fn u32_action(&self, name: &str, f: impl Fn(&Ferry, u32) + 'static) {
+        let action = gio::SimpleAction::new(name, Some(glib::VariantTy::UINT32));
+        let weak = self.weak();
+        action.connect_activate(move |_, param| {
+            if let (Some(inner), Some(id)) = (weak.upgrade(), param.and_then(|p| p.get::<u32>())) {
                 f(&Ferry(inner), id);
             }
         });

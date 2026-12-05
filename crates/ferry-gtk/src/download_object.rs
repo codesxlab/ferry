@@ -81,6 +81,9 @@ mod imp {
         /// Connections chosen for this download, 0 = the default from the settings.
         #[property(get, set)]
         pub wanted_connections: Cell<u32>,
+        /// The queue it waits in (0 = the main queue).
+        #[property(get, set)]
+        pub queue: Cell<u32>,
         /// Bumped whenever `segments` changes, so views can follow it.
         #[property(get, set)]
         pub segments_serial: Cell<u64>,

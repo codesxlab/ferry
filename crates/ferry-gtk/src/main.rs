@@ -8,6 +8,8 @@ mod download_object;
 mod format;
 mod native_host;
 mod preferences;
+mod queue_dialog;
+mod queues;
 mod secrets;
 mod segment_bar;
 mod sidebar;

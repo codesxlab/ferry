@@ -17,7 +17,8 @@
     "--filesystem=xdg-music",
     "--filesystem=xdg-videos",
     "--filesystem=xdg-pictures",
-    "--filesystem=xdg-documents"
+    "--filesystem=xdg-documents",
+    "--system-talk-name=org.freedesktop.login1"
   ],
   "build-options": {
     "append-path": "/usr/lib/sdk/rust-stable/bin",

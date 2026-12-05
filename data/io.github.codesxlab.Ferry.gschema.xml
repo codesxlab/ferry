@@ -81,6 +81,11 @@
     <key name="quit-when-done" type="b">
       <default>false</default>
       <summary>Quit Ferry when all downloads are done</summary>
+      <description>Replaced by the main queue's "when done" action; read once to set it up.</description>
+    </key>
+    <key name="prevent-sleep" type="b">
+      <default>true</default>
+      <summary>Keep the computer awake while downloads run</summary>
     </key>
     <key name="category-extensions" type="a{sas}">
       <default>{}</default>

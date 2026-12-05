@@ -1,4 +1,4 @@
-//! "Add Download": a link (filled from the clipboard), the folder and the number of connections.
+//! "Add Download": a link (filled from the clipboard), the folder, the number of connections and the queue.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -47,10 +47,22 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     connections.set_subtitle(&gettext("Used when the server allows it"));
     connections.set_value(ferry.settings().int("connections") as f64);
 
+    // The queue, when there is more than the main one.
+    let queues = ferry.queues();
+    let titles: Vec<String> = queues.iter().map(|q| q.title()).collect();
+    let queue_row = adw::ComboRow::builder()
+        .use_markup(false)
+        .title(gettext("Queue"))
+        .model(&gtk::StringList::new(&titles.iter().map(String::as_str).collect::<Vec<_>>()))
+        .visible(queues.len() > 1)
+        .build();
+    queue_row.set_selected(template.queue.and_then(|id| queues.iter().position(|q| q.id == id)).unwrap_or(0) as u32);
+
     let group = adw::PreferencesGroup::new();
     group.add(&url_row);
     group.add(&folder_row);
     group.add(&connections);
+    group.add(&queue_row);
 
     let cancel = gtk::Button::builder().label(gettext("_Cancel")).use_underline(true).build();
     let start = gtk::Button::builder().label(gettext("_Download")).use_underline(true).sensitive(false).build();
@@ -122,6 +134,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
             headers: if same_link { template.headers.clone() } else { Vec::new() },
             dir: chosen.borrow().clone(),
             connections: Some(connections.value() as usize),
+            queue: queues.get(queue_row.selected() as usize).map(|q| q.id),
         });
         d.close();
     });
