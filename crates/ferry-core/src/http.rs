@@ -113,6 +113,14 @@ pub(crate) fn headers_for(original: &Url, target: &Url, headers: &HeaderMap) -> 
     cleaned
 }
 
+/// Drops the credential headers from `headers` unless `new` is on the origin of `old` (both are links).
+pub(crate) fn keep_credentials_for(old: &str, new: &str, headers: &mut Vec<(String, String)>) {
+    let same = matches!((Url::parse(old), Url::parse(new)), (Ok(a), Ok(b)) if a.origin() == b.origin());
+    if !same {
+        headers.retain(|(name, _)| !CREDENTIAL_HEADERS.iter().any(|c| name.trim().eq_ignore_ascii_case(c)));
+    }
+}
+
 /// What the server told us about the file.
 #[derive(Clone, Debug)]
 pub struct ProbeInfo {
@@ -234,6 +242,20 @@ mod tests {
         let moved = headers_for(&a, &other, &h);
         assert!(!moved.contains_key("cookie"));
         assert!(moved.contains_key("referer"));
+    }
+
+    #[test]
+    fn credentials_stay_with_their_origin_when_the_link_changes() {
+        let pairs = || vec![("Cookie".to_string(), "s=1".to_string()), ("Referer".to_string(), "x".to_string())];
+        let mut same = pairs();
+        keep_credentials_for("https://a.example/old?t=1", "https://a.example/new?t=2", &mut same);
+        assert_eq!(same, pairs());
+        let mut moved = pairs();
+        keep_credentials_for("https://a.example/old", "https://cdn.other.example/new", &mut moved);
+        assert_eq!(moved, vec![("Referer".to_string(), "x".to_string())]);
+        let mut scheme = pairs();
+        keep_credentials_for("https://a.example/old", "http://a.example/old", &mut scheme);
+        assert_eq!(scheme.len(), 1);
     }
 
     #[test]

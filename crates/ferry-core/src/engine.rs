@@ -579,6 +579,8 @@ impl Actor {
         if e.phase == Phase::Done || e.spec.video.is_some() {
             return;
         }
+        // Browser cookies and logins belong to the old link's site: never hand them to another one.
+        crate::http::keep_credentials_for(&e.spec.url, &link.url, &mut e.spec.headers);
         e.spec.url = link.url;
         e.relinked = true;
         match e.phase {
