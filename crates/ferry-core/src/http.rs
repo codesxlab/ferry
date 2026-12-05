@@ -4,13 +4,14 @@ use std::sync::Once;
 
 use reqwest::header::{
     ACCEPT_RANGES, CONTENT_DISPOSITION, CONTENT_RANGE, CONTENT_TYPE, ETAG, HeaderMap, HeaderName, HeaderValue,
-    LAST_MODIFIED, RANGE, RETRY_AFTER,
+    LAST_MODIFIED, LOCATION, RANGE, RETRY_AFTER,
 };
 use reqwest::{Client, StatusCode, Url};
 
 use crate::engine::{Proxy, ProxyKind, Settings};
 use crate::error::{Error, Result};
 use crate::naming;
+use crate::rules::{self, SiteRule};
 
 static CRYPTO: Once = Once::new();
 
@@ -25,7 +26,7 @@ pub(crate) fn client(settings: &Settings) -> Result<Client> {
         .http1_only()
         .connect_timeout(settings.connect_timeout)
         .read_timeout(settings.read_timeout)
-        .redirect(redirect_policy());
+        .redirect(redirect_policy(settings.site_rules.clone()));
     builder = match &settings.proxy {
         Proxy::None => builder.no_proxy(),
         // reqwest reads the environment by default.
@@ -84,18 +85,30 @@ pub fn parse_link(text: &str) -> Option<Link> {
     Some(Link { url: url.as_str().to_string(), host, https })
 }
 
-/// Follows up to 10 redirects but never from https down to http.
-fn redirect_policy() -> reqwest::redirect::Policy {
-    reqwest::redirect::Policy::custom(|attempt| {
+/// Follows up to 10 redirects but never from https down to http. A redirect to a host under another site rule (or
+/// out of a rule's hosts) is not followed: the answer comes back as it is, so the download can take that step itself
+/// with the other rule's proxy and headers ([`Probed::Moved`]); a rule's headers never travel to hosts it does not
+/// cover.
+fn redirect_policy(site_rules: Vec<SiteRule>) -> reqwest::redirect::Policy {
+    reqwest::redirect::Policy::custom(move |attempt| {
         let downgrade = attempt.url().scheme() == "http" && attempt.previous().iter().any(|u| u.scheme() == "https");
+        let other_rule = attempt.previous().first().is_some_and(|first| !same_rule(&site_rules, first, attempt.url()));
         if downgrade {
             attempt.error("refusing a redirect from https to http")
         } else if attempt.previous().len() > 10 {
             attempt.error("too many redirects")
+        } else if other_rule {
+            attempt.stop()
         } else {
             attempt.follow()
         }
     })
+}
+
+/// Whether the same site rule (or none) covers both links.
+pub(crate) fn same_rule(site_rules: &[SiteRule], a: &Url, b: &Url) -> bool {
+    let rule_of = |u: &Url| u.host_str().and_then(|h| rules::find(site_rules, h)).map(|r| r.pattern.clone());
+    site_rules.is_empty() || rule_of(a) == rule_of(b)
 }
 
 /// Headers that identify the user. Kept only while the file stays on the origin they were given for.
@@ -135,14 +148,28 @@ pub struct ProbeInfo {
     pub content_type: Option<String>,
 }
 
+/// What the first request found.
+#[derive(Clone, Debug)]
+pub(crate) enum Probed {
+    File(ProbeInfo),
+    /// A redirect the client did not follow because the next host falls under another site rule.
+    Moved(Url),
+}
+
 /// Asks for the first byte only. A 206 answer proves range support and carries the full size in `Content-Range`.
-pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Result<ProbeInfo> {
+pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Result<Probed> {
     let mut resp = client.get(url.clone()).headers(headers.clone()).header(RANGE, "bytes=0-0").send().await?;
     if matches!(resp.status(), StatusCode::RANGE_NOT_SATISFIABLE | StatusCode::NOT_IMPLEMENTED) {
         // Some servers refuse ranges outright (or the file is empty): ask for the whole thing.
         resp = client.get(url).headers(headers.clone()).send().await?;
     }
     let status = resp.status();
+    if status.is_redirection()
+        && let Some(next) =
+            resp.headers().get(LOCATION).and_then(|v| v.to_str().ok()).and_then(|l| resp.url().join(l).ok())
+    {
+        return Ok(Probed::Moved(next));
+    }
     if status == StatusCode::TOO_MANY_REQUESTS {
         return Err(Error::RateLimited(retry_after(resp.headers())));
     }
@@ -163,7 +190,7 @@ pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Res
         content_type: text(CONTENT_TYPE),
     };
     // Dropping the response closes the connection without reading the body.
-    Ok(info)
+    Ok(Probed::File(info))
 }
 
 /// `Retry-After` in seconds (the HTTP-date form is ignored).

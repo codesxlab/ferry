@@ -710,6 +710,7 @@ impl Actor {
         spec.resume_path = entry.path.clone();
         let (target, limiter) = (entry.target.clone(), entry.limiter.clone());
         let rule = rules::find_for_url(&self.settings.site_rules, &spec.url).cloned();
+        let own_headers = spec.headers.clone();
         if let Some(rule) = &rule {
             spec.headers = rules::merge_headers(rule, &spec.headers);
         }
@@ -733,6 +734,8 @@ impl Actor {
             notes: self.notes_tx.clone(),
             cancel: token,
             same_file,
+            general_proxy: self.settings.proxy.clone(),
+            own_headers,
         };
         let notes = self.notes_tx.clone();
         tokio::spawn(async move {

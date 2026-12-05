@@ -128,6 +128,13 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
         return Ok(());
     }
 
+    // "/go?to=<link>" answers with a redirect to that link.
+    if let Some(target) = path.strip_prefix("/go?to=") {
+        let msg = format!("HTTP/1.1 302 Found\r\nLocation: {target}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        stream.write_all(msg.as_bytes()).await?;
+        return Ok(());
+    }
+
     if path.starts_with("/signed/") && state.expired.load(Ordering::SeqCst) {
         stream.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await?;
         return Ok(());

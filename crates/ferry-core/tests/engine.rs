@@ -843,3 +843,55 @@ async fn an_unusable_rule_proxy_fails_instead_of_going_direct() {
     assert!(matches!(seen.status, Some(Status::Failed { .. })), "{:?}", seen.status);
     assert_eq!(server.state.requests.load(Ordering::SeqCst), 0, "the site was reached without the proxy");
 }
+
+#[tokio::test]
+async fn rule_headers_stay_on_their_site_after_a_redirect() {
+    let body = data(MIB, 43);
+    let start = Server::start(Vec::new(), Options::default()).await;
+    let file = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("rule-redirect-headers");
+    let rule =
+        SiteRule { pattern: "localhost".into(), headers: vec![("X-Secret".into(), "s1".into())], ..Default::default() };
+    let engine = EngineHandle::start(Settings { site_rules: vec![rule], ..settings() }).unwrap();
+    let target = file.url("/moved.bin");
+    let url = format!("http://localhost:{}/go?to={target}", start.addr.port());
+    let mut s = spec(url, &dir, 2);
+    s.headers = vec![("Cookie".into(), "session=1".into())];
+    engine.send(Command::Add { id: 1, spec: s, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let first = start.state.heads.lock().unwrap().clone();
+    assert!(first.iter().all(|h| h.to_ascii_lowercase().contains("x-secret: s1")));
+    for head in file.state.heads.lock().unwrap().iter() {
+        let lower = head.to_ascii_lowercase();
+        assert!(!lower.contains("x-secret"), "the rule's header reached another site: {head}");
+        assert!(!lower.contains("session=1"), "the cookie reached another site: {head}");
+    }
+}
+
+#[tokio::test]
+async fn a_redirect_out_of_a_rule_uses_the_general_proxy_again() {
+    let body = data(MIB, 44);
+    let proxy = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let start = Server::start(Vec::new(), Options::default()).await;
+    let dir = temp_dir("rule-redirect-proxy");
+    let general = Proxy::Manual {
+        kind: ProxyKind::Http,
+        host: "127.0.0.1".into(),
+        port: proxy.addr.port(),
+        username: None,
+        password: None,
+    };
+    let rule = SiteRule { pattern: "localhost".into(), proxy: Some(Proxy::None), ..Default::default() };
+    let engine = EngineHandle::start(Settings { proxy: general, site_rules: vec![rule], ..settings() }).unwrap();
+    // The rule sends localhost direct; the file's host does not resolve, so it only works through the general proxy.
+    let url = format!("http://localhost:{}/go?to=http://ferry-redirect-test.invalid/far.bin", start.addr.port());
+    engine.send(Command::Add { id: 1, spec: spec(url, &dir, 2), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(start.state.proxied.load(Ordering::SeqCst), 0, "the rule's site went through the proxy");
+    assert!(start.state.requests.load(Ordering::SeqCst) >= 1);
+    assert!(proxy.state.proxied.load(Ordering::SeqCst) >= 2, "the redirect target skipped the general proxy");
+}

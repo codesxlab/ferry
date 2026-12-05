@@ -14,11 +14,12 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
 
-use crate::engine::{DownloadId, DownloadSpec, Event, ExistsPolicy, Settings};
+use crate::engine::{DownloadId, DownloadSpec, Event, ExistsPolicy, Proxy, Settings};
 use crate::error::{Error, Result};
-use crate::http::{self, ProbeInfo};
+use crate::http::{self, ProbeInfo, Probed};
 use crate::limiter::RateLimiter;
 use crate::naming;
+use crate::rules;
 use crate::segments::{SegmentMap, SegmentView};
 use crate::source::Source;
 use crate::state::{self, ResumeState};
@@ -42,6 +43,10 @@ pub(crate) struct JobContext {
     pub cancel: CancellationToken,
     /// The link was just replaced: continue the partial file or fail, never start it over.
     pub same_file: bool,
+    /// The download's own headers (from the browser), before any rule.
+    pub own_headers: Vec<(String, String)>,
+    /// The proxy of the general settings, for hosts without a rule of their own.
+    pub general_proxy: Proxy,
 }
 
 pub(crate) enum JobNote {
@@ -85,8 +90,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     if !matches!(url.scheme(), "http" | "https") {
         return Err(Error::InvalidUrl(format!("unsupported scheme: {}", url.scheme())));
     }
-    let headers = http::header_map(&ctx.spec.headers);
-    let info = probe_with_retries(ctx, &url, &headers).await?;
+    let (info, client, url, headers) = find_file(ctx, url).await?;
     // Segments go straight to the redirect target: do not hand it cookies meant for another origin.
     let headers = http::headers_for(&url, &info.final_url, &headers);
     let resumable = info.ranges && info.size.is_some_and(|s| s > 0);
@@ -122,7 +126,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         active: AtomicUsize::new(0),
         alive: AtomicUsize::new(0),
         cap: AtomicUsize::new(usize::MAX),
-        source: Source::Http { client: ctx.client.clone(), url: info.final_url.clone(), headers },
+        source: Source::Http { client, url: info.final_url.clone(), headers },
         ranged: info.ranges,
     });
     let save = |shared: &Shared| -> Result<()> {
@@ -231,13 +235,55 @@ fn has_progress(target: &std::path::Path) -> bool {
         && state::load(&state::state_path(target)).is_some_and(|s| s.segments.iter().any(|g| g.pos > g.start))
 }
 
+/// Probes the link, following redirects into hosts under another site rule by hand: each such step gets that rule's
+/// proxy and headers (or the general ones), and the download's own credentials only on their own origin. Returns
+/// what was found, the client for it, the link of the last step and its headers.
+async fn find_file(ctx: &JobContext, mut url: Url) -> Result<(ProbeInfo, reqwest::Client, Url, HeaderMap)> {
+    let mut client = ctx.client.clone();
+    let mut proxy = ctx.settings.proxy.clone();
+    let mut headers = http::header_map(&ctx.spec.headers);
+    let first = url.clone();
+    for _ in 0..=10 {
+        let next = match probe_with_retries(ctx, &client, &url, &headers).await? {
+            Probed::File(info) => return Ok((info, client, url, headers)),
+            Probed::Moved(next) => next,
+        };
+        if next.scheme() == "http" && url.scheme() == "https" {
+            return Err(Error::Network("refusing a redirect from https to http".into()));
+        }
+        if !matches!(next.scheme(), "http" | "https") {
+            return Err(Error::InvalidUrl(format!("redirected to an unsupported scheme: {}", next.scheme())));
+        }
+        let rule = next.host_str().and_then(|h| rules::find(&ctx.settings.site_rules, h));
+        let mut own = ctx.own_headers.clone();
+        http::keep_credentials_for(first.as_str(), next.as_str(), &mut own);
+        let pairs = match rule {
+            Some(rule) => rules::merge_headers(rule, &own),
+            None => own,
+        };
+        headers = http::header_map(&pairs);
+        let wanted = rule.and_then(|r| r.proxy.clone()).unwrap_or_else(|| ctx.general_proxy.clone());
+        if wanted != proxy {
+            client = http::client(&Settings { proxy: wanted.clone(), ..ctx.settings.clone() })?;
+            proxy = wanted;
+        }
+        url = next;
+    }
+    Err(Error::Network("too many redirects".into()))
+}
+
 /// The first request, retried like a segment: a network blip or a rate limit at the start should not fail it.
-async fn probe_with_retries(ctx: &JobContext, url: &Url, headers: &HeaderMap) -> Result<ProbeInfo> {
+async fn probe_with_retries(
+    ctx: &JobContext,
+    client: &reqwest::Client,
+    url: &Url,
+    headers: &HeaderMap,
+) -> Result<Probed> {
     let mut attempt = 0u32;
     loop {
         let err = tokio::select! {
             _ = ctx.cancel.cancelled() => return Err(Error::Stopped),
-            r = http::probe(&ctx.client, url.clone(), headers) => match r {
+            r = http::probe(client, url.clone(), headers) => match r {
                 Ok(info) => return Ok(info),
                 Err(e) => e,
             },
