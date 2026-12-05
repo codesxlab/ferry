@@ -647,12 +647,14 @@ impl Ferry {
     }
 
     fn restore(&self) {
-        // Preview links of an earlier run point at data that may be gone.
-        let _ = std::fs::remove_dir_all(preview_root());
         let saved = store::load();
         let mut max_id = 0;
         for s in &saved {
             max_id = max_id.max(s.id);
+            // A preview link left by an earlier run (it may keep deleted data alive).
+            if let Some(path) = &s.path {
+                drop_preview(path);
+            }
             let object = s.to_object();
             self.0.model.append(&object);
             self.0.by_id.borrow_mut().insert(s.id, object.clone());
@@ -726,13 +728,13 @@ impl Ferry {
             Status::Downloading | Status::Verifying => DownloadState::Downloading,
             Status::Paused => DownloadState::Paused,
             Status::Completed { path, size } => {
+                drop_preview(&d.path());
                 d.set_path(path.to_string_lossy().into_owned());
                 d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                 d.set_size(size);
                 d.set_downloaded(size);
                 d.set_finished(glib::DateTime::now_utc().map(|t| t.to_unix()).unwrap_or_default());
                 d.set_segments(Vec::new());
-                drop_preview(id);
                 self.notify_finished(&d);
                 DownloadState::Completed
             }
@@ -749,7 +751,7 @@ impl Ferry {
             }
             // The entry stays in the list (it can be restarted); its partial data is gone.
             Status::Cancelled => {
-                drop_preview(id);
+                drop_preview(&d.path());
                 d.set_downloaded(0);
                 d.set_segments(Vec::new());
                 DownloadState::Cancelled
@@ -1026,7 +1028,9 @@ impl Ferry {
     }
 
     fn remove_object(&self, id: u64) {
-        drop_preview(id);
+        if let Some(d) = self.get(id) {
+            drop_preview(&d.path());
+        }
         if let Some(d) = self.0.by_id.borrow_mut().remove(&id)
             && let Some(pos) = self.0.model.find(&d)
         {
@@ -1301,7 +1305,7 @@ impl Ferry {
         }
         let part = ferry_core::state::part_path(Path::new(&d.path()));
         // Opened under its real name, so the player (or the portal) sees what kind of file it is.
-        let file = gio::File::for_path(preview_link(d.id(), &d.name(), &part).unwrap_or(part));
+        let file = gio::File::for_path(preview_link(Path::new(&d.path()), &part).unwrap_or(part));
         let weak = self.weak();
         let failed = move || {
             if let Some(inner) = weak.upgrade()
@@ -1348,7 +1352,7 @@ impl Ferry {
     /// Downloads again from the first byte. A finished file is kept and the new copy gets a free name.
     pub fn restart_all_of(&self, list: &[DownloadObject]) {
         for d in list {
-            drop_preview(d.id());
+            drop_preview(&d.path());
             d.set_error("");
             d.set_downloaded(0);
             d.set_speed(0);
@@ -1600,25 +1604,35 @@ fn url_name(path: &str) -> Option<String> {
     (!decoded.is_empty()).then_some(decoded)
 }
 
-fn preview_root() -> PathBuf {
-    glib::user_cache_dir().join("ferry").join("preview")
+/// Where the preview link of the download saved as `target` goes: a hidden file next to it that keeps its
+/// extension, `.name.ferry-preview.ext`.
+fn preview_path(target: &Path) -> Option<PathBuf> {
+    let name = target.file_name()?.to_string_lossy();
+    let link = match name.rsplit_once('.') {
+        Some((stem, ext)) if !stem.is_empty() => format!(".{stem}.ferry-preview.{ext}"),
+        _ => format!(".{name}.ferry-preview"),
+    };
+    Some(target.with_file_name(link))
 }
 
-/// A hard link to the partial file under the download's real name (same data, growing with it), for players that
-/// go by the name. `None` when it cannot be made (another file system): then the partial file is opened itself.
-fn preview_link(id: u64, name: &str, part: &Path) -> Option<PathBuf> {
-    let dir = preview_root().join(id.to_string());
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).ok()?;
-    let name = Path::new(name).file_name()?;
-    let link = dir.join(name);
+/// A hard link to the partial file under a name with the real extension (same data, growing with it), for players
+/// and the file-opening portal, which go by the name. It sits in the same folder: a sandbox shows the cache and the
+/// download folder as separate mounts, and hard links cannot cross mounts. `None` if it cannot be made.
+fn preview_link(target: &Path, part: &Path) -> Option<PathBuf> {
+    let link = preview_path(target)?;
+    let _ = std::fs::remove_file(&link);
     std::fs::hard_link(part, &link).ok()?;
     Some(link)
 }
 
-/// Removes a download's preview link, so it never keeps deleted data alive.
-fn drop_preview(id: u64) {
-    let _ = std::fs::remove_dir_all(preview_root().join(id.to_string()));
+/// Removes the preview link of the download saved as `target`, so it never keeps deleted data alive.
+fn drop_preview(target: &str) {
+    if target.is_empty() {
+        return;
+    }
+    if let Some(link) = preview_path(Path::new(target)) {
+        let _ = std::fs::remove_file(link);
+    }
 }
 
 /// A translated sentence for the failure, with the technical detail in brackets where it helps.
@@ -1647,5 +1661,19 @@ fn error_text(kind: ErrorKind, code: Option<u16>, message: &str) -> String {
             fill(&gettext("The file could not be written ({})"), &[message.trim_start_matches("file error: ")])
         }
         ErrorKind::Other => message.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn preview_links_are_hidden_and_keep_the_extension() {
+        let p = |s: &str| preview_path(Path::new(s)).unwrap();
+        assert_eq!(p("/d/film.mkv"), Path::new("/d/.film.ferry-preview.mkv"));
+        assert_eq!(p("/d/a.b.mp4"), Path::new("/d/.a.b.ferry-preview.mp4"));
+        assert_eq!(p("/d/noext"), Path::new("/d/.noext.ferry-preview"));
+        assert_eq!(p("/d/.hidden"), Path::new("/d/..hidden.ferry-preview"));
     }
 }
