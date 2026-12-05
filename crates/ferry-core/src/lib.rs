@@ -20,6 +20,7 @@ pub mod schedule;
 pub mod segments;
 mod source;
 pub mod state;
+pub mod video;
 
 pub use category::{Category, DestDirs, Rules, builtin_extensions, category_for};
 pub use checksum::{Checksum, HashAlgo};
@@ -29,3 +30,4 @@ pub use engine::{
 pub use error::{Error, ErrorKind};
 pub use http::{Link, ProbeInfo, parse_link};
 pub use schedule::Schedule;
+pub use video::{VideoQuality, VideoRequest};

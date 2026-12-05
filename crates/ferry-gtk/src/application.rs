@@ -1484,6 +1484,7 @@ fn error_text(kind: ErrorKind, code: Option<u16>, message: &str) -> String {
             None => gettext("The server answered with an error"),
         },
         ErrorKind::Corrupt => gettext("The file is damaged: it does not match its checksum. Restart the download"),
+        ErrorKind::ToolMissing => gettext("yt-dlp is needed for videos; set it up in the preferences"),
         ErrorKind::Network => gettext("The connection failed; check your internet connection"),
         ErrorKind::Server => gettext("The server sent incomplete data; try again"),
         ErrorKind::Disk => {

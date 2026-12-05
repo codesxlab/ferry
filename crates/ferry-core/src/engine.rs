@@ -22,6 +22,7 @@ use crate::http;
 use crate::limiter::RateLimiter;
 use crate::segments::SegmentView;
 use crate::state;
+use crate::video::VideoRequest;
 
 pub type DownloadId = u64;
 
@@ -95,6 +96,11 @@ pub struct Settings {
     /// Longest wait for the next bytes of a response before the connection counts as broken.
     pub read_timeout: Duration,
     pub on_exists: ExistsPolicy,
+    /// yt-dlp for videos; `None` looks for `yt-dlp` on the PATH.
+    pub ytdlp: Option<PathBuf>,
+    /// ffmpeg, which yt-dlp needs to join video and sound and to convert to MP3. Without it, videos come as the
+    /// best single file the site offers.
+    pub ffmpeg: Option<PathBuf>,
 }
 
 impl Default for Settings {
@@ -112,6 +118,8 @@ impl Default for Settings {
             connect_timeout: Duration::from_secs(20),
             read_timeout: Duration::from_secs(30),
             on_exists: ExistsPolicy::Rename,
+            ytdlp: None,
+            ffmpeg: None,
         }
     }
 }
@@ -135,6 +143,8 @@ pub struct DownloadSpec {
     pub checksum: Option<Checksum>,
     /// The queue it waits in; unknown queues count as the main one.
     pub queue: QueueId,
+    /// A video page to fetch with yt-dlp instead of a file to download directly.
+    pub video: Option<VideoRequest>,
 }
 
 #[derive(Debug)]
@@ -644,7 +654,10 @@ impl Actor {
         };
         let notes = self.notes_tx.clone();
         tokio::spawn(async move {
-            let outcome = download::run(ctx).await;
+            let outcome = match ctx.spec.video.clone() {
+                Some(request) => crate::video::run(ctx, request).await,
+                None => download::run(ctx).await,
+            };
             let _ = notes.send((id, JobNote::Finished(outcome)));
         });
         self.emit(id, Status::Downloading);

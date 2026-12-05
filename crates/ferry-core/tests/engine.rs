@@ -7,7 +7,8 @@ use std::time::{Duration, Instant};
 use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
 use ferry_core::segments::SegmentView;
 use ferry_core::{
-    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, QueueConfig, Settings, Status, state,
+    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, QueueConfig, Settings, Status,
+    VideoRequest, state,
 };
 use sha2::{Digest, Sha256};
 use support::{Options, Server, data, temp_dir};
@@ -595,4 +596,81 @@ async fn stopping_a_queue_sends_its_downloads_back_to_waiting() {
         })
         .unwrap();
     assert_eq!(sha(&std::fs::read(path).unwrap()), sha(&body));
+}
+
+/// A stand-in for yt-dlp: prints the lines Ferry asks for and writes a small file, or fails like yt-dlp does.
+fn fake_ytdlp(dir: &Path, fail: bool) -> PathBuf {
+    let script = dir.join("fake-yt-dlp");
+    let body = if fail {
+        "#!/bin/sh\necho 'ERROR: [site] abc: Video unavailable' >&2\nexit 1\n".to_string()
+    } else {
+        r#"#!/bin/sh
+out=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) out="$2"; shift ;;
+    --) shift; break ;;
+  esac
+  shift
+done
+file=$(printf '%s' "$out" | sed 's/%(title).150B \[%(id)s\].%(ext)s/Clip [abc].mp4/')
+echo "FERRY-NAME $file"
+echo "FERRY-PROGRESS 500 1000 NA 250.0"
+printf 'video-bytes' > "$file"
+echo "FERRY-PROGRESS 1000 1000 NA 250.0"
+echo "FERRY-DONE $file"
+"#
+        .to_string()
+    };
+    std::fs::write(&script, body).unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+    script
+}
+
+async fn video_download(ytdlp: PathBuf, dir: &Path) -> Seen {
+    let engine = EngineHandle::start(Settings { ytdlp: Some(ytdlp), ..settings() }).unwrap();
+    let spec = DownloadSpec {
+        url: "https://video.example/watch?v=abc".into(),
+        dirs: DestDirs::new(dir.to_path_buf()),
+        video: Some(VideoRequest::default()),
+        ..Default::default()
+    };
+    engine.send(Command::Add { id: 1, spec, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    seen
+}
+
+#[tokio::test]
+async fn a_video_comes_through_ytdlp() {
+    let dir = temp_dir("video-ok");
+    let seen = video_download(fake_ytdlp(&dir, false), &dir).await;
+    let path = completed_path(&seen);
+    assert_eq!(path, dir.join("Clip [abc].mp4"));
+    assert_eq!(std::fs::read(&path).unwrap(), b"video-bytes");
+    assert_eq!(seen.host.as_deref(), Some("video.example"));
+}
+
+#[tokio::test]
+async fn a_ytdlp_error_is_reported() {
+    let dir = temp_dir("video-error");
+    let seen = video_download(fake_ytdlp(&dir, true), &dir).await;
+    match seen.status {
+        Some(Status::Failed { kind, message, .. }) => {
+            assert_eq!(kind, ErrorKind::Other);
+            assert!(message.contains("Video unavailable"), "{message}");
+        }
+        other => panic!("expected a failure, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn a_missing_ytdlp_is_named() {
+    let dir = temp_dir("video-missing");
+    let seen = video_download(dir.join("no-such-program"), &dir).await;
+    match seen.status {
+        Some(Status::Failed { kind, .. }) => assert_eq!(kind, ErrorKind::ToolMissing),
+        other => panic!("expected a failure, got {other:?}"),
+    }
 }

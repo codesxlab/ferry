@@ -16,6 +16,8 @@ pub enum ErrorKind {
     Disk,
     /// The finished file does not match the checksum it was given.
     Corrupt,
+    /// A helper program (yt-dlp) is not installed or cannot be started.
+    ToolMissing,
     Other,
 }
 
@@ -36,6 +38,10 @@ pub enum Error {
     RangeIgnored,
     #[error("the file's {algo} is {actual}, expected {expected}")]
     ChecksumMismatch { algo: &'static str, expected: String, actual: String },
+    #[error("{0} is not installed")]
+    ToolMissing(&'static str),
+    #[error("{0}")]
+    Tool(String),
     #[error("file error: {0}")]
     Io(#[from] std::io::Error),
     #[error("{0}")]
@@ -54,6 +60,8 @@ impl Error {
             Error::Incomplete | Error::RangeIgnored => ErrorKind::Server,
             Error::Io(_) => ErrorKind::Disk,
             Error::ChecksumMismatch { .. } => ErrorKind::Corrupt,
+            Error::ToolMissing(_) => ErrorKind::ToolMissing,
+            Error::Tool(_) => ErrorKind::Other,
             Error::Other(_) | Error::Stopped => ErrorKind::Other,
         }
     }
