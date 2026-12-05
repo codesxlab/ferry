@@ -4,7 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\nPOT-Creation-Date: 2026-12-05 02:25+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: tr\nLanguage: tr\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\nPOT-Creation-Date: 2026-12-05 02:32+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: tr\nLanguage: tr\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: crates/ferry-gtk/src/add_dialog.rs:32
 msgid "Link"
@@ -1007,7 +1007,6 @@ msgid "_Quit"
 msgstr "_Çık"
 
 #: data/io.github.codesxlab.Ferry.desktop:2
-#: data/io.github.codesxlab.Ferry.metainfo.xml:7
 msgid "Ferry"
 msgstr "Ferry"
 
@@ -1024,6 +1023,10 @@ msgstr "Dosyaları daha hızlı indirin, istediğiniz an sürdürün"
 #: data/io.github.codesxlab.Ferry.desktop:11
 msgid "download;manager;accelerator;resume;segment;"
 msgstr "download;manager;accelerator;resume;segment;indirme;yönetici;hızlandırıcı;sürdür;"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:7
+msgid "Ferry Download Manager"
+msgstr "Ferry Download Manager"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:10
 msgid "Ferry is a download manager for GNOME. It fetches a file over several connections at once, so big downloads finish sooner, and it picks up where it stopped after a pause, a lost connection or a restart."

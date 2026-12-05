@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ferry 0.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\n"
-"POT-Creation-Date: 2026-12-05 02:25+0300\n"
+"POT-Creation-Date: 2026-12-05 02:32+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1038,7 +1038,6 @@ msgid "_Quit"
 msgstr ""
 
 #: data/io.github.codesxlab.Ferry.desktop:2
-#: data/io.github.codesxlab.Ferry.metainfo.xml:7
 msgid "Ferry"
 msgstr ""
 
@@ -1054,6 +1053,10 @@ msgstr ""
 #. Translators: search terms, separated by semicolons; keep the English ones and add yours
 #: data/io.github.codesxlab.Ferry.desktop:11
 msgid "download;manager;accelerator;resume;segment;"
+msgstr ""
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:7
+msgid "Ferry Download Manager"
 msgstr ""
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:10

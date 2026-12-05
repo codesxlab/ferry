@@ -4,7 +4,7 @@
   <id>io.github.codesxlab.Ferry</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <name>Ferry</name>
+  <name>Ferry Download Manager</name>
   <summary>Download files faster and continue them any time</summary>
   <description>
     <p>

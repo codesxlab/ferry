@@ -1,10 +1,13 @@
 <div align="center">
 
-<img src="docs/images/banner.webp" alt="Ferry: fast, native download manager for Linux">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-horizontal-dark.svg">
+  <img src="docs/brand/logo-horizontal.svg" width="440" alt="Ferry Download Manager">
+</picture>
 
-# Ferry
+# Ferry Download Manager
 
-**A fast, native download manager for GNOME.**<br>
+**A fast, native download manager for Linux.**<br>
 Splits downloads over several connections, continues them after a pause, a lost connection or a restart,
 and takes over downloads from your browser.
 
@@ -17,7 +20,7 @@ and takes over downloads from your browser.
 
 </div>
 
-## Why Ferry
+## Why Ferry Download Manager
 
 Download managers on Linux are mostly Electron, Java or Flutter apps. Ferry is a GTK 4 / libadwaita app written in
 Rust: it looks and behaves like the rest of your GNOME desktop, starts instantly, and its engine is its own (no
@@ -180,7 +183,7 @@ Ferry is free software under the [GNU General Public License v3.0 or later](LICE
 
 ## Türkçe
 
-**Ferry, GNOME için hızlı ve yerel bir indirme yöneticisidir.** Dosyayı aynı anda birden çok bağlantıyla indirir;
+**Ferry Download Manager, Linux için hızlı ve yerel bir indirme yöneticisidir.** Dosyayı aynı anda birden çok bağlantıyla indirir;
 duraklatma, kopan bağlantı ya da yeniden başlatmadan sonra kaldığı yerden sürer ve tarayıcıdaki indirmeleri devralır.
 
 <img src="docs/screenshots/dark-narrow.png" width="300" alt="Ferry, koyu tema ve dar pencere">

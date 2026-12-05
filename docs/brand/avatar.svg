@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Ferry Download Manager</title>
+  <rect width="512" height="512" fill="#0f2c57"/>
+  <g transform="translate(56.00 52.00) scale(3.1250)">
+  
+  <defs>
+    <linearGradient id="adisc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#62a0ea"/>
+      <stop offset="1" stop-color="#3584e4"/>
+    </linearGradient>
+  </defs>
+  
+  <circle cx="64" cy="67" r="52" fill="#1a5fb4"/>
+  <circle cx="64" cy="62" r="52" fill="url(#adisc)"/>
+  
+  <g transform="rotate(-90 64 62)" fill="none" stroke-width="10">
+    <circle cx="64" cy="62" r="40" stroke="#c0dbf8" stroke-opacity="0.55"
+            stroke-dasharray="25.416 6" stroke-dashoffset="-3"/>
+    <circle cx="64" cy="62" r="40" stroke="#ff7800"
+            stroke-dasharray="25.416 6 25.416 6 25.416 6 25.416 6 25.416 400" stroke-dashoffset="-3"/>
+  </g>
+  
+  <path d="M56 33h16v25h12L64 82 44 58h12z" fill="#ffffff"/>
+</g>
+</svg>
