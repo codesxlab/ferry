@@ -174,6 +174,28 @@ Translations live in [`po/`](po). Most of them were made with machine assistance
 native speakers: corrections are very welcome as pull requests. To add a language, copy `po/ferry.pot` to
 `po/<code>.po`, translate it and add the code to `po/LINGUAS`. The browser extension's strings are in `browser/extension/_locales/`.
 
+## Roadmap
+
+Ferry is in active development. Linux comes first; Windows and macOS are the goal for 2027.
+The dates are targets, not promises.
+
+| Version | Target | What |
+| ------- | ------ | ---- |
+| 0.3 | Q1 2027 | Scheduler, a command after each download, clipboard watching, adding many links at once, a video grabber (yt-dlp), running in the background |
+| 0.4 | Q2 2027 | Windows preview: 64-bit Windows 10 and 11, signed installer, browser extension |
+| 0.5 | Q3 2027 | macOS preview: Apple silicon and Intel, signed and notarized .dmg, browser extension |
+| 1.0 | Q4 2027 | First stable version on Linux, Windows and macOS |
+| Later | 2028 | Android, iPhone and iPad: the download engine is shared, phones get their own interface |
+
+Windows 7 and 8.1 are not planned: Rust's standard Windows builds need Windows 10 or newer, and
+those systems no longer get security updates.
+
+## Security
+
+Dependencies are checked for known vulnerabilities, licenses and sources on every push, every
+pull request and once a week (`cargo audit`, `cargo deny`). Please report vulnerabilities
+privately as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 Ferry is free software under the [GNU General Public License v3.0 or later](LICENSE).
@@ -315,6 +337,27 @@ Motor testleri GTK gerektirmez: `cargo test -p ferry-core`.
 Çeviriler [`po/`](po) klasöründe. Çoğu makine desteğiyle yapıldı ve henüz anadili konuşanlarca gözden geçirilmedi;
 düzeltmeler pull request olarak memnuniyetle kabul edilir. Yeni dil eklemek için `po/ferry.pot` dosyasını `po/<kod>.po` olarak kopyalayıp
 çevirin ve kodu `po/LINGUAS` dosyasına ekleyin. Eklentinin metinleri `browser/extension/_locales/` altında.
+
+### Yol haritası
+
+Ferry aktif olarak geliştiriliyor. Önce Linux; 2027 hedefi Windows ve macOS. Tarihler hedeftir, söz değildir.
+
+| Sürüm | Hedef | İçerik |
+| ----- | ----- | ------ |
+| 0.3 | 2027 1. çeyrek | Zamanlayıcı, indirme bitince komut, pano izleme, toplu bağlantı ekleme, video yakalayıcı (yt-dlp), arka planda çalışma |
+| 0.4 | 2027 2. çeyrek | Windows ön sürümü: 64 bit Windows 10 ve 11, imzalı kurulum, tarayıcı eklentisi |
+| 0.5 | 2027 3. çeyrek | macOS ön sürümü: Apple silicon ve Intel, imzalı ve Apple onaylı .dmg, tarayıcı eklentisi |
+| 1.0 | 2027 4. çeyrek | Linux, Windows ve macOS'ta ilk kararlı sürüm |
+| Sonra | 2028 | Android, iPhone ve iPad: indirme motoru ortak, telefonlara kendi arayüzü |
+
+Windows 7 ve 8.1 planlanmıyor: Rust'ın standart Windows derlemeleri Windows 10 ve üstünü istiyor, bu
+sistemler de artık güvenlik güncellemesi almıyor.
+
+### Güvenlik
+
+Bağımlılıklar her gönderimde, her pull request'te ve haftada bir bilinen açıklar, lisans ve kaynak
+açısından denetlenir (`cargo audit`, `cargo deny`). Açıkları lütfen [SECURITY.md](SECURITY.md)'de
+anlatıldığı gibi gizli olarak bildirin.
 
 ### Lisans
 

@@ -1,0 +1,39 @@
+# cargo-deny: checks every dependency for known vulnerabilities, licenses that
+# are not compatible with Ferry's GPL-3.0-or-later, and crates from unknown sources.
+# Run locally with `cargo deny check`; CI runs it on every push and pull request.
+
+[graph]
+all-features = true
+
+[advisories]
+# Unmaintained crates are reported for direct and transitive dependencies alike.
+unmaintained = "all"
+yanked = "deny"
+
+[licenses]
+confidence-threshold = 0.9
+# Permissive and weak-copyleft licenses that can be combined with GPL-3.0-or-later.
+allow = [
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-3-Clause",
+  "ISC",
+  "CC0-1.0",
+  "Unlicense",
+  "Unicode-3.0",
+  "LGPL-2.1-or-later",
+  "GPL-3.0-or-later",
+  "CDLA-Permissive-2.0",
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

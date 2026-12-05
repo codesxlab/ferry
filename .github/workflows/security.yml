@@ -1,0 +1,29 @@
+name: Security
+
+# Known vulnerabilities, licenses and crate sources of every dependency.
+# Also runs weekly, because new advisories appear without any change here.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    name: Dependencies (cargo audit, cargo deny)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit,cargo-deny
+      - name: Known vulnerabilities (RustSec)
+        run: cargo audit --deny warnings
+      - name: Advisories, licenses, bans and sources
+        run: cargo deny --locked check
