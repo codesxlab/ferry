@@ -189,19 +189,20 @@ fn menu_bar(queue_menu: &gio::Menu) -> gio::Menu {
     bar
 }
 
-/// The classic toolbar: (action, icon, label). `None` is a separator.
-fn classic_toolbar_actions() -> Vec<Option<(&'static str, &'static str, String)>> {
+/// The classic toolbar: (action, picture, label). `None` is a separator.
+fn classic_toolbar_actions() -> Vec<Option<(&'static str, &'static [u8], String)>> {
     vec![
-        Some(("app.add", "list-add-symbolic", gettext("Add"))),
+        Some(("app.add", include_bytes!("icons/toolbar/add.png"), gettext("Add"))),
         None,
-        Some(("win.resume", "media-playback-start-symbolic", gettext("Resume"))),
-        Some(("win.pause", "media-playback-pause-symbolic", gettext("Pause"))),
-        Some(("app.pause-all", "media-playback-stop-symbolic", gettext("Pause All"))),
-        Some(("win.remove", "edit-delete-symbolic", gettext("Remove"))),
-        Some(("app.clear-finished", "edit-clear-all-symbolic", gettext("Clear Finished"))),
+        Some(("win.resume", include_bytes!("icons/toolbar/resume.png"), gettext("Resume"))),
+        Some(("win.pause", include_bytes!("icons/toolbar/pause.png"), gettext("Pause"))),
+        Some(("app.pause-all", include_bytes!("icons/toolbar/pause-all.png"), gettext("Pause All"))),
+        Some(("win.remove", include_bytes!("icons/toolbar/remove.png"), gettext("Remove"))),
+        Some(("app.clear-finished", include_bytes!("icons/toolbar/clear-finished.png"), gettext("Clear Finished"))),
+        Some(("win.open-folder", include_bytes!("icons/toolbar/show-in-folder.png"), gettext("Show in Folder"))),
         None,
-        Some(("app.queues", "alarm-symbolic", gettext("Queues"))),
-        Some(("app.preferences", "emblem-system-symbolic", gettext("Options"))),
+        Some(("app.queues", include_bytes!("icons/toolbar/queues.png"), gettext("Queues"))),
+        Some(("app.preferences", include_bytes!("icons/toolbar/options.png"), gettext("Options"))),
     ]
 }
 
@@ -414,11 +415,15 @@ impl FerryWindow {
         toolbar.add_css_class("classic-toolbar");
         let mut labels = Vec::new();
         for item in classic_toolbar_actions() {
-            let Some((action, icon, label)) = item else {
+            let Some((action, picture, label)) = item else {
                 toolbar.append(&gtk::Separator::new(gtk::Orientation::Vertical));
                 continue;
             };
-            let image = gtk::Image::builder().icon_name(icon).pixel_size(24).build();
+            // 64 px pictures shown at 32: sharp on high-density screens too.
+            let image = gtk::Image::builder().pixel_size(32).build();
+            if let Ok(texture) = gdk::Texture::from_bytes(&glib::Bytes::from_static(picture)) {
+                image.set_paintable(Some(&texture));
+            }
             let text = gtk::Label::new(Some(&label));
             text.add_css_class("caption");
             let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).build();
