@@ -16,7 +16,9 @@ and takes over downloads from your browser.
 
 [Türkçe](#türkçe)
 
-<img src="docs/screenshots/main.png" alt="Ferry with its sidebar of states and file types, the download table, and the parts and connections of a running download">
+<img src="docs/screenshots/ferry-demo.gif" alt="Ferry downloading the Debian 13.8 netinst ISO over eight connections: the parts bar fills, a finished connection takes over part of another, and the download completes">
+
+<sub>A real download: Debian 13.8 netinst (794.8 MB) from Debian's mirror over 8 connections, limited to 50 MiB/s for the recording. The SHA-256 matched Debian's.</sub>
 
 </div>
 
