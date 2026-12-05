@@ -230,7 +230,7 @@ impl FerryWindow {
         });
         let filtered = gtk::FilterListModel::new(Some(model.clone()), Some(filter.clone()));
         let queue_menu = gio::Menu::new();
-        let table = Table::new(&filtered, &row_menu(&queue_menu).upcast(), &header_menu().upcast());
+        let table = Table::new(&filtered, &row_menu(&queue_menu).upcast(), &header_menu().upcast(), classic);
         let scrolled = gtk::ScrolledWindow::builder().vexpand(true).child(table.widget()).build();
 
         // ---- empty states ----

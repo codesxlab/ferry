@@ -109,6 +109,45 @@ impl Section {
         }
     }
 
+    /// The colour picture of the classic tree (40 px, shown at 20).
+    fn picture(self) -> &'static [u8] {
+        match self {
+            Section::All => include_bytes!("icons/tree/all.png"),
+            Section::Downloading => include_bytes!("icons/tree/downloading.png"),
+            Section::Queued => include_bytes!("icons/tree/queued.png"),
+            Section::Paused => include_bytes!("icons/tree/paused.png"),
+            Section::Finished => include_bytes!("icons/tree/finished.png"),
+            Section::Failed => include_bytes!("icons/tree/failed.png"),
+            Section::Cancelled => include_bytes!("icons/tree/cancelled.png"),
+            Section::Unfinished => include_bytes!("icons/tree/unfinished.png"),
+            Section::Queue(_) => include_bytes!("icons/tree/queue.png"),
+            Section::Kind(Category::Video) => include_bytes!("icons/tree/video.png"),
+            Section::Kind(Category::Audio) => include_bytes!("icons/tree/audio.png"),
+            Section::Kind(Category::Document) => include_bytes!("icons/tree/document.png"),
+            Section::Kind(Category::Archive) => include_bytes!("icons/tree/archive.png"),
+            Section::Kind(Category::Program) => include_bytes!("icons/tree/program.png"),
+            Section::Kind(Category::Image) => include_bytes!("icons/tree/image.png"),
+            Section::Kind(Category::Other) => include_bytes!("icons/tree/other.png"),
+        }
+    }
+
+    /// The colour picture as a texture, decoded once per picture.
+    pub fn texture(self) -> Option<gdk::Texture> {
+        thread_local! {
+            static CACHE: RefCell<Vec<(usize, gdk::Texture)>> = const { RefCell::new(Vec::new()) };
+        }
+        let bytes = self.picture();
+        let key = bytes.as_ptr() as usize;
+        CACHE.with_borrow_mut(|cache| {
+            if let Some((_, t)) = cache.iter().find(|(k, _)| *k == key) {
+                return Some(t.clone());
+            }
+            let t = gdk::Texture::from_bytes(&glib::Bytes::from_static(bytes)).ok()?;
+            cache.push((key, t.clone()));
+            Some(t)
+        })
+    }
+
     /// The empty page shown when this section has nothing.
     pub fn empty_text(self) -> (String, String) {
         match self {
@@ -180,7 +219,7 @@ impl Sidebar {
         let sections: Vec<(Section, u8)> =
             if classic { classic_sections() } else { Section::all().into_iter().map(|s| (s, 0)).collect() };
         for (section, depth) in sections {
-            let row = make_row(section, &section.title(), true, depth);
+            let row = make_row(section, &section.title(), true, depth, classic);
             list.append(&row.row);
             rows.borrow_mut().push(row);
         }
@@ -248,7 +287,7 @@ impl Sidebar {
             let depth = if self.classic { 1 } else { 0 };
             let mut new = Vec::new();
             for (i, q) in queues.iter().enumerate() {
-                let row = make_row(Section::Queue(q.id), &q.title, q.running || q.main, depth);
+                let row = make_row(Section::Queue(q.id), &q.title, q.running || q.main, depth, self.classic);
                 new.push(row.row.clone());
                 rows.insert(at + i, row);
             }
@@ -348,8 +387,14 @@ impl Sidebar {
 }
 
 /// A sidebar row: icon, title and count. A stopped queue is dimmed and says so to screen readers.
-fn make_row(section: Section, title: &str, running: bool, depth: u8) -> Row {
-    let icon = gtk::Image::from_icon_name(section.icon());
+fn make_row(section: Section, title: &str, running: bool, depth: u8, classic: bool) -> Row {
+    let icon = if classic {
+        let image = gtk::Image::builder().pixel_size(20).build();
+        image.set_paintable(section.texture().as_ref());
+        image
+    } else {
+        gtk::Image::from_icon_name(section.icon())
+    };
     let label =
         gtk::Label::builder().label(title).xalign(0.0).hexpand(true).ellipsize(pango::EllipsizeMode::End).build();
     let count = gtk::Label::new(Some("0"));
