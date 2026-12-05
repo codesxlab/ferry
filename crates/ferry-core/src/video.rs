@@ -56,13 +56,23 @@ pub(crate) struct Invocation<'a> {
     pub connections: usize,
     /// Bytes per second, 0 = unlimited.
     pub rate: u64,
-    pub proxy: &'a Proxy,
+    /// Direct connections, even when the environment names a proxy.
+    pub no_proxy: bool,
+    /// A private yt-dlp config file with the manual proxy (its password stays off the command line).
+    pub config: Option<&'a Path>,
+    /// A private cookies file scoped to the page's own host.
+    pub cookies: Option<&'a Path>,
+    /// Browser headers; only Referer and User-Agent are passed on as headers.
     pub headers: &'a [(String, String)],
 }
 
+/// Headers yt-dlp may send anywhere, also after a redirect to another site. Cookies go through a cookies file
+/// scoped to the page's host instead, and logins are never passed on.
+const PASSED_HEADERS: [&str; 2] = ["referer", "user-agent"];
+
 /// The yt-dlp command line for a download.
 pub(crate) fn arguments(inv: &Invocation) -> Vec<String> {
-    let Invocation { url, dir, request, ffmpeg, connections, rate, proxy, headers } = *inv;
+    let Invocation { url, dir, request, ffmpeg, connections, rate, no_proxy, config, cookies, headers } = *inv;
     let mut a: Vec<String> =
         ["--newline", "--no-colors", "--progress", "--no-simulate", "--continue", "--no-mtime", "--progress-template"]
             .iter()
@@ -98,22 +108,16 @@ pub(crate) fn arguments(inv: &Invocation) -> Vec<String> {
     if let Some(langs) = request.subtitles.as_deref().filter(|l| !l.trim().is_empty()) {
         a.extend(["--write-subs".into(), "--sub-langs".into(), langs.trim().to_string()]);
     }
-    match proxy {
-        Proxy::None => a.extend(["--proxy".into(), String::new()]),
-        Proxy::System => {}
-        Proxy::Manual { kind, host, port, username, password } => {
-            let scheme = match kind {
-                ProxyKind::Http => "http",
-                ProxyKind::Socks5 => "socks5h",
-            };
-            let auth = match username.as_deref().filter(|u| !u.is_empty()) {
-                Some(u) => format!("{u}:{}@", password.as_deref().unwrap_or("")),
-                None => String::new(),
-            };
-            a.extend(["--proxy".into(), format!("{scheme}://{auth}{host}:{port}")]);
-        }
+    if no_proxy {
+        a.extend(["--proxy".into(), String::new()]);
     }
-    for (name, value) in headers {
+    if let Some(c) = config {
+        a.extend(["--config-locations".into(), c.to_string_lossy().into_owned()]);
+    }
+    if let Some(c) = cookies {
+        a.extend(["--cookies".into(), c.to_string_lossy().into_owned()]);
+    }
+    for (name, value) in headers.iter().filter(|(n, _)| PASSED_HEADERS.contains(&n.to_ascii_lowercase().as_str())) {
         a.extend(["--add-header".into(), format!("{name}:{value}")]);
     }
     // The link last, after "--", so it can never be read as an option.
@@ -167,6 +171,8 @@ async fn run_inner(ctx: &JobContext, request: &VideoRequest) -> Result<Outcome> 
     };
     std::fs::create_dir_all(&dir)?;
     let program = ctx.settings.ytdlp.clone().unwrap_or_else(|| PathBuf::from("yt-dlp"));
+    // Removed when this function returns, whatever happens.
+    let private = Private::create(ctx.id, &ctx.settings.proxy, &ctx.spec.url, &ctx.spec.headers)?;
     let args = arguments(&Invocation {
         url: &ctx.spec.url,
         dir: &dir,
@@ -174,7 +180,9 @@ async fn run_inner(ctx: &JobContext, request: &VideoRequest) -> Result<Outcome> 
         ffmpeg: ctx.settings.ffmpeg.as_deref(),
         connections: ctx.target.load(std::sync::atomic::Ordering::SeqCst),
         rate: ctx.spec.rate.max(ctx.settings.global_rate),
-        proxy: &ctx.settings.proxy,
+        no_proxy: ctx.settings.proxy == Proxy::None,
+        config: private.config.as_deref(),
+        cookies: private.cookies.as_deref(),
         headers: &ctx.spec.headers,
     });
     let mut child = Command::new(&program)
@@ -263,6 +271,86 @@ async fn run_inner(ctx: &JobContext, request: &VideoRequest) -> Result<Outcome> 
     Ok(Outcome::Completed { path, size })
 }
 
+/// Files only this user can read, for what must not appear on yt-dlp's command line: the manual proxy (with its
+/// password) and the browser's cookies, limited to the page's own host. Deleted when dropped.
+struct Private {
+    dir: PathBuf,
+    config: Option<PathBuf>,
+    cookies: Option<PathBuf>,
+}
+
+impl Private {
+    fn create(id: u64, proxy: &Proxy, url: &str, headers: &[(String, String)]) -> Result<Self> {
+        use std::io::Write;
+        use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+        let config_text = proxy_config(proxy);
+        let cookie_text = cookie_file(url, headers);
+        let mut this = Private { dir: PathBuf::new(), config: None, cookies: None };
+        if config_text.is_none() && cookie_text.is_none() {
+            return Ok(this);
+        }
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+        let dir = std::env::temp_dir().join(format!("ferry-video-{}-{id}-{stamp}", std::process::id()));
+        std::fs::DirBuilder::new().mode(0o700).create(&dir)?;
+        this.dir = dir.clone();
+        let write = |name: &str, text: &str| -> Result<PathBuf> {
+            let path = dir.join(name);
+            let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&path)?;
+            f.write_all(text.as_bytes())?;
+            Ok(path)
+        };
+        if let Some(text) = config_text {
+            this.config = Some(write("config", &text)?);
+        }
+        if let Some(text) = cookie_text {
+            this.cookies = Some(write("cookies.txt", &text)?);
+        }
+        Ok(this)
+    }
+}
+
+impl Drop for Private {
+    fn drop(&mut self) {
+        if !self.dir.as_os_str().is_empty() {
+            let _ = std::fs::remove_dir_all(&self.dir);
+        }
+    }
+}
+
+/// A yt-dlp config file that sets the manual proxy, user and password percent-encoded.
+fn proxy_config(proxy: &Proxy) -> Option<String> {
+    let Proxy::Manual { kind, host, port, username, password } = proxy else { return None };
+    let scheme = match kind {
+        ProxyKind::Http => "http",
+        ProxyKind::Socks5 => "socks5h",
+    };
+    let enc = |s: &str| percent_encoding::utf8_percent_encode(s, percent_encoding::NON_ALPHANUMERIC).to_string();
+    let auth = match username.as_deref().filter(|u| !u.is_empty()) {
+        Some(u) => format!("{}:{}@", enc(u), enc(password.as_deref().unwrap_or(""))),
+        None => String::new(),
+    };
+    let url = format!("{scheme}://{auth}{}:{port}", host.trim());
+    // Shell-like quoting, as yt-dlp reads its config files.
+    Some(format!("--proxy '{}'\n", url.replace('\'', "'\"'\"'")))
+}
+
+/// The page's cookies in the Netscape format, for its own host only (no subdomains, no other site).
+fn cookie_file(url: &str, headers: &[(String, String)]) -> Option<String> {
+    let link = crate::http::parse_link(url)?;
+    let header = headers.iter().find(|(n, _)| n.eq_ignore_ascii_case("cookie"))?;
+    let secure = if link.https { "TRUE" } else { "FALSE" };
+    let mut out = String::from("# Netscape HTTP Cookie File\n");
+    for pair in header.1.split(';') {
+        let Some((name, value)) = pair.trim().split_once('=') else { continue };
+        let bad = |s: &str| s.len() > 4096 || s.contains(['\t', '\n', '\r']);
+        if name.trim().is_empty() || bad(name) || bad(value) {
+            continue;
+        }
+        out.push_str(&format!("{}\tFALSE\t/\t{secure}\t0\t{}\t{}\n", link.host, name.trim(), value.trim()));
+    }
+    out.lines().nth(1).is_some().then_some(out)
+}
+
 fn progress_event(ctx: &JobContext, downloaded: u64, total: Option<u64>, speed: u64) -> Event {
     Event::Progress {
         id: ctx.id,
@@ -307,9 +395,49 @@ mod tests {
             ffmpeg,
             connections: 4,
             rate: 0,
-            proxy: &Proxy::None,
+            no_proxy: true,
+            config: None,
+            cookies: None,
             headers: &[],
         })
+    }
+
+    #[test]
+    fn secrets_stay_off_the_command_line() {
+        let headers = vec![
+            ("Cookie".to_string(), "sid=s3cret; theme=dark".to_string()),
+            ("Authorization".to_string(), "Basic dXNlcjpwYXNz".to_string()),
+            ("Referer".to_string(), "https://video.example/".to_string()),
+        ];
+        let a = arguments(&Invocation {
+            url: "https://video.example/watch",
+            dir: Path::new("/d"),
+            request: &VideoRequest::default(),
+            ffmpeg: None,
+            connections: 1,
+            rate: 0,
+            no_proxy: false,
+            config: None,
+            cookies: None,
+            headers: &headers,
+        });
+        let line = a.join(" ");
+        assert!(!line.contains("s3cret") && !line.contains("Basic"), "{line}");
+        assert!(line.contains("Referer:https://video.example/"));
+
+        let cookies = cookie_file("https://video.example/watch", &headers).unwrap();
+        assert!(cookies.contains("video.example\tFALSE\t/\tTRUE\t0\tsid\ts3cret"));
+        assert!(cookies.contains("\ttheme\tdark"));
+
+        let proxy = Proxy::Manual {
+            kind: ProxyKind::Http,
+            host: "proxy.example".into(),
+            port: 3128,
+            username: Some("me".into()),
+            password: Some("p@ss'word".into()),
+        };
+        let config = proxy_config(&proxy).unwrap();
+        assert!(config.starts_with("--proxy 'http://me:p%40ss%27word@proxy.example:3128'"), "{config}");
     }
 
     #[test]

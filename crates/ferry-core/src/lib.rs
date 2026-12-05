@@ -20,6 +20,7 @@ pub mod schedule;
 pub mod segments;
 mod source;
 pub mod state;
+pub mod tools;
 pub mod video;
 
 pub use category::{Category, DestDirs, Rules, builtin_extensions, category_for};
