@@ -206,6 +206,10 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
 
     shared.file.sync_all()?;
     drop(shared);
+    if let Some(expected) = &ctx.spec.checksum {
+        let _ = ctx.events.try_send(Event::Status { id: ctx.id, status: crate::engine::Status::Verifying });
+        crate::checksum::verify(&part, expected, &ctx.cancel).await?;
+    }
     // Overwrite: the existing file is replaced only now. Otherwise the name may have been taken while we downloaded.
     let final_path = if ctx.settings.on_exists == ExistsPolicy::Overwrite {
         dest

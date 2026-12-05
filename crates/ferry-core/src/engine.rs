@@ -15,6 +15,7 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
 use crate::category::DestDirs;
+use crate::checksum::Checksum;
 use crate::download::{self, JobContext, JobNote, Outcome};
 use crate::error::{Error, ErrorKind, Result};
 use crate::http;
@@ -117,6 +118,8 @@ pub struct DownloadSpec {
     pub headers: Vec<(String, String)>,
     /// The target path chosen in an earlier session; continues from its `.part`/`.ferry` files when they still match.
     pub resume_path: Option<PathBuf>,
+    /// The finished file must match this, or the download fails as [`ErrorKind::Corrupt`].
+    pub checksum: Option<Checksum>,
 }
 
 #[derive(Debug)]
@@ -156,6 +159,8 @@ pub enum Command {
 pub enum Status {
     Queued,
     Downloading,
+    /// All data is in; the file is being checked against its checksum.
+    Verifying,
     Paused,
     Completed {
         path: PathBuf,

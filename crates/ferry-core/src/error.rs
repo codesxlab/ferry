@@ -14,6 +14,8 @@ pub enum ErrorKind {
     /// The server misbehaved: ignored a byte range, ended a response early.
     Server,
     Disk,
+    /// The finished file does not match the checksum it was given.
+    Corrupt,
     Other,
 }
 
@@ -32,6 +34,8 @@ pub enum Error {
     Incomplete,
     #[error("the server did not honour the byte range")]
     RangeIgnored,
+    #[error("the file's {algo} is {actual}, expected {expected}")]
+    ChecksumMismatch { algo: &'static str, expected: String, actual: String },
     #[error("file error: {0}")]
     Io(#[from] std::io::Error),
     #[error("{0}")]
@@ -49,6 +53,7 @@ impl Error {
             Error::Network(_) => ErrorKind::Network,
             Error::Incomplete | Error::RangeIgnored => ErrorKind::Server,
             Error::Io(_) => ErrorKind::Disk,
+            Error::ChecksumMismatch { .. } => ErrorKind::Corrupt,
             Error::Other(_) | Error::Stopped => ErrorKind::Other,
         }
     }

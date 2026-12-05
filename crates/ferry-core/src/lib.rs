@@ -8,6 +8,7 @@
 //!   and a **queue** with a maximum number of active downloads ([`engine`]).
 
 pub mod category;
+pub mod checksum;
 mod download;
 pub mod engine;
 pub mod error;
@@ -19,6 +20,7 @@ mod source;
 pub mod state;
 
 pub use category::{Category, DestDirs, Rules, builtin_extensions, category_for};
+pub use checksum::{Checksum, HashAlgo};
 pub use engine::{Command, DownloadId, DownloadSpec, EngineHandle, Event, Settings, Status};
 pub use error::{Error, ErrorKind};
 pub use http::{Link, ProbeInfo, parse_link};

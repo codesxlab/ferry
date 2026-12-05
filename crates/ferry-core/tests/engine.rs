@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
 use ferry_core::segments::SegmentView;
-use ferry_core::{Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status, state};
+use ferry_core::{Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status, state};
 use sha2::{Digest, Sha256};
 use support::{Options, Server, data, temp_dir};
 
@@ -479,4 +479,40 @@ async fn two_overwriting_downloads_of_one_name_do_not_share_a_part_file() {
     assert_eq!(sha(&std::fs::read(dir.join("twice.bin")).unwrap()), sha(&body));
     let leftovers: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
     assert_eq!(leftovers.len(), 1, "left behind: {leftovers:?}");
+}
+
+fn hex(bytes: &[u8]) -> String {
+    sha(bytes).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+async fn download_with_checksum(server: &Server, dir: &Path, checksum: &str) -> Seen {
+    let engine = EngineHandle::start(settings()).unwrap();
+    let spec = DownloadSpec { checksum: Checksum::parse(checksum), ..spec(server.url("/sum.bin"), dir, 4) };
+    engine.send(Command::Add { id: 1, spec, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    seen
+}
+
+#[tokio::test]
+async fn matching_checksum_completes() {
+    let body = data(2 * MIB, 30);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("checksum-ok");
+    let seen = download_with_checksum(&server, &dir, &format!("sha256:{}", hex(&body))).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+#[tokio::test]
+async fn wrong_checksum_fails_as_corrupt() {
+    let body = data(MIB, 31);
+    let server = Server::start(body, Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("checksum-bad");
+    let seen = download_with_checksum(&server, &dir, &"0".repeat(64)).await;
+    match seen.status {
+        Some(Status::Failed { kind, .. }) => assert_eq!(kind, ErrorKind::Corrupt),
+        other => panic!("expected a corrupt file, got {other:?}"),
+    }
+    // No file under the final name: only the partial data stays, for a restart.
+    assert!(!dir.join("sum.bin").exists());
 }

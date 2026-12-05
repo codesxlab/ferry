@@ -499,7 +499,7 @@ impl Ferry {
         }
         let state = match status {
             Status::Queued => DownloadState::Queued,
-            Status::Downloading => DownloadState::Downloading,
+            Status::Downloading | Status::Verifying => DownloadState::Downloading,
             Status::Paused => DownloadState::Paused,
             Status::Completed { path, size } => {
                 d.set_path(path.to_string_lossy().into_owned());
@@ -960,6 +960,7 @@ fn error_text(kind: ErrorKind, code: Option<u16>, message: &str) -> String {
             Some(c) => fill(&gettext("The server answered with error {}"), &[&c.to_string()]),
             None => gettext("The server answered with an error"),
         },
+        ErrorKind::Corrupt => gettext("The file is damaged: it does not match its checksum. Restart the download"),
         ErrorKind::Network => gettext("The connection failed; check your internet connection"),
         ErrorKind::Server => gettext("The server sent incomplete data; try again"),
         ErrorKind::Disk => {
