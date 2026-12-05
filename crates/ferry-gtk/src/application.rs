@@ -489,6 +489,8 @@ impl Ferry {
                 }
             }
             Event::Status { id, status } => self.on_status(id, status),
+            // Queue end actions come with the queues in the app.
+            Event::QueueDone { .. } => {}
         }
     }
 

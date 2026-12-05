@@ -6,7 +6,9 @@ use std::time::{Duration, Instant};
 
 use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
 use ferry_core::segments::SegmentView;
-use ferry_core::{Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status, state};
+use ferry_core::{
+    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, QueueConfig, Settings, Status, state,
+};
 use sha2::{Digest, Sha256};
 use support::{Options, Server, data, temp_dir};
 
@@ -61,6 +63,7 @@ async fn watch(engine: &EngineHandle, seen: &mut Seen, done: impl Fn(&Seen) -> b
                 seen.segments = segments;
             }
             Event::Status { status, .. } => seen.status = Some(status),
+            Event::QueueDone { .. } => {}
         }
     }
 }
@@ -515,4 +518,81 @@ async fn wrong_checksum_fails_as_corrupt() {
     }
     // No file under the final name: only the partial data stays, for a restart.
     assert!(!dir.join("sum.bin").exists());
+}
+
+/// Collects status changes and finished queues until `done` says stop (or 20 s pass).
+async fn statuses(
+    engine: &EngineHandle,
+    done: impl Fn(&[(u64, Status)], &[u32]) -> bool,
+) -> (Vec<(u64, Status)>, Vec<u32>) {
+    let events = engine.events();
+    let (mut seen, mut queues) = (Vec::new(), Vec::new());
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !done(&seen, &queues) {
+        let left = deadline.saturating_duration_since(Instant::now());
+        match tokio::time::timeout(left, events.recv()).await.expect("timed out").expect("engine gone") {
+            Event::Status { id, status: Status::Failed { message, .. } } => panic!("{id} failed: {message}"),
+            Event::Status { id, status } => seen.push((id, status)),
+            Event::QueueDone { queue } => queues.push(queue),
+            _ => {}
+        }
+    }
+    (seen, queues)
+}
+
+fn completed(seen: &[(u64, Status)]) -> usize {
+    seen.iter().filter(|(_, s)| matches!(s, Status::Completed { .. })).count()
+}
+
+#[tokio::test]
+async fn a_stopped_queue_waits_and_runs_in_its_own_order_when_started() {
+    let server = Server::start(data(256 * 1024, 40), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("queue-start");
+    let engine = EngineHandle::start(Settings { max_active: 3, ..settings() }).unwrap();
+    engine.send(Command::SetQueues(vec![QueueConfig { id: 7, max_active: 1 }]));
+    for id in 1..=3 {
+        let spec = DownloadSpec { queue: 7, ..spec(server.url(&format!("/n{id}.bin")), &dir, 1) };
+        engine.send(Command::Add { id, spec, paused: false });
+    }
+    engine.send(Command::Reorder { id: 3, before: Some(1) });
+    // Nothing runs while the queue is stopped.
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(server.state.requests.load(Ordering::SeqCst), 0);
+
+    engine.send(Command::SetQueueRunning { queue: 7, running: true });
+    let (seen, queues) = statuses(&engine, |seen, queues| completed(seen) == 3 && !queues.is_empty()).await;
+    let started: Vec<u64> = seen.iter().filter(|(_, s)| *s == Status::Downloading).map(|(id, _)| *id).collect();
+    assert_eq!(started, vec![3, 1, 2], "the queue's order and its limit of one");
+    assert_eq!(queues, vec![7]);
+}
+
+#[tokio::test]
+async fn stopping_a_queue_sends_its_downloads_back_to_waiting() {
+    let body = data(2 * MIB, 41);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("queue-stop");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::SetQueues(vec![QueueConfig { id: 2, max_active: 0 }]));
+    engine.send(Command::SetQueueRunning { queue: 2, running: true });
+    let spec = DownloadSpec { queue: 2, ..spec(server.url("/night.bin"), &dir, 2) };
+    engine.send(Command::Add { id: 1, spec, paused: false });
+    statuses(&engine, |seen, _| seen.iter().any(|(_, s)| *s == Status::Downloading)).await;
+    tokio::time::sleep(Duration::from_millis(400)).await;
+
+    engine.send(Command::SetQueueRunning { queue: 2, running: false });
+    let (seen, _) = statuses(&engine, |seen, _| seen.iter().any(|(_, s)| *s == Status::Queued)).await;
+    assert!(!seen.iter().any(|(_, s)| *s == Status::Paused));
+
+    // Started again, it continues and the file is whole.
+    engine.send(Command::SetQueueRunning { queue: 2, running: true });
+    let (seen, _) = statuses(&engine, |seen, _| completed(seen) == 1).await;
+    let path = seen
+        .iter()
+        .find_map(|(_, s)| match s {
+            Status::Completed { path, .. } => Some(path.clone()),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(sha(&std::fs::read(path).unwrap()), sha(&body));
 }

@@ -25,6 +25,19 @@ use crate::state;
 
 pub type DownloadId = u64;
 
+/// A queue of downloads. The main queue always exists and always runs; others start and stop on the user's word or
+/// on their schedule ([`crate::schedule`]).
+pub type QueueId = u32;
+pub const MAIN_QUEUE: QueueId = 0;
+
+/// How many downloads of one queue may run at once.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct QueueConfig {
+    pub id: QueueId,
+    /// 0: only the overall limit ([`Settings::max_active`]) applies.
+    pub max_active: usize,
+}
+
 /// How the engine reaches the internet.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum Proxy {
@@ -120,6 +133,8 @@ pub struct DownloadSpec {
     pub resume_path: Option<PathBuf>,
     /// The finished file must match this, or the download fails as [`ErrorKind::Corrupt`].
     pub checksum: Option<Checksum>,
+    /// The queue it waits in; unknown queues count as the main one.
+    pub queue: QueueId,
 }
 
 #[derive(Debug)]
@@ -150,6 +165,23 @@ pub enum Command {
     },
     /// Starts a download over from the first byte. A completed file is kept; the new copy gets a free name.
     Restart(DownloadId),
+    /// Replaces the queues other than the main one (the main queue's limit may be set too). Downloads in a queue that
+    /// is gone move to the main queue.
+    SetQueues(Vec<QueueConfig>),
+    /// Starts or stops a queue. A stopped queue's running downloads go back to waiting, keeping their progress.
+    SetQueueRunning {
+        queue: QueueId,
+        running: bool,
+    },
+    MoveToQueue {
+        id: DownloadId,
+        queue: QueueId,
+    },
+    /// Moves a download in the waiting order: before `before`, or to the end.
+    Reorder {
+        id: DownloadId,
+        before: Option<DownloadId>,
+    },
     /// Replaces all settings; the HTTP client is rebuilt for proxy and timeout changes.
     UpdateSettings(Box<Settings>),
     Shutdown,
@@ -202,6 +234,10 @@ pub enum Event {
     Status {
         id: DownloadId,
         status: Status,
+    },
+    /// A running queue has nothing left to wait for or to download. Sent once each time it empties.
+    QueueDone {
+        queue: QueueId,
     },
 }
 
@@ -275,6 +311,8 @@ enum StopReason {
     Cancel,
     Restart,
     Shutdown,
+    /// Its queue stopped: back to waiting.
+    QueueStop,
 }
 
 struct Entry {
@@ -288,8 +326,23 @@ struct Entry {
     target: Arc<AtomicUsize>,
 }
 
+#[derive(Clone, Copy, Debug)]
+struct QueueState {
+    max_active: usize,
+    running: bool,
+    /// Started something since it last emptied, so emptying is worth an event.
+    had_work: bool,
+}
+
+impl QueueState {
+    fn new(max_active: usize, running: bool) -> Self {
+        Self { max_active, running, had_work: false }
+    }
+}
+
 struct Actor {
     settings: Settings,
+    queues: HashMap<QueueId, QueueState>,
     client: Client,
     global: Arc<RateLimiter>,
     entries: HashMap<DownloadId, Entry>,
@@ -311,6 +364,7 @@ impl Actor {
         Self {
             global: Arc::new(RateLimiter::new(settings.global_rate)),
             settings,
+            queues: HashMap::from([(MAIN_QUEUE, QueueState::new(0, true))]),
             client,
             entries: HashMap::new(),
             order: Vec::new(),
@@ -394,6 +448,24 @@ impl Actor {
                 }
             }
             Command::Restart(id) => self.stop_or(id, StopReason::Restart, |a, id| a.restart(id)),
+            Command::SetQueues(configs) => self.set_queues(configs),
+            Command::SetQueueRunning { queue, running } => self.set_queue_running(queue, running),
+            Command::MoveToQueue { id, queue } => {
+                let queue = if self.queues.contains_key(&queue) { queue } else { MAIN_QUEUE };
+                let Some(e) = self.entries.get_mut(&id) else { return };
+                e.spec.queue = queue;
+                if e.phase == Phase::Running && !self.queues[&queue].running {
+                    self.stop_or(id, StopReason::QueueStop, |_, _| {});
+                }
+            }
+            Command::Reorder { id, before } => {
+                if before == Some(id) || !self.entries.contains_key(&id) {
+                    return;
+                }
+                self.order.retain(|&x| x != id);
+                let at = before.and_then(|b| self.order.iter().position(|&x| x == b)).unwrap_or(self.order.len());
+                self.order.insert(at, id);
+            }
             Command::UpdateSettings(settings) => self.update_settings(*settings),
             Command::Shutdown => {}
         }
@@ -410,6 +482,47 @@ impl Actor {
             }
             Some(_) => otherwise(self, id),
             None => {}
+        }
+    }
+
+    /// The queue a download counts in: its own, or the main queue when that one is gone.
+    fn queue_of(&self, e: &Entry) -> QueueId {
+        if self.queues.contains_key(&e.spec.queue) { e.spec.queue } else { MAIN_QUEUE }
+    }
+
+    fn set_queues(&mut self, configs: Vec<QueueConfig>) {
+        let mut queues = HashMap::new();
+        let main = self.queues[&MAIN_QUEUE];
+        queues.insert(MAIN_QUEUE, main);
+        for c in configs {
+            let old = self.queues.get(&c.id).copied();
+            let state = old.unwrap_or(QueueState::new(c.max_active, false));
+            queues.insert(c.id, QueueState { max_active: c.max_active, ..state });
+        }
+        self.queues = queues;
+        // The main queue always runs; downloads of a removed queue are now in it.
+        if let Some(q) = self.queues.get_mut(&MAIN_QUEUE) {
+            q.running = true;
+        }
+    }
+
+    fn set_queue_running(&mut self, queue: QueueId, running: bool) {
+        let Some(q) = self.queues.get_mut(&queue) else { return };
+        if queue == MAIN_QUEUE && !running {
+            return;
+        }
+        q.running = running;
+        if running {
+            return;
+        }
+        let stopping: Vec<DownloadId> = self
+            .entries
+            .iter()
+            .filter(|(_, e)| e.phase == Phase::Running && self.queue_of(e) == queue)
+            .map(|(&id, _)| id)
+            .collect();
+        for id in stopping {
+            self.stop_or(id, StopReason::QueueStop, |_, _| {});
         }
     }
 
@@ -461,12 +574,51 @@ impl Actor {
     }
 
     fn schedule(&mut self) {
-        let running = self.entries.values().filter(|e| e.phase == Phase::Running).count();
-        let free = self.settings.max_active.saturating_sub(running);
-        let queued: Vec<DownloadId> =
-            self.order.iter().copied().filter(|id| self.entries[id].phase == Phase::Queued).take(free).collect();
-        for id in queued {
+        let mut running = 0;
+        let mut per_queue: HashMap<QueueId, usize> = HashMap::new();
+        for e in self.entries.values().filter(|e| e.phase == Phase::Running) {
+            running += 1;
+            *per_queue.entry(self.queue_of(e)).or_default() += 1;
+        }
+        let mut start = Vec::new();
+        for &id in &self.order {
+            if running >= self.settings.max_active {
+                break;
+            }
+            let e = &self.entries[&id];
+            if e.phase != Phase::Queued {
+                continue;
+            }
+            let queue = self.queue_of(e);
+            let q = self.queues[&queue];
+            let busy = per_queue.entry(queue).or_default();
+            if !q.running || (q.max_active > 0 && *busy >= q.max_active) {
+                continue;
+            }
+            *busy += 1;
+            running += 1;
+            start.push((id, queue));
+        }
+        for (id, queue) in start {
+            if let Some(q) = self.queues.get_mut(&queue) {
+                q.had_work = true;
+            }
             self.start_job(id);
+        }
+        self.report_empty_queues();
+    }
+
+    /// Tells the app about running queues that just ran out of downloads (for "when done: shut down" and the like).
+    fn report_empty_queues(&mut self) {
+        let mut busy: Vec<QueueId> = Vec::new();
+        for e in self.entries.values().filter(|e| matches!(e.phase, Phase::Queued | Phase::Running)) {
+            busy.push(self.queue_of(e));
+        }
+        for (&id, q) in self.queues.iter_mut() {
+            if q.running && q.had_work && !busy.contains(&id) {
+                q.had_work = false;
+                let _ = self.events.try_send(Event::QueueDone { queue: id });
+            }
         }
     }
 
@@ -531,6 +683,10 @@ impl Actor {
             (Some(StopReason::Restart), _) => {
                 entry.phase = Phase::Paused;
                 self.restart(id);
+            }
+            (Some(StopReason::QueueStop), Outcome::Stopped | Outcome::Failed(_)) => {
+                entry.phase = Phase::Queued;
+                self.emit(id, Status::Queued);
             }
             (Some(StopReason::Pause | StopReason::Shutdown) | None, Outcome::Stopped) => {
                 entry.phase = Phase::Paused;
