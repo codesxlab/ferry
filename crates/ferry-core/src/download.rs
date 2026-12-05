@@ -16,6 +16,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::engine::{DownloadId, DownloadSpec, Event, ExistsPolicy, Proxy, Settings};
 use crate::error::{Error, Result};
+use crate::health::{HostLimits, SlowWatch};
 use crate::http::{self, ProbeInfo, Probed};
 use crate::limiter::RateLimiter;
 use crate::naming;
@@ -47,6 +48,7 @@ pub(crate) struct JobContext {
     pub own_headers: Vec<(String, String)>,
     /// The proxy of the general settings, for hosts without a rule of their own.
     pub general_proxy: Proxy,
+    pub host_limits: Arc<HostLimits>,
 }
 
 pub(crate) enum JobNote {
@@ -74,6 +76,45 @@ struct Shared {
     cap: AtomicUsize,
     source: Source,
     ranged: bool,
+    /// The server the data comes from, for the shared connection limits.
+    host: String,
+    /// Bytes fetched by each running connection, by connection number.
+    meters: Mutex<std::collections::HashMap<u64, u64>>,
+    next_connection: std::sync::atomic::AtomicU64,
+    /// Connections to open again (they fell far behind the others).
+    reconnect: Mutex<std::collections::HashSet<u64>>,
+}
+
+/// One connection's entry in `Shared::meters`, from its start until it leaves the download.
+struct ConnectionMeter<'a> {
+    shared: &'a Shared,
+    id: u64,
+}
+
+impl<'a> ConnectionMeter<'a> {
+    fn open(shared: &'a Shared) -> Self {
+        let id = shared.next_connection.fetch_add(1, Ordering::Relaxed);
+        shared.meters.lock().unwrap().insert(id, 0);
+        Self { shared, id }
+    }
+
+    fn add(&self, bytes: u64) {
+        if let Some(n) = self.shared.meters.lock().unwrap().get_mut(&self.id) {
+            *n += bytes;
+        }
+    }
+
+    /// Whether this connection was found far behind; asking clears it.
+    fn should_reconnect(&self) -> bool {
+        self.shared.reconnect.lock().unwrap().remove(&self.id)
+    }
+}
+
+impl Drop for ConnectionMeter<'_> {
+    fn drop(&mut self) {
+        self.shared.meters.lock().unwrap().remove(&self.id);
+        self.shared.reconnect.lock().unwrap().remove(&self.id);
+    }
 }
 
 pub(crate) async fn run(ctx: JobContext) -> Outcome {
@@ -94,8 +135,10 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     // Segments go straight to the redirect target: do not hand it cookies meant for another origin.
     let headers = http::headers_for(&url, &info.final_url, &headers);
     let resumable = info.ranges && info.size.is_some_and(|s| s > 0);
-    let connections = ctx.target.load(Ordering::SeqCst).clamp(1, 32);
     let host = info.final_url.host_str().unwrap_or_default().to_string();
+    // A server that refused extra connections lately gets no more than it accepted, from the start.
+    let learned = ctx.host_limits.get(&host);
+    let connections = ctx.target.load(Ordering::SeqCst).clamp(1, 32).min(learned.unwrap_or(usize::MAX));
 
     // Where the file goes, and whether an earlier partial download can be continued.
     let (target, dest, map, resumed) = match prepare_target(ctx, &info, resumable, connections)? {
@@ -112,7 +155,13 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         }
     };
     let _ = ctx.notes.send((ctx.id, JobNote::Resolved(target.clone())));
-    let _ = ctx.events.try_send(Event::Resolved { id: ctx.id, path: target.clone(), size: info.size, resumable, host });
+    let _ = ctx.events.try_send(Event::Resolved {
+        id: ctx.id,
+        path: target.clone(),
+        size: info.size,
+        resumable,
+        host: host.clone(),
+    });
 
     let part = state::part_path(&target);
     let file = OpenOptions::new().create(true).write(true).truncate(!resumed).open(&part)?;
@@ -125,9 +174,13 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         file,
         active: AtomicUsize::new(0),
         alive: AtomicUsize::new(0),
-        cap: AtomicUsize::new(usize::MAX),
+        cap: AtomicUsize::new(learned.unwrap_or(usize::MAX)),
         source: Source::Http { client, url: info.final_url.clone(), headers },
         ranged: info.ranges,
+        host: host.clone(),
+        meters: Mutex::new(std::collections::HashMap::new()),
+        next_connection: std::sync::atomic::AtomicU64::new(0),
+        reconnect: Mutex::new(std::collections::HashSet::new()),
     });
     let save = |shared: &Shared| -> Result<()> {
         if !resumable {
@@ -158,6 +211,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     let mut ticker = tokio::time::interval(ctx.settings.progress_interval);
     ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let mut meter = SpeedMeter::new(&shared.map.lock().unwrap());
+    let mut slow_watch = SlowWatch::new(ctx.settings.slow_window);
     let mut last_save = Instant::now();
     let mut last_target = ctx.target.load(Ordering::SeqCst);
     let result: Result<()> = loop {
@@ -174,6 +228,13 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
                 if wanted != last_target {
                     last_target = wanted;
                     shared.cap.store(usize::MAX, Ordering::SeqCst);
+                    ctx.host_limits.forget(&shared.host);
+                }
+                // A connection far behind the others is replaced (not while a speed limit evens them out).
+                let running: Vec<(u64, u64)> = shared.meters.lock().unwrap().iter().map(|(&i, &b)| (i, b)).collect();
+                let slow = slow_watch.check(&running);
+                if let Some(stream) = slow.filter(|_| resumable && ctx.local.rate() == 0 && ctx.global.rate() == 0) {
+                    shared.reconnect.lock().unwrap().insert(stream);
                 }
                 // More connections were asked for: start them while there is work to share.
                 while resumable
@@ -381,6 +442,7 @@ fn reserve(dir: &std::path::Path, name: &str) -> Result<PathBuf> {
 
 /// One connection: works on a free segment, then keeps stealing halves of the largest remaining one.
 async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationToken) -> Result<()> {
+    let meter = ConnectionMeter::open(&shared);
     loop {
         let index = {
             let mut map = shared.map.lock().unwrap();
@@ -395,7 +457,7 @@ async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationTok
             }
         };
         shared.active.fetch_add(1, Ordering::Relaxed);
-        let result = fetch_segment(&ctx, &shared, index, &stop).await;
+        let result = fetch_segment(&ctx, &shared, index, &stop, &meter).await;
         shared.active.fetch_sub(1, Ordering::Relaxed);
         shared.map.lock().unwrap().release(index);
         match result? {
@@ -407,9 +469,12 @@ async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationTok
     }
 }
 
-/// Remembers that the server does not want more connections than are running now.
-fn limit_to_alive(shared: &Shared) {
-    shared.cap.fetch_min(shared.alive.load(Ordering::SeqCst).max(1), Ordering::SeqCst);
+/// Remembers that the server does not want more connections than are running now, for this download and for the
+/// next ones from the same server.
+fn limit_to_alive(ctx: &JobContext, shared: &Shared) {
+    let alive = shared.alive.load(Ordering::SeqCst).max(1);
+    shared.cap.fetch_min(alive, Ordering::SeqCst);
+    ctx.host_limits.learn(&shared.host, alive);
 }
 
 /// Leaves the download when it has more connections than asked for (the count was lowered while it ran).
@@ -433,13 +498,21 @@ fn try_retire(shared: &Shared) -> bool {
 ///
 /// Servers that limit connections per client answer the extra ones with 429 or 503: such a connection retires at
 /// once instead of waiting, and when retries run out a connection retires too, as long as another one is running.
-async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &CancellationToken) -> Result<Fetch> {
+async fn fetch_segment(
+    ctx: &JobContext,
+    shared: &Shared,
+    index: usize,
+    stop: &CancellationToken,
+    meter: &ConnectionMeter<'_>,
+) -> Result<Fetch> {
     let mut attempt = 0u32;
     let mut rate_limit_waits = 0u32;
     loop {
         let before = shared.map.lock().unwrap().get(index).pos;
-        let err = match fetch_once(ctx, shared, index, stop).await {
+        let err = match fetch_once(ctx, shared, index, stop, meter).await {
             Ok(Read::Done) => return Ok(Fetch::Done),
+            // A fresh connection, at once: it may reach a faster server or path.
+            Ok(Read::Reconnect) => continue,
             // Already counted out by `try_leave`.
             Ok(Read::Left) => return Ok(Fetch::Retired),
             Err(e) => e,
@@ -448,7 +521,7 @@ async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &C
             return Err(err);
         }
         if matches!(err, Error::RateLimited(_) | Error::Status(503)) && try_retire(shared) {
-            limit_to_alive(shared);
+            limit_to_alive(ctx, shared);
             return Ok(Fetch::Retired);
         }
         if let Error::RateLimited(after) = err {
@@ -472,7 +545,7 @@ async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &C
         }
         if attempt >= ctx.settings.max_retries {
             return if try_retire(shared) {
-                limit_to_alive(shared);
+                limit_to_alive(ctx, shared);
                 Ok(Fetch::Retired)
             } else {
                 Err(err)
@@ -495,9 +568,17 @@ enum Read {
     Done,
     /// Stopped early because the download has more connections than asked for.
     Left,
+    /// Stopped to open a new connection: this one fell far behind the others.
+    Reconnect,
 }
 
-async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &CancellationToken) -> Result<Read> {
+async fn fetch_once(
+    ctx: &JobContext,
+    shared: &Shared,
+    index: usize,
+    stop: &CancellationToken,
+    meter: &ConnectionMeter<'_>,
+) -> Result<Read> {
     let seg = shared.map.lock().unwrap().get(index);
     if seg.is_done() {
         return Ok(Read::Done);
@@ -506,11 +587,18 @@ async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &Canc
         _ = stop.cancelled() => return Err(Error::Stopped),
         r = shared.source.open(seg.pos, shared.ranged) => r?,
     };
+    // A mark set while this connection waited for its answer is about the old one.
+    meter.should_reconnect();
+    // Only a resumable download can pick up where a quiet connection stopped; others keep waiting for it.
+    let stall = if shared.ranged { ctx.settings.stall_timeout } else { ctx.settings.read_timeout };
     loop {
         let next = tokio::select! {
             biased;
             _ = stop.cancelled() => return Err(Error::Stopped),
-            n = stream.next() => n,
+            n = tokio::time::timeout(stall, stream.next()) => match n {
+                Ok(n) => n,
+                Err(_) => return Err(Error::Network(format!("no data for {} s", stall.as_secs()))),
+            },
         };
         let Some(chunk) = next else { break };
         let chunk = chunk?;
@@ -530,6 +618,7 @@ async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &Canc
                 if allowed > 0 {
                     shared.file.write_all_at(&data[..allowed], s.pos)?;
                     map.advance(index, allowed as u64);
+                    meter.add(allowed as u64);
                     data = &data[allowed..];
                 }
                 if !map.get(index).is_done() {
@@ -549,6 +638,9 @@ async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &Canc
         }
         if try_leave(ctx, shared) {
             return Ok(Read::Left);
+        }
+        if meter.should_reconnect() {
+            return Ok(Read::Reconnect);
         }
     }
     let mut map = shared.map.lock().unwrap();

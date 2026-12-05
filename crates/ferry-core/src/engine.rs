@@ -18,6 +18,7 @@ use crate::category::DestDirs;
 use crate::checksum::Checksum;
 use crate::download::{self, JobContext, JobNote, Outcome};
 use crate::error::{Error, ErrorKind, Result};
+use crate::health::HostLimits;
 use crate::http;
 use crate::limiter::RateLimiter;
 use crate::rules::{self, SiteRule};
@@ -96,6 +97,11 @@ pub struct Settings {
     pub connect_timeout: Duration,
     /// Longest wait for the next bytes of a response before the connection counts as broken.
     pub read_timeout: Duration,
+    /// A connection of a resumable download that sends nothing for this long is opened again where it stopped,
+    /// without waiting for `read_timeout`.
+    pub stall_timeout: Duration,
+    /// How often the speeds of a download's connections are compared; one far slower than the others is replaced.
+    pub slow_window: Duration,
     pub on_exists: ExistsPolicy,
     /// yt-dlp for videos; `None` looks for `yt-dlp` on the PATH.
     pub ytdlp: Option<PathBuf>,
@@ -120,6 +126,8 @@ impl Default for Settings {
             proxy: Proxy::System,
             connect_timeout: Duration::from_secs(20),
             read_timeout: Duration::from_secs(30),
+            stall_timeout: Duration::from_secs(8),
+            slow_window: Duration::from_secs(5),
             on_exists: ExistsPolicy::Rename,
             ytdlp: None,
             ffmpeg: None,
@@ -374,6 +382,7 @@ struct Actor {
     client: Client,
     /// Clients for the proxies site rules name, made when first needed.
     rule_clients: HashMap<Proxy, Client>,
+    host_limits: Arc<HostLimits>,
     global: Arc<RateLimiter>,
     entries: HashMap<DownloadId, Entry>,
     order: Vec<DownloadId>,
@@ -397,6 +406,7 @@ impl Actor {
             queues: HashMap::from([(MAIN_QUEUE, QueueState::new(0, true))]),
             client,
             rule_clients: HashMap::new(),
+            host_limits: Arc::new(HostLimits::default()),
             entries: HashMap::new(),
             order: Vec::new(),
             commands,
@@ -735,6 +745,7 @@ impl Actor {
             cancel: token,
             same_file,
             general_proxy: self.settings.proxy.clone(),
+            host_limits: self.host_limits.clone(),
             own_headers,
         };
         let notes = self.notes_tx.clone();

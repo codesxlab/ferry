@@ -895,3 +895,60 @@ async fn a_redirect_out_of_a_rule_uses_the_general_proxy_again() {
     assert!(start.state.requests.load(Ordering::SeqCst) >= 1);
     assert!(proxy.state.proxied.load(Ordering::SeqCst) >= 2, "the redirect target skipped the general proxy");
 }
+
+#[tokio::test]
+async fn a_quiet_connection_is_opened_again_without_waiting_for_the_timeout() {
+    let body = data(2 * MIB, 50);
+    let opts = Options { ranges: true, stall_count: 2, stall_after: 100 * 1024, ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("stall");
+    // The read timeout alone would hang this test for 30 s.
+    let settings = Settings { stall_timeout: Duration::from_millis(400), ..settings() };
+    let engine = EngineHandle::start(settings).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/quiet.bin"), &dir, 4), paused: false });
+    let started = Instant::now();
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert!(started.elapsed() < Duration::from_secs(10), "took {:?}", started.elapsed());
+}
+
+#[tokio::test]
+async fn a_connection_far_behind_the_others_is_replaced() {
+    let body = data(4 * MIB, 51);
+    let opts =
+        Options { ranges: true, throttle: Some(2 * MIB as u64), slow_first: Some(8 * 1024), ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("slow");
+    let settings = Settings { slow_window: Duration::from_millis(300), ..settings() };
+    let engine = EngineHandle::start(settings).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/uneven.bin"), &dir, 4), paused: false });
+    let started = Instant::now();
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    // Kept to the end, the 8 KiB/s connection alone would need many seconds for its last piece.
+    assert!(started.elapsed() < Duration::from_secs(5), "took {:?}", started.elapsed());
+}
+
+#[tokio::test]
+async fn a_learned_connection_limit_applies_to_the_next_download_from_that_server() {
+    let body = data(2 * MIB, 52);
+    let opts = Options { ranges: true, throttle: Some(2 * MIB as u64), max_connections: Some(2), ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("host-limit");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/first.bin"), &dir, 8), paused: false });
+    let (seen, _) = statuses(&engine, |s, _| completed(s) == 1).await;
+    assert_eq!(completed(&seen), 1);
+    let first = server.state.refused.swap(0, Ordering::SeqCst);
+    assert!(first >= 3, "the server refused only {first} connections");
+    server.state.max_active.store(0, Ordering::SeqCst);
+    engine.send(Command::Add { id: 2, spec: spec(server.url("/second.bin"), &dir, 8), paused: false });
+    let (seen, _) = statuses(&engine, |s, _| completed(s) == 1).await;
+    assert_eq!(completed(&seen), 1);
+    let second = server.state.refused.load(Ordering::SeqCst);
+    assert_eq!(second, 0, "the second download asked for too many again (first: {first} refused)");
+    // Two connections, plus a moment of overlap while a finished answer is still being counted out.
+    assert!(server.state.max_active.load(Ordering::SeqCst) <= 3);
+}

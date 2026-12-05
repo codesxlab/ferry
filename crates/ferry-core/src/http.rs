@@ -193,9 +193,47 @@ pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Res
     Ok(Probed::File(info))
 }
 
-/// `Retry-After` in seconds (the HTTP-date form is ignored).
+/// `Retry-After` in seconds from now: either a number of seconds or an HTTP date (a date in the past is 0).
 pub(crate) fn retry_after(h: &HeaderMap) -> Option<u64> {
-    h.get(RETRY_AFTER)?.to_str().ok()?.trim().parse().ok()
+    let value = h.get(RETRY_AFTER)?.to_str().ok()?.trim();
+    if let Ok(seconds) = value.parse() {
+        return Some(seconds);
+    }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+    Some(http_date(value)?.saturating_sub(now))
+}
+
+/// Seconds since the Unix epoch for an HTTP date in its preferred form, `Sun, 06 Nov 1994 08:49:37 GMT` (also
+/// without the weekday, and with a two-digit year or dashes as in the obsolete RFC 850 form).
+pub(crate) fn http_date(text: &str) -> Option<u64> {
+    let text = text.split_once(',').map_or(text, |(_, rest)| rest).trim();
+    let mut parts = text.split([' ', '-']).filter(|p| !p.is_empty());
+    let day: u64 = parts.next()?.parse().ok()?;
+    let month = parts.next()?;
+    let month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+        .iter()
+        .position(|m| month.len() >= 3 && month[..3].eq_ignore_ascii_case(m))? as u64
+        + 1;
+    let mut year: u64 = parts.next()?.parse().ok()?;
+    if year < 100 {
+        year += if year < 70 { 2000 } else { 1900 };
+    }
+    let mut clock = parts.next()?.split(':').map(|n| n.parse::<u64>().ok());
+    let (hour, minute, second) = (clock.next()??, clock.next()??, clock.next()??);
+    if !(1..=31).contains(&day) || hour > 23 || minute > 59 || second > 60 || year < 1970 {
+        return None;
+    }
+    if !parts.next().is_some_and(|zone| zone.eq_ignore_ascii_case("GMT") || zone.eq_ignore_ascii_case("UTC")) {
+        return None;
+    }
+    // Days from the civil date (Howard Hinnant's algorithm), March-based years.
+    let (y, m) = if month <= 2 { (year - 1, month + 9) } else { (year, month - 3) };
+    let era = y / 400;
+    let yoe = y - era * 400;
+    let doy = (153 * m + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + doe - 719_468;
+    Some(days * 86_400 + hour * 3600 + minute * 60 + second)
 }
 
 /// `Content-Range: bytes 0-0/12345` -> 12345; `*` (unknown) -> None.
@@ -269,6 +307,23 @@ mod tests {
         let moved = headers_for(&a, &other, &h);
         assert!(!moved.contains_key("cookie"));
         assert!(moved.contains_key("referer"));
+    }
+
+    #[test]
+    fn reads_http_dates() {
+        assert_eq!(http_date("Sun, 06 Nov 1994 08:49:37 GMT"), Some(784_111_777));
+        assert_eq!(http_date("Sunday, 06-Nov-94 08:49:37 GMT"), Some(784_111_777));
+        assert_eq!(http_date("Thu, 01 Jan 1970 00:00:00 GMT"), Some(0));
+        assert_eq!(http_date("Tue, 29 Feb 2028 23:59:59 GMT"), Some(1_835_481_599));
+        assert_eq!(http_date("Sun, 06 Nov 1994 08:49:37 PST"), None);
+        assert_eq!(http_date("soon"), None);
+        let mut h = HeaderMap::new();
+        h.insert(RETRY_AFTER, HeaderValue::from_static("120"));
+        assert_eq!(retry_after(&h), Some(120));
+        h.insert(RETRY_AFTER, HeaderValue::from_static("Thu, 01 Jan 1970 00:00:00 GMT"));
+        assert_eq!(retry_after(&h), Some(0));
+        h.insert(RETRY_AFTER, HeaderValue::from_static("Fri, 31 Dec 9999 23:59:59 GMT"));
+        assert!(retry_after(&h).unwrap() > 1_000_000_000);
     }
 
     #[test]
