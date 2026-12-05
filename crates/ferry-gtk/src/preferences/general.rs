@@ -20,6 +20,18 @@ pub fn page(ferry: &Ferry) -> adw::PreferencesPage {
     ));
     running.add(&switch_row(
         s,
+        "run-in-background",
+        &gettext("Keep Running Without the Window"),
+        Some(&gettext("Closing the window does not stop downloads or scheduled queues")),
+    ));
+    running.add(&switch_row(
+        s,
+        "show-tray-icon",
+        &gettext("Show an Icon in the Panel"),
+        Some(&gettext("On desktops that show panel icons, such as KDE Plasma, Cinnamon or Ubuntu")),
+    ));
+    running.add(&switch_row(
+        s,
         "prevent-sleep",
         &gettext("Keep the Computer Awake"),
         Some(&gettext("While downloads run, the computer does not go to sleep on its own")),

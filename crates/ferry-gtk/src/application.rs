@@ -81,6 +81,12 @@ pub struct Inner {
     inhibit_cookie: Cell<u32>,
     /// A "shut down in a minute" question is on screen.
     power_pending: Cell<bool>,
+    /// The panel icon, when the desktop shows one and the preference is on.
+    tray: RefCell<Option<crate::tray::Tray>>,
+    /// Keeps the application running while its window is hidden.
+    background: RefCell<Option<gio::ApplicationHoldGuard>>,
+    /// The "still running in the background" notification was shown this session.
+    background_told: Cell<bool>,
 }
 
 pub fn run() -> glib::ExitCode {
@@ -102,6 +108,9 @@ pub fn run() -> glib::ExitCode {
         queue_open: RefCell::new(HashMap::new()),
         inhibit_cookie: Cell::new(0),
         power_pending: Cell::new(false),
+        tray: RefCell::new(None),
+        background: RefCell::new(None),
+        background_told: Cell::new(false),
         app: app.clone(),
     }));
     let f = ferry.clone();
@@ -165,6 +174,16 @@ impl Ferry {
         self.load_queues();
         self.restore();
         self.load_secrets();
+        self.update_tray();
+        let weak = self.weak();
+        glib::timeout_add_seconds_local(2, move || {
+            let Some(inner) = weak.upgrade() else { return glib::ControlFlow::Break };
+            let f = Ferry(inner);
+            if let Some(tray) = f.0.tray.borrow().as_ref() {
+                tray.set_tooltip(&f.activity_summary());
+            }
+            glib::ControlFlow::Continue
+        });
     }
 
     /// The layout changed: a new window replaces the old one, which closes without asking.
@@ -181,7 +200,106 @@ impl Ferry {
         gtk::UriLauncher::new(uri).launch(parent.as_ref(), gio::Cancellable::NONE, |_| {});
     }
 
+    // ---- background and panel icon ----
+
+    /// Puts up or takes down the panel icon, following the preference.
+    fn update_tray(&self) {
+        let want = self.0.settings.boolean("show-tray-icon");
+        if !want {
+            self.0.tray.borrow_mut().take();
+            return;
+        }
+        if self.0.tray.borrow().is_some() {
+            return;
+        }
+        let weak = self.weak();
+        let tray = crate::tray::Tray::start(self.0.app.upcast_ref(), move |name| {
+            let Some(inner) = weak.upgrade() else { return };
+            let f = Ferry(inner);
+            match name {
+                "show" => f.present(),
+                // Downloads keep their progress and continue at the next start.
+                "quit-now" => f.0.app.quit(),
+                action => f.0.app.activate_action(action, None),
+            }
+        });
+        *self.0.tray.borrow_mut() = tray;
+    }
+
+    /// "2 downloading, 3 MB/s", or that nothing runs.
+    fn activity_summary(&self) -> String {
+        let running: Vec<DownloadObject> =
+            self.0.by_id.borrow().values().filter(|d| d.state() == DownloadState::Downloading).cloned().collect();
+        if running.is_empty() {
+            return gettext("Nothing is downloading");
+        }
+        let speed: u64 = running.iter().map(|d| d.speed()).sum();
+        let n = running.len() as u32;
+        // Translators: a number of downloads and the total speed, e.g. "2 downloading, 3 MB/s"
+        fill(&ngettext("{} downloading, {}", "{} downloading, {}", n), &[&n.to_string(), &format::speed(speed)])
+    }
+
+    fn has_scheduled_queues(&self) -> bool {
+        self.0.queues.borrow().iter().any(|q| q.schedule.is_some())
+    }
+
+    /// The window is closing: keeps Ferry running without it when downloads run, a queue waits for its time or the
+    /// panel icon is up (and the preference allows). Returns whether it did.
+    pub fn close_to_background(&self) -> bool {
+        let busy = self.has_active_downloads() || self.has_scheduled_queues() || self.0.tray.borrow().is_some();
+        if !self.0.settings.boolean("run-in-background") || !busy {
+            return false;
+        }
+        if self.0.background.borrow().is_none() {
+            *self.0.background.borrow_mut() = Some(self.0.app.hold());
+        }
+        if crate::browser::in_flatpak() {
+            self.request_background_portal();
+        }
+        if !self.0.background_told.replace(true) {
+            let n = gio::Notification::new(&gettext("Ferry Keeps Running"));
+            n.set_body(Some(&gettext(
+                "Downloads and scheduled queues go on in the background. Open Ferry again to see them.",
+            )));
+            n.set_default_action("app.show-window");
+            self.0.app.send_notification(Some("background"), &n);
+        }
+        true
+    }
+
+    /// Asks the sandbox for permission to run without a window (Flatpak). The answer does not change what Ferry does.
+    fn request_background_portal(&self) {
+        let Some(connection) = self.0.app.dbus_connection() else { return };
+        let options = glib::VariantDict::new(None);
+        options.insert("reason", gettext("Downloads go on after the window is closed"));
+        options.insert("autostart", false);
+        connection.call(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            "org.freedesktop.portal.Background",
+            "RequestBackground",
+            Some(&("", options.end()).to_variant()),
+            None,
+            gio::DBusCallFlags::NONE,
+            -1,
+            gio::Cancellable::NONE,
+            |_| {},
+        );
+    }
+
+    /// Without its window, Ferry quits once nothing is left to do (no downloads, no schedule, no panel icon).
+    fn quit_if_idle_in_background(&self) {
+        if self.0.background.borrow().is_none() || self.0.tray.borrow().is_some() {
+            return;
+        }
+        if !self.has_active_downloads() && !self.has_scheduled_queues() {
+            self.0.app.quit();
+        }
+    }
+
     fn present(&self) {
+        // Back on screen: the window keeps the application alive again.
+        self.0.background.borrow_mut().take();
         let window = self.0.window.borrow().clone();
         let window = window.unwrap_or_else(|| {
             let w = FerryWindow::new(self);
@@ -264,6 +382,7 @@ impl Ferry {
                 "color-scheme" => f.apply_color_scheme(),
                 "prevent-sleep" => f.update_inhibit(),
                 "interface-style" => f.rebuild_window(),
+                "show-tray-icon" => f.update_tray(),
                 _ => {}
             }
         });
@@ -598,6 +717,7 @@ impl Ferry {
         }
         self.schedule_save();
         self.update_inhibit();
+        self.quit_if_idle_in_background();
     }
 
     /// Keeps the computer from going to sleep on its own while downloads run (when the preference says so).
@@ -979,6 +1099,7 @@ impl Ferry {
             }
         });
         self.action("queues", queue_dialog::show);
+        self.action("show-window", |f| f.present());
         self.0.app.add_action(&self.0.settings.create_action("interface-style"));
         self.action("website", |f| f.open_uri(config::WEBSITE));
         self.action("report-problem", |f| f.open_uri(config::ISSUES));

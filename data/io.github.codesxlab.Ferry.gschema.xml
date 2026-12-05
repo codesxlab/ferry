@@ -97,6 +97,16 @@
       <summary>Language of the interface</summary>
       <description>A code from po/LINGUAS or "en"; empty for the system language. Takes effect at the next start.</description>
     </key>
+    <key name="run-in-background" type="b">
+      <default>true</default>
+      <summary>Keep running when the window is closed</summary>
+      <description>While downloads run, a queue has a schedule or the panel icon is shown.</description>
+    </key>
+    <key name="show-tray-icon" type="b">
+      <default>true</default>
+      <summary>Show an icon in the panel</summary>
+      <description>On desktops with panel icons (StatusNotifierItem).</description>
+    </key>
     <key name="prevent-sleep" type="b">
       <default>true</default>
       <summary>Keep the computer awake while downloads run</summary>

@@ -821,6 +821,11 @@ impl FerryWindow {
                     let _ = s.set_int("details-height", height);
                 }
             }
+            // Downloads, scheduled queues or the panel icon keep Ferry running without its window.
+            if parts.ferry.close_to_background() {
+                w.set_visible(false);
+                return glib::Propagation::Stop;
+            }
             if parts.ferry.has_active_downloads() && s.boolean("confirm-quit") {
                 FerryWindow(parts).request_quit();
                 return glib::Propagation::Stop;

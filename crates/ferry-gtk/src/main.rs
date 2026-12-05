@@ -17,6 +17,7 @@ mod segment_bar;
 mod sidebar;
 mod store;
 mod table;
+mod tray;
 mod window;
 
 use gettextrs::{LocaleCategory, bind_textdomain_codeset, bindtextdomain, setlocale, textdomain};

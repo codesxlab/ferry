@@ -355,6 +355,9 @@ fn general_page(p: &Rc<Parts>) -> gtk::Widget {
                 &gettext("While Downloading"),
                 &[
                     check(s, "confirm-quit", &gettext("Ask before quitting while downloads run")).upcast(),
+                    check(s, "run-in-background", &gettext("Keep running when the window is closed")).upcast(),
+                    check(s, "show-tray-icon", &gettext("Show an icon in the panel (where the desktop has one)"))
+                        .upcast(),
                     check(s, "prevent-sleep", &gettext("Keep the computer awake while downloads run")).upcast(),
                     check(s, "speed-in-title", &gettext("Show the total speed in the window title")).upcast(),
                 ],
