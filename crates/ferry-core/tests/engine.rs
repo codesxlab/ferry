@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
 use ferry_core::segments::SegmentView;
 use ferry_core::{
-    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, QueueConfig, Settings, Status,
+    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, QueueConfig, Settings, SiteRule, Status,
     VideoRequest, state,
 };
 use sha2::{Digest, Sha256};
@@ -756,4 +756,90 @@ async fn a_missing_ytdlp_is_named() {
         Some(Status::Failed { kind, .. }) => assert_eq!(kind, ErrorKind::ToolMissing),
         other => panic!("expected a failure, got {other:?}"),
     }
+}
+
+#[tokio::test]
+async fn a_site_rule_sets_the_browser_identity_headers_and_connections() {
+    let body = data(2 * MIB, 40);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("rule-headers");
+    let rule = SiteRule {
+        pattern: "127.0.0.1".into(),
+        user_agent: Some("RuleAgent/1.0".into()),
+        headers: vec![("X-Site".into(), "yes".into()), ("Referer".into(), "https://rule.example/".into())],
+        connections: Some(1),
+        proxy: None,
+    };
+    let engine = EngineHandle::start(Settings { site_rules: vec![rule], ..settings() }).unwrap();
+    let mut s = spec(server.url("/ruled.bin"), &dir, 1);
+    s.connections = None;
+    s.headers = vec![("Referer".into(), "https://browser.example/".into())];
+    engine.send(Command::Add { id: 1, spec: s, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let heads = server.state.heads.lock().unwrap().clone();
+    assert!(!heads.is_empty());
+    for head in &heads {
+        let lower = head.to_ascii_lowercase();
+        assert!(lower.contains("user-agent: ruleagent/1.0"), "{head}");
+        assert!(lower.contains("x-site: yes"), "{head}");
+        assert!(lower.contains("referer: https://rule.example/") && !lower.contains("browser.example"), "{head}");
+    }
+    assert_eq!(server.state.max_active.load(Ordering::SeqCst), 1, "the rule's one connection was not used");
+}
+
+#[tokio::test]
+async fn a_site_rule_proxy_applies_to_its_site_only() {
+    let body = data(MIB, 41);
+    let proxy = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let direct = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("rule-proxy");
+    let rule = SiteRule {
+        pattern: "ferry-rule-test.invalid".into(),
+        proxy: Some(Proxy::Manual {
+            kind: ProxyKind::Http,
+            host: "127.0.0.1".into(),
+            port: proxy.addr.port(),
+            username: None,
+            password: None,
+        }),
+        ..Default::default()
+    };
+    let engine = EngineHandle::start(Settings { proxy: Proxy::None, site_rules: vec![rule], ..settings() }).unwrap();
+    // This host does not resolve: it only works through the rule's proxy.
+    engine.send(Command::Add {
+        id: 1,
+        spec: spec("http://cdn.ferry-rule-test.invalid/a.bin".into(), &dir, 2),
+        paused: false,
+    });
+    engine.send(Command::Add { id: 2, spec: spec(direct.url("/b.bin"), &dir, 2), paused: false });
+    let (seen, _) = statuses(&engine, |s, _| completed(s) == 2).await;
+    assert_eq!(completed(&seen), 2, "{seen:?}");
+    assert!(proxy.state.proxied.load(Ordering::SeqCst) >= 1);
+    assert_eq!(direct.state.proxied.load(Ordering::SeqCst), 0, "the other site went through a proxy");
+}
+
+#[tokio::test]
+async fn an_unusable_rule_proxy_fails_instead_of_going_direct() {
+    let body = data(64 * 1024, 42);
+    let server = Server::start(body, Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("rule-bad-proxy");
+    let rule = SiteRule {
+        pattern: "127.0.0.1".into(),
+        proxy: Some(Proxy::Manual {
+            kind: ProxyKind::Http,
+            host: "bad host".into(),
+            port: 8080,
+            username: None,
+            password: None,
+        }),
+        ..Default::default()
+    };
+    let engine = EngineHandle::start(Settings { proxy: Proxy::None, site_rules: vec![rule], ..settings() }).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/x.bin"), &dir, 1), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert!(matches!(seen.status, Some(Status::Failed { .. })), "{:?}", seen.status);
+    assert_eq!(server.state.requests.load(Ordering::SeqCst), 0, "the site was reached without the proxy");
 }

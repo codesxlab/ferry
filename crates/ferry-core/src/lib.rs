@@ -16,6 +16,7 @@ mod http;
 pub mod limiter;
 pub mod links;
 pub mod naming;
+pub mod rules;
 pub mod schedule;
 pub mod segments;
 mod source;
@@ -30,5 +31,6 @@ pub use engine::{
 };
 pub use error::{Error, ErrorKind};
 pub use http::{Link, ProbeInfo, parse_link};
+pub use rules::SiteRule;
 pub use schedule::Schedule;
 pub use video::{VideoQuality, VideoRequest};

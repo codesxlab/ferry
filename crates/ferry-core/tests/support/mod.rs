@@ -45,6 +45,8 @@ pub struct State {
     pub proxied: AtomicUsize,
     /// While set, paths under `/signed/` answer 403, like a signed link past its expiry.
     pub expired: AtomicBool,
+    /// The head of every request, as received.
+    pub heads: Mutex<Vec<String>>,
     drops_left: AtomicUsize,
     connections: AtomicUsize,
 }
@@ -65,6 +67,7 @@ impl Server {
             max_active: AtomicUsize::new(0),
             proxied: AtomicUsize::new(0),
             expired: AtomicBool::new(false),
+            heads: Mutex::new(Vec::new()),
             connections: AtomicUsize::new(0),
         });
         let s = state.clone();
@@ -104,6 +107,7 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
     }
     state.requests.fetch_add(1, Ordering::SeqCst);
     let head = String::from_utf8_lossy(&buf).to_string();
+    state.heads.lock().unwrap().push(head.clone());
     let mut lines = head.lines();
     let request_line = lines.next().unwrap_or_default();
     let mut parts = request_line.split_whitespace();

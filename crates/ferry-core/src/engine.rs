@@ -20,6 +20,7 @@ use crate::download::{self, JobContext, JobNote, Outcome};
 use crate::error::{Error, ErrorKind, Result};
 use crate::http;
 use crate::limiter::RateLimiter;
+use crate::rules::{self, SiteRule};
 use crate::segments::SegmentView;
 use crate::state;
 use crate::video::VideoRequest;
@@ -40,7 +41,7 @@ pub struct QueueConfig {
 }
 
 /// How the engine reaches the internet.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Proxy {
     /// Direct connections, even when the environment names a proxy.
     None,
@@ -56,7 +57,7 @@ pub enum Proxy {
     },
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum ProxyKind {
     #[default]
     Http,
@@ -101,6 +102,8 @@ pub struct Settings {
     /// ffmpeg, which yt-dlp needs to join video and sound and to convert to MP3. Without it, videos come as the
     /// best single file the site offers.
     pub ffmpeg: Option<PathBuf>,
+    /// Per-site browser identity, headers, connections and proxy ([`crate::rules`]).
+    pub site_rules: Vec<SiteRule>,
 }
 
 impl Default for Settings {
@@ -120,6 +123,7 @@ impl Default for Settings {
             on_exists: ExistsPolicy::Rename,
             ytdlp: None,
             ffmpeg: None,
+            site_rules: Vec::new(),
         }
     }
 }
@@ -368,6 +372,8 @@ struct Actor {
     settings: Settings,
     queues: HashMap<QueueId, QueueState>,
     client: Client,
+    /// Clients for the proxies site rules name, made when first needed.
+    rule_clients: HashMap<Proxy, Client>,
     global: Arc<RateLimiter>,
     entries: HashMap<DownloadId, Entry>,
     order: Vec<DownloadId>,
@@ -390,6 +396,7 @@ impl Actor {
             settings,
             queues: HashMap::from([(MAIN_QUEUE, QueueState::new(0, true))]),
             client,
+            rule_clients: HashMap::new(),
             entries: HashMap::new(),
             order: Vec::new(),
             commands,
@@ -424,7 +431,7 @@ impl Actor {
                     return;
                 }
                 let phase = if paused { Phase::Paused } else { Phase::Queued };
-                let connections = spec.connections.unwrap_or(self.settings.connections).clamp(1, 32);
+                let connections = spec.connections.unwrap_or_else(|| self.default_connections(&spec.url)).clamp(1, 32);
                 let entry = Entry {
                     target: Arc::new(AtomicUsize::new(connections)),
                     limiter: Arc::new(RateLimiter::new(spec.rate)),
@@ -552,16 +559,39 @@ impl Actor {
         }
     }
 
-    /// Downloads without their own connection count follow the default.
+    /// Connections for a download without a count of its own: its site rule's, else the general setting.
+    fn default_connections(&self, url: &str) -> usize {
+        rules::find_for_url(&self.settings.site_rules, url)
+            .and_then(|r| r.connections)
+            .unwrap_or(self.settings.connections)
+            .clamp(1, 32)
+    }
+
+    /// Downloads without their own connection count follow the default (or their site rule).
     fn set_default_connections(&mut self, n: usize) {
-        let n = n.clamp(1, 32);
-        self.settings.connections = n;
+        self.settings.connections = n.clamp(1, 32);
         for e in self.entries.values().filter(|e| e.spec.connections.is_none()) {
-            e.target.store(n, Ordering::SeqCst);
+            e.target.store(self.default_connections(&e.spec.url), Ordering::SeqCst);
         }
     }
 
+    /// The client and settings for a download under `rule`: its own proxy when it names one. An unusable proxy is
+    /// an error, so the download never reaches the site another way.
+    fn client_for(&mut self, rule: Option<&SiteRule>) -> Result<(Client, Settings)> {
+        let Some(proxy) = rule.and_then(|r| r.proxy.clone()).filter(|p| *p != self.settings.proxy) else {
+            return Ok((self.client.clone(), self.settings.clone()));
+        };
+        let settings = Settings { proxy: proxy.clone(), ..self.settings.clone() };
+        if let Some(client) = self.rule_clients.get(&proxy) {
+            return Ok((client.clone(), settings));
+        }
+        let client = http::client(&settings)?;
+        self.rule_clients.insert(proxy, client.clone());
+        Ok((client, settings))
+    }
+
     fn update_settings(&mut self, settings: Settings) {
+        self.rule_clients.clear();
         match http::client(&settings) {
             Ok(client) => self.client = client,
             // Keep the old client: a bad proxy setting should not stop the engine.
@@ -678,14 +708,27 @@ impl Actor {
         let same_file = std::mem::take(&mut entry.relinked);
         let mut spec = entry.spec.clone();
         spec.resume_path = entry.path.clone();
+        let (target, limiter) = (entry.target.clone(), entry.limiter.clone());
+        let rule = rules::find_for_url(&self.settings.site_rules, &spec.url).cloned();
+        if let Some(rule) = &rule {
+            spec.headers = rules::merge_headers(rule, &spec.headers);
+        }
+        let (client, settings) = match self.client_for(rule.as_ref()) {
+            Ok(pair) => pair,
+            Err(e) => {
+                self.emit(id, Status::Downloading);
+                let _ = self.notes_tx.send((id, JobNote::Finished(Outcome::Failed(e))));
+                return;
+            }
+        };
         let ctx = JobContext {
             id,
             spec,
-            settings: self.settings.clone(),
-            client: self.client.clone(),
+            settings,
+            client,
             global: self.global.clone(),
-            local: entry.limiter.clone(),
-            target: entry.target.clone(),
+            local: limiter,
+            target,
             events: self.events.clone(),
             notes: self.notes_tx.clone(),
             cancel: token,
