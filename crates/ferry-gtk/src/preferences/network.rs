@@ -15,6 +15,7 @@ pub fn page(ferry: &Ferry, dialog: &adw::PreferencesDialog) -> adw::PreferencesP
     let page = adw::PreferencesPage::builder().title(gettext("Network")).icon_name("network-wired-symbolic").build();
     page.add(&proxy_group(ferry, dialog));
     page.add(&sites_group(ferry, dialog));
+    page.add(&crate::site_rules::group(ferry.settings(), dialog));
     page
 }
 

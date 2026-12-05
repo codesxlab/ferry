@@ -195,6 +195,10 @@
       <default>[]</default>
       <summary>Sites with a login (host, user name); passwords are kept in the keyring</summary>
     </key>
+    <key name="site-rules" type="s">
+      <default>'[]'</default>
+      <summary>Site rules as JSON: browser identity, extra headers, connections and proxy per site</summary>
+    </key>
     <key name="color-scheme" type="s">
       <choices>
         <choice value="default"/>

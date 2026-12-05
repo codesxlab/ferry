@@ -382,6 +382,7 @@ impl Ferry {
                 | "proxy-host"
                 | "proxy-port"
                 | "proxy-user"
+                | "site-rules"
                 | "on-exists" => f.update_engine(),
                 "category-extensions" => {
                     categories::load(&f.0.settings);
@@ -428,6 +429,10 @@ impl Ferry {
             },
             ytdlp: ferry_core::tools::find_ytdlp(&data_dir()),
             ffmpeg: ferry_core::tools::find_ffmpeg(&data_dir()),
+            site_rules: {
+                let network = self.network_proxy();
+                crate::site_rules::load(s).iter().filter_map(|r| r.to_core(network.as_ref())).collect()
+            },
             ..Settings::default()
         }
     }
@@ -445,21 +450,29 @@ impl Ferry {
     }
 
     fn proxy(&self) -> Proxy {
-        let s = &self.0.settings;
-        match s.string("proxy-mode").as_str() {
+        match self.0.settings.string("proxy-mode").as_str() {
             "none" => Proxy::None,
-            "manual" if !s.string("proxy-host").trim().is_empty() => {
-                let user = s.string("proxy-user").to_string();
-                Proxy::Manual {
-                    kind: if s.string("proxy-type") == "socks5" { ProxyKind::Socks5 } else { ProxyKind::Http },
-                    host: s.string("proxy-host").trim().to_string(),
-                    port: s.int("proxy-port").clamp(1, 65535) as u16,
-                    password: (!user.is_empty()).then(|| self.0.proxy_password.borrow().clone()).flatten(),
-                    username: (!user.is_empty()).then_some(user),
-                }
-            }
+            "manual" => self.network_proxy().unwrap_or(Proxy::System),
             _ => Proxy::System,
         }
+    }
+
+    /// The proxy server filled in in the network settings, whether or not the general setting uses it (site rules
+    /// can ask for it).
+    fn network_proxy(&self) -> Option<Proxy> {
+        let s = &self.0.settings;
+        let host = s.string("proxy-host").trim().to_string();
+        if host.is_empty() {
+            return None;
+        }
+        let user = s.string("proxy-user").to_string();
+        Some(Proxy::Manual {
+            kind: if s.string("proxy-type") == "socks5" { ProxyKind::Socks5 } else { ProxyKind::Http },
+            host,
+            port: s.int("proxy-port").clamp(1, 65535) as u16,
+            password: (!user.is_empty()).then(|| self.0.proxy_password.borrow().clone()).flatten(),
+            username: (!user.is_empty()).then_some(user),
+        })
     }
 
     /// Key of the proxy password in the keyring.

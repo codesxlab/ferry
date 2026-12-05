@@ -18,6 +18,7 @@ mod renderer;
 mod secrets;
 mod segment_bar;
 mod sidebar;
+mod site_rules;
 mod store;
 mod table;
 mod tray;

@@ -41,6 +41,7 @@ fn tabs() -> [Vec<(&'static str, String)>; 2] {
         vec![
             ("proxy", gettext("Proxy")),
             ("logins", gettext("Site Logins")),
+            ("rules", gettext("Site Rules")),
             ("browser", gettext("Browser")),
             ("videos", gettext("Videos")),
             ("appearance", gettext("Appearance")),
@@ -78,6 +79,7 @@ pub fn show(ferry: &Ferry) {
     stack.add_named(&connection_page(&p), Some("connection"));
     stack.add_named(&proxy_page(&p), Some("proxy"));
     stack.add_named(&logins_page(&p), Some("logins"));
+    stack.add_named(&rules_page(&p), Some("rules"));
     stack.add_named(&browser_page(&p), Some("browser"));
     stack.add_named(&videos_page(&p), Some("videos"));
     stack.add_named(&appearance_page(&p), Some("appearance"));
@@ -731,6 +733,95 @@ fn logins_page(p: &Rc<Parts>) -> gtk::Widget {
             &[
                 hint(&gettext(
                     "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring.",
+                )),
+                row.upcast(),
+            ],
+        )],
+    )
+}
+
+fn rules_page(p: &Rc<Parts>) -> gtk::Widget {
+    let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::Single).vexpand(true).build();
+    list.add_css_class("options-list");
+    list.update_property(&[gtk::accessible::Property::Label(&gettext("Site rules"))]);
+    let scrolled = gtk::ScrolledWindow::builder().min_content_height(180).hexpand(true).child(&list).build();
+    scrolled.add_css_class("options-list-frame");
+    let new = gtk::Button::builder().label(gettext("_New…")).use_underline(true).build();
+    let change = gtk::Button::builder().label(gettext("_Edit…")).use_underline(true).sensitive(false).build();
+    let delete = gtk::Button::builder().label(gettext("_Delete")).use_underline(true).sensitive(false).build();
+    let side = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).valign(gtk::Align::Start).build();
+    side.append(&new);
+    side.append(&change);
+    side.append(&delete);
+    let row = gtk::Box::builder().spacing(12).build();
+    row.append(&scrolled);
+    row.append(&side);
+
+    let fill_list: Rc<dyn Fn()> = {
+        let (s, list) = (p.settings.clone(), list.clone());
+        Rc::new(move || {
+            while let Some(child) = list.first_child() {
+                list.remove(&child);
+            }
+            for rule in crate::site_rules::load(&s) {
+                let label = gtk::Label::builder()
+                    .label(format!("{}  ·  {}", rule.pattern, rule.summary()))
+                    .xalign(0.0)
+                    .ellipsize(gtk::pango::EllipsizeMode::End)
+                    .margin_top(6)
+                    .margin_bottom(6)
+                    .margin_start(8)
+                    .build();
+                list.append(&label);
+            }
+        })
+    };
+    fill_list();
+    {
+        let (c, d) = (change.clone(), delete.clone());
+        list.connect_row_selected(move |_, row| {
+            c.set_sensitive(row.is_some());
+            d.set_sensitive(row.is_some());
+        });
+    }
+    let selected = {
+        let list = list.clone();
+        move || list.selected_row().map(|r| r.index() as usize)
+    };
+    {
+        let (p2, f) = (p.clone(), fill_list.clone());
+        new.connect_clicked(move |_| crate::site_rules::edit(&p2.window, &p2.settings, None, f.clone()));
+    }
+    {
+        let (p2, f, sel) = (p.clone(), fill_list.clone(), selected.clone());
+        change.connect_clicked(move |_| {
+            if let Some(i) = sel() {
+                crate::site_rules::edit(&p2.window, &p2.settings, Some(i), f.clone());
+            }
+        });
+    }
+    {
+        let (p2, f) = (p.clone(), fill_list.clone());
+        list.connect_row_activated(move |_, row| {
+            crate::site_rules::edit(&p2.window, &p2.settings, Some(row.index() as usize), f.clone());
+        });
+    }
+    {
+        let (p2, f) = (p.clone(), fill_list.clone());
+        delete.connect_clicked(move |_| {
+            if let Some(i) = selected() {
+                crate::site_rules::confirm_delete(&p2.window, &p2.settings, i, f.clone());
+            }
+        });
+    }
+    page(
+        "network-server-symbolic",
+        &gettext("Site Rules"),
+        &[frame(
+            &gettext("Site Rules"),
+            &[
+                hint(&gettext(
+                    "Settings for the downloads from one site: how Ferry identifies itself, extra headers, connections and proxy.",
                 )),
                 row.upcast(),
             ],

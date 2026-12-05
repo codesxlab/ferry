@@ -88,7 +88,12 @@ pub fn header_allowed(name: &str) -> bool {
     let name = name.trim();
     !name.is_empty()
         && name.bytes().all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b))
-        && !RESERVED.iter().any(|r| name.eq_ignore_ascii_case(r))
+        && !header_reserved(name)
+}
+
+/// Whether this header belongs to how Ferry fetches a file, so no rule may set it.
+pub fn header_reserved(name: &str) -> bool {
+    RESERVED.iter().any(|r| name.trim().eq_ignore_ascii_case(r))
 }
 
 /// Reads headers written one per line as `Name: value` (blank lines are skipped). On failure, the number of the
