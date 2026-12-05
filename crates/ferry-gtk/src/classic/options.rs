@@ -546,6 +546,13 @@ fn downloads_page(p: &Rc<Parts>) -> gtk::Widget {
                 ],
             ),
             frame(
+                &gettext("Clipboard"),
+                &[
+                    check(s, "watch-clipboard", &gettext("Offer download links copied to the clipboard")).upcast(),
+                    hint(&gettext("On Wayland, Ferry notices a copied link when its window is in front.")),
+                ],
+            ),
+            frame(
                 &gettext("Speed Limits"),
                 &[
                     limit_on.upcast(),

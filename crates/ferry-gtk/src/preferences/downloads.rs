@@ -64,6 +64,12 @@ pub fn page(ferry: &Ferry, dialog: &adw::PreferencesDialog) -> adw::PreferencesP
     ));
     queue.add(&switch_row(
         &s,
+        "watch-clipboard",
+        &gettext("Offer Copied Links"),
+        Some(&gettext("A copied download link can be added with one click. On Wayland, Ferry notices it when its window is in front")),
+    ));
+    queue.add(&switch_row(
+        &s,
         "browser-confirm",
         &gettext("Ask Before Downloading From the Browser"),
         Some(&gettext("Shows the Add Download window instead of starting at once")),

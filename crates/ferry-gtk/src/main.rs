@@ -8,6 +8,7 @@ mod details;
 mod download_object;
 mod format;
 mod language;
+mod link_grabber;
 mod native_host;
 mod preferences;
 mod queue_dialog;

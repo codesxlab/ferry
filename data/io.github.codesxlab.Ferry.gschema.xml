@@ -97,6 +97,10 @@
       <summary>Language of the interface</summary>
       <description>A code from po/LINGUAS or "en"; empty for the system language. Takes effect at the next start.</description>
     </key>
+    <key name="watch-clipboard" type="b">
+      <default>false</default>
+      <summary>Offer download links copied to the clipboard</summary>
+    </key>
     <key name="run-in-background" type="b">
       <default>true</default>
       <summary>Keep running when the window is closed</summary>

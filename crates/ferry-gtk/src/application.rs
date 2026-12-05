@@ -34,6 +34,8 @@ pub struct NewDownload {
     pub headers: Vec<(String, String)>,
     /// None: the main queue.
     pub queue: Option<QueueId>,
+    /// Added paused instead of waiting to start.
+    pub paused: bool,
 }
 
 /// Set by "Restart Now" (a new language): `main` starts Ferry again once this run has ended.
@@ -87,6 +89,9 @@ pub struct Inner {
     background: RefCell<Option<gio::ApplicationHoldGuard>>,
     /// The "still running in the background" notification was shown this session.
     background_told: Cell<bool>,
+    /// Clipboard watching: the text last looked at, and the links offered from it.
+    clipboard_seen: RefCell<String>,
+    clipboard_links: RefCell<Vec<String>>,
 }
 
 pub fn run() -> glib::ExitCode {
@@ -111,6 +116,8 @@ pub fn run() -> glib::ExitCode {
         tray: RefCell::new(None),
         background: RefCell::new(None),
         background_told: Cell::new(false),
+        clipboard_seen: RefCell::new(String::new()),
+        clipboard_links: RefCell::new(Vec::new()),
         app: app.clone(),
     }));
     let f = ferry.clone();
@@ -175,6 +182,7 @@ impl Ferry {
         self.restore();
         self.load_secrets();
         self.update_tray();
+        self.watch_clipboard();
         let weak = self.weak();
         glib::timeout_add_seconds_local(2, move || {
             let Some(inner) = weak.upgrade() else { return glib::ControlFlow::Break };
@@ -572,7 +580,7 @@ impl Ferry {
             queue,
             ..Default::default()
         };
-        self.send(Command::Add { id, spec, paused: false });
+        self.send(Command::Add { id, spec, paused: new.paused });
         self.schedule_save();
     }
 
@@ -1100,6 +1108,12 @@ impl Ferry {
         });
         self.action("queues", queue_dialog::show);
         self.action("show-window", |f| f.present());
+        self.action("grab-links", |f| crate::link_grabber::show(f, ""));
+        self.action("clipboard-add", |f| {
+            let links = f.0.clipboard_links.borrow().clone();
+            f.present();
+            f.offer_links(&links);
+        });
         self.0.app.add_action(&self.0.settings.create_action("interface-style"));
         self.action("website", |f| f.open_uri(config::WEBSITE));
         self.action("report-problem", |f| f.open_uri(config::ISSUES));
@@ -1344,12 +1358,84 @@ impl Ferry {
             let text = clipboard.read_text_future().await.ok().flatten();
             let Some(inner) = weak.upgrade() else { return };
             let f = Ferry(inner);
-            match text.as_deref().and_then(add_dialog::download_url) {
-                Some(url) => add_dialog::show(&f, Some(url)),
+            let links = text.as_deref().map(ferry_core::links::extract).unwrap_or_default();
+            if links.is_empty() {
+                if let Some(w) = f.window() {
+                    w.toast(&gettext("There is no download link on the clipboard"));
+                }
+                return;
+            }
+            f.offer_links(&links);
+        });
+    }
+
+    /// One link opens Add Download; several open Add Many Links with all of them.
+    pub fn offer_links(&self, links: &[String]) {
+        match links {
+            [] => {}
+            [one] => add_dialog::show(self, Some(one.clone())),
+            many => crate::link_grabber::show(self, &many.join("\n")),
+        }
+    }
+
+    /// With the preference on, a newly copied download link is offered: in the window while it is in front, else as
+    /// a notification. Wayland lets an application read the clipboard only while it has the focus, so there Ferry
+    /// notices links when its window becomes active.
+    fn watch_clipboard(&self) {
+        let Some(display) = gdk::Display::default() else { return };
+        let weak = self.weak();
+        display.clipboard().connect_changed(move |_| {
+            if let Some(inner) = weak.upgrade() {
+                Ferry(inner).check_clipboard();
+            }
+        });
+    }
+
+    pub fn check_clipboard(&self) {
+        if !self.0.settings.boolean("watch-clipboard") {
+            return;
+        }
+        let Some(display) = gdk::Display::default() else { return };
+        let clipboard = display.clipboard();
+        // Ferry's own copies ("Copy Address") are not offered back.
+        if clipboard.is_local() {
+            return;
+        }
+        let weak = self.weak();
+        glib::spawn_future_local(async move {
+            let Ok(Some(text)) = clipboard.read_text_future().await else { return };
+            let Some(inner) = weak.upgrade() else { return };
+            let f = Ferry(inner);
+            if *f.0.clipboard_seen.borrow() == text.as_str() {
+                return;
+            }
+            *f.0.clipboard_seen.borrow_mut() = text.to_string();
+            let known: Vec<String> = f.0.by_id.borrow().values().map(|d| d.url()).collect();
+            let links: Vec<String> =
+                ferry_core::links::extract(&text).into_iter().filter(|l| !known.contains(l)).collect();
+            if links.is_empty() {
+                return;
+            }
+            let title = match links.as_slice() {
+                [one] => {
+                    let name = url_name_of(one).unwrap_or_else(|| one.clone());
+                    // Translators: the placeholder is a file name
+                    fill(&gettext("Copied: {}"), &[&name])
+                }
+                many => {
+                    let n = many.len() as u32;
+                    // Translators: the placeholder is a number of links
+                    fill(&ngettext("{} link copied", "{} links copied", n), &[&n.to_string()])
+                }
+            };
+            *f.0.clipboard_links.borrow_mut() = links;
+            match f.window().filter(|w| w.window().is_active()) {
+                Some(w) => w.toast_action(&title, &gettext("_Download"), "app.clipboard-add"),
                 None => {
-                    if let Some(w) = f.window() {
-                        w.toast(&gettext("There is no download link on the clipboard"));
-                    }
+                    let n = gio::Notification::new(&title);
+                    n.set_default_action("app.clipboard-add");
+                    n.add_button(&gettext("Download"), "app.clipboard-add");
+                    f.0.app.send_notification(Some("clipboard"), &n);
                 }
             }
         });
@@ -1370,6 +1456,11 @@ impl Ferry {
             .build();
         about.present(self.window().map(|w| w.window().clone()).as_ref());
     }
+}
+
+/// The file name a link suggests: the last part of its path, decoded.
+pub fn url_name_of(url: &str) -> Option<String> {
+    glib::Uri::parse(url, glib::UriFlags::NONE).ok().and_then(|u| url_name(&u.path()))
 }
 
 /// The last path segment of a URL path, percent-decoded, as a first guess at the file name.

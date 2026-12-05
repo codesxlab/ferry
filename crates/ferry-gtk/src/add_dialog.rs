@@ -135,6 +135,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
             dir: chosen.borrow().clone(),
             connections: Some(connections.value() as usize),
             queue: queues.get(queue_row.selected() as usize).map(|q| q.id),
+            paused: false,
         });
         d.close();
     });

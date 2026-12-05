@@ -9,7 +9,6 @@ use adw::prelude::*;
 use gettextrs::{gettext, ngettext};
 use gtk::{gdk, gio, glib};
 
-use crate::add_dialog;
 use crate::application::Ferry;
 use crate::config::APP_ID;
 use crate::details::Details;
@@ -98,6 +97,7 @@ fn header_menu() -> gio::Menu {
 fn main_menu() -> gio::Menu {
     let menu = gio::Menu::new();
     let downloads = gio::Menu::new();
+    downloads.append(Some(&gettext("Add _Many Links…")), Some("app.grab-links"));
     downloads.append(Some(&gettext("_Pause All")), Some("app.pause-all"));
     downloads.append(Some(&gettext("_Resume All")), Some("app.resume-all"));
     downloads.append(Some(&gettext("_Clear Finished")), Some("app.clear-finished"));
@@ -132,6 +132,7 @@ fn menu_bar(queue_menu: &gio::Menu) -> gio::Menu {
     let tasks = gio::Menu::new();
     let add = gio::Menu::new();
     add.append(Some(&gettext("_Add Download…")), Some("app.add"));
+    add.append(Some(&gettext("Add _Many Links…")), Some("app.grab-links"));
     add.append(Some(&gettext("_Paste Link")), Some("app.paste"));
     tasks.append_section(None, &add);
     let manage = gio::Menu::new();
@@ -546,6 +547,14 @@ impl FerryWindow {
             });
         }
 
+        // Coming to the front: a link copied meanwhile can be offered (Wayland only allows reading it now).
+        let ferry = p.ferry.clone();
+        p.window.connect_is_active_notify(move |w| {
+            if w.is_active() {
+                ferry.check_clipboard();
+            }
+        });
+
         // Hidden columns and the details pane follow the settings.
         let settings = p.ferry.settings().clone();
         p.table.set_hidden(&settings.strv("hidden-columns").iter().map(|s| s.to_string()).collect::<Vec<_>>());
@@ -706,6 +715,12 @@ impl FerryWindow {
         self.0.toasts.add_toast(adw::Toast::new(text));
     }
 
+    /// A toast with a button that runs `action`.
+    pub fn toast_action(&self, text: &str, button: &str, action: &str) {
+        let toast = adw::Toast::builder().title(text).button_label(button).action_name(action).timeout(8).build();
+        self.0.toasts.add_toast(toast);
+    }
+
     /// The queues were added, renamed, started or stopped: the sidebar and the "Move to Queue" menu follow.
     pub fn queues_changed(&self) {
         let p = &self.0;
@@ -791,13 +806,12 @@ impl FerryWindow {
         let ferry = self.0.ferry.clone();
         drop.connect_drop(move |_, value, _, _| {
             let Ok(text) = value.get::<String>() else { return false };
-            match text.lines().find_map(add_dialog::download_url) {
-                Some(url) => {
-                    add_dialog::show(&ferry, Some(url));
-                    true
-                }
-                None => false,
+            let links = ferry_core::links::extract(&text);
+            if links.is_empty() {
+                return false;
             }
+            ferry.offer_links(&links);
+            true
         });
         if let Some(content) = self.0.window.content() {
             content.add_controller(drop);
