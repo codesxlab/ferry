@@ -53,6 +53,12 @@ pub struct StoredDownload {
     /// Fetched in order from the front.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sequential: bool,
+    /// What the finished file is checked against.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checksum: Option<ferry_core::Checksum>,
+    /// The finished file matched its checksum.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub verified: bool,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -115,6 +121,8 @@ impl StoredDownload {
             queue: o.queue(),
             video: serde_json::from_str(&o.video()).ok(),
             sequential: o.sequential(),
+            checksum: ferry_core::Checksum::parse(&o.checksum()),
+            verified: o.verified(),
         }
     }
 
@@ -129,6 +137,8 @@ impl StoredDownload {
         o.set_wanted_connections(self.connections);
         o.set_queue(self.queue);
         o.set_sequential(self.sequential);
+        o.set_checksum(self.checksum.as_ref().map(ToString::to_string).unwrap_or_default());
+        o.set_verified(self.verified);
         if let Some(v) = &self.video {
             o.set_video(serde_json::to_string(v).unwrap_or_default());
         }

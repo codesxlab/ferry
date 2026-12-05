@@ -2,6 +2,7 @@ mod add_dialog;
 mod application;
 mod browser;
 mod categories;
+mod checksum_dialog;
 mod classic;
 mod config;
 mod details;

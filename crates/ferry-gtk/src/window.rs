@@ -81,6 +81,7 @@ fn row_menu(queue_menu: &gio::Menu) -> gio::Menu {
     more.append_submenu(Some(&gettext("Move to _Queue")), queue_menu);
     more.append(Some(&gettext("Copy _Address")), Some("win.copy-url"));
     more.append(Some(&gettext("New _Link…")), Some("win.new-link"));
+    more.append(Some(&gettext("C_hecksum…")), Some("win.checksum"));
     more.append(Some(&gettext("_Properties")), Some("win.properties"));
     more.append(Some(&gettext("Remove From _List")), Some("win.remove"));
     menu.append_section(None, &more);
@@ -156,6 +157,7 @@ fn menu_bar(queue_menu: &gio::Menu) -> gio::Menu {
     let more = gio::Menu::new();
     more.append(Some(&gettext("Copy _Address")), Some("win.copy-url"));
     more.append(Some(&gettext("New _Link…")), Some("win.new-link"));
+    more.append(Some(&gettext("C_hecksum…")), Some("win.checksum"));
     more.append(Some(&gettext("_Properties")), Some("win.properties"));
     more.append(Some(&gettext("Remove From _List")), Some("win.remove"));
     file.append_section(None, &more);
@@ -636,6 +638,11 @@ impl FerryWindow {
                 f.launch(d.id(), true);
             }
         });
+        selection_action("checksum", |f, s| {
+            if let [d] = s {
+                crate::checksum_dialog::show(f, d);
+            }
+        });
         selection_action("preview", |f, s| {
             if let [d] = s {
                 f.preview(d);
@@ -723,6 +730,7 @@ impl FerryWindow {
             ("copy-url", !selected.is_empty()),
             ("new-link", matches!(selected.as_slice(), [d] if crate::relink::can_relink(d))),
             ("preview", matches!(selected.as_slice(), [d] if Ferry::can_preview(d))),
+            ("checksum", matches!(selected.as_slice(), [d] if crate::checksum_dialog::applies(d))),
             ("in-order", selected.iter().any(|d| d.video().is_empty() && !d.state().is_over())),
             ("move-to-queue", selected.iter().any(|d| !d.state().is_over())),
             ("properties", selected.len() == 1),

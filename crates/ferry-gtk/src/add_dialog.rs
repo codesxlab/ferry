@@ -86,6 +86,15 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     connections.set_subtitle(&gettext("Used when the server allows it"));
     connections.set_value(ferry.settings().int("connections") as f64);
 
+    let checksum_row = adw::EntryRow::builder()
+        .use_markup(false)
+        .title(gettext("Checksum, SHA-256 or SHA-512 (Optional)"))
+        .activates_default(true)
+        .build();
+    if let Some(c) = &template.checksum {
+        checksum_row.set_text(&c.to_string());
+    }
+
     // The queue, when there is more than the main one.
     let queues = ferry.queues();
     let titles: Vec<String> = queues.iter().map(|q| q.title()).collect();
@@ -136,6 +145,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     group.add(&url_row);
     group.add(&folder_row);
     group.add(&connections);
+    group.add(&checksum_row);
     group.add(&queue_row);
     group.add(&video_row);
 
@@ -166,11 +176,28 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         .focus_widget(&url_row)
         .build();
 
-    let s = start.clone();
+    // Start needs a link, and a checksum field that is empty or holds a checksum.
+    let can_start = {
+        let (start, url_row, checksum_row) = (start.clone(), url_row.clone(), checksum_row.clone());
+        Rc::new(move || {
+            let sum_ok = crate::checksum_dialog::read(&checksum_row.text()).is_ok();
+            if sum_ok {
+                checksum_row.remove_css_class("error");
+            } else {
+                checksum_row.add_css_class("error");
+            }
+            start.set_sensitive(download_url(&url_row.text()).is_some() && sum_ok);
+        })
+    };
+    {
+        let c = can_start.clone();
+        checksum_row.connect_changed(move |_| c());
+    }
+    let s = can_start.clone();
     let (v, t) = (video_row.clone(), touched.clone());
     url_row.connect_changed(move |row| {
         let url = download_url(&row.text());
-        s.set_sensitive(url.is_some());
+        s();
         if !t.get() {
             let video = url.as_deref().is_some_and(is_video_site);
             v.set_enable_expansion(video);
@@ -212,6 +239,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     let d = dialog.clone();
     start.connect_clicked(move |_| {
         let Some(url) = download_url(&url_row.text()) else { return };
+        let Ok(checksum) = crate::checksum_dialog::read(&checksum_row.text()) else { return };
         // The browser's cookies only belong to the link they came with.
         let same_link = url == template.url;
         f.add(NewDownload {
@@ -227,6 +255,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
                 playlist: playlist.is_active(),
                 subtitles: Some(subtitles.text().trim().to_string()).filter(|s| !s.is_empty()),
             }),
+            checksum,
         });
         d.close();
     });

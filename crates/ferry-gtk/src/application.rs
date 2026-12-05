@@ -38,6 +38,8 @@ pub struct NewDownload {
     pub paused: bool,
     /// A video page to fetch with yt-dlp.
     pub video: Option<ferry_core::VideoRequest>,
+    /// What the finished file must match.
+    pub checksum: Option<ferry_core::Checksum>,
 }
 
 /// Set by "Restart Now" (a new language): `main` starts Ferry again once this run has ended.
@@ -603,6 +605,9 @@ impl Ferry {
         }
         let queue = new.queue.filter(|q| self.0.queues.borrow().iter().any(|x| x.id == *q)).unwrap_or(MAIN_QUEUE);
         object.set_queue(queue);
+        if let Some(c) = &new.checksum {
+            object.set_checksum(c.to_string());
+        }
         let spec = DownloadSpec {
             url: new.url,
             filename: new.filename,
@@ -612,6 +617,7 @@ impl Ferry {
             headers,
             queue,
             video: new.video,
+            checksum: new.checksum,
             ..Default::default()
         };
         self.send(Command::Add { id, spec, paused: new.paused });
@@ -682,6 +688,7 @@ impl Ferry {
             queue: d.queue(),
             video: serde_json::from_str(&d.video()).ok(),
             sequential: d.sequential(),
+            checksum: ferry_core::Checksum::parse(&d.checksum()),
             ..Default::default()
         }
     }
@@ -735,6 +742,8 @@ impl Ferry {
                 d.set_downloaded(size);
                 d.set_finished(glib::DateTime::now_utc().map(|t| t.to_unix()).unwrap_or_default());
                 d.set_segments(Vec::new());
+                // The engine only finishes a download with a checksum when the file matched it.
+                d.set_verified(!d.checksum().is_empty());
                 self.notify_finished(&d);
                 DownloadState::Completed
             }
@@ -1276,6 +1285,31 @@ impl Ferry {
         }
     }
 
+    /// Sets or clears the checksum an unfinished download is checked against when it finishes.
+    pub fn set_checksum(&self, d: &DownloadObject, checksum: Option<ferry_core::Checksum>) {
+        if d.state().is_over() {
+            return;
+        }
+        d.set_checksum(checksum.as_ref().map(ToString::to_string).unwrap_or_default());
+        self.send(Command::SetChecksum { id: d.id(), checksum });
+        self.refresh_details();
+        self.schedule_save();
+    }
+
+    /// A finished file was checked and matched `checksum`.
+    pub fn mark_verified(&self, d: &DownloadObject, checksum: ferry_core::Checksum) {
+        d.set_checksum(checksum.to_string());
+        d.set_verified(true);
+        self.refresh_details();
+        self.schedule_save();
+    }
+
+    fn refresh_details(&self) {
+        if let Some(w) = self.window() {
+            w.refilter();
+        }
+    }
+
     /// Downloads in order from the front (or in the fastest order), also while they run.
     pub fn set_sequential(&self, list: &[DownloadObject], on: bool) {
         for d in list.iter().filter(|d| d.video().is_empty() && !d.state().is_over()) {
@@ -1353,6 +1387,7 @@ impl Ferry {
     pub fn restart_all_of(&self, list: &[DownloadObject]) {
         for d in list {
             drop_preview(&d.path());
+            d.set_verified(false);
             d.set_error("");
             d.set_downloaded(0);
             d.set_speed(0);

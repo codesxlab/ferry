@@ -87,6 +87,12 @@ mod imp {
         /// A video page fetched with yt-dlp: its request as JSON, empty for an ordinary download.
         #[property(get, set)]
         pub video: RefCell<String>,
+        /// What the finished file is checked against, as `sha256:<hex>`; empty for none.
+        #[property(get, set)]
+        pub checksum: RefCell<String>,
+        /// The finished file was found to match `checksum`.
+        #[property(get, set)]
+        pub verified: Cell<bool>,
         /// Fetched in order from the front, so it can be watched while it downloads.
         #[property(get, set)]
         pub sequential: Cell<bool>,
