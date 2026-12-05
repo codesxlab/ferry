@@ -36,6 +36,8 @@ pub struct NewDownload {
     pub queue: Option<QueueId>,
     /// Added paused instead of waiting to start.
     pub paused: bool,
+    /// A video page to fetch with yt-dlp.
+    pub video: Option<ferry_core::VideoRequest>,
 }
 
 /// Set by "Restart Now" (a new language): `main` starts Ferry again once this run has ended.
@@ -396,6 +398,11 @@ impl Ferry {
         });
     }
 
+    /// After yt-dlp was set up or updated: the engine uses the new copy for the next video.
+    pub fn tools_changed(&self) {
+        self.update_engine();
+    }
+
     fn update_engine(&self) {
         self.send(Command::UpdateSettings(Box::new(self.engine_settings())));
     }
@@ -419,6 +426,8 @@ impl Ferry {
                 "skip" => ExistsPolicy::Skip,
                 _ => ExistsPolicy::Rename,
             },
+            ytdlp: ferry_core::tools::find_ytdlp(&data_dir()),
+            ffmpeg: ferry_core::tools::find_ffmpeg(&data_dir()),
             ..Settings::default()
         }
     }
@@ -552,7 +561,18 @@ impl Ferry {
             .clone()
             .or_else(|| glib::Uri::parse(&new.url, glib::UriFlags::NONE).ok().and_then(|u| url_name(&u.path())))
             .unwrap_or_else(|| new.url.clone());
+        // A video's file name comes from yt-dlp; until then the list names the site.
+        let name = match &new.video {
+            Some(_) if new.filename.is_none() => {
+                // Translators: a video being looked up, the placeholder is a site, e.g. "Video from youtube.com"
+                fill(&gettext("Video from {}"), &[&link.host])
+            }
+            _ => name,
+        };
         let object = DownloadObject::new(id, &new.url, &name);
+        if let Some(v) = &new.video {
+            object.set_video(serde_json::to_string(v).unwrap_or_default());
+        }
         self.0.model.insert(0, &object);
         self.0.by_id.borrow_mut().insert(id, object.clone());
         let mut headers = new.headers;
@@ -578,6 +598,7 @@ impl Ferry {
             rate: self.0.settings.int("speed-limit-per-download").max(0) as u64 * 1024,
             headers,
             queue,
+            video: new.video,
             ..Default::default()
         };
         self.send(Command::Add { id, spec, paused: new.paused });
@@ -642,6 +663,7 @@ impl Ferry {
             resume_path: (resume && !path.is_empty()).then(|| PathBuf::from(path)),
             headers: self.site_header(&d.url()).into_iter().collect(),
             queue: d.queue(),
+            video: serde_json::from_str(&d.video()).ok(),
             ..Default::default()
         }
     }
@@ -1456,6 +1478,11 @@ impl Ferry {
             .build();
         about.present(self.window().map(|w| w.window().clone()).as_ref());
     }
+}
+
+/// Ferry's own data folder (`~/.local/share/ferry`, or the sandbox's).
+pub fn data_dir() -> PathBuf {
+    glib::user_data_dir().join("ferry")
 }
 
 /// The file name a link suggests: the last part of its path, decoded.

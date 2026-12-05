@@ -84,6 +84,9 @@ mod imp {
         /// The queue it waits in (0 = the main queue).
         #[property(get, set)]
         pub queue: Cell<u32>,
+        /// A video page fetched with yt-dlp: its request as JSON, empty for an ordinary download.
+        #[property(get, set)]
+        pub video: RefCell<String>,
         /// Bumped whenever `segments` changes, so views can follow it.
         #[property(get, set)]
         pub segments_serial: Cell<u64>,

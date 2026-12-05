@@ -47,6 +47,9 @@ pub struct StoredDownload {
     /// 0 = the main queue.
     #[serde(default)]
     pub queue: u32,
+    /// How a video page is fetched with yt-dlp; absent for ordinary downloads.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video: Option<ferry_core::VideoRequest>,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -107,6 +110,7 @@ impl StoredDownload {
             host: o.host(),
             connections: o.wanted_connections(),
             queue: o.queue(),
+            video: serde_json::from_str(&o.video()).ok(),
         }
     }
 
@@ -120,6 +124,9 @@ impl StoredDownload {
         o.set_host(self.host.clone());
         o.set_wanted_connections(self.connections);
         o.set_queue(self.queue);
+        if let Some(v) = &self.video {
+            o.set_video(serde_json::to_string(v).unwrap_or_default());
+        }
         o.set_error(self.error.clone().unwrap_or_default());
         o.set_state(match self.state {
             StoredState::Queued => DownloadState::Queued,

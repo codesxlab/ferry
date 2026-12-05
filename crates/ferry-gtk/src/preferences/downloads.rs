@@ -75,7 +75,45 @@ pub fn page(ferry: &Ferry, dialog: &adw::PreferencesDialog) -> adw::PreferencesP
         Some(&gettext("Shows the Add Download window instead of starting at once")),
     ));
     page.add(&queue);
+    page.add(&video_group(ferry, dialog));
     page
+}
+
+/// Videos: yt-dlp (with a button to set it up or update it) and ffmpeg.
+fn video_group(ferry: &Ferry, dialog: &adw::PreferencesDialog) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder()
+        .title(gettext("Videos"))
+        .description(gettext("Videos on web pages are fetched with yt-dlp; ffmpeg joins the best video and sound."))
+        .build();
+    let ytdlp = adw::ActionRow::builder().use_markup(false).title("yt-dlp").build();
+    let button =
+        gtk::Button::builder().label(gettext("_Set Up")).use_underline(true).valign(gtk::Align::Center).build();
+    ytdlp.add_suffix(&button);
+    let ffmpeg = adw::ActionRow::builder().use_markup(false).title("ffmpeg").build();
+    group.add(&ytdlp);
+    group.add(&ffmpeg);
+    let refresh = {
+        let (ytdlp, ffmpeg, button) = (ytdlp.clone(), ffmpeg.clone(), button.clone());
+        std::rc::Rc::new(move || {
+            let (ytdlp, ffmpeg, button) = (ytdlp.clone(), ffmpeg.clone(), button.clone());
+            gtk::glib::spawn_future_local(async move {
+                let status = crate::video_tools::status().await;
+                ytdlp.set_subtitle(&status.ytdlp);
+                ffmpeg.set_subtitle(&status.ffmpeg);
+                button.set_label(&if status.ytdlp_ready { gettext("_Update") } else { gettext("_Set Up") });
+            });
+        })
+    };
+    refresh();
+    let (f, d) = (ferry.clone(), dialog.clone());
+    button.connect_clicked(move |b| {
+        let (d, refresh) = (d.clone(), refresh.clone());
+        crate::video_tools::install(&f, b, move |text| {
+            d.add_toast(adw::Toast::builder().title(text).use_markup(false).build());
+            refresh();
+        });
+    });
+    group
 }
 
 fn pick_folder(dialog: &adw::PreferencesDialog, title: &str, done: impl Fn(std::path::PathBuf) + 'static) {

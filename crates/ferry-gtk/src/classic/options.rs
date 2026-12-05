@@ -42,6 +42,7 @@ fn tabs() -> [Vec<(&'static str, String)>; 2] {
             ("proxy", gettext("Proxy")),
             ("logins", gettext("Site Logins")),
             ("browser", gettext("Browser")),
+            ("videos", gettext("Videos")),
             ("appearance", gettext("Appearance")),
         ],
         vec![
@@ -78,6 +79,7 @@ pub fn show(ferry: &Ferry) {
     stack.add_named(&proxy_page(&p), Some("proxy"));
     stack.add_named(&logins_page(&p), Some("logins"));
     stack.add_named(&browser_page(&p), Some("browser"));
+    stack.add_named(&videos_page(&p), Some("videos"));
     stack.add_named(&appearance_page(&p), Some("appearance"));
 
     // ---- two rows of tabs ----
@@ -847,6 +849,51 @@ fn browser_page(p: &Rc<Parts>) -> gtk::Widget {
                 )
                 .upcast()],
             ),
+        ],
+    )
+}
+
+fn videos_page(p: &Rc<Parts>) -> gtk::Widget {
+    let ytdlp = gtk::Label::builder().xalign(0.0).wrap(true).build();
+    let ffmpeg = gtk::Label::builder().xalign(0.0).wrap(true).build();
+    let result = gtk::Label::builder().xalign(0.0).wrap(true).build();
+    result.add_css_class("dimmed");
+    let button = gtk::Button::builder().label(gettext("_Set Up")).use_underline(true).halign(gtk::Align::Start).build();
+    let refresh = {
+        let (ytdlp, ffmpeg, button) = (ytdlp.clone(), ffmpeg.clone(), button.clone());
+        Rc::new(move || {
+            let (ytdlp, ffmpeg, button) = (ytdlp.clone(), ffmpeg.clone(), button.clone());
+            glib::spawn_future_local(async move {
+                let status = crate::video_tools::status().await;
+                ytdlp.set_label(&status.ytdlp);
+                ffmpeg.set_label(&status.ffmpeg);
+                button.set_label(&if status.ytdlp_ready { gettext("_Update") } else { gettext("_Set Up") });
+            });
+        })
+    };
+    refresh();
+    let (f, r) = (p.ferry.clone(), result.clone());
+    button.connect_clicked(move |b| {
+        let (r, refresh) = (r.clone(), refresh.clone());
+        crate::video_tools::install(&f, b, move |text| {
+            r.set_label(text);
+            refresh();
+        });
+    });
+    page(
+        "video-x-generic-symbolic",
+        &gettext("Videos"),
+        &[
+            frame(
+                "yt-dlp",
+                &[
+                    hint(&gettext("Fetches the video on a page: YouTube and many other sites.")),
+                    ytdlp.upcast(),
+                    button.upcast(),
+                    result.upcast(),
+                ],
+            ),
+            frame("ffmpeg", &[hint(&gettext("Joins the best video with the best sound.")), ffmpeg.upcast()]),
         ],
     )
 }

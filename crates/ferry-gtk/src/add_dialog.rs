@@ -1,4 +1,5 @@
-//! "Add Download": a link (filled from the clipboard), the folder, the number of connections and the queue.
+//! "Add Download": a link (filled from the clipboard), the folder, the number of connections, the queue, and for
+//! video pages the quality to fetch with yt-dlp.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -15,6 +16,44 @@ use crate::application::{Ferry, NewDownload};
 pub fn download_url(text: &str) -> Option<String> {
     let candidate = text.trim().lines().next()?.trim();
     ferry_core::parse_link(candidate).map(|link| link.url)
+}
+
+/// Sites whose links are pages with a video, not files: the video options open by themselves for them.
+const VIDEO_SITES: [&str; 16] = [
+    "youtube.com",
+    "youtu.be",
+    "vimeo.com",
+    "dailymotion.com",
+    "twitch.tv",
+    "tiktok.com",
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "twitter.com",
+    "reddit.com",
+    "soundcloud.com",
+    "bilibili.com",
+    "rumble.com",
+    "streamable.com",
+    "bandcamp.com",
+];
+
+pub fn is_video_site(url: &str) -> bool {
+    ferry_core::parse_link(url)
+        .is_some_and(|l| VIDEO_SITES.iter().any(|site| l.host == *site || l.host.ends_with(&format!(".{site}"))))
+}
+
+/// The quality choices: (label, request).
+fn qualities() -> Vec<(String, ferry_core::VideoQuality)> {
+    use ferry_core::VideoQuality as Q;
+    vec![
+        (gettext("Best Available"), Q::Best),
+        (gettext("Up to 2160p (4K)"), Q::MaxHeight(2160)),
+        (gettext("Up to 1080p"), Q::MaxHeight(1080)),
+        (gettext("Up to 720p"), Q::MaxHeight(720)),
+        (gettext("Up to 480p"), Q::MaxHeight(480)),
+        (gettext("Sound Only"), Q::Audio),
+    ]
 }
 
 pub fn show(ferry: &Ferry, url: Option<String>) {
@@ -58,11 +97,47 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         .build();
     queue_row.set_selected(template.queue.and_then(|id| queues.iter().position(|q| q.id == id)).unwrap_or(0) as u32);
 
+    // ---- video page ----
+    let video_row = adw::ExpanderRow::builder()
+        .use_markup(false)
+        .title(gettext("Video Page"))
+        .subtitle(gettext("Fetch the video on this page with yt-dlp (YouTube and many other sites)"))
+        .show_enable_switch(true)
+        .enable_expansion(template.video.is_some())
+        .expanded(template.video.is_some())
+        .build();
+    let quality_labels: Vec<String> = qualities().into_iter().map(|(l, _)| l).collect();
+    let quality = adw::ComboRow::builder()
+        .use_markup(false)
+        .title(gettext("Quality"))
+        .model(&gtk::StringList::new(&quality_labels.iter().map(String::as_str).collect::<Vec<_>>()))
+        .build();
+    if ferry_core::tools::find_ffmpeg(&crate::application::data_dir()).is_none() {
+        quality.set_subtitle(&gettext("Without ffmpeg, the best single file the site offers"));
+    }
+    let playlist = adw::SwitchRow::builder()
+        .use_markup(false)
+        .title(gettext("Whole Playlist"))
+        .subtitle(gettext("When the link belongs to a playlist"))
+        .build();
+    let subtitles =
+        adw::EntryRow::builder().use_markup(false).title(gettext("Subtitles, for Example en,tr (Optional)")).build();
+    video_row.add_row(&quality);
+    video_row.add_row(&playlist);
+    video_row.add_row(&subtitles);
+    // Known video sites switch the options on by themselves, until the user decides.
+    let touched = std::rc::Rc::new(std::cell::Cell::new(template.video.is_some()));
+    {
+        let t = touched.clone();
+        video_row.connect_enable_expansion_notify(move |_| t.set(true));
+    }
+
     let group = adw::PreferencesGroup::new();
     group.add(&url_row);
     group.add(&folder_row);
     group.add(&connections);
     group.add(&queue_row);
+    group.add(&video_row);
 
     let cancel = gtk::Button::builder().label(gettext("_Cancel")).use_underline(true).build();
     let start = gtk::Button::builder().label(gettext("_Download")).use_underline(true).sensitive(false).build();
@@ -92,7 +167,18 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         .build();
 
     let s = start.clone();
-    url_row.connect_changed(move |row| s.set_sensitive(download_url(&row.text()).is_some()));
+    let (v, t) = (video_row.clone(), touched.clone());
+    url_row.connect_changed(move |row| {
+        let url = download_url(&row.text());
+        s.set_sensitive(url.is_some());
+        if !t.get() {
+            let video = url.as_deref().is_some_and(is_video_site);
+            v.set_enable_expansion(video);
+            v.set_expanded(video);
+            // Set by the program, not the user.
+            t.set(false);
+        }
+    });
     if template.url.is_empty() {
         fill_from_clipboard(&url_row);
     } else {
@@ -136,6 +222,11 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
             connections: Some(connections.value() as usize),
             queue: queues.get(queue_row.selected() as usize).map(|q| q.id),
             paused: false,
+            video: video_row.enables_expansion().then(|| ferry_core::VideoRequest {
+                quality: qualities().get(quality.selected() as usize).map_or_else(Default::default, |(_, q)| *q),
+                playlist: playlist.is_active(),
+                subtitles: Some(subtitles.text().trim().to_string()).filter(|s| !s.is_empty()),
+            }),
         });
         d.close();
     });
