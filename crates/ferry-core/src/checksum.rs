@@ -63,6 +63,25 @@ impl Checksum {
     }
 }
 
+impl std::fmt::Display for Checksum {
+    /// `sha256:<hex>`, a form [`Checksum::parse`] reads back.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let name = match self.algo {
+            HashAlgo::Sha256 => "sha256",
+            HashAlgo::Sha512 => "sha512",
+        };
+        write!(f, "{name}:{}", self.hex)
+    }
+}
+
+/// The digest of a file as lower-case hex. Blocks while it reads the whole file: call it off the UI thread.
+pub fn compute(path: &Path, algo: HashAlgo) -> std::io::Result<String> {
+    hash_file(path, algo, &CancellationToken::new()).map_err(|e| match e {
+        Error::Io(e) => e,
+        other => std::io::Error::other(other.to_string()),
+    })
+}
+
 fn algo_named(name: &str) -> Option<HashAlgo> {
     match name.trim().to_ascii_lowercase().replace('-', "").as_str() {
         "sha256" => Some(HashAlgo::Sha256),
@@ -115,6 +134,18 @@ mod tests {
     use super::*;
 
     const EMPTY_SHA256: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+    #[test]
+    fn the_written_form_reads_back_and_files_hash() {
+        let c = Checksum::parse(EMPTY_SHA256).unwrap();
+        assert_eq!(c.to_string(), format!("sha256:{EMPTY_SHA256}"));
+        assert_eq!(Checksum::parse(&c.to_string()), Some(c));
+        let path = std::env::temp_dir().join(format!("ferry-compute-{}", std::process::id()));
+        std::fs::write(&path, b"").unwrap();
+        assert_eq!(compute(&path, HashAlgo::Sha256).unwrap(), EMPTY_SHA256);
+        std::fs::remove_file(&path).unwrap();
+        assert!(compute(&path, HashAlgo::Sha256).is_err());
+    }
 
     #[test]
     fn reads_the_usual_forms() {

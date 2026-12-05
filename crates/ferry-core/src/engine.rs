@@ -197,6 +197,12 @@ pub enum Command {
         id: DownloadId,
         url: String,
     },
+    /// Sets or clears the checksum an unfinished download is checked against when it finishes. A running download
+    /// uses it too, as long as it has not reached the check yet.
+    SetChecksum {
+        id: DownloadId,
+        checksum: Option<Checksum>,
+    },
     /// Fetches a download in order from the front (or back to the fastest order), also while it runs.
     SetSequential {
         id: DownloadId,
@@ -369,6 +375,8 @@ struct Entry {
     relinked: bool,
     /// Download in order; shared with the running job.
     sequential: Arc<AtomicBool>,
+    /// What the finished file is checked against; shared with the running job, so it can still change.
+    checksum: Arc<std::sync::Mutex<Option<Checksum>>>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -456,6 +464,7 @@ impl Actor {
                     limiter: Arc::new(RateLimiter::new(spec.rate)),
                     path: spec.resume_path.clone(),
                     sequential: Arc::new(AtomicBool::new(spec.sequential)),
+                    checksum: Arc::new(std::sync::Mutex::new(spec.checksum.clone())),
                     spec,
                     phase,
                     cancel: None,
@@ -500,6 +509,12 @@ impl Actor {
                 }
             }
             Command::SetUrl { id, url } => self.set_url(id, url),
+            Command::SetChecksum { id, checksum } => {
+                if let Some(e) = self.entries.get_mut(&id).filter(|e| e.phase != Phase::Done) {
+                    *e.checksum.lock().unwrap() = checksum.clone();
+                    e.spec.checksum = checksum;
+                }
+            }
             Command::SetSequential { id, on } => {
                 if let Some(e) = self.entries.get_mut(&id) {
                     e.spec.sequential = on;
@@ -735,6 +750,7 @@ impl Actor {
         let mut spec = entry.spec.clone();
         spec.resume_path = entry.path.clone();
         let (target, limiter, sequential) = (entry.target.clone(), entry.limiter.clone(), entry.sequential.clone());
+        let checksum = entry.checksum.clone();
         let rule = rules::find_for_url(&self.settings.site_rules, &spec.url).cloned();
         let own_headers = spec.headers.clone();
         if let Some(rule) = &rule {
@@ -763,6 +779,7 @@ impl Actor {
             general_proxy: self.settings.proxy.clone(),
             host_limits: self.host_limits.clone(),
             sequential,
+            checksum,
             own_headers,
         };
         let notes = self.notes_tx.clone();

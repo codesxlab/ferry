@@ -1037,3 +1037,35 @@ async fn an_in_order_download_resumes_from_its_compact_state() {
     let served = server.state.bytes_served.load(Ordering::SeqCst);
     assert!(served < (body.len() as u64) * 5 / 4, "resume refetched too much: {served}");
 }
+
+#[tokio::test]
+async fn a_checksum_given_while_downloading_is_checked_at_the_end() {
+    let body = data(2 * MIB, 70);
+    let right = Sha256::digest(&body).iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("late-checksum");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/wrong.iso"), &dir, 2), paused: false });
+    engine.send(Command::Add { id: 2, spec: spec(server.url("/right.iso"), &dir, 2), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 0).await;
+    engine.send(Command::SetChecksum { id: 1, checksum: Checksum::parse(&"0".repeat(64)) });
+    engine.send(Command::SetChecksum { id: 2, checksum: Checksum::parse(&right) });
+    let events = engine.events();
+    let (mut one, mut two) = (None, None);
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while one.is_none() || two.is_none() {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if let Event::Status { id, status } = tokio::time::timeout(left, events.recv()).await.unwrap().unwrap() {
+            let done = matches!(status, Status::Completed { .. } | Status::Failed { .. });
+            match id {
+                1 if done => one = Some(status),
+                2 if done => two = Some(status),
+                _ => {}
+            }
+        }
+    }
+    assert!(matches!(one, Some(Status::Failed { kind: ErrorKind::Corrupt, .. })), "{one:?}");
+    assert!(matches!(two, Some(Status::Completed { .. })), "{two:?}");
+}

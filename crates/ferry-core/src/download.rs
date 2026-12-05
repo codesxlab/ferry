@@ -51,6 +51,8 @@ pub(crate) struct JobContext {
     pub host_limits: Arc<HostLimits>,
     /// Fetch in order from the front; the UI can switch it while the download runs.
     pub sequential: Arc<AtomicBool>,
+    /// What the finished file must match; the UI can set it while the download runs.
+    pub checksum: Arc<Mutex<Option<crate::checksum::Checksum>>>,
 }
 
 impl JobContext {
@@ -293,7 +295,8 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
 
     shared.file.sync_all()?;
     drop(shared);
-    if let Some(expected) = &ctx.spec.checksum {
+    let expected = ctx.checksum.lock().unwrap().clone();
+    if let Some(expected) = &expected {
         let _ = ctx.events.try_send(Event::Status { id: ctx.id, status: crate::engine::Status::Verifying });
         crate::checksum::verify(&part, expected, &ctx.cancel).await?;
     }
