@@ -8,8 +8,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use futures_util::StreamExt;
-use reqwest::header::{HeaderMap, RANGE};
-use reqwest::{Client, StatusCode, Url};
+use reqwest::header::HeaderMap;
+use reqwest::{Client, Url};
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
@@ -20,6 +20,7 @@ use crate::http::{self, ProbeInfo};
 use crate::limiter::RateLimiter;
 use crate::naming;
 use crate::segments::{SegmentMap, SegmentView};
+use crate::source::Source;
 use crate::state::{self, ResumeState};
 
 const STATE_SAVE_EVERY: Duration = Duration::from_secs(2);
@@ -64,8 +65,7 @@ struct Shared {
     /// Connections the server accepts: lowered when one retires on 429/503 or after failing, so the ticker does not
     /// start it again. Reset when the user asks for a different count.
     cap: AtomicUsize,
-    url: Url,
-    headers: HeaderMap,
+    source: Source,
     ranged: bool,
 }
 
@@ -120,8 +120,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         active: AtomicUsize::new(0),
         alive: AtomicUsize::new(0),
         cap: AtomicUsize::new(usize::MAX),
-        url: info.final_url.clone(),
-        headers,
+        source: Source::Http { client: ctx.client.clone(), url: info.final_url.clone(), headers },
         ranged: info.ranges,
     });
     let save = |shared: &Shared| -> Result<()> {
@@ -437,29 +436,10 @@ async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &Canc
     if seg.is_done() {
         return Ok(Read::Done);
     }
-    let mut req = ctx.client.get(shared.url.clone()).headers(shared.headers.clone());
-    if shared.ranged {
-        // Open-ended on purpose: when this segment is done, the connection can read on into an idle neighbour.
-        req = req.header(RANGE, format!("bytes={}-", seg.pos));
-    }
-    let resp = tokio::select! {
+    let mut stream = tokio::select! {
         _ = stop.cancelled() => return Err(Error::Stopped),
-        r = req.send() => r?,
+        r = shared.source.open(seg.pos, shared.ranged) => r?,
     };
-    let status = resp.status();
-    if status == StatusCode::TOO_MANY_REQUESTS {
-        return Err(Error::RateLimited(http::retry_after(resp.headers())));
-    }
-    if !status.is_success() {
-        return Err(Error::Status(status.as_u16()));
-    }
-    if shared.ranged
-        && (status != StatusCode::PARTIAL_CONTENT || http::content_range_start(resp.headers()) != Some(seg.pos))
-    {
-        return Err(Error::RangeIgnored);
-    }
-
-    let mut stream = resp.bytes_stream();
     loop {
         let next = tokio::select! {
             biased;

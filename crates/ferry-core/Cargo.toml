@@ -10,6 +10,7 @@ publish = false
 
 [dependencies]
 async-channel = "2.5"
+bytes = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 percent-encoding = "2.3"
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream", "charset", "system-proxy", "socks"] }

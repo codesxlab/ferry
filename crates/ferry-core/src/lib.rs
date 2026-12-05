@@ -15,6 +15,7 @@ mod http;
 pub mod limiter;
 pub mod naming;
 pub mod segments;
+mod source;
 pub mod state;
 
 pub use category::{Category, DestDirs, Rules, builtin_extensions, category_for};
