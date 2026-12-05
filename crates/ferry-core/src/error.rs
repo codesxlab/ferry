@@ -7,6 +7,9 @@ pub enum ErrorKind {
     InvalidUrl,
     /// The server answered with an HTTP error status.
     Http,
+    /// The server refused the link (HTTP 401, 403 or 410): signed links from file hosts and browsers expire, and a fresh
+    /// link to the same file lets the download go on where it stopped.
+    LinkExpired,
     Network,
     /// The server misbehaved: ignored a byte range, ended a response early.
     Server,
@@ -41,11 +44,21 @@ impl Error {
     pub fn kind(&self) -> ErrorKind {
         match self {
             Error::InvalidUrl(_) => ErrorKind::InvalidUrl,
+            Error::Status(401 | 403 | 410) => ErrorKind::LinkExpired,
             Error::Status(_) | Error::RateLimited(_) => ErrorKind::Http,
             Error::Network(_) => ErrorKind::Network,
             Error::Incomplete | Error::RangeIgnored => ErrorKind::Server,
             Error::Io(_) => ErrorKind::Disk,
             Error::Other(_) | Error::Stopped => ErrorKind::Other,
+        }
+    }
+
+    /// The HTTP status the server answered with, if that is why it failed.
+    pub fn status_code(&self) -> Option<u16> {
+        match self {
+            Error::Status(code) => Some(*code),
+            Error::RateLimited(_) => Some(429),
+            _ => None,
         }
     }
 

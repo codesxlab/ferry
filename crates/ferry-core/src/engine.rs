@@ -163,6 +163,9 @@ pub enum Status {
     },
     Failed {
         kind: ErrorKind,
+        /// The HTTP status, when the server's answer is why it failed.
+        code: Option<u16>,
+        /// Technical detail, in English.
         message: String,
     },
     Cancelled,
@@ -534,7 +537,10 @@ impl Actor {
             }
             (None, Outcome::Failed(error)) => {
                 entry.phase = Phase::Failed;
-                self.emit(id, Status::Failed { kind: error.kind(), message: error.to_string() });
+                self.emit(
+                    id,
+                    Status::Failed { kind: error.kind(), code: error.status_code(), message: error.to_string() },
+                );
             }
         }
     }

@@ -243,8 +243,9 @@ async fn missing_file_fails_with_an_http_error() {
     let dir = temp_dir("missing");
     let seen = download(&server, "/missing", &dir, 4).await;
     match seen.status {
-        Some(Status::Failed { kind, message }) => {
+        Some(Status::Failed { kind, code, message }) => {
             assert_eq!(kind, ErrorKind::Http);
+            assert_eq!(code, Some(404));
             assert!(message.contains("404"), "{message}");
         }
         other => panic!("expected failure, got {other:?}"),

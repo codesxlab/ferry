@@ -511,8 +511,8 @@ impl Ferry {
                 self.notify_finished(&d);
                 DownloadState::Completed
             }
-            Status::Failed { kind, message } => {
-                d.set_error(error_text(kind, &message));
+            Status::Failed { kind, code, message } => {
+                d.set_error(error_text(kind, code, &message));
                 self.notify_failed(&d);
                 DownloadState::Failed
             }
@@ -948,21 +948,18 @@ fn url_name(path: &str) -> Option<String> {
 }
 
 /// A translated sentence for the failure, with the technical detail in brackets where it helps.
-fn error_text(kind: ErrorKind, message: &str) -> String {
+fn error_text(kind: ErrorKind, code: Option<u16>, message: &str) -> String {
     match kind {
         ErrorKind::InvalidUrl => gettext("This is not a valid download link"),
-        ErrorKind::Http => {
-            let code =
-                message.split("HTTP ").nth(1).map(|c| c.chars().take_while(char::is_ascii_digit).collect::<String>());
-            match code.as_deref() {
-                Some("404") | Some("410") => gettext("The file is not on the server (anymore)"),
-                Some("401") | Some("403") => gettext("The server refused access; the link may have expired"),
-                Some("429") => gettext("The server asks to slow down; try again later"),
-                // Translators: the placeholder is an HTTP status code
-                Some(c) if !c.is_empty() => fill(&gettext("The server answered with error {}"), &[c]),
-                _ => gettext("The server answered with an error"),
-            }
-        }
+        ErrorKind::LinkExpired if code == Some(410) => gettext("The file is not on the server (anymore)"),
+        ErrorKind::LinkExpired => gettext("The server refused access; the link may have expired"),
+        ErrorKind::Http => match code {
+            Some(404) => gettext("The file is not on the server (anymore)"),
+            Some(429) => gettext("The server asks to slow down; try again later"),
+            // Translators: the placeholder is an HTTP status code
+            Some(c) => fill(&gettext("The server answered with error {}"), &[&c.to_string()]),
+            None => gettext("The server answered with an error"),
+        },
         ErrorKind::Network => gettext("The connection failed; check your internet connection"),
         ErrorKind::Server => gettext("The server sent incomplete data; try again"),
         ErrorKind::Disk => {
