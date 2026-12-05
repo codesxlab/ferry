@@ -10,6 +10,8 @@ pub enum ErrorKind {
     /// The server refused the link (HTTP 401, 403 or 410): signed links from file hosts and browsers expire, and a fresh
     /// link to the same file lets the download go on where it stopped.
     LinkExpired,
+    /// A replacement link leads to a different file than the one partly downloaded; the downloaded part is kept.
+    LinkMismatch,
     Network,
     /// The server misbehaved: ignored a byte range, ended a response early.
     Server,
@@ -38,6 +40,9 @@ pub enum Error {
     RangeIgnored,
     #[error("the file's {algo} is {actual}, expected {expected}")]
     ChecksumMismatch { algo: &'static str, expected: String, actual: String },
+    /// A replacement link does not lead to the file partly downloaded, or that file cannot be continued from it.
+    #[error("the new link {0}")]
+    LinkMismatch(&'static str),
     #[error("{0} is not installed")]
     ToolMissing(&'static str),
     #[error("{0}")]
@@ -58,6 +63,7 @@ impl Error {
             Error::Status(_) | Error::RateLimited(_) => ErrorKind::Http,
             Error::Network(_) => ErrorKind::Network,
             Error::Incomplete | Error::RangeIgnored => ErrorKind::Server,
+            Error::LinkMismatch(_) => ErrorKind::LinkMismatch,
             Error::Io(_) => ErrorKind::Disk,
             Error::ChecksumMismatch { .. } => ErrorKind::Corrupt,
             Error::ToolMissing(_) => ErrorKind::ToolMissing,

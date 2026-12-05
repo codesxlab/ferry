@@ -78,6 +78,7 @@ fn row_menu(queue_menu: &gio::Menu) -> gio::Menu {
     let more = gio::Menu::new();
     more.append_submenu(Some(&gettext("Move to _Queue")), queue_menu);
     more.append(Some(&gettext("Copy _Address")), Some("win.copy-url"));
+    more.append(Some(&gettext("New _Link…")), Some("win.new-link"));
     more.append(Some(&gettext("_Properties")), Some("win.properties"));
     more.append(Some(&gettext("Remove From _List")), Some("win.remove"));
     menu.append_section(None, &more);
@@ -151,6 +152,7 @@ fn menu_bar(queue_menu: &gio::Menu) -> gio::Menu {
     file.append_section(None, &open);
     let more = gio::Menu::new();
     more.append(Some(&gettext("Copy _Address")), Some("win.copy-url"));
+    more.append(Some(&gettext("New _Link…")), Some("win.new-link"));
     more.append(Some(&gettext("_Properties")), Some("win.properties"));
     more.append(Some(&gettext("Remove From _List")), Some("win.remove"));
     file.append_section(None, &more);
@@ -630,6 +632,11 @@ impl FerryWindow {
                 f.launch(d.id(), true);
             }
         });
+        selection_action("new-link", |f, s| {
+            if let [d] = s {
+                crate::relink::ask(f, d);
+            }
+        });
         selection_action("copy-url", |_, s| {
             let urls: Vec<String> = s.iter().map(|d| d.url()).collect();
             if let Some(display) = gdk::Display::default() {
@@ -697,6 +704,7 @@ impl FerryWindow {
             ("open", single_done),
             ("open-folder", selected.first().is_some_and(|d| !d.path().is_empty())),
             ("copy-url", !selected.is_empty()),
+            ("new-link", matches!(selected.as_slice(), [d] if crate::relink::can_relink(d))),
             ("move-to-queue", selected.iter().any(|d| !d.state().is_over())),
             ("properties", selected.len() == 1),
         ];

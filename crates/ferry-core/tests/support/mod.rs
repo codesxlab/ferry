@@ -4,7 +4,7 @@
 #![allow(dead_code)]
 
 use std::net::SocketAddr;
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -43,6 +43,8 @@ pub struct State {
     pub max_active: AtomicUsize,
     /// Requests in absolute form (`GET http://host/path`), as a client sends them to an HTTP proxy.
     pub proxied: AtomicUsize,
+    /// While set, paths under `/signed/` answer 403, like a signed link past its expiry.
+    pub expired: AtomicBool,
     drops_left: AtomicUsize,
     connections: AtomicUsize,
 }
@@ -62,6 +64,7 @@ impl Server {
             active: AtomicUsize::new(0),
             max_active: AtomicUsize::new(0),
             proxied: AtomicUsize::new(0),
+            expired: AtomicBool::new(false),
             connections: AtomicUsize::new(0),
         });
         let s = state.clone();
@@ -118,6 +121,11 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
 
     if path.starts_with("/missing") {
         stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await?;
+        return Ok(());
+    }
+
+    if path.starts_with("/signed/") && state.expired.load(Ordering::SeqCst) {
+        stream.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await?;
         return Ok(());
     }
 

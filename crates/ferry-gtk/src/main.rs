@@ -13,6 +13,7 @@ mod native_host;
 mod preferences;
 mod queue_dialog;
 mod queues;
+mod relink;
 mod renderer;
 mod secrets;
 mod segment_bar;

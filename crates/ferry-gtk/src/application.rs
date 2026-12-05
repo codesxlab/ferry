@@ -721,7 +721,7 @@ impl Ferry {
             }
             Status::Failed { kind, code, message } => {
                 d.set_error(error_text(kind, code, &message));
-                self.notify_failed(&d);
+                self.notify_failed(&d, kind == ErrorKind::LinkExpired && code != Some(410));
                 DownloadState::Failed
             }
             // The file was already there: show it as finished, without a notification.
@@ -993,13 +993,17 @@ impl Ferry {
         });
     }
 
-    fn notify_failed(&self, d: &DownloadObject) {
+    /// `expired`: the link may only have run out, so the notification offers "New Link…".
+    fn notify_failed(&self, d: &DownloadObject, expired: bool) {
         if !self.0.settings.boolean("notify-errors") || self.window().is_some_and(|w| w.window().is_active()) {
             return;
         }
         let n = gio::Notification::new(&gettext("Download Failed"));
         // Translators: a notification body, file name and the reason
         n.set_body(Some(&fill(&gettext("{}: {}"), &[&d.name(), &d.error()])));
+        if expired && crate::relink::can_relink(d) {
+            n.add_button_with_target_value(&gettext("New Link…"), "app.new-link", Some(&d.id().to_variant()));
+        }
         self.0.app.send_notification(Some(&format!("failed-{}", d.id())), &n);
     }
 
@@ -1098,6 +1102,12 @@ impl Ferry {
         self.id_action("remove", |f, id| f.with_object(id, |f, d| f.remove_all_of(&[d])));
         self.id_action("open", |f, id| f.launch(id, false));
         self.id_action("show-in-folder", |f, id| f.launch(id, true));
+        self.id_action("new-link", |f, id| {
+            if let Some(d) = f.get(id) {
+                f.present();
+                crate::relink::ask(f, &d);
+            }
+        });
         self.string_action("add-request", |f, path| f.add_request_file(Path::new(path)));
 
         self.action("add", |f| add_dialog::show(f, None));
@@ -1241,6 +1251,17 @@ impl Ferry {
         for d in list.iter().filter(|d| d.state().is_active()) {
             self.send(Command::Pause(d.id()));
         }
+    }
+
+    /// Gives a download a fresh link to the same file; the engine continues it, or keeps the part if the file differs.
+    pub fn set_url(&self, d: &DownloadObject, url: &str) {
+        if !crate::relink::can_relink(d) || d.url() == url {
+            return;
+        }
+        d.set_url(url);
+        d.set_error("");
+        self.send(Command::SetUrl { id: d.id(), url: url.to_string() });
+        self.schedule_save();
     }
 
     /// Downloads again from the first byte. A finished file is kept and the new copy gets a free name.
@@ -1502,7 +1523,12 @@ fn error_text(kind: ErrorKind, code: Option<u16>, message: &str) -> String {
     match kind {
         ErrorKind::InvalidUrl => gettext("This is not a valid download link"),
         ErrorKind::LinkExpired if code == Some(410) => gettext("The file is not on the server (anymore)"),
-        ErrorKind::LinkExpired => gettext("The server refused access; the link may have expired"),
+        ErrorKind::LinkExpired => gettext(
+            "The server refused access; the link may have expired. Copy the link again from the website and choose “New Link…”",
+        ),
+        ErrorKind::LinkMismatch => gettext(
+            "The new link cannot continue this download: it leads to a different file, or its server cannot resume. The downloaded part was kept; give another link, or restart from the beginning",
+        ),
         ErrorKind::Http => match code {
             Some(404) => gettext("The file is not on the server (anymore)"),
             Some(429) => gettext("The server asks to slow down; try again later"),

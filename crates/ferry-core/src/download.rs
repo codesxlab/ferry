@@ -40,6 +40,8 @@ pub(crate) struct JobContext {
     pub events: async_channel::Sender<Event>,
     pub notes: UnboundedSender<(DownloadId, JobNote)>,
     pub cancel: CancellationToken,
+    /// The link was just replaced: continue the partial file or fail, never start it over.
+    pub same_file: bool,
 }
 
 pub(crate) enum JobNote {
@@ -223,6 +225,12 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     Ok(Outcome::Completed { path: final_path, size })
 }
 
+/// Whether `target` has a continuable partial download with some data in it.
+fn has_progress(target: &std::path::Path) -> bool {
+    state::part_path(target).exists()
+        && state::load(&state::state_path(target)).is_some_and(|s| s.segments.iter().any(|g| g.pos > g.start))
+}
+
 /// The first request, retried like a segment: a network blip or a rate limit at the start should not fail it.
 async fn probe_with_retries(ctx: &JobContext, url: &Url, headers: &HeaderMap) -> Result<ProbeInfo> {
     let mut attempt = 0u32;
@@ -286,6 +294,14 @@ fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connectio
         if let Some(saved) = saved {
             let map = SegmentMap::from_segments(saved.segments);
             return Ok(Prepared::Ready { target, dest, map, resumed: true });
+        }
+        // A replacement link must not cost the user what was already downloaded.
+        if ctx.same_file && has_progress(&target) {
+            return Err(if resumable {
+                Error::LinkMismatch("leads to a different file")
+            } else {
+                Error::LinkMismatch("does not allow continuing the download")
+            });
         }
         // The remote file changed or nothing usable was kept: start over under the same name.
         let _ = std::fs::remove_file(state::state_path(&target));

@@ -173,6 +173,16 @@ pub enum Command {
         id: DownloadId,
         connections: usize,
     },
+    /// Gives a download a new link to the same file, for one whose link expired. A stopped or failed download is
+    /// queued again; a running one restarts its connections on the new link. The next run continues the partial
+    /// file only if the new link serves the same file (same size, and the same ETag or Last-Modified when the server
+    /// sends them); otherwise it fails as [`ErrorKind::LinkMismatch`] and keeps what was downloaded (resuming keeps
+    /// failing that way; only [`Command::Restart`] starts the new file over). Ignored for
+    /// finished downloads, video pages and links that are not http(s).
+    SetUrl {
+        id: DownloadId,
+        url: String,
+    },
     /// Starts a download over from the first byte. A completed file is kept; the new copy gets a free name.
     Restart(DownloadId),
     /// Replaces the queues other than the main one (the main queue's limit may be set too). Downloads in a queue that
@@ -323,6 +333,8 @@ enum StopReason {
     Shutdown,
     /// Its queue stopped: back to waiting.
     QueueStop,
+    /// It got a new link: back to waiting, to start again on it.
+    Relink,
 }
 
 struct Entry {
@@ -334,6 +346,8 @@ struct Entry {
     path: Option<PathBuf>,
     /// Connections the running job should have; shared with it.
     target: Arc<AtomicUsize>,
+    /// The link was replaced: the next run may only continue the same file, never silently start over.
+    relinked: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -419,6 +433,7 @@ impl Actor {
                     phase,
                     cancel: None,
                     stop_reason: None,
+                    relinked: false,
                 };
                 self.entries.insert(id, entry);
                 self.order.push(id);
@@ -457,6 +472,7 @@ impl Actor {
                     e.target.store(n, Ordering::SeqCst);
                 }
             }
+            Command::SetUrl { id, url } => self.set_url(id, url),
             Command::Restart(id) => self.stop_or(id, StopReason::Restart, |a, id| a.restart(id)),
             Command::SetQueues(configs) => self.set_queues(configs),
             Command::SetQueueRunning { queue, running } => self.set_queue_running(queue, running),
@@ -557,6 +573,24 @@ impl Actor {
         self.set_default_connections(connections);
     }
 
+    fn set_url(&mut self, id: DownloadId, url: String) {
+        let Some(link) = crate::http::parse_link(&url) else { return };
+        let Some(e) = self.entries.get_mut(&id) else { return };
+        if e.phase == Phase::Done || e.spec.video.is_some() {
+            return;
+        }
+        e.spec.url = link.url;
+        e.relinked = true;
+        match e.phase {
+            Phase::Running => self.stop_or(id, StopReason::Relink, |_, _| {}),
+            Phase::Paused | Phase::Failed => {
+                e.phase = Phase::Queued;
+                self.emit(id, Status::Queued);
+            }
+            Phase::Queued | Phase::Done => {}
+        }
+    }
+
     /// Throws away the partial data of a download that is not running and queues it again.
     fn restart(&mut self, id: DownloadId) {
         let Some(e) = self.entries.get_mut(&id) else { return };
@@ -567,6 +601,7 @@ impl Actor {
             let _ = std::fs::remove_file(state::state_path(&path));
         }
         e.spec.resume_path = None;
+        e.relinked = false;
         e.phase = Phase::Queued;
         self.emit(id, Status::Queued);
     }
@@ -638,6 +673,7 @@ impl Actor {
         entry.phase = Phase::Running;
         entry.cancel = Some(token.clone());
         entry.stop_reason = None;
+        let same_file = std::mem::take(&mut entry.relinked);
         let mut spec = entry.spec.clone();
         spec.resume_path = entry.path.clone();
         let ctx = JobContext {
@@ -651,6 +687,7 @@ impl Actor {
             events: self.events.clone(),
             notes: self.notes_tx.clone(),
             cancel: token,
+            same_file,
         };
         let notes = self.notes_tx.clone();
         tokio::spawn(async move {
@@ -697,6 +734,11 @@ impl Actor {
                 entry.phase = Phase::Paused;
                 self.restart(id);
             }
+            (Some(StopReason::Relink), Outcome::Stopped | Outcome::Failed(_)) => {
+                entry.phase = Phase::Queued;
+                entry.relinked = true;
+                self.emit(id, Status::Queued);
+            }
             (Some(StopReason::QueueStop), Outcome::Stopped | Outcome::Failed(_)) => {
                 entry.phase = Phase::Queued;
                 self.emit(id, Status::Queued);
@@ -711,6 +753,8 @@ impl Actor {
             }
             (None, Outcome::Failed(error)) => {
                 entry.phase = Phase::Failed;
+                // Resuming stays protected: only Restart throws the kept part away.
+                entry.relinked = error.kind() == ErrorKind::LinkMismatch;
                 self.emit(
                     id,
                     Status::Failed { kind: error.kind(), code: error.status_code(), message: error.to_string() },

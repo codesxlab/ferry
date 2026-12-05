@@ -159,6 +159,89 @@ async fn pause_and_resume_continues_where_it_stopped() {
     assert!(served < (body.len() as u64) * 5 / 4, "resume refetched too much: {served}");
 }
 
+/// Downloads part of `/signed/big.bin`, pauses, lets the link expire and resumes: the download fails as expired.
+async fn expire_midway(server: &Server, dir: &Path) -> (EngineHandle, Seen) {
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 3, spec: spec(server.url("/signed/big.bin?token=old"), dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > MIB as u64).await;
+    engine.send(Command::Pause(3));
+    watch(&engine, &mut seen, |s| s.status == Some(Status::Paused)).await;
+    server.state.expired.store(true, Ordering::SeqCst);
+    engine.send(Command::Resume(3));
+    watch(&engine, &mut seen, finished).await;
+    assert!(
+        matches!(seen.status, Some(Status::Failed { kind: ErrorKind::LinkExpired, code: Some(403), .. })),
+        "{:?}",
+        seen.status
+    );
+    (engine, seen)
+}
+
+#[tokio::test]
+async fn a_new_link_continues_an_expired_download() {
+    let body = data(4 * MIB, 15);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("relink");
+    let (engine, mut seen) = expire_midway(&server, &dir).await;
+    let path = seen.path.clone().unwrap();
+    engine.send(Command::SetUrl { id: 3, url: server.url("/fresh/big.bin?token=new") });
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(completed_path(&seen), path, "the new link must finish the same file");
+    assert_eq!(sha(&std::fs::read(&path).unwrap()), sha(&body));
+    let served = server.state.bytes_served.load(Ordering::SeqCst);
+    assert!(served < (body.len() as u64) * 5 / 4, "the new link refetched too much: {served}");
+}
+
+#[tokio::test]
+async fn a_link_to_another_file_keeps_the_downloaded_part() {
+    let body = data(4 * MIB, 16);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("relink-other");
+    let (engine, mut seen) = expire_midway(&server, &dir).await;
+    let path = seen.path.clone().unwrap();
+    let kept = std::fs::read(state::state_path(&path)).unwrap();
+    server.replace(data(3 * MIB, 17), "\"other\"");
+    engine.send(Command::SetUrl { id: 3, url: server.url("/fresh/other.bin") });
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert!(matches!(seen.status, Some(Status::Failed { kind: ErrorKind::LinkMismatch, .. })), "{:?}", seen.status);
+    assert!(state::part_path(&path).exists(), "the downloaded part was deleted");
+    assert_eq!(std::fs::read(state::state_path(&path)).unwrap(), kept, "the resume state changed");
+    // Resuming does not throw the part away either; only Restart takes the new file from the start.
+    engine.send(Command::Resume(3));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert!(matches!(seen.status, Some(Status::Failed { kind: ErrorKind::LinkMismatch, .. })), "{:?}", seen.status);
+    assert!(state::part_path(&path).exists());
+    engine.send(Command::Restart(3));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(std::fs::read(completed_path(&seen)).unwrap().len(), 3 * MIB);
+}
+
+#[tokio::test]
+async fn new_links_are_ignored_for_finished_downloads_and_bad_urls() {
+    let body = data(64 * 1024, 18);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("relink-done");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 4, spec: spec(server.url("/small.bin"), &dir, 1), paused: true });
+    engine.send(Command::SetUrl { id: 4, url: "ftp://elsewhere.example/small.bin".into() });
+    engine.send(Command::Resume(4));
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    let path = completed_path(&seen);
+    let requests = server.state.requests.load(Ordering::SeqCst);
+    engine.send(Command::SetUrl { id: 4, url: server.url("/small.bin?again") });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(server.state.requests.load(Ordering::SeqCst), requests, "a finished download started again");
+    assert_eq!(std::fs::read(path).unwrap(), body);
+}
+
 #[tokio::test]
 async fn resume_survives_an_engine_restart() {
     let body = data(4 * MIB, 6);
