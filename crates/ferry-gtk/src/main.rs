@@ -13,6 +13,7 @@ mod native_host;
 mod preferences;
 mod queue_dialog;
 mod queues;
+mod renderer;
 mod secrets;
 mod segment_bar;
 mod sidebar;
@@ -33,6 +34,7 @@ fn main() -> glib::ExitCode {
     }
 
     language::apply_saved();
+    renderer::choose();
     // SAFETY: called once at start-up, before any other thread exists.
     unsafe {
         setlocale(LocaleCategory::LcAll, "");
