@@ -19,6 +19,8 @@ pub enum Section {
     Finished,
     Failed,
     Cancelled,
+    /// Everything not finished yet: waiting, running, paused or failed (the classic tree).
+    Unfinished,
     Queue(QueueId),
     Kind(Category),
 }
@@ -58,6 +60,7 @@ impl Section {
             Section::Finished => state == DownloadState::Completed,
             Section::Failed => state == DownloadState::Failed,
             Section::Cancelled => state == DownloadState::Cancelled,
+            Section::Unfinished => !matches!(state, DownloadState::Completed | DownloadState::Cancelled),
             Section::Queue(q) => d.queue() == q,
             Section::Kind(k) => d.category() == k,
         }
@@ -72,6 +75,7 @@ impl Section {
             Section::Finished => pgettext("sidebar", "Finished"),
             Section::Failed => pgettext("sidebar", "Failed"),
             Section::Cancelled => pgettext("sidebar", "Cancelled"),
+            Section::Unfinished => pgettext("sidebar", "Unfinished"),
             // Queues are named by the user; the sidebar knows their names.
             Section::Queue(_) => gettext("Queue"),
             Section::Kind(Category::Video) => gettext("Videos"),
@@ -93,6 +97,7 @@ impl Section {
             Section::Finished => "object-select-symbolic",
             Section::Failed => "dialog-warning-symbolic",
             Section::Cancelled => "process-stop-symbolic",
+            Section::Unfinished => "emblem-synchronizing-symbolic",
             Section::Queue(_) => "view-list-symbolic",
             Section::Kind(Category::Video) => "video-x-generic-symbolic",
             Section::Kind(Category::Audio) => "audio-x-generic-symbolic",
@@ -115,6 +120,9 @@ impl Section {
                 (gettext("No Failed Downloads"), gettext("Downloads that could not finish show up here"))
             }
             Section::Cancelled => (gettext("Nothing Cancelled"), gettext("Cancelled downloads show up here")),
+            Section::Unfinished => {
+                (gettext("Nothing Unfinished"), gettext("Downloads that are not finished yet show up here"))
+            }
             Section::Queue(_) => {
                 (gettext("Nothing in This Queue"), gettext("Downloads you put in this queue show up here"))
             }
@@ -131,6 +139,22 @@ pub struct QueueEntry {
     pub main: bool,
 }
 
+/// The classic tree: (section, depth). Queues are added at the end, one level in.
+fn classic_sections() -> Vec<(Section, u8)> {
+    let mut v = vec![(Section::All, 0)];
+    v.extend(KINDS.iter().map(|k| (Section::Kind(*k), 1)));
+    v.extend([
+        (Section::Unfinished, 0),
+        (Section::Downloading, 1),
+        (Section::Queued, 1),
+        (Section::Paused, 1),
+        (Section::Failed, 1),
+        (Section::Finished, 0),
+        (Section::Cancelled, 0),
+    ]);
+    v
+}
+
 struct Row {
     row: gtk::ListBoxRow,
     section: Section,
@@ -143,16 +167,20 @@ struct Row {
 pub struct Sidebar {
     list: gtk::ListBox,
     rows: Rc<RefCell<Vec<Row>>>,
+    /// The classic tree: file types under "All Downloads", states under "Unfinished", queues last.
+    classic: bool,
 }
 
 impl Sidebar {
-    pub fn new() -> Self {
+    pub fn new(classic: bool) -> Self {
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::Single).build();
-        list.add_css_class("navigation-sidebar");
+        list.add_css_class(if classic { "classic-tree" } else { "navigation-sidebar" });
         list.update_property(&[gtk::accessible::Property::Label(&gettext("Categories"))]);
         let rows: Rc<RefCell<Vec<Row>>> = Rc::new(RefCell::new(Vec::new()));
-        for section in Section::all() {
-            let row = make_row(section, &section.title(), true);
+        let sections: Vec<(Section, u8)> =
+            if classic { classic_sections() } else { Section::all().into_iter().map(|s| (s, 0)).collect() };
+        for (section, depth) in sections {
+            let row = make_row(section, &section.title(), true, depth);
             list.append(&row.row);
             rows.borrow_mut().push(row);
         }
@@ -164,7 +192,9 @@ impl Sidebar {
             let (this, prev) = (section_of(row), before.and_then(section_of));
             let title = match (this, prev) {
                 (Some(Section::Queue(_)), p) if !matches!(p, Some(Section::Queue(_))) => Some(gettext("Queues")),
-                (Some(Section::Kind(_)), p) if !matches!(p, Some(Section::Kind(_))) => Some(gettext("File Types")),
+                (Some(Section::Kind(_)), p) if !classic && !matches!(p, Some(Section::Kind(_))) => {
+                    Some(gettext("File Types"))
+                }
                 _ => None,
             };
             match title {
@@ -186,7 +216,7 @@ impl Sidebar {
         if let Some(first) = list.row_at_index(0) {
             list.select_row(Some(&first));
         }
-        let this = Self { list, rows };
+        let this = Self { list, rows, classic };
         this.setup_queue_menu();
         this
     }
@@ -210,10 +240,15 @@ impl Sidebar {
             let old: Vec<gtk::ListBoxRow> =
                 rows.iter().filter(|r| matches!(r.section, Section::Queue(_))).map(|r| r.row.clone()).collect();
             rows.retain(|r| !matches!(r.section, Section::Queue(_)));
-            let at = rows.iter().position(|r| matches!(r.section, Section::Kind(_))).unwrap_or(rows.len());
+            let at = if self.classic {
+                rows.len()
+            } else {
+                rows.iter().position(|r| matches!(r.section, Section::Kind(_))).unwrap_or(rows.len())
+            };
+            let depth = if self.classic { 1 } else { 0 };
             let mut new = Vec::new();
             for (i, q) in queues.iter().enumerate() {
-                let row = make_row(Section::Queue(q.id), &q.title, q.running || q.main);
+                let row = make_row(Section::Queue(q.id), &q.title, q.running || q.main, depth);
                 new.push(row.row.clone());
                 rows.insert(at + i, row);
             }
@@ -313,7 +348,7 @@ impl Sidebar {
 }
 
 /// A sidebar row: icon, title and count. A stopped queue is dimmed and says so to screen readers.
-fn make_row(section: Section, title: &str, running: bool) -> Row {
+fn make_row(section: Section, title: &str, running: bool, depth: u8) -> Row {
     let icon = gtk::Image::from_icon_name(section.icon());
     let label =
         gtk::Label::builder().label(title).xalign(0.0).hexpand(true).ellipsize(pango::EllipsizeMode::End).build();
@@ -321,11 +356,14 @@ fn make_row(section: Section, title: &str, running: bool) -> Row {
     count.add_css_class("dimmed");
     count.add_css_class("numeric");
     count.add_css_class("caption");
-    let row_box = gtk::Box::builder().spacing(12).build();
+    let row_box = gtk::Box::builder().spacing(if depth > 0 { 8 } else { 12 }).margin_start(depth as i32 * 20).build();
     row_box.append(&icon);
     row_box.append(&label);
     row_box.append(&count);
     let row = gtk::ListBoxRow::builder().child(&row_box).build();
+    if depth > 0 {
+        row.update_property(&[gtk::accessible::Property::Level(depth as i32 + 1)]);
+    }
     if !running {
         label.add_css_class("dimmed");
         icon.add_css_class("dimmed");

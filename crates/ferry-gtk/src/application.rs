@@ -167,6 +167,20 @@ impl Ferry {
         self.load_secrets();
     }
 
+    /// The layout changed: a new window replaces the old one, which closes without asking.
+    fn rebuild_window(&self) {
+        let Some(old) = self.0.window.borrow_mut().take() else { return };
+        let window = FerryWindow::new(self);
+        *self.0.window.borrow_mut() = Some(window.clone());
+        window.window().present();
+        old.window().destroy();
+    }
+
+    fn open_uri(&self, uri: &str) {
+        let parent = self.window().map(|w| w.window().clone());
+        gtk::UriLauncher::new(uri).launch(parent.as_ref(), gio::Cancellable::NONE, |_| {});
+    }
+
     fn present(&self) {
         let window = self.0.window.borrow().clone();
         let window = window.unwrap_or_else(|| {
@@ -249,6 +263,7 @@ impl Ferry {
                 }
                 "color-scheme" => f.apply_color_scheme(),
                 "prevent-sleep" => f.update_inhibit(),
+                "interface-style" => f.rebuild_window(),
                 _ => {}
             }
         });
@@ -956,8 +971,17 @@ impl Ferry {
                 f.remove_object(id);
             }
         });
-        self.action("preferences", preferences::show);
+        self.action("preferences", |f| {
+            if f.0.settings.string("interface-style") == "classic" {
+                crate::classic::options::show(f);
+            } else {
+                preferences::show(f);
+            }
+        });
         self.action("queues", queue_dialog::show);
+        self.0.app.add_action(&self.0.settings.create_action("interface-style"));
+        self.action("website", |f| f.open_uri(config::WEBSITE));
+        self.action("report-problem", |f| f.open_uri(config::ISSUES));
         self.action("restart", |f| {
             RESTART.store(true, std::sync::atomic::Ordering::SeqCst);
             f.0.app.quit();

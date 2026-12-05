@@ -237,6 +237,9 @@ impl Table {
 
         let popover = gtk::PopoverMenu::from_model(Some(row_menu));
         popover.set_parent(&view);
+        // A parented popover is not a regular child: let it go with the view (the window can be replaced).
+        let p = popover.clone();
+        view.connect_destroy(move |_| p.unparent());
         popover.set_has_arrow(false);
         popover.set_halign(gtk::Align::Start);
         let (v, sel) = (view.downgrade(), selection.downgrade());

@@ -8,3 +8,63 @@ row progressbar trough,
 row progressbar progress {
   min-height: 6px;
 }
+
+/* ---- classic layout ---- */
+
+/* The toolbar with large buttons: icon above its label. */
+.classic-toolbar {
+  padding: 4px 6px;
+  border-bottom: 1px solid alpha(currentColor, 0.12);
+}
+.classic-toolbar > button {
+  padding: 4px 10px;
+  min-width: 64px;
+}
+.classic-toolbar > separator {
+  margin: 6px 4px;
+}
+
+/* The category tree and the list sit in plain framed panes. */
+.classic-pane {
+  border-radius: 0;
+}
+list.classic-tree {
+  background: none;
+}
+list.classic-tree > row {
+  padding: 3px 6px;
+  border-radius: 0;
+}
+
+.classic-statusbar {
+  padding: 3px 10px;
+  border-top: 1px solid alpha(currentColor, 0.12);
+}
+
+/* ---- classic options window ---- */
+
+/* Two rows of tabs; the lower row touches the page frame. */
+.options-tabs button.options-tab {
+  border-radius: 6px 6px 0 0;
+  margin: 0 1px;
+  padding: 4px 10px;
+  min-height: 0;
+  border: 1px solid alpha(currentColor, 0.15);
+  border-bottom: none;
+  background: alpha(currentColor, 0.05);
+  font-weight: normal;
+}
+.options-tabs button.options-tab:checked {
+  background: var(--window-bg-color, @window_bg_color);
+  font-weight: bold;
+}
+.options-page {
+  border-radius: 0 0 6px 6px;
+}
+frame.options-group > label {
+  font-weight: bold;
+  margin: 0 4px;
+}
+.options-list-frame {
+  border: 1px solid alpha(currentColor, 0.15);
+}

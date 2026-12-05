@@ -1,6 +1,7 @@
 crates/ferry-gtk/src/add_dialog.rs
 crates/ferry-gtk/src/application.rs
 crates/ferry-gtk/src/browser.rs
+crates/ferry-gtk/src/classic/options.rs
 crates/ferry-gtk/src/config.rs
 crates/ferry-gtk/src/details.rs
 crates/ferry-gtk/src/download_object.rs

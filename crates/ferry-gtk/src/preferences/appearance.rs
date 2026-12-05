@@ -21,6 +21,13 @@ pub fn page(ferry: &Ferry, dialog: &adw::PreferencesDialog) -> adw::PreferencesP
         &["default", "light", "dark"],
         &[gettext("Follow System"), gettext("Light"), gettext("Dark")],
     ));
+    style.add(&choice_row(
+        s,
+        "interface-style",
+        &gettext("Window Layout"),
+        &["modern", "classic"],
+        &[gettext("Modern"), gettext("Classic")],
+    ));
     style.add(&switch_row(
         s,
         "speed-in-title",
