@@ -378,8 +378,17 @@ impl Table {
         out
     }
 
+    /// Runs `f` when the selection changes, also when selected rows leave the list (removed, or filtered out), which
+    /// the selection itself does not report.
     pub fn connect_selection_changed(&self, f: impl Fn() + 'static) {
-        self.selection.connect_selection_changed(move |_, _, _| f());
+        let f = std::rc::Rc::new(f);
+        let g = f.clone();
+        self.selection.connect_selection_changed(move |_, _, _| g());
+        self.selection.connect_items_changed(move |_, _, removed, _| {
+            if removed > 0 {
+                f();
+            }
+        });
     }
 
     /// Double click or Enter on a row.

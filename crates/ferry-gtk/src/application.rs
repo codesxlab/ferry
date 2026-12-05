@@ -1415,43 +1415,110 @@ impl Ferry {
         dialog.present(self.window().map(|w| w.window().clone()).as_ref());
     }
 
-    /// Removes entries from the list. Finished files stay on disk; unfinished downloads are cancelled first (after
-    /// asking), which deletes their partial data.
+    /// Removes entries from the list, after asking. Unfinished downloads are cancelled, which deletes their partial
+    /// data; finished files stay on disk unless the user also asks to move them to the Trash.
     pub fn remove_all_of(&self, list: &[DownloadObject]) {
+        let Some(first) = list.first() else { return };
         let ids: Vec<u64> = list.iter().map(|d| d.id()).collect();
         let unfinished = list.iter().filter(|d| !d.state().is_over()).count();
-        let remove = {
-            let weak = self.weak();
-            move || {
-                if let Some(inner) = weak.upgrade() {
-                    let f = Ferry(inner);
-                    for id in &ids {
-                        f.remove_object(*id);
-                        f.send(Command::Cancel(*id));
-                    }
-                }
-            }
+        let files: Vec<PathBuf> = list
+            .iter()
+            .filter(|d| d.state() == DownloadState::Completed && !d.path().is_empty())
+            .map(|d| PathBuf::from(d.path()))
+            .filter(|p| p.is_file())
+            .collect();
+
+        let mut body = if list.len() == 1 {
+            // Translators: the placeholder is a file name
+            fill(&gettext("“{}” is removed from the list."), &[&first.name()])
+        } else {
+            // Translators: the placeholder is a number of downloads
+            fill(
+                &ngettext(
+                    "{} download is removed from the list.",
+                    "{} downloads are removed from the list.",
+                    list.len() as u32,
+                ),
+                &[&list.len().to_string()],
+            )
         };
-        if unfinished == 0 {
-            remove();
-            return;
+        if unfinished > 0 {
+            body.push(' ');
+            body.push_str(&ngettext(
+                "The unfinished download is cancelled and its partly downloaded data is deleted.",
+                "Unfinished downloads are cancelled and their partly downloaded data is deleted.",
+                unfinished as u32,
+            ));
         }
         let dialog = adw::AlertDialog::builder()
             .heading(ngettext("Remove Download?", "Remove Downloads?", list.len() as u32))
-            .body(gettext(
-                "Unfinished downloads are cancelled and their partly downloaded data is deleted. Finished files stay where they are.",
-            ))
-            .default_response("keep")
-            .close_response("keep")
+            .body(body)
+            .default_response("remove")
+            .close_response("cancel")
             .build();
-        dialog.add_responses(&[("keep", &gettext("_Keep")), ("remove", &gettext("_Remove"))]);
+        dialog.add_responses(&[("cancel", &gettext("_Cancel")), ("remove", &gettext("_Remove"))]);
         dialog.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
+        let trash = (!files.is_empty()).then(|| {
+            let label = ngettext(
+                "Also move the downloaded file to the _Trash",
+                "Also move the {} downloaded files to the _Trash",
+                files.len() as u32,
+            );
+            let check = gtk::CheckButton::builder()
+                .label(fill(&label, &[&files.len().to_string()]))
+                .use_underline(true)
+                .halign(gtk::Align::Center)
+                .build();
+            // With files at stake, Enter should not be what deletes them.
+            let d = dialog.clone();
+            check.connect_toggled(move |c| {
+                d.set_default_response(Some(if c.is_active() { "cancel" } else { "remove" }))
+            });
+            dialog.set_extra_child(Some(&check));
+            check
+        });
+        let weak = self.weak();
         dialog.connect_response(None, move |_, response| {
-            if response == "remove" {
-                remove();
+            if response != "remove" {
+                return;
+            }
+            let Some(inner) = weak.upgrade() else { return };
+            let f = Ferry(inner);
+            for id in &ids {
+                f.remove_object(*id);
+                f.send(Command::Cancel(*id));
+            }
+            if trash.as_ref().is_some_and(|c| c.is_active()) {
+                f.move_to_trash(files.clone());
             }
         });
         dialog.present(self.window().map(|w| w.window().clone()).as_ref());
+    }
+
+    /// Moves finished files to the Trash (never deletes them for good) and says if any could not be moved.
+    fn move_to_trash(&self, files: Vec<PathBuf>) {
+        let weak = self.weak();
+        glib::spawn_future_local(async move {
+            let mut failed = Vec::new();
+            for path in files {
+                let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                if gio::File::for_path(&path).trash_future(glib::Priority::DEFAULT).await.is_err() {
+                    failed.push(name);
+                }
+            }
+            let Some(inner) = weak.upgrade() else { return };
+            let Some(w) = Ferry(inner).window() else { return };
+            match failed.as_slice() {
+                [] => {}
+                // Translators: the placeholder is a file name
+                [one] => w.toast(&fill(&gettext("“{}” could not be moved to the Trash; it is still there"), &[one])),
+                many => w.toast(&fill(
+                    // Translators: the placeholder is a number of files
+                    &gettext("{} files could not be moved to the Trash; they are still there"),
+                    &[&many.len().to_string()],
+                )),
+            }
+        });
     }
 
     pub fn launch(&self, id: u64, folder: bool) {
