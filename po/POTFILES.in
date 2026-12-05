@@ -5,6 +5,7 @@ crates/ferry-gtk/src/config.rs
 crates/ferry-gtk/src/details.rs
 crates/ferry-gtk/src/download_object.rs
 crates/ferry-gtk/src/format.rs
+crates/ferry-gtk/src/language.rs
 crates/ferry-gtk/src/main.rs
 crates/ferry-gtk/src/native_host.rs
 crates/ferry-gtk/src/preferences/appearance.rs

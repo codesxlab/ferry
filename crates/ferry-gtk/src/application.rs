@@ -36,6 +36,24 @@ pub struct NewDownload {
     pub queue: Option<QueueId>,
 }
 
+/// Set by "Restart Now" (a new language): `main` starts Ferry again once this run has ended.
+static RESTART: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn restart_requested() -> bool {
+    RESTART.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// Starts a new Ferry a moment after this process ends, when the old one has given up its D-Bus name.
+pub fn start_again() {
+    let Ok(program) = config::launcher() else { return };
+    let _ = std::process::Command::new("sh")
+        .arg("-c")
+        .arg("sleep 1; exec \"$0\"")
+        .arg(program)
+        .stdin(std::process::Stdio::null())
+        .spawn();
+}
+
 #[derive(Clone)]
 pub struct Ferry(Rc<Inner>);
 
@@ -940,6 +958,10 @@ impl Ferry {
         });
         self.action("preferences", preferences::show);
         self.action("queues", queue_dialog::show);
+        self.action("restart", |f| {
+            RESTART.store(true, std::sync::atomic::Ordering::SeqCst);
+            f.0.app.quit();
+        });
         self.u32_action("queue-start", |f, id| f.set_queue_running(id, true));
         self.u32_action("queue-stop", |f, id| f.set_queue_running(id, false));
         self.action("about", |f| f.about());

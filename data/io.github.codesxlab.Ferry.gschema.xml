@@ -83,6 +83,11 @@
       <summary>Quit Ferry when all downloads are done</summary>
       <description>Replaced by the main queue's "when done" action; read once to set it up.</description>
     </key>
+    <key name="language" type="s">
+      <default>''</default>
+      <summary>Language of the interface</summary>
+      <description>A code from po/LINGUAS or "en"; empty for the system language. Takes effect at the next start.</description>
+    </key>
     <key name="prevent-sleep" type="b">
       <default>true</default>
       <summary>Keep the computer awake while downloads run</summary>

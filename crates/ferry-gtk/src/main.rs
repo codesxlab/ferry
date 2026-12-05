@@ -6,6 +6,7 @@ mod config;
 mod details;
 mod download_object;
 mod format;
+mod language;
 mod native_host;
 mod preferences;
 mod queue_dialog;
@@ -27,6 +28,7 @@ fn main() -> glib::ExitCode {
         return native_host::run();
     }
 
+    language::apply_saved();
     // SAFETY: called once at start-up, before any other thread exists.
     unsafe {
         setlocale(LocaleCategory::LcAll, "");
@@ -36,5 +38,9 @@ fn main() -> glib::ExitCode {
     let _ = textdomain(config::GETTEXT_PACKAGE);
     glib::set_application_name("Ferry");
 
-    application::run()
+    let code = application::run();
+    if application::restart_requested() {
+        application::start_again();
+    }
+    code
 }

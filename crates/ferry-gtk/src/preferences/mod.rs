@@ -21,7 +21,7 @@ pub fn show(ferry: &Ferry) {
     dialog.add(&connections::page(ferry));
     dialog.add(&network::page(ferry, &dialog));
     dialog.add(&browser::page(&dialog));
-    dialog.add(&appearance::page(ferry));
+    dialog.add(&appearance::page(ferry, &dialog));
     dialog.present(ferry.window().map(|w| w.window().clone()).as_ref());
 }
 
