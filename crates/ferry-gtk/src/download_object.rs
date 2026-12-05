@@ -87,6 +87,9 @@ mod imp {
         /// A video page fetched with yt-dlp: its request as JSON, empty for an ordinary download.
         #[property(get, set)]
         pub video: RefCell<String>,
+        /// Fetched in order from the front, so it can be watched while it downloads.
+        #[property(get, set)]
+        pub sequential: Cell<bool>,
         /// Bumped whenever `segments` changes, so views can follow it.
         #[property(get, set)]
         pub segments_serial: Cell<u64>,

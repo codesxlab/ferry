@@ -50,6 +50,9 @@ pub struct StoredDownload {
     /// How a video page is fetched with yt-dlp; absent for ordinary downloads.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub video: Option<ferry_core::VideoRequest>,
+    /// Fetched in order from the front.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sequential: bool,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -111,6 +114,7 @@ impl StoredDownload {
             connections: o.wanted_connections(),
             queue: o.queue(),
             video: serde_json::from_str(&o.video()).ok(),
+            sequential: o.sequential(),
         }
     }
 
@@ -124,6 +128,7 @@ impl StoredDownload {
         o.set_host(self.host.clone());
         o.set_wanted_connections(self.connections);
         o.set_queue(self.queue);
+        o.set_sequential(self.sequential);
         if let Some(v) = &self.video {
             o.set_video(serde_json::to_string(v).unwrap_or_default());
         }

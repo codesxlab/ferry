@@ -67,6 +67,7 @@ fn row_menu(queue_menu: &gio::Menu) -> gio::Menu {
     let menu = gio::Menu::new();
     let open = gio::Menu::new();
     open.append(Some(&gettext("_Open")), Some("win.open"));
+    open.append(Some(&gettext("Pre_view")), Some("win.preview"));
     open.append(Some(&gettext("Show in _Folder")), Some("win.open-folder"));
     menu.append_section(None, &open);
     let control = gio::Menu::new();
@@ -74,6 +75,7 @@ fn row_menu(queue_menu: &gio::Menu) -> gio::Menu {
     control.append(Some(&gettext("_Pause")), Some("win.pause"));
     control.append(Some(&gettext("Re_start")), Some("win.restart"));
     control.append(Some(&gettext("_Cancel Download")), Some("win.cancel"));
+    control.append(Some(&gettext("Download in _Order")), Some("win.in-order"));
     menu.append_section(None, &control);
     let more = gio::Menu::new();
     more.append_submenu(Some(&gettext("Move to _Queue")), queue_menu);
@@ -148,6 +150,7 @@ fn menu_bar(queue_menu: &gio::Menu) -> gio::Menu {
     let file = gio::Menu::new();
     let open = gio::Menu::new();
     open.append(Some(&gettext("_Open")), Some("win.open"));
+    open.append(Some(&gettext("Pre_view")), Some("win.preview"));
     open.append(Some(&gettext("Show in _Folder")), Some("win.open-folder"));
     file.append_section(None, &open);
     let more = gio::Menu::new();
@@ -164,6 +167,7 @@ fn menu_bar(queue_menu: &gio::Menu) -> gio::Menu {
     control.append(Some(&gettext("_Pause")), Some("win.pause"));
     control.append(Some(&gettext("Re_start")), Some("win.restart"));
     control.append(Some(&gettext("_Cancel Download")), Some("win.cancel"));
+    control.append(Some(&gettext("Download in _Order")), Some("win.in-order"));
     downloads.append_section(None, &control);
     let all = gio::Menu::new();
     all.append(Some(&gettext("Pause _All")), Some("app.pause-all"));
@@ -632,6 +636,19 @@ impl FerryWindow {
                 f.launch(d.id(), true);
             }
         });
+        selection_action("preview", |f, s| {
+            if let [d] = s {
+                f.preview(d);
+            }
+        });
+        let action = gio::SimpleAction::new_stateful("in-order", None, &false.to_variant());
+        let weak = Rc::downgrade(&self.0);
+        action.connect_change_state(move |action, value| {
+            let (Some(p), Some(on)) = (weak.upgrade(), value.and_then(|v| v.get::<bool>())) else { return };
+            action.set_state(&on.to_variant());
+            p.ferry.set_sequential(&p.table.selected(), on);
+        });
+        window.add_action(&action);
         selection_action("new-link", |f, s| {
             if let [d] = s {
                 crate::relink::ask(f, d);
@@ -705,6 +722,8 @@ impl FerryWindow {
             ("open-folder", selected.first().is_some_and(|d| !d.path().is_empty())),
             ("copy-url", !selected.is_empty()),
             ("new-link", matches!(selected.as_slice(), [d] if crate::relink::can_relink(d))),
+            ("preview", matches!(selected.as_slice(), [d] if Ferry::can_preview(d))),
+            ("in-order", selected.iter().any(|d| d.video().is_empty() && !d.state().is_over())),
             ("move-to-queue", selected.iter().any(|d| !d.state().is_over())),
             ("properties", selected.len() == 1),
         ];
@@ -712,6 +731,10 @@ impl FerryWindow {
             if let Some(action) = self.0.window.lookup_action(name).and_downcast::<gio::SimpleAction>() {
                 action.set_enabled(on);
             }
+        }
+        // The check mark follows the first selected download.
+        if let Some(action) = self.0.window.lookup_action("in-order").and_downcast::<gio::SimpleAction>() {
+            action.set_state(&selected.first().is_some_and(|d| d.sequential()).to_variant());
         }
     }
 

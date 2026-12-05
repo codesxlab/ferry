@@ -647,6 +647,8 @@ impl Ferry {
     }
 
     fn restore(&self) {
+        // Preview links of an earlier run point at data that may be gone.
+        let _ = std::fs::remove_dir_all(preview_root());
         let saved = store::load();
         let mut max_id = 0;
         for s in &saved {
@@ -677,6 +679,7 @@ impl Ferry {
             headers: self.site_header(&d.url()).into_iter().collect(),
             queue: d.queue(),
             video: serde_json::from_str(&d.video()).ok(),
+            sequential: d.sequential(),
             ..Default::default()
         }
     }
@@ -729,6 +732,7 @@ impl Ferry {
                 d.set_downloaded(size);
                 d.set_finished(glib::DateTime::now_utc().map(|t| t.to_unix()).unwrap_or_default());
                 d.set_segments(Vec::new());
+                drop_preview(id);
                 self.notify_finished(&d);
                 DownloadState::Completed
             }
@@ -745,6 +749,7 @@ impl Ferry {
             }
             // The entry stays in the list (it can be restarted); its partial data is gone.
             Status::Cancelled => {
+                drop_preview(id);
                 d.set_downloaded(0);
                 d.set_segments(Vec::new());
                 DownloadState::Cancelled
@@ -1021,6 +1026,7 @@ impl Ferry {
     }
 
     fn remove_object(&self, id: u64) {
+        drop_preview(id);
         if let Some(d) = self.0.by_id.borrow_mut().remove(&id)
             && let Some(pos) = self.0.model.find(&d)
         {
@@ -1266,6 +1272,68 @@ impl Ferry {
         }
     }
 
+    /// Downloads in order from the front (or in the fastest order), also while they run.
+    pub fn set_sequential(&self, list: &[DownloadObject], on: bool) {
+        for d in list.iter().filter(|d| d.video().is_empty() && !d.state().is_over()) {
+            d.set_sequential(on);
+            self.send(Command::SetSequential { id: d.id(), on });
+        }
+        self.schedule_save();
+    }
+
+    /// Whether `d` can be watched or listened to while it downloads: an unfinished video or sound file with data.
+    pub fn can_preview(d: &DownloadObject) -> bool {
+        d.video().is_empty()
+            && matches!(d.state(), DownloadState::Downloading | DownloadState::Paused | DownloadState::Queued)
+            && d.downloaded() > 0
+            && !d.path().is_empty()
+            && matches!(d.category(), ferry_core::Category::Video | ferry_core::Category::Audio)
+    }
+
+    /// Opens the partly downloaded file in the player for its type, and from now on fetches it in order so the
+    /// player keeps finding the next part.
+    pub fn preview(&self, d: &DownloadObject) {
+        if !Self::can_preview(d) {
+            return;
+        }
+        if !d.sequential() {
+            self.set_sequential(std::slice::from_ref(d), true);
+        }
+        let part = ferry_core::state::part_path(Path::new(&d.path()));
+        // Opened under its real name, so the player (or the portal) sees what kind of file it is.
+        let file = gio::File::for_path(preview_link(d.id(), &d.name(), &part).unwrap_or(part));
+        let weak = self.weak();
+        let failed = move || {
+            if let Some(inner) = weak.upgrade()
+                && let Some(w) = Ferry(inner).window()
+            {
+                w.toast(&gettext("No player could open the file"));
+            }
+        };
+        // The partial file's name ends in .part: pick the app by the real name. In a sandbox the portal chooses.
+        let (content_type, _) = gio::content_type_guess(Some(d.name().as_str()), None);
+        let app = (!Path::new("/.flatpak-info").exists())
+            .then(|| gio::AppInfo::default_for_type(&content_type, false))
+            .flatten();
+        match app {
+            Some(app) => {
+                let context = gdk::Display::default().map(|d| d.app_launch_context());
+                if app.launch(&[file], context.as_ref()).is_err() {
+                    failed();
+                }
+            }
+            None => {
+                let launcher = gtk::FileLauncher::new(Some(&file));
+                let parent = self.window().map(|w| w.window().clone());
+                launcher.launch(parent.as_ref(), gio::Cancellable::NONE, move |result| {
+                    if result.is_err_and(|e| !e.matches(gtk::DialogError::Dismissed)) {
+                        failed();
+                    }
+                });
+            }
+        }
+    }
+
     /// Gives a download a fresh link to the same file; the engine continues it, or keeps the part if the file differs.
     pub fn set_url(&self, d: &DownloadObject, url: &str) {
         if !crate::relink::can_relink(d) || d.url() == url {
@@ -1280,6 +1348,7 @@ impl Ferry {
     /// Downloads again from the first byte. A finished file is kept and the new copy gets a free name.
     pub fn restart_all_of(&self, list: &[DownloadObject]) {
         for d in list {
+            drop_preview(d.id());
             d.set_error("");
             d.set_downloaded(0);
             d.set_speed(0);
@@ -1529,6 +1598,27 @@ fn url_name(path: &str) -> Option<String> {
     let last = path.rsplit('/').find(|s| !s.is_empty())?;
     let decoded = glib::Uri::unescape_string(last, None::<&str>).map(|s| s.to_string()).unwrap_or_else(|| last.into());
     (!decoded.is_empty()).then_some(decoded)
+}
+
+fn preview_root() -> PathBuf {
+    glib::user_cache_dir().join("ferry").join("preview")
+}
+
+/// A hard link to the partial file under the download's real name (same data, growing with it), for players that
+/// go by the name. `None` when it cannot be made (another file system): then the partial file is opened itself.
+fn preview_link(id: u64, name: &str, part: &Path) -> Option<PathBuf> {
+    let dir = preview_root().join(id.to_string());
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).ok()?;
+    let name = Path::new(name).file_name()?;
+    let link = dir.join(name);
+    std::fs::hard_link(part, &link).ok()?;
+    Some(link)
+}
+
+/// Removes a download's preview link, so it never keeps deleted data alive.
+fn drop_preview(id: u64) {
+    let _ = std::fs::remove_dir_all(preview_root().join(id.to_string()));
 }
 
 /// A translated sentence for the failure, with the technical detail in brackets where it helps.
