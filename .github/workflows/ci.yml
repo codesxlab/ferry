@@ -60,7 +60,11 @@ jobs:
         run: |
           which -a cargo rustc
           rustc -vV
+          # The runner's own cargo home (rustup, MSVC) must not leak into MSYS2's build; MSYS2's pkg-config serves
+          # this very target, so it is not a cross build.
+          echo "CARGO_HOME=$(cygpath -w "$HOME/.cargo-msys2")" >> "$GITHUB_ENV"
           echo "CARGO_BUILD_TARGET=$(rustc -vV | sed -n 's/^host: //p')" >> "$GITHUB_ENV"
+          echo "PKG_CONFIG_ALLOW_CROSS=1" >> "$GITHUB_ENV"
       - run: cargo clippy -p ferry-gtk --locked -- -D warnings
       - run: cargo test -p ferry-gtk --locked
 
