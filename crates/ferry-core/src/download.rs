@@ -22,7 +22,7 @@ use crate::naming;
 use crate::rules;
 use crate::segments::{SegmentMap, SegmentView};
 use crate::source::Source;
-use crate::state::{self, ResumeState};
+use crate::state::{self, MirrorSpan, ResumeState};
 
 const STATE_SAVE_EVERY: Duration = Duration::from_secs(2);
 const MAX_BACKOFF: Duration = Duration::from_secs(30);
@@ -113,8 +113,8 @@ struct Shared {
     dropped: Mutex<Vec<(String, MirrorIssue)>>,
     /// The source each busy segment is read from, by segment index.
     reading: Mutex<std::collections::HashMap<usize, usize>>,
-    /// The bytes mirrors wrote this session: (start, end, source).
-    from_mirrors: Mutex<Vec<(u64, u64, usize)>>,
+    /// The bytes mirrors wrote, in this session and (from the resume file) in earlier ones.
+    from_mirrors: Mutex<Vec<MirrorSpan>>,
     ranged: bool,
     /// A live broadcast: a broken connection is opened again and records on after what arrived.
     live: bool,
@@ -226,8 +226,8 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     let connections = ctx.target.load(Ordering::SeqCst).clamp(1, 32).min(learned.unwrap_or(usize::MAX));
 
     // Where the file goes, and whether an earlier partial download can be continued.
-    let (target, dest, map, resumed) = match prepare_target(ctx, &info, resumable, connections)? {
-        Prepared::Ready { target, dest, map, resumed } => (target, dest, map, resumed),
+    let (target, dest, map, resumed, earlier_spans) = match prepare_target(ctx, &info, resumable, connections)? {
+        Prepared::Ready { target, dest, map, resumed, spans } => (target, dest, map, resumed, spans),
         Prepared::Exists(path) => {
             let _ = ctx.events.try_send(Event::Resolved {
                 id: ctx.id,
@@ -283,7 +283,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         sources,
         dropped: Mutex::new(dropped),
         reading: Mutex::new(std::collections::HashMap::new()),
-        from_mirrors: Mutex::new(Vec::new()),
+        from_mirrors: Mutex::new(earlier_spans),
         ranged: info.ranges,
         live: info.live,
         host: host.clone(),
@@ -298,13 +298,14 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         let segments = shared.map.lock().unwrap().compacted();
         // Data before state: never record bytes that are not on disk yet.
         shared.file.sync_data()?;
-        let st = ResumeState::new(
+        let mut st = ResumeState::new(
             ctx.spec.url.clone(),
             info.size.unwrap_or(0),
             info.etag.clone(),
             info.last_modified.clone(),
             segments,
         );
+        st.mirror_spans = shared.from_mirrors.lock().unwrap().clone();
         state::save(&state::state_path(&target), &st)?;
         Ok(())
     };
@@ -423,16 +424,18 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     shared.file.sync_all()?;
     // A kept stream ends wherever the user stopped it: no checksum can be about it.
     let expected = if kept { None } else { ctx.checksum.lock().unwrap().clone() };
-    // Without a checksum, spots of what mirrors sent are compared with the main link. On a difference, all their parts
-    // are marked to be fetched again, so resuming gets them from the main link.
+    // Without a checksum, spots of what mirrors sent (in any session) are compared with the main link. On a
+    // difference, all their parts are marked to be fetched again, so resuming gets them from the main link. When the
+    // check cannot finish, the state keeps the spans and the check runs again on the next attempt.
     if expected.is_none() && !kept {
         let spans = shared.from_mirrors.lock().unwrap().clone();
         if let Err(e) = spot_check(ctx, &shared, &part, &spans).await {
             if matches!(e, Error::MirrorMismatch(_)) {
                 let size = info.size.unwrap_or(0);
                 *shared.map.lock().unwrap() = SegmentMap::from_segments(refetch(size, &spans));
-                save(&shared)?;
+                shared.from_mirrors.lock().unwrap().clear();
             }
+            save(&shared)?;
             return Err(e);
         }
     }
@@ -456,22 +459,17 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
 
 /// Compares up to [`SPOT_CHECKS`] spots of [`SPOT_BYTES`], at random among the bytes mirrors wrote, with the main
 /// link. A mirror that passed the checks at the start could still send other bytes elsewhere.
-async fn spot_check(
-    ctx: &JobContext,
-    shared: &Shared,
-    part: &std::path::Path,
-    spans: &[(u64, u64, usize)],
-) -> Result<()> {
+async fn spot_check(ctx: &JobContext, shared: &Shared, part: &std::path::Path, spans: &[MirrorSpan]) -> Result<()> {
     use std::io::{Read, Seek, SeekFrom};
-    let total: u64 = spans.iter().map(|(a, b, _)| b - a).sum();
+    let total: u64 = spans.iter().map(|m| m.end - m.start).sum();
     if total == 0 {
         return Ok(());
     }
     let mut file = File::open(part)?;
     for _ in 0..SPOT_CHECKS {
         let mut at = random() % total;
-        let Some(&(start, end, slot)) = spans.iter().find(|(a, b, _)| {
-            let len = b - a;
+        let Some(span) = spans.iter().find(|m| {
+            let len = m.end - m.start;
             if at < len {
                 true
             } else {
@@ -481,22 +479,22 @@ async fn spot_check(
         }) else {
             break;
         };
-        let pos = start + at;
-        let len = SPOT_BYTES.min(end - pos);
+        let pos = span.start + at;
+        let len = SPOT_BYTES.min(span.end - pos);
         let mut theirs = vec![0u8; len as usize];
         file.seek(SeekFrom::Start(pos))?;
         file.read_exact(&mut theirs)?;
         let ours = read_sample(ctx, &shared.sources[0].source, pos, len, true).await?;
         if ours != theirs {
-            return Err(Error::MirrorMismatch(shared.sources[slot].link.clone()));
+            return Err(Error::MirrorMismatch(span.mirror.clone()));
         }
     }
     Ok(())
 }
 
 /// The segments of a complete file of `size` bytes with the mirrors' spans to be fetched again.
-fn refetch(size: u64, spans: &[(u64, u64, usize)]) -> Vec<crate::segments::Segment> {
-    let mut bad: Vec<(u64, u64)> = spans.iter().map(|&(a, b, _)| (a, b)).collect();
+fn refetch(size: u64, spans: &[MirrorSpan]) -> Vec<crate::segments::Segment> {
+    let mut bad: Vec<(u64, u64)> = spans.iter().map(|m| (m.start, m.end)).collect();
     bad.sort_unstable();
     let mut out: Vec<crate::segments::Segment> = Vec::new();
     let mut at = 0;
@@ -739,7 +737,8 @@ async fn probe_with_retries(
 enum Prepared {
     /// `target` is where the data is written (`target.part`), `dest` where the finished file goes: the same path,
     /// except when an existing file is to be overwritten.
-    Ready { target: PathBuf, dest: PathBuf, map: SegmentMap, resumed: bool },
+    /// `spans`: what mirrors wrote in earlier sessions, from the resume file.
+    Ready { target: PathBuf, dest: PathBuf, map: SegmentMap, resumed: bool, spans: Vec<MirrorSpan> },
     /// The file exists and the policy says skip.
     Exists(PathBuf),
 }
@@ -778,7 +777,7 @@ fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connectio
             if ctx.in_order() {
                 map.make_sequential(ctx.chunk());
             }
-            return Ok(Prepared::Ready { target, dest, map, resumed: true });
+            return Ok(Prepared::Ready { target, dest, map, resumed: true, spans: saved.mirror_spans });
         }
         // A replacement link must not cost the user what was already downloaded.
         if ctx.same_file && has_progress(&target) {
@@ -792,7 +791,7 @@ fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connectio
         let _ = std::fs::remove_file(state::state_path(&target));
         let _ = std::fs::remove_file(state::part_path(&target));
         std::fs::create_dir_all(&dir)?;
-        return Ok(Prepared::Ready { target, dest, map: fresh(), resumed: false });
+        return Ok(Prepared::Ready { target, dest, map: fresh(), resumed: false, spans: Vec::new() });
     }
     let dir = ctx.spec.dirs.dir_for(&name);
     std::fs::create_dir_all(&dir)?;
@@ -803,7 +802,7 @@ fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connectio
     // Always written under a free name of its own, so two downloads of the same file never share a `.part`.
     let target = reserve(&dir, &name)?;
     let dest = if overwrite { taken } else { target.clone() };
-    Ok(Prepared::Ready { target, dest, map: fresh(), resumed: false })
+    Ok(Prepared::Ready { target, dest, map: fresh(), resumed: false, spans: Vec::new() })
 }
 
 /// Picks a free name and creates its `.part` file, so a download starting at the same moment picks another one.
@@ -1000,13 +999,13 @@ async fn fetch_once(
     }
 }
 
-/// Remembers that `slot` wrote `start..end`, joined to its last span when it goes on from there.
-fn note_mirror_bytes(shared: &Shared, start: u64, end: u64, slot: usize) {
+/// Remembers that `mirror` wrote `start..end`, joined to its last span when it goes on from there.
+fn note_mirror_bytes(shared: &Shared, start: u64, end: u64, mirror: &str) {
     let mut spans = shared.from_mirrors.lock().unwrap();
-    if let Some(last) = spans.iter_mut().rev().find(|(_, b, s)| *s == slot && *b == start) {
-        last.1 = end;
+    if let Some(last) = spans.iter_mut().rev().find(|m| m.end == start && m.mirror == mirror) {
+        last.end = end;
     } else {
-        spans.push((start, end, slot));
+        spans.push(MirrorSpan { start, end, mirror: mirror.to_string() });
     }
 }
 
@@ -1069,7 +1068,7 @@ async fn read_from(
                 if allowed > 0 {
                     crate::fsx::write_all_at(&shared.file, &data[..allowed], s.pos)?;
                     if slot > 0 {
-                        note_mirror_bytes(shared, s.pos, s.pos + allowed as u64, slot);
+                        note_mirror_bytes(shared, s.pos, s.pos + allowed as u64, &shared.sources[slot].link);
                     }
                     map.advance(index, allowed as u64);
                     meter.add(allowed as u64);
@@ -1201,11 +1200,12 @@ mod tests {
     #[test]
     fn mirror_spans_are_fetched_again() {
         let done = |a, b| Segment { start: a, end: b, pos: b };
+        let span = |start, end| MirrorSpan { start, end, mirror: "m".into() };
         assert_eq!(refetch(100, &[]), [done(0, 100)]);
         assert_eq!(
-            refetch(100, &[(60, 80, 1), (10, 20, 2), (20, 30, 1), (25, 40, 2)]),
+            refetch(100, &[span(60, 80), span(10, 20), span(20, 30), span(25, 40)]),
             [done(0, 10), Segment::new(10, 40), done(40, 60), Segment::new(60, 80), done(80, 100)]
         );
-        assert_eq!(refetch(50, &[(0, 50, 1)]), [Segment::new(0, 50)]);
+        assert_eq!(refetch(50, &[span(0, 50)]), [Segment::new(0, 50)]);
     }
 }

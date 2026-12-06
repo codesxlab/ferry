@@ -1325,3 +1325,34 @@ async fn a_mirror_that_sends_other_bytes_later_is_caught_at_the_end() {
     assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
     assert_eq!(mirror.state.requests.load(Ordering::SeqCst), asked);
 }
+
+#[tokio::test]
+async fn mirror_data_from_before_a_pause_is_checked_too() {
+    let body = data(4 * MIB, 34);
+    let opts = || Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() };
+    let main = Server::start(body.clone(), opts()).await;
+    let mirror = Server::start(body.clone(), opts()).await;
+    let dir = temp_dir("mirrors-pause");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let link = mirror.url("/file.bin");
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, vec![link.clone()], &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.mirrors.is_some()).await;
+    mirror.replace(data(4 * MIB, 78), "\"v1\"");
+    watch(&engine, &mut seen, |s| s.downloaded > 2 * MIB as u64).await;
+    engine.send(Command::Pause(1));
+    watch(&engine, &mut seen, |s| s.status == Some(Status::Paused)).await;
+    // After the pause the mirror no longer passes the check; what it wrote before is still compared at the end.
+    engine.send(Command::Resume(1));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert!(
+        matches!(&seen.status, Some(Status::Failed { kind: ErrorKind::MirrorMismatch, message, .. }) if *message == link),
+        "{:?}",
+        seen.status
+    );
+    engine.send(Command::Resume(1));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
