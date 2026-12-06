@@ -43,7 +43,7 @@ pub fn show(ferry: &Ferry) {
     });
 
     let dialog =
-        adw::Dialog::builder().title(gettext("Queues")).content_width(520).content_height(600).child(&nav).build();
+        adw::Dialog::builder().title(gettext("Queues")).content_width(560).content_height(600).child(&nav).build();
     // The callbacks only hold weak references: the dialog keeps its state alive until it closes.
     let keep = RefCell::new(Some(this));
     dialog.connect_closed(move |_| {
@@ -237,10 +237,22 @@ fn schedule_group(queue: &Rc<RefCell<Queue>>, save: &Rc<impl Fn() + 'static>) ->
         .active(queue.borrow().schedule.is_some())
         .build();
 
-    let days_row = adw::ActionRow::builder().use_markup(false).title(gettext("Days")).build();
-    let days_box = gtk::Box::builder().valign(gtk::Align::Center).build();
+    // The days get a line of their own: seven buttons next to the title leave it no room on a narrow dialog.
+    let days_title = gtk::Label::builder().label(gettext("Days")).xalign(0.0).build();
+    let days_box = gtk::Box::builder().homogeneous(true).hexpand(true).build();
     days_box.add_css_class("linked");
     days_box.update_property(&[gtk::accessible::Property::Label(&gettext("Days"))]);
+    let days_inner = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(8)
+        .margin_top(10)
+        .margin_bottom(10)
+        .margin_start(12)
+        .margin_end(12)
+        .build();
+    days_inner.append(&days_title);
+    days_inner.append(&days_box);
+    let days_row = gtk::ListBoxRow::builder().activatable(false).selectable(false).child(&days_inner).build();
     let toggles: Vec<gtk::ToggleButton> = queues::day_names()
         .iter()
         .enumerate()
@@ -250,7 +262,6 @@ fn schedule_group(queue: &Rc<RefCell<Queue>>, save: &Rc<impl Fn() + 'static>) ->
             t
         })
         .collect();
-    days_row.add_suffix(&days_box);
 
     let (start_row, start_h, start_m) = time_row(&gettext("Start At"), current.start);
     let stop_enabled = adw::SwitchRow::builder()
