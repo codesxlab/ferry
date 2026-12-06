@@ -251,6 +251,8 @@ pub enum Status {
         size: u64,
         /// The checksum the file was checked against and matched; `None` when it was not checked.
         verified: Option<Checksum>,
+        /// A live broadcast broke off and could not be reached again: the file is what was recorded until then.
+        cut_short: bool,
     },
     Failed {
         kind: ErrorKind,
@@ -831,10 +833,10 @@ impl Actor {
         entry.cancel = None;
         let reason = entry.stop_reason.take();
         match (reason, outcome) {
-            (_, Outcome::Completed { path, size, verified }) => {
+            (_, Outcome::Completed { path, size, verified, cut_short }) => {
                 entry.phase = Phase::Done;
                 entry.path = Some(path.clone());
-                self.emit(id, Status::Completed { path, size, verified });
+                self.emit(id, Status::Completed { path, size, verified, cut_short });
             }
             (_, Outcome::Skipped { path }) => {
                 entry.phase = Phase::Done;

@@ -225,6 +225,18 @@ msgstr "新しいリンク…"
 msgid "“{}” finished"
 msgstr "「{}」のダウンロードが完了しました"
 
+#. Translators: a toast about a live stream (internet radio); the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1088
+#, rust-format
+msgid "“{}” broke off. What was recorded is kept."
+msgstr "「{}」が途切れました。そこまでの録音は保存されています。"
+
+#. Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
+#. up to then was kept
+#: crates/ferry-gtk/src/application.rs:1102
+msgid "Stream Broke Off"
+msgstr "配信が途切れました"
+
 #: crates/ferry-gtk/src/application.rs:1093
 #: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"
@@ -2519,6 +2531,18 @@ msgstr "スケジュール付きのキュー"
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "設定"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "途切れにくいライブ配信と Linux Mint での進行状況表示:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "ライブ配信の接続が切れても最初からやり直さずに録音を続けます。再び接続できない場合は、そこまでの録音を保存します"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Cinnamon(Linux Mint)のウィンドウ一覧にダウンロードの進行状況を表示"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"

@@ -146,6 +146,9 @@ pub struct ProbeInfo {
     pub last_modified: Option<String>,
     pub filename: Option<String>,
     pub content_type: Option<String>,
+    /// A live broadcast (internet radio, a camera): sound or video with no size and no ranges. When its connection
+    /// breaks, a new one joins the broadcast where it is now, so its data goes after what was recorded.
+    pub live: bool,
 }
 
 /// What the first request found.
@@ -180,6 +183,10 @@ pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Res
     let ranges = status == StatusCode::PARTIAL_CONTENT;
     let size = if ranges { content_range_total(h) } else { resp.content_length() };
     let text = |name: HeaderName| h.get(name).and_then(|v| v.to_str().ok()).map(str::to_string);
+    let content_type = text(CONTENT_TYPE);
+    // Shoutcast and Icecast name their streams in `icy-*` headers.
+    let icy = h.keys().any(|k| k.as_str().starts_with("icy-"));
+    let live = size.is_none() && !ranges && is_live(content_type.as_deref(), icy);
     let info = ProbeInfo {
         final_url: resp.url().clone(),
         size,
@@ -187,10 +194,18 @@ pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Res
         etag: text(ETAG),
         last_modified: text(LAST_MODIFIED),
         filename: text(CONTENT_DISPOSITION).as_deref().and_then(naming::from_content_disposition),
-        content_type: text(CONTENT_TYPE),
+        content_type,
+        live,
     };
     // Dropping the response closes the connection without reading the body.
     Ok(Probed::File(info))
+}
+
+/// Whether an answer with no size is a broadcast: a Shoutcast/Icecast stream, or sound or video. A file made on the
+/// fly (an archive, a page) has no size either, but a new connection would send it again from its start.
+pub(crate) fn is_live(content_type: Option<&str>, icy: bool) -> bool {
+    let mime = content_type.unwrap_or_default().split(';').next().unwrap_or_default().trim().to_ascii_lowercase();
+    icy || mime.starts_with("audio/") || mime.starts_with("video/") || mime == "application/ogg"
 }
 
 /// `Retry-After` in seconds from now: either a number of seconds or an HTTP date (a date in the past is 0).
@@ -267,6 +282,17 @@ pub(crate) fn header_map(pairs: &[(String, String)]) -> HeaderMap {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_broadcast_is_sound_video_or_icy() {
+        assert!(is_live(Some("audio/mpeg"), false));
+        assert!(is_live(Some("Video/MP2T; charset=binary"), false));
+        assert!(is_live(Some("application/ogg"), false));
+        assert!(is_live(None, true));
+        assert!(!is_live(Some("application/x-gzip"), false));
+        assert!(!is_live(Some("text/html; charset=utf-8"), false));
+        assert!(!is_live(None, false));
+    }
 
     #[test]
     fn links_are_read_like_the_engine_reads_them() {

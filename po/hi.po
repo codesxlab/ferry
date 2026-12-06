@@ -226,6 +226,18 @@ msgstr "नया लिंक…"
 msgid "“{}” finished"
 msgstr "“{}” डाउनलोड हो गया"
 
+#. Translators: a toast about a live stream (internet radio); the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1088
+#, rust-format
+msgid "“{}” broke off. What was recorded is kept."
+msgstr "“{}” बीच में टूट गया। जितना रिकॉर्ड हुआ, वह सहेज लिया गया है।"
+
+#. Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
+#. up to then was kept
+#: crates/ferry-gtk/src/application.rs:1102
+msgid "Stream Broke Off"
+msgstr "स्ट्रीम टूट गई"
+
 #: crates/ferry-gtk/src/application.rs:1093
 #: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"
@@ -2533,6 +2545,18 @@ msgstr "शेड्यूल वाली कतार"
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "वरीयताएँ"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "न रुकने वाली लाइव स्ट्रीम और Linux Mint पर प्रगति:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "लाइव स्ट्रीम का कनेक्शन टूटने पर रिकॉर्डिंग शुरू से होने के बजाय आगे जारी रहती है; दोबारा न मिलने पर जितना रिकॉर्ड हुआ, वह सहेज लिया जाता है"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Cinnamon (Linux Mint) की विंडो सूची में डाउनलोड की प्रगति"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"

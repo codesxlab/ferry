@@ -25,5 +25,7 @@ ferry-core = { path = "../ferry-core" }
 gettext-rs = { version = "0.9", features = ["gettext-system"] }
 oo7 = { version = "0.7", default-features = false, features = ["async-std", "native_crypto"] }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+# Progress in Cinnamon's window list: XApp window properties, set through the X11 connection GTK already has.
+gdk-x11 = { package = "gdk4-x11", version = "0.11", features = ["xlib"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

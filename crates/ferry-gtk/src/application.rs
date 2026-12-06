@@ -100,6 +100,7 @@ pub struct Inner {
     /// In Flatpak: whether Ferry may start programs on the system (the user allowed it), found out at start-up.
     host_spawn: Cell<bool>,
     dock: crate::dock::Dock,
+    xapp: crate::xapp::XAppProgress,
 }
 
 pub fn run() -> glib::ExitCode {
@@ -128,6 +129,7 @@ pub fn run() -> glib::ExitCode {
         clipboard_links: RefCell::new(Vec::new()),
         host_spawn: Cell::new(false),
         dock: crate::dock::Dock::default(),
+        xapp: crate::xapp::XAppProgress::default(),
         app: app.clone(),
     }));
     let f = ferry.clone();
@@ -211,6 +213,8 @@ impl Ferry {
                     .into_iter(),
             );
             f.0.dock.update(f.0.app.upcast_ref(), state);
+            let window = f.window().map(|w| w.window().clone().upcast::<gtk::Window>());
+            f.0.xapp.update(window.as_ref(), state);
             glib::ControlFlow::Continue
         });
     }
@@ -757,7 +761,7 @@ impl Ferry {
             Status::Queued => DownloadState::Queued,
             Status::Downloading | Status::Verifying => DownloadState::Downloading,
             Status::Paused => DownloadState::Paused,
-            Status::Completed { path, size, verified } => {
+            Status::Completed { path, size, verified, cut_short } => {
                 drop_preview(&d.path());
                 d.set_path(path.to_string_lossy().into_owned());
                 d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
@@ -771,7 +775,7 @@ impl Ferry {
                     d.set_checksum(c.to_string());
                 }
                 d.set_verified(verified.is_some());
-                self.notify_finished(&d);
+                self.notify_finished(&d, cut_short);
                 DownloadState::Completed
             }
             Status::Failed { kind, code, message } => {
@@ -1075,22 +1079,34 @@ impl Ferry {
         self.schedule_save();
     }
 
-    fn notify_finished(&self, d: &DownloadObject) {
-        if self.0.settings.boolean("finished-dialog") {
+    /// `cut_short`: a live stream broke off and could not be reached again; what was recorded is the file.
+    fn notify_finished(&self, d: &DownloadObject, cut_short: bool) {
+        if self.0.settings.boolean("finished-dialog") && !cut_short {
             self.finished_dialog(d);
         }
         let window_active = self.window().is_some_and(|w| w.window().is_active());
         if window_active {
             if let Some(w) = self.window() {
-                // Translators: a toast, the placeholder is a file name
-                w.toast(&fill(&gettext("“{}” finished"), &[&d.name()]));
+                w.toast(&if cut_short {
+                    // Translators: a toast about a live stream (internet radio); the placeholder is a file name
+                    fill(&gettext("“{}” broke off. What was recorded is kept."), &[&d.name()])
+                } else {
+                    // Translators: a toast, the placeholder is a file name
+                    fill(&gettext("“{}” finished"), &[&d.name()])
+                });
             }
             return;
         }
         if !self.0.settings.boolean("notify") {
             return;
         }
-        let n = gio::Notification::new(&gettext("Download Finished"));
+        let n = gio::Notification::new(&if cut_short {
+            // Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
+            // up to then was kept
+            gettext("Stream Broke Off")
+        } else {
+            gettext("Download Finished")
+        });
         n.set_body(Some(&d.name()));
         n.set_default_action_and_target_value("app.open", Some(&d.id().to_variant()));
         n.add_button_with_target_value(&gettext("Show in Folder"), "app.show-in-folder", Some(&d.id().to_variant()));

@@ -226,6 +226,18 @@ msgstr "Új hivatkozás…"
 msgid "“{}” finished"
 msgstr "„{}” letöltve"
 
+#. Translators: a toast about a live stream (internet radio); the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1088
+#, rust-format
+msgid "“{}” broke off. What was recorded is kept."
+msgstr "„{}” megszakadt. Ami addig felvételre került, megmaradt."
+
+#. Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
+#. up to then was kept
+#: crates/ferry-gtk/src/application.rs:1102
+msgid "Stream Broke Off"
+msgstr "Megszakadt az adás"
+
 #: crates/ferry-gtk/src/application.rs:1093
 #: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"
@@ -2533,6 +2545,18 @@ msgstr "Ütemezett sor"
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "Beállítások"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "Kitartó élő adások és folyamatjelzés Linux Mint alatt:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "Ha megszakad egy élő adás kapcsolata, a felvétel folytatódik, nem indul újra; ha többé nem érhető el, a felvett rész megmarad"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Letöltési folyamat a Cinnamon (Linux Mint) ablaklistájában"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"

@@ -30,6 +30,8 @@ pub struct Options {
     pub stall_after: u64,
     /// The first body response is sent at this many bytes per second (a connection stuck on a slow path).
     pub slow_first: Option<u64>,
+    /// "/endless/" answers 503 after this many streams (the station went off the air).
+    pub endless_streams: Option<usize>,
 }
 
 pub struct Server {
@@ -58,6 +60,7 @@ pub struct State {
     slow_left: AtomicUsize,
     drops_left: AtomicUsize,
     connections: AtomicUsize,
+    endless_streams: AtomicUsize,
 }
 
 impl Server {
@@ -81,6 +84,7 @@ impl Server {
             heads: Mutex::new(Vec::new()),
             refused: AtomicUsize::new(0),
             connections: AtomicUsize::new(0),
+            endless_streams: AtomicUsize::new(0),
         });
         let s = state.clone();
         tokio::spawn(async move {
@@ -148,13 +152,34 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
     }
 
     // "/endless/" never ends, like internet radio: the file's bytes over and over, with no length and no ranges.
+    // Each new stream starts at the file's first byte. `stall_count` streams hang after `stall_after` bytes.
     if path.starts_with("/endless/") {
+        let probe = range.as_deref() == Some("bytes=0-0") || method == "HEAD";
+        if !probe {
+            let streams = state.endless_streams.fetch_add(1, Ordering::SeqCst);
+            if state.opts.endless_streams.is_some_and(|max| streams >= max) {
+                stream
+                    .write_all(b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                    .await?;
+                return Ok(());
+            }
+        }
         stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n").await?;
         if method == "HEAD" {
             return Ok(());
         }
         let data = state.data.lock().unwrap().clone();
         let rate = state.opts.throttle.unwrap_or(1024 * 1024);
+        let stall =
+            !probe && state.stalls_left.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1)).is_ok();
+        if stall {
+            let keep = (state.opts.stall_after as usize).min(data.len());
+            stream.write_all(&data[..keep]).await?;
+            state.bytes_served.fetch_add(keep as u64, Ordering::SeqCst);
+            let mut sink = [0u8; 64];
+            let _ = tokio::time::timeout(Duration::from_secs(60), stream.read(&mut sink)).await;
+            return Ok(());
+        }
         for chunk in data.chunks(16 * 1024).cycle() {
             stream.write_all(chunk).await?;
             state.bytes_served.fetch_add(chunk.len() as u64, Ordering::SeqCst);

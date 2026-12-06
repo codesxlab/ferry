@@ -225,6 +225,18 @@ msgstr "Tautan Baru…"
 msgid "“{}” finished"
 msgstr "“{}” selesai diunduh"
 
+#. Translators: a toast about a live stream (internet radio); the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1088
+#, rust-format
+msgid "“{}” broke off. What was recorded is kept."
+msgstr "“{}” terputus. Yang sudah terekam tetap disimpan."
+
+#. Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
+#. up to then was kept
+#: crates/ferry-gtk/src/application.rs:1102
+msgid "Stream Broke Off"
+msgstr "Siaran Terputus"
+
 #: crates/ferry-gtk/src/application.rs:1093
 #: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"
@@ -2519,6 +2531,18 @@ msgstr "Antrean dengan jadwal"
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "Preferensi"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "Siaran langsung yang terus berjalan, dan progres di Linux Mint:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "Siaran langsung yang koneksinya terputus terus merekam alih-alih mulai dari awal; jika tidak bisa dijangkau lagi, yang sudah terekam tetap disimpan"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Progres unduhan di daftar jendela Cinnamon (Linux Mint)"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"

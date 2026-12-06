@@ -77,6 +77,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.1" date="2026-12-06">
+      <description>
+        <p>Live streams that keep going, and progress on Linux Mint:</p>
+        <ul>
+          <li>A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept</li>
+          <li>Download progress in the window list of Cinnamon (Linux Mint)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-06">
       <description>
         <p>Queues, videos and many links at once:</p>

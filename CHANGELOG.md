@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.1 – 2026-12-06
+
+- **Live streams survive a broken connection:** when the connection to internet radio or another live sound or video
+  stream breaks, Ferry connects again and records on after what it has, instead of starting the file over. When the
+  stream cannot be reached again, what was recorded is kept as the finished file and Ferry says so.
+- **Progress in Cinnamon's window list** (Linux Mint) and other desktops that read XApp window hints, next to the
+  dock progress Ubuntu Dock, Dash to Dock and Plasma already showed.
+
+### Türkçe
+
+- **Canlı yayınlar bağlantı kopmasına dayanıyor:** internet radyosu ya da başka bir canlı ses/video yayınının
+  bağlantısı koparsa Ferry yeniden bağlanır ve kaydı baştan başlatmak yerine sonuna eklemeye devam eder. Yayına bir
+  daha ulaşılamazsa o ana kadar kaydedilen bitmiş dosya olarak saklanır ve Ferry bunu bildirir.
+- **Cinnamon'un pencere listesinde ilerleme** (Linux Mint) ve XApp pencere ipuçlarını okuyan diğer masaüstlerinde;
+  Ubuntu Dock, Dash to Dock ve Plasma'daki dock ilerlemesinin yanında.
+
 ## 0.3.0 – 2026-12-06
 
 Queues, videos and many links at once.

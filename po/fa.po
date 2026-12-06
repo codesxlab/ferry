@@ -226,6 +226,18 @@ msgstr "پیوند تازه…"
 msgid "“{}” finished"
 msgstr "«{}» بارگیری شد"
 
+#. Translators: a toast about a live stream (internet radio); the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1088
+#, rust-format
+msgid "“{}” broke off. What was recorded is kept."
+msgstr "«{}» قطع شد. آنچه ضبط شده بود نگه داشته شد."
+
+#. Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
+#. up to then was kept
+#: crates/ferry-gtk/src/application.rs:1102
+msgid "Stream Broke Off"
+msgstr "پخش قطع شد"
+
 #: crates/ferry-gtk/src/application.rs:1093
 #: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"
@@ -2533,6 +2545,18 @@ msgstr "صف با زمان‌بندی"
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "ترجیحات"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "پخش زنده‌ای که ادامه پیدا می‌کند، و نمایش پیشرفت در Linux Mint:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "اگر اتصال پخش زنده قطع شود، ضبط به‌جای شروع دوباره ادامه پیدا می‌کند؛ اگر دیگر در دسترس نباشد، آنچه ضبط شده نگه داشته می‌شود"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "پیشرفت بارگیری در فهرست پنجره‌های Cinnamon ‏(Linux Mint)"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"

@@ -23,7 +23,8 @@ pub(crate) enum Source {
 
 impl Source {
     /// Opens a stream that starts at `offset`. Without `ranged` the server can only send the whole file, so the
-    /// stream starts at byte 0 and `offset` must be 0.
+    /// stream starts at byte 0 and `offset` must be 0, except for a live broadcast: it starts wherever it is on air,
+    /// and the caller writes it after what it recorded (`offset`).
     pub(crate) async fn open(&self, offset: u64, ranged: bool) -> Result<ByteStream> {
         match self {
             Source::Http { client, url, headers } => {
