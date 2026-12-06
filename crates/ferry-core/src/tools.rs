@@ -16,6 +16,7 @@ use futures_util::StreamExt;
 use sha2::{Digest, Sha256};
 
 use crate::error::{Error, Result};
+use crate::fsx::{exe, is_executable, on_path};
 
 const RELEASE: &str = "https://github.com/yt-dlp/yt-dlp/releases/latest/download";
 const DENO_RELEASES: &str = "https://github.com/denoland/deno/releases";
@@ -29,7 +30,7 @@ pub fn tools_dir(data_dir: &Path) -> PathBuf {
 
 /// Ferry's own yt-dlp, else one on the PATH.
 pub fn find_ytdlp(data_dir: &Path) -> Option<PathBuf> {
-    let own = tools_dir(data_dir).join("yt-dlp");
+    let own = tools_dir(data_dir).join(exe("yt-dlp"));
     if is_executable(&own) { Some(own) } else { on_path("yt-dlp") }
 }
 
@@ -37,29 +38,19 @@ pub fn find_ytdlp(data_dir: &Path) -> Option<PathBuf> {
 /// codecs come from `org.freedesktop.Platform.codecs-extra`, installed with the runtime. The .deb recommends the
 /// system's package.
 pub fn find_ffmpeg(data_dir: &Path) -> Option<PathBuf> {
-    let own = tools_dir(data_dir).join("ffmpeg");
+    let own = tools_dir(data_dir).join(exe("ffmpeg"));
     if is_executable(&own) { Some(own) } else { on_path("ffmpeg") }
 }
 
 /// Ferry's own Deno, else one on the PATH.
 pub fn find_deno(data_dir: &Path) -> Option<PathBuf> {
-    let own = tools_dir(data_dir).join("deno");
+    let own = tools_dir(data_dir).join(exe("deno"));
     if is_executable(&own) { Some(own) } else { on_path("deno") }
 }
 
 /// Whether `path` is Ferry's own copy (it can be updated) rather than the system's.
 pub fn is_own(path: &Path, data_dir: &Path) -> bool {
     path.starts_with(tools_dir(data_dir))
-}
-
-fn is_executable(path: &Path) -> bool {
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
-}
-
-fn on_path(name: &str) -> Option<PathBuf> {
-    let path = std::env::var_os("PATH")?;
-    std::env::split_paths(&path).map(|dir| dir.join(name)).find(|p| is_executable(p))
 }
 
 /// The version a program reports with `--version` (its first line), if it runs.
@@ -85,12 +76,15 @@ fn is_version(text: &str) -> bool {
     !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit() || b == b'.') && text.as_bytes()[0].is_ascii_digit()
 }
 
-/// The release file for this processor.
+/// The release file for this system and processor.
 fn asset() -> Result<&'static str> {
-    match std::env::consts::ARCH {
-        "x86_64" => Ok("yt-dlp_linux"),
-        "aarch64" => Ok("yt-dlp_linux_aarch64"),
-        other => Err(Error::Other(format!("no yt-dlp build for {other}"))),
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("linux", "x86_64") => Ok("yt-dlp_linux"),
+        ("linux", "aarch64") => Ok("yt-dlp_linux_aarch64"),
+        ("windows", "x86_64") => Ok("yt-dlp.exe"),
+        ("windows", "aarch64") => Ok("yt-dlp_arm64.exe"),
+        ("macos", _) => Ok("yt-dlp_macos"),
+        (os, arch) => Err(Error::Other(format!("no yt-dlp build for {os} on {arch}"))),
     }
 }
 
@@ -159,8 +153,7 @@ async fn fetch_checked(client: &reqwest::Client, url: &str, expected: &str, dest
 
 /// Makes `partial` executable and puts it in `target`'s place.
 fn put_in_place(partial: &Path, target: &Path) -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(partial, std::fs::Permissions::from_mode(0o755))?;
+    crate::fsx::make_executable(partial)?;
     std::fs::rename(partial, target)?;
     Ok(())
 }
@@ -175,17 +168,20 @@ async fn install_ytdlp_async(data_dir: &Path) -> Result<String> {
     std::fs::create_dir_all(&dir)?;
     let partial = dir.join("yt-dlp.download");
     fetch_checked(&client, &format!("{RELEASE}/{name}"), &expected, &partial).await?;
-    let target = dir.join("yt-dlp");
+    let target = dir.join(exe("yt-dlp"));
     put_in_place(&partial, &target)?;
     version(&target).ok_or_else(|| Error::Tool("the downloaded yt-dlp does not start".into()))
 }
 
-/// The Deno archive for this processor.
+/// The Deno archive for this system and processor.
 fn deno_asset() -> Result<&'static str> {
-    match std::env::consts::ARCH {
-        "x86_64" => Ok("deno-x86_64-unknown-linux-gnu.zip"),
-        "aarch64" => Ok("deno-aarch64-unknown-linux-gnu.zip"),
-        other => Err(Error::Other(format!("no Deno build for {other}"))),
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("linux", "x86_64") => Ok("deno-x86_64-unknown-linux-gnu.zip"),
+        ("linux", "aarch64") => Ok("deno-aarch64-unknown-linux-gnu.zip"),
+        ("windows", "x86_64") => Ok("deno-x86_64-pc-windows-msvc.zip"),
+        ("macos", "x86_64") => Ok("deno-x86_64-apple-darwin.zip"),
+        ("macos", "aarch64") => Ok("deno-aarch64-apple-darwin.zip"),
+        (os, arch) => Err(Error::Other(format!("no Deno build for {os} on {arch}"))),
     }
 }
 
@@ -205,7 +201,7 @@ async fn install_deno_async(data_dir: &Path) -> Result<String> {
     let client = client()?;
     let latest = latest_deno(&client).await?;
     let dir = tools_dir(data_dir);
-    let target = dir.join("deno");
+    let target = dir.join(exe("deno"));
     if is_executable(&target) && deno_version(&target).as_deref() == Some(latest.as_str()) {
         return Ok(latest);
     }
@@ -228,11 +224,11 @@ async fn install_deno_async(data_dir: &Path) -> Result<String> {
     deno_version(&target).ok_or_else(|| Error::Tool("the downloaded Deno does not start".into()))
 }
 
-/// Takes the program `deno` out of the release archive (its only file) into `dest`.
+/// Takes the program (`deno`, `deno.exe` on Windows) out of the release archive (its only file) into `dest`.
 fn unpack_deno(archive: &Path, dest: &Path) -> Result<()> {
     let bad = |e: zip::result::ZipError| Error::Other(format!("the Deno archive cannot be read: {e}"));
     let mut zip = zip::ZipArchive::new(std::fs::File::open(archive)?).map_err(bad)?;
-    let mut entry = zip.by_name("deno").map_err(bad)?;
+    let mut entry = zip.by_name(&exe("deno")).map_err(bad)?;
     if !entry.is_file() || entry.size() > DENO_MAX_SIZE {
         return Err(Error::Other("the Deno archive does not hold the program".into()));
     }
@@ -280,7 +276,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let archive = dir.join("deno.zip");
         let mut zip = zip::ZipWriter::new(std::fs::File::create(&archive).unwrap());
-        zip.start_file("deno", zip::write::SimpleFileOptions::default()).unwrap();
+        zip.start_file(exe("deno"), zip::write::SimpleFileOptions::default()).unwrap();
         zip.write_all(b"#!/bin/sh\necho deno 9.9.9\n").unwrap();
         zip.finish().unwrap();
         let dest = dir.join("deno.download");
@@ -296,6 +292,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn own_copies_win_over_the_path() {
         let dir = std::env::temp_dir().join(format!("ferry-tools-{}", std::process::id()));
         let tools = tools_dir(&dir);

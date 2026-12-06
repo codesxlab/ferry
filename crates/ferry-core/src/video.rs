@@ -288,7 +288,6 @@ struct Private {
 impl Private {
     fn create(id: u64, proxy: &Proxy, url: &str, headers: &[(String, String)]) -> Result<Self> {
         use std::io::Write;
-        use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
         let config_text = proxy_config(proxy);
         let cookie_text = cookie_file(url, headers);
         let mut this = Private { dir: PathBuf::new(), config: None, cookies: None };
@@ -297,11 +296,11 @@ impl Private {
         }
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
         let dir = std::env::temp_dir().join(format!("ferry-video-{}-{id}-{stamp}", std::process::id()));
-        std::fs::DirBuilder::new().mode(0o700).create(&dir)?;
+        crate::fsx::create_private_dir(&dir)?;
         this.dir = dir.clone();
         let write = |name: &str, text: &str| -> Result<PathBuf> {
             let path = dir.join(name);
-            let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&path)?;
+            let mut f = crate::fsx::create_private_file(&path)?;
             f.write_all(text.as_bytes())?;
             Ok(path)
         };

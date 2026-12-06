@@ -22,6 +22,18 @@ jobs:
       - run: cargo clippy -p ferry-core --all-targets -- -D warnings
       - run: cargo test -p ferry-core
 
+  engine-windows:
+    name: Engine on Windows (clippy, tests)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p ferry-core --all-targets --locked -- -D warnings
+      - run: cargo test -p ferry-core --locked
+
   app-compat:
     name: App on Ubuntu 24.04 libraries (libadwaita 1.5, GTK 4.14)
     runs-on: ubuntu-24.04

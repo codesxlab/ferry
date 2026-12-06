@@ -1,7 +1,6 @@
 //! One download, from the first request to the renamed, complete file.
 
 use std::fs::{File, OpenOptions};
-use std::os::unix::fs::FileExt;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -699,7 +698,7 @@ async fn fetch_once(
                 let s = map.get(index);
                 let allowed = (data.len() as u64).min(s.remaining()) as usize;
                 if allowed > 0 {
-                    shared.file.write_all_at(&data[..allowed], s.pos)?;
+                    crate::fsx::write_all_at(&shared.file, &data[..allowed], s.pos)?;
                     map.advance(index, allowed as u64);
                     meter.add(allowed as u64);
                     data = &data[allowed..];

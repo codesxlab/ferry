@@ -12,6 +12,7 @@ pub mod checksum;
 mod download;
 pub mod engine;
 pub mod error;
+mod fsx;
 mod health;
 mod http;
 pub mod limiter;

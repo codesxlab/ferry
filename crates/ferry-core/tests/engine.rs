@@ -8,7 +8,7 @@ use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
 use ferry_core::segments::SegmentView;
 use ferry_core::{
     Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, QueueConfig, Settings, SiteRule, Status,
-    VideoRequest, state,
+    state,
 };
 use sha2::{Digest, Sha256};
 use support::{Options, Server, data, temp_dir};
@@ -714,6 +714,7 @@ async fn an_unchecked_download_is_not_reported_as_verified() {
     assert!(matches!(seen.status, Some(Status::Completed { verified: None, .. })), "{:?}", seen.status);
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn videos_take_no_checksum() {
     let dir = temp_dir("video-checksum");
@@ -721,7 +722,7 @@ async fn videos_take_no_checksum() {
     let spec = DownloadSpec {
         url: "https://video.example/watch?v=abc".into(),
         dirs: DestDirs::new(dir.to_path_buf()),
-        video: Some(VideoRequest::default()),
+        video: Some(ferry_core::VideoRequest::default()),
         ..Default::default()
     };
     engine.send(Command::Add { id: 1, spec, paused: true });
@@ -823,6 +824,8 @@ async fn stopping_a_queue_sends_its_downloads_back_to_waiting() {
     assert_eq!(sha(&std::fs::read(path).unwrap()), sha(&body));
 }
 
+// The stand-in for yt-dlp is a shell script.
+#[cfg(unix)]
 /// A stand-in for yt-dlp: prints the lines Ferry asks for and writes a small file, or fails like yt-dlp does.
 fn fake_ytdlp(dir: &Path, fail: bool) -> PathBuf {
     let script = dir.join("fake-yt-dlp");
@@ -853,12 +856,13 @@ echo "FERRY-DONE $file"
     script
 }
 
+#[cfg(unix)]
 async fn video_download(ytdlp: PathBuf, dir: &Path) -> Seen {
     let engine = EngineHandle::start(Settings { ytdlp: Some(ytdlp), ..settings() }).unwrap();
     let spec = DownloadSpec {
         url: "https://video.example/watch?v=abc".into(),
         dirs: DestDirs::new(dir.to_path_buf()),
-        video: Some(VideoRequest::default()),
+        video: Some(ferry_core::VideoRequest::default()),
         ..Default::default()
     };
     engine.send(Command::Add { id: 1, spec, paused: false });
@@ -867,6 +871,7 @@ async fn video_download(ytdlp: PathBuf, dir: &Path) -> Seen {
     seen
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn a_video_comes_through_ytdlp() {
     let dir = temp_dir("video-ok");
@@ -877,6 +882,7 @@ async fn a_video_comes_through_ytdlp() {
     assert_eq!(seen.host.as_deref(), Some("video.example"));
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn a_ytdlp_error_is_reported() {
     let dir = temp_dir("video-error");
