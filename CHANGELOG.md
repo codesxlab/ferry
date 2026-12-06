@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.3.0 – 2026-12-06
+
+Queues, videos and many links at once.
+
+- **Queues and schedules:** put downloads in queues, each with its own number of downloads at once and order; a
+  queue can start and stop at set times on the days you choose; when it is done, Ferry can quit, suspend or shut
+  down the computer (with a minute to cancel). The computer does not go to sleep while downloads run.
+- **Videos** from YouTube and many other sites through yt-dlp: quality up to 4K or sound only (MP3), playlists and
+  subtitles. Ferry sets up yt-dlp and Deno when you ask, each checked against the SHA-256 its project publishes,
+  and keeps them up to date; ffmpeg joins video and sound. The browser extension gets "Download Video with Ferry".
+- **Add many links at once:** paste any text, filter the links Ferry finds by type or name, pick and download. A
+  download link you copy is offered too.
+- **Checksums:** give a SHA-256 or SHA-512 when adding or later; Ferry checks the file when it is done, or checks a
+  finished file now.
+- **New link** for a download whose link expired: when it leads to the same file, the download continues.
+- **Site rules:** user agent, extra headers, connections and proxy for single sites.
+- **Healthier connections:** a connection far slower than the others, or silent, is replaced; the connection limit a
+  server showed is remembered for all downloads from it.
+- **Download in order** and **Preview**: open a video in your player before it is complete. A live stream with no
+  end can be stopped and kept.
+- **Classic layout** with a menu bar, a large toolbar, a category tree, a status bar and a tabbed options window,
+  next to the modern GNOME layout.
+- Works in the background with an icon in the panel (where the desktop shows one), progress on the dock, and a
+  command of your choice after each download.
+- The language of the interface can be chosen in the preferences.
+- Translations of all new text in the 21 languages (machine-assisted, corrections welcome).
+
+### Türkçe
+
+Sıralar, videolar ve bir kerede çok sayıda bağlantı: kendi eşzamanlı sayısı, sırası ve zamanlaması olan sıralar
+(bitince çıkma, uyku ya da kapatma); yt-dlp ile YouTube ve başka sitelerden video (4K'ya kadar kalite, yalnız ses,
+oynatma listesi, altyazı; yt-dlp ve Deno onayınla kurulur, SHA-256 ile denetlenir); yapıştırılan metindeki
+bağlantıları süzüp indirme; SHA-256/SHA-512 denetimi; süresi dolan indirmeye yeni bağlantı; site kuralları; yavaş
+bağlantıların yenilenmesi; sırayla indirip bitmeden izleme, sonsuz yayını durdurup saklama; klasik görünüm
+(menü çubuğu, büyük araç çubuğu, kategori ağacı, sekmeli seçenekler penceresi); arka planda çalışma ve panel
+simgesi, dock'ta ilerleme, indirme sonrası komut; arayüz dili seçimi. Yeni metinler 21 dilde.
+
 ## 0.2.0 – 2026-12-05
 
 A classic download manager window and many more settings.
