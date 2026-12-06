@@ -7,8 +7,8 @@ use std::time::{Duration, Instant};
 use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
 use ferry_core::segments::SegmentView;
 use ferry_core::{
-    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, QueueConfig, Settings, SiteRule, Status,
-    state,
+    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, MirrorIssue, QueueConfig, Settings,
+    SiteRule, Status, state,
 };
 use sha2::{Digest, Sha256};
 use support::{Options, Server, data, temp_dir};
@@ -42,6 +42,8 @@ struct Seen {
     status: Option<Status>,
     segments: Vec<SegmentView>,
     host: Option<String>,
+    /// The last word on mirrors: how many are used, which were dropped.
+    mirrors: Option<(usize, Vec<(String, MirrorIssue)>)>,
 }
 
 /// Reads events until `done` says stop (or 20 s pass).
@@ -64,6 +66,7 @@ async fn watch(engine: &EngineHandle, seen: &mut Seen, done: impl Fn(&Seen) -> b
                 seen.segments = segments;
             }
             Event::Status { status, .. } => seen.status = Some(status),
+            Event::Mirrors { used, dropped, .. } => seen.mirrors = Some((used, dropped)),
             Event::QueueDone { .. } => {}
         }
     }
@@ -1216,4 +1219,84 @@ async fn a_checksum_given_while_downloading_is_checked_at_the_end() {
     }
     assert!(matches!(one, Some(Status::Failed { kind: ErrorKind::Corrupt, .. })), "{one:?}");
     assert!(matches!(two, Some(Status::Completed { .. })), "{two:?}");
+}
+
+fn mirrored(main: &Server, mirrors: Vec<String>, dir: &Path) -> DownloadSpec {
+    DownloadSpec { mirrors, ..spec(main.url("/file.bin"), dir, 4) }
+}
+
+#[tokio::test]
+async fn mirrors_share_the_work() {
+    let body = data(4 * MIB, 30);
+    let opts = || Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() };
+    let main = Server::start(body.clone(), opts()).await;
+    let mirror = Server::start(body.clone(), opts()).await;
+    let dir = temp_dir("mirrors");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, vec![mirror.url("/copy/file.bin")], &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(seen.mirrors, Some((1, Vec::new())));
+    // Both served a real share of the file, not only the compared sample.
+    let (a, b) = (main.state.bytes_served.load(Ordering::SeqCst), mirror.state.bytes_served.load(Ordering::SeqCst));
+    assert!(a > MIB as u64 && b > MIB as u64, "main {a}, mirror {b}");
+}
+
+#[tokio::test]
+async fn mirrors_of_another_file_are_left_out() {
+    let body = data(2 * MIB, 31);
+    let ranged = || Options { ranges: true, ..Default::default() };
+    let main = Server::start(body.clone(), ranged()).await;
+    let shorter = Server::start(body[..MIB].to_vec(), ranged()).await;
+    let mut changed = body.clone();
+    changed[MIB + 10] ^= 0xff;
+    let other = Server::start(changed, ranged()).await;
+    let whole_only = Server::start(body.clone(), Options { send_length: true, ..Default::default() }).await;
+    let mirrors = vec![
+        shorter.url("/file.bin"),
+        other.url("/file.bin"),
+        whole_only.url("/file.bin"),
+        "ftp://mirror.example/file.bin".to_string(),
+        main.url("/file.bin"),
+    ];
+    let dir = temp_dir("mirrors-bad");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, mirrors, &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let (used, dropped) = seen.mirrors.clone().expect("mirrors were checked");
+    assert_eq!(used, 0);
+    let issues: Vec<_> = dropped.iter().map(|(_, issue)| issue.clone()).collect();
+    // The main link itself is not a mirror of its own.
+    assert_eq!(
+        issues,
+        [MirrorIssue::OtherSize, MirrorIssue::OtherContent, MirrorIssue::NoRanges, MirrorIssue::BadLink],
+        "{dropped:?}"
+    );
+    // The mirror with other bytes sent the sample and nothing more.
+    assert!(other.state.bytes_served.load(Ordering::SeqCst) <= 64 * 1024);
+}
+
+#[tokio::test]
+async fn a_mirror_that_starts_failing_is_dropped() {
+    let body = data(4 * MIB, 32);
+    let opts = || Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() };
+    let main = Server::start(body.clone(), opts()).await;
+    // Its answers break off after 256 KiB, so its connections come back with new requests.
+    let mirror = Server::start(body.clone(), Options { drop_count: 1000, drop_after: 256 * 1024, ..opts() }).await;
+    let dir = temp_dir("mirrors-fail");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let link = mirror.url("/signed/file.bin");
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, vec![link.clone()], &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.mirrors.is_some() && s.downloaded > MIB as u64).await;
+    // The mirror's links expire: it answers 403 from now on, and the main link finishes alone.
+    mirror.state.expired.store(true, Ordering::SeqCst);
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let (used, dropped) = seen.mirrors.clone().unwrap();
+    assert_eq!(used, 0);
+    assert!(matches!(dropped.as_slice(), [(l, MirrorIssue::Failed(_))] if *l == link), "{dropped:?}");
 }

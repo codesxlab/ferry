@@ -41,6 +41,9 @@ pub struct SegmentView {
     pub busy: bool,
     /// Bytes per second over the last progress interval.
     pub speed: u64,
+    /// Where a busy segment is read from: 0 the main link, then the download's sources in the order of
+    /// [`crate::engine::Event::Mirrors`] `hosts`.
+    pub source: u16,
 }
 
 /// The segments of one download plus which of them a connection is working on.

@@ -38,6 +38,11 @@ const VIDEO_SITES: [&str; 16] = [
     "bandcamp.com",
 ];
 
+/// Reads the mirrors field: one link per line, empty lines ignored. `Err` when a line is not an http(s) link.
+pub fn read_mirrors(text: &str) -> Result<Vec<String>, ()> {
+    text.lines().map(str::trim).filter(|l| !l.is_empty()).map(|l| download_url(l).ok_or(())).collect()
+}
+
 pub fn is_video_site(url: &str) -> bool {
     ferry_core::parse_link(url)
         .is_some_and(|l| VIDEO_SITES.iter().any(|site| l.host == *site || l.host.ends_with(&format!(".{site}"))))
@@ -95,6 +100,34 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         checksum_row.set_text(&c.to_string());
     }
 
+    // Other links to the same file.
+    let mirrors_view = gtk::TextView::builder()
+        .wrap_mode(gtk::WrapMode::WordChar)
+        .accepts_tab(false)
+        .top_margin(10)
+        .bottom_margin(10)
+        .left_margin(12)
+        .right_margin(12)
+        .build();
+    mirrors_view.update_property(&[gtk::accessible::Property::Label(&gettext("Mirrors, one link per line"))]);
+    mirrors_view.buffer().set_text(&template.mirrors.join("\n"));
+    let mirrors_scroll = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .min_content_height(72)
+        .max_content_height(160)
+        .propagate_natural_height(true)
+        .child(&mirrors_view)
+        .build();
+    let mirrors_hint = gettext("Other links to the same file, one per line; each is checked before it is used");
+    let mirrors_row = adw::ExpanderRow::builder()
+        .use_markup(false)
+        .title(gettext("Mirrors (Optional)"))
+        .subtitle(&mirrors_hint)
+        .expanded(!template.mirrors.is_empty())
+        .build();
+    mirrors_row
+        .add_row(&gtk::ListBoxRow::builder().activatable(false).selectable(false).child(&mirrors_scroll).build());
+
     // The queue, when there is more than the main one.
     let queues = ferry.queues();
     let titles: Vec<String> = queues.iter().map(|q| q.title()).collect();
@@ -146,8 +179,10 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     group.add(&folder_row);
     group.add(&connections);
     group.add(&checksum_row);
-    // Videos come through yt-dlp and are not checked against a checksum.
+    group.add(&mirrors_row);
+    // Videos come through yt-dlp: no checksum and no mirrors for them.
     video_row.bind_property("enable-expansion", &checksum_row, "visible").invert_boolean().sync_create().build();
+    video_row.bind_property("enable-expansion", &mirrors_row, "visible").invert_boolean().sync_create().build();
     group.add(&queue_row);
     group.add(&video_row);
 
@@ -178,24 +213,41 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         .focus_widget(&url_row)
         .build();
 
-    // Start needs a link, and a checksum field that is empty or holds a checksum.
+    // Start needs a link, a checksum field that is empty or holds a checksum, and mirrors that are links.
     let can_start = {
-        let (start, url_row, checksum_row, video_row) =
-            (start.clone(), url_row.clone(), checksum_row.clone(), video_row.clone());
+        let (start, url_row, checksum_row, video_row, mirrors_row, mirrors_view) = (
+            start.clone(),
+            url_row.clone(),
+            checksum_row.clone(),
+            video_row.clone(),
+            mirrors_row.clone(),
+            mirrors_view.clone(),
+        );
         Rc::new(move || {
-            // A video ignores the (hidden) checksum field.
-            let sum_ok = video_row.enables_expansion() || crate::checksum_dialog::read(&checksum_row.text()).is_ok();
+            // A video ignores the (hidden) checksum and mirror fields.
+            let video = video_row.enables_expansion();
+            let sum_ok = video || crate::checksum_dialog::read(&checksum_row.text()).is_ok();
             if sum_ok {
                 checksum_row.remove_css_class("error");
             } else {
                 checksum_row.add_css_class("error");
             }
-            start.set_sensitive(download_url(&url_row.text()).is_some() && sum_ok);
+            let mirrors_ok = video || read_mirrors(&buffer_text(&mirrors_view)).is_ok();
+            if mirrors_ok {
+                mirrors_row.remove_css_class("error");
+                mirrors_row.set_subtitle(&mirrors_hint);
+            } else {
+                mirrors_row.add_css_class("error");
+                mirrors_row.set_subtitle(&gettext("Each line must be an http or https link"));
+            }
+            start.set_sensitive(download_url(&url_row.text()).is_some() && sum_ok && mirrors_ok);
         })
     };
     {
         let c = can_start.clone();
         checksum_row.connect_changed(move |_| c());
+        let c = can_start.clone();
+        mirrors_view.buffer().connect_changed(move |_| c());
         let c = can_start.clone();
         video_row.connect_enable_expansion_notify(move |_| c());
     }
@@ -246,6 +298,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     start.connect_clicked(move |_| {
         let Some(url) = download_url(&url_row.text()) else { return };
         let Ok(checksum) = crate::checksum_dialog::read(&checksum_row.text()) else { return };
+        let Ok(mirrors) = read_mirrors(&buffer_text(&mirrors_view)) else { return };
         // The browser's cookies only belong to the link they came with.
         let same_link = url == template.url;
         f.add(NewDownload {
@@ -262,11 +315,17 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
                 subtitles: Some(subtitles.text().trim().to_string()).filter(|s| !s.is_empty()),
             }),
             checksum: checksum.filter(|_| !video_row.enables_expansion()),
+            mirrors: if video_row.enables_expansion() { Vec::new() } else { mirrors },
         });
         d.close();
     });
 
     dialog.present(parent.as_ref());
+}
+
+fn buffer_text(view: &gtk::TextView) -> String {
+    let buffer = view.buffer();
+    buffer.text(&buffer.start_iter(), &buffer.end_iter(), false).to_string()
 }
 
 fn fill_from_clipboard(row: &adw::EntryRow) {
@@ -291,5 +350,21 @@ pub fn display_path(path: &std::path::Path) -> String {
         Ok(rest) if rest.as_os_str().is_empty() => "~".into(),
         Ok(rest) => format!("~/{}", rest.display()),
         Err(_) => path.display().to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mirrors_are_links_one_per_line() {
+        assert_eq!(read_mirrors(""), Ok(Vec::new()));
+        assert_eq!(
+            read_mirrors(" https://a.example/f.iso \n\nhttp://b.example/f.iso\n"),
+            Ok(vec!["https://a.example/f.iso".to_string(), "http://b.example/f.iso".to_string()])
+        );
+        assert_eq!(read_mirrors("https://a.example/f.iso\nftp://b.example/f.iso"), Err(()));
+        assert_eq!(read_mirrors("not a link"), Err(()));
     }
 }

@@ -163,6 +163,27 @@ pub struct DownloadSpec {
     pub video: Option<VideoRequest>,
     /// Fetch the file from the front in order, so it can be watched or listened to while it downloads.
     pub sequential: bool,
+    /// Other links to the same file. A mirror gets segments only once it reports the same size, allows byte ranges and
+    /// sends the same bytes as the main link where they are compared; one that fails later is dropped and the others
+    /// go on. Only for files of a known size that can be continued.
+    pub mirrors: Vec<String>,
+}
+
+/// Why a mirror is not used.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum MirrorIssue {
+    /// Not an http or https link.
+    BadLink,
+    /// It could not be reached; the message says why.
+    Unreachable(String),
+    /// Its server does not send parts of a file.
+    NoRanges,
+    /// It reports another size than the main link.
+    OtherSize,
+    /// Its bytes differ from the main link's.
+    OtherContent,
+    /// It worked at first and then kept failing; the message says why.
+    Failed(String),
 }
 
 #[derive(Debug)]
@@ -290,6 +311,17 @@ pub enum Event {
     Status {
         id: DownloadId,
         status: Status,
+    },
+    /// Which mirrors a download uses: sent when they were checked and each time one is dropped.
+    Mirrors {
+        id: DownloadId,
+        /// The servers of the main link and of each mirror that passed the checks, in the order of
+        /// [`crate::segments::SegmentView::source`].
+        hosts: Vec<String>,
+        /// Mirrors in use besides the main link.
+        used: usize,
+        /// The mirrors left out (as given), and why.
+        dropped: Vec<(String, MirrorIssue)>,
     },
     /// A running queue has nothing left to wait for or to download. Sent once each time it empties.
     QueueDone {

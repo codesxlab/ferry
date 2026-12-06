@@ -13,7 +13,7 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
 
-use crate::engine::{DownloadId, DownloadSpec, Event, ExistsPolicy, Proxy, Settings};
+use crate::engine::{DownloadId, DownloadSpec, Event, ExistsPolicy, MirrorIssue, Proxy, Settings};
 use crate::error::{Error, Result};
 use crate::health::{HostLimits, SlowWatch};
 use crate::http::{self, ProbeInfo, Probed};
@@ -28,6 +28,12 @@ const STATE_SAVE_EVERY: Duration = Duration::from_secs(2);
 const MAX_BACKOFF: Duration = Duration::from_secs(30);
 /// Waits on HTTP 429 before the download fails (about two minutes with one-second waits).
 const MAX_RATE_LIMIT_WAITS: u32 = 120;
+/// Most mirrors one download uses besides its main link.
+const MAX_MIRRORS: usize = 8;
+/// Bytes compared between the main link and a mirror, from the middle of the file, before the mirror is used.
+const SAMPLE_BYTES: u64 = 32 << 10;
+/// Failures in a row after which a mirror is dropped. An answer that it cannot serve the file drops it at once.
+const MIRROR_FAILURES: u32 = 3;
 
 pub(crate) struct JobContext {
     pub id: DownloadId,
@@ -98,7 +104,12 @@ struct Shared {
     /// Connections the server accepts: lowered when one retires on 429/503 or after failing, so the ticker does not
     /// start it again. Reset when the user asks for a different count.
     cap: AtomicUsize,
-    source: Source,
+    /// Where the data comes from: the main link first, then the mirrors that passed the checks.
+    sources: Vec<Slot>,
+    /// Mirrors left out, as the user gave them, and why.
+    dropped: Mutex<Vec<(String, MirrorIssue)>>,
+    /// The source each busy segment is read from, by segment index.
+    reading: Mutex<std::collections::HashMap<usize, usize>>,
     ranged: bool,
     /// A live broadcast: a broken connection is opened again and records on after what arrived.
     live: bool,
@@ -109,6 +120,47 @@ struct Shared {
     next_connection: std::sync::atomic::AtomicU64,
     /// Connections to open again (they fell far behind the others).
     reconnect: Mutex<std::collections::HashSet<u64>>,
+}
+
+/// One place the data comes from.
+struct Slot {
+    /// As the user gave it, for reporting a dropped mirror.
+    link: String,
+    source: Source,
+    /// Connections reading from it now.
+    active: AtomicUsize,
+    /// Failures in a row (mirrors only).
+    failures: std::sync::atomic::AtomicU32,
+    /// No longer used (mirrors only; the main link is never dropped).
+    dropped: AtomicBool,
+}
+
+impl Slot {
+    fn new(link: String, source: Source) -> Self {
+        Self {
+            link,
+            source,
+            active: AtomicUsize::new(0),
+            failures: std::sync::atomic::AtomicU32::new(0),
+            dropped: AtomicBool::new(false),
+        }
+    }
+}
+
+/// Counts a connection on a source while it reads from it.
+struct Reading<'a>(&'a Slot);
+
+impl<'a> Reading<'a> {
+    fn start(slot: &'a Slot) -> Self {
+        slot.active.fetch_add(1, Ordering::SeqCst);
+        Self(slot)
+    }
+}
+
+impl Drop for Reading<'_> {
+    fn drop(&mut self) {
+        self.0.active.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 /// One connection's entry in `Shared::meters`, from its start until it leaves the download.
@@ -157,10 +209,12 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     if !matches!(url.scheme(), "http" | "https") {
         return Err(Error::InvalidUrl(format!("unsupported scheme: {}", url.scheme())));
     }
-    let (info, client, url, headers) = find_file(ctx, url).await?;
+    let start = (ctx.client.clone(), ctx.settings.proxy.clone(), http::header_map(&ctx.spec.headers));
+    let (info, client, url, headers) = find_file(ctx, url, start).await?;
     // Segments go straight to the redirect target: do not hand it cookies meant for another origin.
     let headers = http::headers_for(&url, &info.final_url, &headers);
     let resumable = info.ranges && info.size.is_some_and(|s| s > 0);
+    let main = Source::Http { client, url: info.final_url.clone(), headers };
     let host = info.final_url.host_str().unwrap_or_default().to_string();
     // A server that refused extra connections lately gets no more than it accepted, from the start.
     let learned = ctx.host_limits.get(&host);
@@ -189,6 +243,26 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         host: host.clone(),
     });
 
+    let mut sources = vec![Slot::new(ctx.spec.url.clone(), main.clone())];
+    let mut dropped = Vec::new();
+    if !ctx.spec.mirrors.is_empty() {
+        if resumable {
+            let (good, bad) = find_mirrors(ctx, &main, &info).await?;
+            sources.extend(good);
+            dropped = bad;
+        } else {
+            let issue = if info.ranges { MirrorIssue::OtherSize } else { MirrorIssue::NoRanges };
+            dropped = ctx.spec.mirrors.iter().take(MAX_MIRRORS).map(|m| (m.clone(), issue.clone())).collect();
+        }
+        let hosts = sources.iter().map(|s| s.source.host()).collect();
+        let _ = ctx.events.try_send(Event::Mirrors {
+            id: ctx.id,
+            hosts,
+            used: sources.len() - 1,
+            dropped: dropped.clone(),
+        });
+    }
+
     let part = state::part_path(&target);
     let file = OpenOptions::new().create(true).write(true).truncate(!resumed).open(&part)?;
     if !resumed && let Some(size) = info.size {
@@ -201,7 +275,9 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         active: AtomicUsize::new(0),
         alive: AtomicUsize::new(0),
         cap: AtomicUsize::new(learned.unwrap_or(usize::MAX)),
-        source: Source::Http { client, url: info.final_url.clone(), headers },
+        sources,
+        dropped: Mutex::new(dropped),
+        reading: Mutex::new(std::collections::HashMap::new()),
         ranged: info.ranges,
         live: info.live,
         host: host.clone(),
@@ -374,10 +450,11 @@ fn has_progress(target: &std::path::Path) -> bool {
 /// Probes the link, following redirects into hosts under another site rule by hand: each such step gets that rule's
 /// proxy and headers (or the general ones), and the download's own credentials only on their own origin. Returns
 /// what was found, the client for it, the link of the last step and its headers.
-async fn find_file(ctx: &JobContext, mut url: Url) -> Result<(ProbeInfo, reqwest::Client, Url, HeaderMap)> {
-    let mut client = ctx.client.clone();
-    let mut proxy = ctx.settings.proxy.clone();
-    let mut headers = http::header_map(&ctx.spec.headers);
+async fn find_file(
+    ctx: &JobContext,
+    mut url: Url,
+    (mut client, mut proxy, mut headers): (Client, Proxy, HeaderMap),
+) -> Result<(ProbeInfo, reqwest::Client, Url, HeaderMap)> {
     let first = url.clone();
     for _ in 0..=10 {
         let next = match probe_with_retries(ctx, &client, &url, &headers).await? {
@@ -390,22 +467,132 @@ async fn find_file(ctx: &JobContext, mut url: Url) -> Result<(ProbeInfo, reqwest
         if !matches!(next.scheme(), "http" | "https") {
             return Err(Error::InvalidUrl(format!("redirected to an unsupported scheme: {}", next.scheme())));
         }
-        let rule = next.host_str().and_then(|h| rules::find(&ctx.settings.site_rules, h));
-        let mut own = ctx.own_headers.clone();
-        http::keep_credentials_for(first.as_str(), next.as_str(), &mut own);
-        let pairs = match rule {
-            Some(rule) => rules::merge_headers(rule, &own),
-            None => own,
-        };
-        headers = http::header_map(&pairs);
-        let wanted = rule.and_then(|r| r.proxy.clone()).unwrap_or_else(|| ctx.general_proxy.clone());
-        if wanted != proxy {
-            client = http::client(&Settings { proxy: wanted.clone(), ..ctx.settings.clone() })?;
-            proxy = wanted;
-        }
+        (client, proxy, headers) = setup_for(ctx, &first, &next, &client, &proxy)?;
         url = next;
     }
     Err(Error::Network("too many redirects".into()))
+}
+
+/// The client and headers for a request to `next`, a link the download's own link `first` led to or a mirror of it:
+/// the site rule of its host (or the general proxy), and the download's own credentials only on their own origin.
+fn setup_for(
+    ctx: &JobContext,
+    first: &Url,
+    next: &Url,
+    client: &Client,
+    proxy: &Proxy,
+) -> Result<(Client, Proxy, HeaderMap)> {
+    let rule = next.host_str().and_then(|h| rules::find(&ctx.settings.site_rules, h));
+    let mut own = ctx.own_headers.clone();
+    http::keep_credentials_for(first.as_str(), next.as_str(), &mut own);
+    let pairs = match rule {
+        Some(rule) => rules::merge_headers(rule, &own),
+        None => own,
+    };
+    let wanted = rule.and_then(|r| r.proxy.clone()).unwrap_or_else(|| ctx.general_proxy.clone());
+    let client = if &wanted == proxy {
+        client.clone()
+    } else {
+        http::client(&Settings { proxy: wanted.clone(), ..ctx.settings.clone() })?
+    };
+    Ok((client, wanted, http::header_map(&pairs)))
+}
+
+/// Checks the mirrors (at most [`MAX_MIRRORS`], all at once) against the main link: each must follow to a file of
+/// the same size that allows byte ranges, and send the same bytes from the middle of the file. Returns the ones that
+/// pass and why the others were left out.
+async fn find_mirrors(
+    ctx: &JobContext,
+    main: &Source,
+    info: &ProbeInfo,
+) -> Result<(Vec<Slot>, Vec<(String, MirrorIssue)>)> {
+    let size = info.size.unwrap_or(0);
+    let offset = size / 2;
+    let len = SAMPLE_BYTES.min(size - offset);
+    let expected = match read_sample(ctx, main, offset, len).await {
+        Ok(bytes) => bytes,
+        Err(Error::Stopped) => return Err(Error::Stopped),
+        // Nothing to compare with: no mirror can be trusted for this download.
+        Err(e) => {
+            let issue = MirrorIssue::Unreachable(e.to_string());
+            return Ok((
+                Vec::new(),
+                ctx.spec.mirrors.iter().take(MAX_MIRRORS).map(|m| (m.clone(), issue.clone())).collect(),
+            ));
+        }
+    };
+    let first = Url::parse(&ctx.spec.url).map_err(|e| Error::InvalidUrl(e.to_string()))?;
+    let mut seen = std::collections::HashSet::from([info.final_url.to_string()]);
+    let links: Vec<String> = ctx
+        .spec
+        .mirrors
+        .iter()
+        .map(|m| m.trim().to_string())
+        .filter(|m| !m.is_empty() && seen.insert(m.clone()))
+        .take(MAX_MIRRORS)
+        .collect();
+    let checks = links.iter().map(|link| check_mirror(ctx, &first, link, info, offset, &expected));
+    let results = futures_util::future::join_all(checks).await;
+    let (mut good, mut bad) = (Vec::new(), Vec::new());
+    for (link, result) in links.into_iter().zip(results) {
+        match result {
+            Ok(source) => good.push(Slot::new(link, source)),
+            Err(Some(issue)) => bad.push((link, issue)),
+            Err(None) => return Err(Error::Stopped),
+        }
+    }
+    Ok((good, bad))
+}
+
+/// One mirror's checks. `Err(None)`: the download was stopped meanwhile.
+async fn check_mirror(
+    ctx: &JobContext,
+    first: &Url,
+    link: &str,
+    info: &ProbeInfo,
+    offset: u64,
+    expected: &[u8],
+) -> std::result::Result<Source, Option<MirrorIssue>> {
+    let unreachable =
+        |e: Error| if matches!(e, Error::Stopped) { None } else { Some(MirrorIssue::Unreachable(e.to_string())) };
+    let url =
+        Url::parse(link).ok().filter(|u| matches!(u.scheme(), "http" | "https")).ok_or(Some(MirrorIssue::BadLink))?;
+    let start = setup_for(ctx, first, &url, &ctx.client, &ctx.settings.proxy).map_err(unreachable)?;
+    let (found, client, url, headers) = find_file(ctx, url, start).await.map_err(unreachable)?;
+    if !found.ranges {
+        return Err(Some(MirrorIssue::NoRanges));
+    }
+    if found.size != info.size {
+        return Err(Some(MirrorIssue::OtherSize));
+    }
+    let headers = http::headers_for(&url, &found.final_url, &headers);
+    let source = Source::Http { client, url: found.final_url, headers };
+    let sample = read_sample(ctx, &source, offset, expected.len() as u64).await.map_err(unreachable)?;
+    if sample != expected {
+        return Err(Some(MirrorIssue::OtherContent));
+    }
+    Ok(source)
+}
+
+/// `len` bytes of the file from `offset`, by a byte-range request.
+async fn read_sample(ctx: &JobContext, source: &Source, offset: u64, len: u64) -> Result<Vec<u8>> {
+    let read = async {
+        let mut stream = source.open_span(offset, len).await?;
+        let mut bytes = Vec::with_capacity(len as usize);
+        while (bytes.len() as u64) < len {
+            let chunk = tokio::time::timeout(ctx.settings.read_timeout, stream.next())
+                .await
+                .map_err(|_| Error::Network(format!("no data for {} s", ctx.settings.read_timeout.as_secs())))?
+                .ok_or(Error::Incomplete)??;
+            let want = (len - bytes.len() as u64).min(chunk.len() as u64) as usize;
+            bytes.extend_from_slice(&chunk[..want]);
+        }
+        Ok(bytes)
+    };
+    tokio::select! {
+        _ = ctx.cancel.cancelled() => Err(Error::Stopped),
+        r = read => r,
+    }
 }
 
 /// The first request, retried like a segment: a network blip or a rate limit at the start should not fail it.
@@ -654,6 +841,9 @@ enum Read {
     Reconnect,
 }
 
+/// Reads the segment from the source with the fewest connections. A mirror that fails is counted, and dropped after
+/// [`MIRROR_FAILURES`] in a row or at once when it answers that it cannot serve the file; the connection then goes on
+/// from another source at once. Errors of the main link are the caller's to handle.
 async fn fetch_once(
     ctx: &JobContext,
     shared: &Shared,
@@ -661,13 +851,71 @@ async fn fetch_once(
     stop: &CancellationToken,
     meter: &ConnectionMeter<'_>,
 ) -> Result<Read> {
+    let picked = pick_source(shared);
+    let slot = &shared.sources[picked];
+    shared.reading.lock().unwrap().insert(index, picked);
+    let result = {
+        let _reading = Reading::start(slot);
+        read_from(ctx, shared, index, stop, meter, &slot.source).await
+    };
+    shared.reading.lock().unwrap().remove(&index);
+    if picked == 0 {
+        return result;
+    }
+    match result {
+        Ok(read) => {
+            slot.failures.store(0, Ordering::SeqCst);
+            Ok(read)
+        }
+        // The disk, not the mirror: the download's own error.
+        Err(e @ (Error::Stopped | Error::Io(_))) => Err(e),
+        Err(e) => {
+            // A short break (network, rate limit, busy server) is counted; any other answer means it cannot serve the
+            // file.
+            let fatal =
+                !matches!(e, Error::Network(_) | Error::Incomplete | Error::RateLimited(_) | Error::Status(503));
+            let failures = slot.failures.fetch_add(1, Ordering::SeqCst) + 1;
+            if (fatal || failures >= MIRROR_FAILURES) && !slot.dropped.swap(true, Ordering::SeqCst) {
+                let used = shared.sources.iter().skip(1).filter(|s| !s.dropped.load(Ordering::SeqCst)).count();
+                let dropped = {
+                    let mut list = shared.dropped.lock().unwrap();
+                    list.push((slot.link.clone(), MirrorIssue::Failed(e.to_string())));
+                    list.clone()
+                };
+                let hosts = shared.sources.iter().map(|s| s.source.host()).collect();
+                let _ = ctx.events.try_send(Event::Mirrors { id: ctx.id, hosts, used, dropped });
+            }
+            Ok(Read::Reconnect)
+        }
+    }
+}
+
+/// The source with the fewest connections reading from it, the main link when tied; dropped mirrors never.
+fn pick_source(shared: &Shared) -> usize {
+    shared
+        .sources
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| !s.dropped.load(Ordering::SeqCst))
+        .min_by_key(|(i, s)| (s.active.load(Ordering::SeqCst), *i))
+        .map_or(0, |(i, _)| i)
+}
+
+async fn read_from(
+    ctx: &JobContext,
+    shared: &Shared,
+    index: usize,
+    stop: &CancellationToken,
+    meter: &ConnectionMeter<'_>,
+    source: &Source,
+) -> Result<Read> {
     let seg = shared.map.lock().unwrap().get(index);
     if seg.is_done() {
         return Ok(Read::Done);
     }
     let mut stream = tokio::select! {
         _ = stop.cancelled() => return Err(Error::Stopped),
-        r = shared.source.open(seg.pos, shared.ranged) => r?,
+        r = source.open(seg.pos, shared.ranged) => r?,
     };
     // A mark set while this connection waited for its answer is about the old one.
     meter.should_reconnect();
@@ -742,7 +990,7 @@ async fn fetch_once(
 fn emit_progress(ctx: &JobContext, shared: &Shared, info: &ProbeInfo, meter: &mut SpeedMeter) {
     let (downloaded, complete, segments) = {
         let map = shared.map.lock().unwrap();
-        (map.downloaded(), map.is_complete(), meter.segments(&map))
+        (map.downloaded(), map.is_complete(), meter.segments(&map, &shared.reading.lock().unwrap()))
     };
     let size = info.size.or(complete.then_some(downloaded));
     let _ = ctx.events.try_send(Event::Progress {
@@ -796,7 +1044,7 @@ impl SpeedMeter {
     }
 
     /// The segments with their speed since the previous call (stealing appends segments, so indexes stay put).
-    fn segments(&mut self, map: &SegmentMap) -> Vec<SegmentView> {
+    fn segments(&mut self, map: &SegmentMap, reading: &std::collections::HashMap<usize, usize>) -> Vec<SegmentView> {
         let now = Instant::now();
         let dt = now.duration_since(self.segment_time).as_secs_f64().max(0.001);
         self.segment_time = now;
@@ -812,6 +1060,7 @@ impl SpeedMeter {
                     pos: s.pos,
                     busy: map.is_busy(i),
                     speed: (s.pos.saturating_sub(before) as f64 / dt) as u64,
+                    source: reading.get(&i).map_or(0, |&n| n as u16),
                 }
             })
             .collect();

@@ -364,7 +364,7 @@ fn progress_event(ctx: &JobContext, downloaded: u64, total: Option<u64>, speed: 
         speed,
         connections: 1,
         segments: total
-            .map(|t| vec![SegmentView { start: 0, end: t, pos: downloaded.min(t), busy: true, speed }])
+            .map(|t| vec![SegmentView { start: 0, end: t, pos: downloaded.min(t), busy: true, speed, source: 0 }])
             .unwrap_or_default(),
     }
 }

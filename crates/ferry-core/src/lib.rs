@@ -30,7 +30,8 @@ pub mod video;
 pub use category::{Category, DestDirs, Rules, builtin_extensions, category_for};
 pub use checksum::{Checksum, HashAlgo};
 pub use engine::{
-    Command, DownloadId, DownloadSpec, EngineHandle, Event, MAIN_QUEUE, QueueConfig, QueueId, Settings, Status,
+    Command, DownloadId, DownloadSpec, EngineHandle, Event, MAIN_QUEUE, MirrorIssue, QueueConfig, QueueId, Settings,
+    Status,
 };
 pub use error::{Error, ErrorKind};
 pub use http::{Link, ProbeInfo, parse_link};

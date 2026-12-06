@@ -41,6 +41,8 @@ pub struct NewDownload {
     pub video: Option<ferry_core::VideoRequest>,
     /// What the finished file must match.
     pub checksum: Option<ferry_core::Checksum>,
+    /// Other links to the same file.
+    pub mirrors: Vec<String>,
 }
 
 /// Set by "Restart Now" (a new language): `main` starts Ferry again once this run has ended.
@@ -633,6 +635,9 @@ impl Ferry {
         if let Some(c) = &checksum {
             object.set_checksum(c.to_string());
         }
+        // Nor mirrors: a video page is not a file.
+        let mirrors = if new.video.is_none() { new.mirrors } else { Vec::new() };
+        object.set_mirrors(mirrors.join("\n"));
         let spec = DownloadSpec {
             url: new.url,
             filename: new.filename,
@@ -643,6 +648,7 @@ impl Ferry {
             queue,
             video: new.video,
             checksum,
+            mirrors,
             ..Default::default()
         };
         self.send(Command::Add { id, spec, paused: new.paused });
@@ -716,6 +722,7 @@ impl Ferry {
             video: serde_json::from_str(&d.video()).ok(),
             sequential: d.sequential(),
             checksum: ferry_core::Checksum::parse(&d.checksum()),
+            mirrors: d.mirror_list(),
             ..Default::default()
         }
     }
@@ -748,6 +755,12 @@ impl Ferry {
                 }
             }
             Event::Status { id, status } => self.on_status(id, status),
+            Event::Mirrors { id, hosts, used, dropped } => {
+                if let Some(d) = self.get(id) {
+                    d.set_sources(hosts);
+                    d.set_mirror_status(crate::details::mirror_status(used, &dropped));
+                }
+            }
             Event::QueueDone { queue } => self.queue_done(queue),
         }
     }
