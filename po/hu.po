@@ -2515,8 +2515,20 @@ msgid "Downloads in progress"
 msgstr "Folyamatban lévő letöltések"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:59
-msgid "Adding a download"
-msgstr "Letöltés hozzáadása"
+msgid "The classic layout"
+msgstr "A klasszikus elrendezés"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
+msgid "Adding a video"
+msgstr "Videó hozzáadása"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:67
+msgid "Adding many links at once"
+msgstr "Sok hivatkozás hozzáadása egyszerre"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "A queue with a schedule"
+msgstr "Ütemezett sor"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"

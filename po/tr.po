@@ -2515,8 +2515,20 @@ msgid "Downloads in progress"
 msgstr "Süren indirmeler"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:59
-msgid "Adding a download"
-msgstr "İndirme ekleme"
+msgid "The classic layout"
+msgstr "Klasik görünüm"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
+msgid "Adding a video"
+msgstr "Video ekleme"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:67
+msgid "Adding many links at once"
+msgstr "Bir kerede çok sayıda bağlantı ekleme"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "A queue with a schedule"
+msgstr "Zamanlamalı bir sıra"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"

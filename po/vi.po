@@ -2501,8 +2501,20 @@ msgid "Downloads in progress"
 msgstr "Tải xuống đang thực hiện"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:59
-msgid "Adding a download"
-msgstr "Thêm tải xuống"
+msgid "The classic layout"
+msgstr "Bố cục cổ điển"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
+msgid "Adding a video"
+msgstr "Thêm video"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:67
+msgid "Adding many links at once"
+msgstr "Thêm nhiều liên kết cùng lúc"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "A queue with a schedule"
+msgstr "Hàng đợi có lịch"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"

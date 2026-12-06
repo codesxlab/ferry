@@ -2515,8 +2515,20 @@ msgid "Downloads in progress"
 msgstr "जारी डाउनलोड"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:59
-msgid "Adding a download"
-msgstr "डाउनलोड जोड़ना"
+msgid "The classic layout"
+msgstr "क्लासिक लेआउट"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
+msgid "Adding a video"
+msgstr "वीडियो जोड़ना"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:67
+msgid "Adding many links at once"
+msgstr "एक साथ कई लिंक जोड़ना"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "A queue with a schedule"
+msgstr "शेड्यूल वाली कतार"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"

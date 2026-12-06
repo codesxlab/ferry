@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 12:44+0300\n"
+"POT-Creation-Date: 2026-12-06 17:04+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1795,33 +1795,33 @@ msgstr ""
 msgid "Ferry has to be running, also in the background"
 msgstr ""
 
-#: crates/ferry-gtk/src/queue_dialog.rs:240
-#: crates/ferry-gtk/src/queue_dialog.rs:243
+#: crates/ferry-gtk/src/queue_dialog.rs:241
+#: crates/ferry-gtk/src/queue_dialog.rs:244
 msgid "Days"
 msgstr ""
 
-#: crates/ferry-gtk/src/queue_dialog.rs:255
+#: crates/ferry-gtk/src/queue_dialog.rs:266
 msgid "Start At"
 msgstr ""
 
-#: crates/ferry-gtk/src/queue_dialog.rs:258
+#: crates/ferry-gtk/src/queue_dialog.rs:269
 msgid "Stop at a Set Time"
 msgstr ""
 
-#: crates/ferry-gtk/src/queue_dialog.rs:259
+#: crates/ferry-gtk/src/queue_dialog.rs:270
 msgid "Otherwise the queue runs until it is done"
 msgstr ""
 
-#: crates/ferry-gtk/src/queue_dialog.rs:262
+#: crates/ferry-gtk/src/queue_dialog.rs:273
 msgid "Stop At"
 msgstr ""
 
-#: crates/ferry-gtk/src/queue_dialog.rs:350
+#: crates/ferry-gtk/src/queue_dialog.rs:361
 #, rust-format
 msgid "{}, hours"
 msgstr ""
 
-#: crates/ferry-gtk/src/queue_dialog.rs:351
+#: crates/ferry-gtk/src/queue_dialog.rs:362
 #, rust-format
 msgid "{}, minutes"
 msgstr ""
@@ -2533,6 +2533,7 @@ msgstr ""
 msgid "Download files faster and continue them any time"
 msgstr ""
 
+#. Translators: search terms, separated by semicolons; keep the English ones and add yours
 #: data/io.github.codesxlab.Ferry.desktop:11
 msgid "download;manager;accelerator;resume;segment;"
 msgstr ""
@@ -2621,104 +2622,116 @@ msgid "Downloads in progress"
 msgstr ""
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:59
-msgid "Adding a download"
+msgid "The classic layout"
 msgstr ""
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
+msgid "Adding a video"
+msgstr ""
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:67
+msgid "Adding many links at once"
+msgstr ""
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "A queue with a schedule"
+msgstr ""
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:75
 msgid "Preferences"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
 msgid "Queues, videos and many links at once:"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
 msgid ""
 "Queues with their own limits and schedules; when one is done, Ferry can "
 "quit, suspend or shut down the computer"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
 msgid ""
 "Videos from web pages through yt-dlp, with the quality, sound only, "
 "playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:74
+#: data/io.github.codesxlab.Ferry.metainfo.xml:86
 msgid ""
 "Add many links at once from pasted text, and an offer to add download links "
 "you copy"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:75
+#: data/io.github.codesxlab.Ferry.metainfo.xml:87
 msgid ""
 "Checksums for downloads, a new link for one that expired, and rules for "
 "single sites"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:76
+#: data/io.github.codesxlab.Ferry.metainfo.xml:88
 msgid ""
 "Download in order to preview a video before it is complete, and stop a live "
 "stream and keep it"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:77
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid ""
 "A classic layout, an icon in the panel, progress on the dock and a command "
 "after each download"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:78
+#: data/io.github.codesxlab.Ferry.metainfo.xml:90
 msgid "Choose the language of the interface in the preferences"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+#: data/io.github.codesxlab.Ferry.metainfo.xml:96
 msgid "A new main window and many more settings:"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:86
+#: data/io.github.codesxlab.Ferry.metainfo.xml:98
 msgid ""
 "Sidebar with download states and file types, a sortable table with columns "
 "you can choose, and a toolbar"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:87
+#: data/io.github.codesxlab.Ferry.metainfo.xml:99
 msgid ""
 "Details pane with a bar of the file’s parts and its connections; change the "
 "number of connections while a download runs"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:88
+#: data/io.github.codesxlab.Ferry.metainfo.xml:100
 msgid ""
 "Preferences for existing files, notifications, retries, timeouts, per-"
 "download speed limits, the user agent, a proxy and sites with a login "
 "(passwords stay in the keyring)"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:89
+#: data/io.github.codesxlab.Ferry.metainfo.xml:101
 msgid "Your own extensions and folders for each file type"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:90
+#: data/io.github.codesxlab.Ferry.metainfo.xml:102
 msgid "Cancelled downloads stay in the list and can be restarted"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:91
+#: data/io.github.codesxlab.Ferry.metainfo.xml:103
 msgid "A new icon"
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:97
+#: data/io.github.codesxlab.Ferry.metainfo.xml:109
 msgid "Sharp icons in the AppImage: it now carries the SVG loader."
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:102
+#: data/io.github.codesxlab.Ferry.metainfo.xml:114
 msgid ""
 "New ways to install Ferry: a signed Flatpak repository with automatic "
 "updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, "
 "Debian 13 and newer."
 msgstr ""
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:107
+#: data/io.github.codesxlab.Ferry.metainfo.xml:119
 msgid "First release."
 msgstr ""
 

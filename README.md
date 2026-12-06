@@ -72,6 +72,23 @@ aria2 underneath).
   Indonesian, Italian, Japanese, Korean, Persian, Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Turkish,
   Ukrainian and Vietnamese, with right-to-left layout for Arabic and Persian.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/main.png" alt="The modern layout: sidebar with download states, queues and file types; a download running over eight connections"><br><sub>Modern layout with queues</sub></td>
+    <td width="50%"><img src="docs/screenshots/classic.png" alt="The classic layout: menu bar, large toolbar, category tree and status bar"><br><sub>Classic layout</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/video.png" alt="Adding a video page: quality, whole playlist and subtitles"><br><sub>Videos through yt-dlp</sub></td>
+    <td width="50%"><img src="docs/screenshots/links.png" alt="Add Many Links: links found in pasted text, with a filter and check boxes"><br><sub>Many links at once</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/queues.png" alt="A queue that starts at 23:00 and stops at 07:00 every day"><br><sub>Queues with schedules</sub></td>
+    <td width="50%"><img src="docs/screenshots/preferences.png" alt="Preferences: keep running without the window, panel icon, keep the computer awake"><br><sub>Preferences</sub></td>
+  </tr>
+</table>
+
 ## Coming from FlareGet?
 
 [FlareGet](https://flareget.com/) was a popular download manager on Linux; its last version came out in April 2020,
@@ -284,6 +301,23 @@ da kendisine ait, altında aria2 yok.
 - **22 dil:** İngilizce, Almanca, Arapça, Çekçe, Çince (Basitleştirilmiş), Endonezce, Farsça, Felemenkçe, Fransızca,
   Hintçe, İspanyolca, İtalyanca, Japonca, Korece, Lehçe, Macarca, Portekizce (Brezilya), Romence, Rusça, Türkçe,
   Ukraynaca ve Vietnamca; Arapça ve Farsçada sağdan sola düzen.
+
+### Ekran görüntüleri
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/main.png" alt="Modern görünüm: indirme durumları, sıralar ve dosya türleriyle kenar çubuğu; sekiz bağlantıyla süren bir indirme"><br><sub>Sıralarla modern görünüm</sub></td>
+    <td width="50%"><img src="docs/screenshots/classic.png" alt="Klasik görünüm: menü çubuğu, büyük araç çubuğu, kategori ağacı ve durum çubuğu"><br><sub>Klasik görünüm</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/video.png" alt="Video sayfası ekleme: kalite, oynatma listesinin tamamı ve altyazı"><br><sub>yt-dlp ile video</sub></td>
+    <td width="50%"><img src="docs/screenshots/links.png" alt="Çok Sayıda Bağlantı Ekle: yapıştırılan metindeki bağlantılar, süzgeç ve onay kutuları"><br><sub>Bir kerede çok sayıda bağlantı</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/queues.png" alt="Her gün 23:00'te başlayıp 07:00'de duran bir sıra"><br><sub>Zamanlamalı sıralar</sub></td>
+    <td width="50%"><img src="docs/screenshots/preferences.png" alt="Ayarlar: pencere kapanınca çalışmaya devam, panel simgesi, bilgisayarı uyanık tutma"><br><sub>Ayarlar</sub></td>
+  </tr>
+</table>
 
 ### FlareGet'ten mi geliyorsunuz?
 

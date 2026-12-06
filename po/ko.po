@@ -2501,8 +2501,20 @@ msgid "Downloads in progress"
 msgstr "진행 중인 다운로드"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:59
-msgid "Adding a download"
-msgstr "다운로드 추가"
+msgid "The classic layout"
+msgstr "클래식 레이아웃"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
+msgid "Adding a video"
+msgstr "동영상 추가"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:67
+msgid "Adding many links at once"
+msgstr "여러 링크를 한 번에 추가"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "A queue with a schedule"
+msgstr "일정이 있는 대기열"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
