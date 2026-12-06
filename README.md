@@ -43,7 +43,8 @@ aria2 underneath).
   hammering the server.
 - **Browser integration.** With the extension for Chrome, Chromium, Brave, Edge, Vivaldi and Firefox, downloads you
   start in the browser open in Ferry, with the cookies and referrer of the page (for downloads behind a login).
-  If Ferry is not reachable, the download simply stays in the browser.
+  If Ferry is not reachable, the download simply stays in the browser. On a page with a video, **Download Video
+  with Ferry** (right-click menu or the extension's button) opens it in Ferry to pick the quality.
 - **Settings for the details:** what to do when a file already exists, notifications and a "finished" window,
   retries and timeouts, total and per-download speed limits, the user agent, a proxy (HTTP or SOCKS5) and sites
   with a login. Passwords stay in your system keyring. Each file type gets your own extensions and folder.
@@ -233,7 +234,8 @@ da kendisine ait, altında aria2 yok.
   yüklenmez.
 - **Tarayıcı entegrasyonu.** Chrome, Chromium, Brave, Edge, Vivaldi ve Firefox eklentisiyle tarayıcıda başlattığınız
   indirmeler, sayfanın çerezleri ve referansıyla birlikte Ferry'de açılır (oturum isteyen indirmeler için).
-  Ferry'ye ulaşılamazsa indirme tarayıcıda kalır.
+  Ferry'ye ulaşılamazsa indirme tarayıcıda kalır. Video olan bir sayfada **Videoyu Ferry ile indir** (sağ tık menüsü
+  ya da eklentinin düğmesi) sayfayı Ferry'de açar, kaliteyi siz seçersiniz.
 - **Ayrıntılı ayarlar:** dosya zaten varsa ne yapılacağı, bildirimler ve "indirme bitti" penceresi, yeniden
   deneme ve zaman aşımı, toplam ve indirme başına hız sınırı, kullanıcı aracısı, proxy (HTTP ya da SOCKS5) ve giriş
   gerektiren siteler. Parolalar sistem anahtarlığında durur. Her dosya türüne kendi uzantılarınızı ve klasörünüzü

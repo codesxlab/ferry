@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Otevřete Ferry › Předvolby › Prohlížeč a klikněte na „Nastavit“. Do té doby zůstávají stahování v prohlížeči."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Stáhnout video pomocí Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "Stáhnout video na této stránce"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry nemohlo video převzít"
   }
 }

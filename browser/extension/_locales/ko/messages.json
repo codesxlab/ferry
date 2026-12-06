@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Ferry › 기본 설정 › 브라우저를 열고 ‘설정’을 누르세요. 그전까지는 다운로드가 브라우저에서 진행됩니다."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Ferry로 동영상 다운로드"
+  },
+  "popupDownloadVideo": {
+    "message": "이 페이지의 동영상 다운로드"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry가 동영상을 받지 못했습니다"
   }
 }

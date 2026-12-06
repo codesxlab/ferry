@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Buka Ferry › Preferensi › Peramban lalu klik Siapkan. Sampai saat itu, unduhan tetap di peramban."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Unduh video dengan Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "Unduh video di halaman ini"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry tidak dapat menerima video"
   }
 }

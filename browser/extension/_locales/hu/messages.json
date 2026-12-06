@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Nyissa meg a Ferry › Beállítások › Böngésző lapot, és kattintson a „Beállítás” gombra. Addig a letöltések a böngészőben maradnak."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Videó letöltése a Ferry alkalmazással"
+  },
+  "popupDownloadVideo": {
+    "message": "Az oldalon lévő videó letöltése"
+  },
+  "popupVideoFailed": {
+    "message": "A Ferry nem tudta átvenni a videót"
   }
 }

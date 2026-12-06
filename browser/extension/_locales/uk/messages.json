@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Відкрийте Ferry › Параметри › Браузер і натисніть «Налаштувати». Доти завантаження залишаються в браузері."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Завантажити відео за допомогою Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "Завантажити відео з цієї сторінки"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry не вдалося прийняти відео"
   }
 }

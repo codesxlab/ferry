@@ -657,8 +657,10 @@ impl Ferry {
         let Some(request) = request else { return };
         let Some(url) = add_dialog::download_url(&request.url) else { return };
         let headers = request.headers();
-        let new = NewDownload { url, filename: request.filename, headers, ..Default::default() };
-        if self.0.settings.boolean("browser-confirm") {
+        let video = request.video.then(ferry_core::VideoRequest::default);
+        let new = NewDownload { url, filename: request.filename, headers, video, ..Default::default() };
+        // A video always asks first: the quality, playlist and subtitles are the user's choice.
+        if new.video.is_some() || self.0.settings.boolean("browser-confirm") {
             self.present();
             add_dialog::show_new(self, new);
             return;

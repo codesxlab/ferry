@@ -1,7 +1,8 @@
 //! Native messaging host: the browser extension talks to this process over stdin/stdout (4-byte length + JSON).
 //!
 //! A download request is written to a private file and handed to the running app (started by D-Bus activation if
-//! needed) through its `add-request` action. Cookies travel in that file, never on a command line.
+//! needed) through its `add-request` action. Cookies travel in that file, never on a command line. A request is a
+//! file link (`download`) or a page with a video on it (`video`), which opens the add dialog with the video options.
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -31,6 +32,9 @@ pub struct Request {
     pub cookies: Option<String>,
     #[serde(default)]
     pub user_agent: Option<String>,
+    /// A page with a video on it, to fetch with yt-dlp, rather than a file.
+    #[serde(default)]
+    pub video: bool,
 }
 
 impl Request {
@@ -83,7 +87,7 @@ pub fn run() -> glib::ExitCode {
 fn handle(message: &serde_json::Value) -> serde_json::Value {
     match message.get("type").and_then(|t| t.as_str()) {
         Some("ping") => serde_json::json!({ "ok": true, "version": VERSION }),
-        Some("download") => match forward(message) {
+        Some(kind @ ("download" | "video")) => match forward(message, kind == "video") {
             Ok(()) => serde_json::json!({ "ok": true }),
             Err(e) => serde_json::json!({ "ok": false, "error": e }),
         },
@@ -91,8 +95,9 @@ fn handle(message: &serde_json::Value) -> serde_json::Value {
     }
 }
 
-fn forward(message: &serde_json::Value) -> Result<(), String> {
-    let request: Request = serde_json::from_value(message.clone()).map_err(|e| e.to_string())?;
+fn forward(message: &serde_json::Value, video: bool) -> Result<(), String> {
+    let mut request: Request = serde_json::from_value(message.clone()).map_err(|e| e.to_string())?;
+    request.video = video;
     if download_url(&request.url).is_none() {
         return Err("not an http(s) link".into());
     }

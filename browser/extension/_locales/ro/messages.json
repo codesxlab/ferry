@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Deschideți Ferry › Preferințe › Browser și apăsați „Configurează”. Până atunci, descărcările rămân în browser."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Descarcă videoclipul cu Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "Descarcă videoclipul de pe această pagină"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry nu a putut prelua videoclipul"
   }
 }

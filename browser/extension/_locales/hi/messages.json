@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Ferry › वरीयताएँ › ब्राउज़र खोलें और सेट अप करें पर क्लिक करें। तब तक डाउनलोड ब्राउज़र में ही रहेंगे।"
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Ferry से वीडियो डाउनलोड करें"
+  },
+  "popupDownloadVideo": {
+    "message": "इस पेज का वीडियो डाउनलोड करें"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry वीडियो नहीं ले सका"
   }
 }

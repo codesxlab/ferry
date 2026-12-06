@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Mở Ferry › Tùy chỉnh › Trình duyệt rồi nhấn Thiết lập. Cho đến lúc đó, tải xuống vẫn ở trong trình duyệt."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Tải video xuống bằng Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "Tải video trên trang này"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry không thể nhận video"
   }
 }

@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Öffne Ferry › Einstellungen › Browser und klick auf „Einrichten“. Bis dahin bleiben Downloads im Browser."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Video mit Ferry herunterladen"
+  },
+  "popupDownloadVideo": {
+    "message": "Video auf dieser Seite herunterladen"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry konnte das Video nicht übernehmen"
   }
 }

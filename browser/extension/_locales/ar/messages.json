@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "افتح Ferry › التفضيلات › المتصفح وانقر «إعداد». وحتى ذلك الحين تبقى التنزيلات في المتصفح."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "تنزيل الفيديو باستخدام Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "تنزيل الفيديو في هذه الصفحة"
+  },
+  "popupVideoFailed": {
+    "message": "تعذّر على Ferry استلام الفيديو"
   }
 }

@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Open Ferry › Voorkeuren › Browser en klik op Instellen. Tot die tijd blijven downloads in de browser."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Video downloaden met Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "De video op deze pagina downloaden"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry kon de video niet overnemen"
   }
 }
