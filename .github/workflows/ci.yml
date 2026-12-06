@@ -56,6 +56,11 @@ jobs:
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-nasm
             mingw-w64-ucrt-x86_64-cc
+      - name: Toolchain
+        run: |
+          which -a cargo rustc
+          rustc -vV
+          echo "CARGO_BUILD_TARGET=$(rustc -vV | sed -n 's/^host: //p')" >> "$GITHUB_ENV"
       - run: cargo clippy -p ferry-gtk --locked -- -D warnings
       - run: cargo test -p ferry-gtk --locked
 
