@@ -225,6 +225,18 @@ msgstr "新しいリンク…"
 msgid "“{}” finished"
 msgstr "「{}」のダウンロードが完了しました"
 
+#. Translators: a toast about a live stream (internet radio); the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1088
+#, rust-format
+msgid "“{}” broke off. What was recorded is kept."
+msgstr "「{}」が途切れました。そこまでの録音は保存されています。"
+
+#. Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
+#. up to then was kept
+#: crates/ferry-gtk/src/application.rs:1102
+msgid "Stream Broke Off"
+msgstr "配信が途切れました"
+
 #: crates/ferry-gtk/src/application.rs:1093
 #: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"

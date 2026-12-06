@@ -226,6 +226,18 @@ msgstr "नया लिंक…"
 msgid "“{}” finished"
 msgstr "“{}” डाउनलोड हो गया"
 
+#. Translators: a toast about a live stream (internet radio); the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1088
+#, rust-format
+msgid "“{}” broke off. What was recorded is kept."
+msgstr "“{}” बीच में टूट गया। जितना रिकॉर्ड हुआ, वह सहेज लिया गया है।"
+
+#. Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
+#. up to then was kept
+#: crates/ferry-gtk/src/application.rs:1102
+msgid "Stream Broke Off"
+msgstr "स्ट्रीम टूट गई"
+
 #: crates/ferry-gtk/src/application.rs:1093
 #: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"

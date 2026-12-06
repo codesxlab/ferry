@@ -225,6 +225,18 @@ msgstr "新链接…"
 msgid "“{}” finished"
 msgstr "“{}”已下载完成"
 
+#. Translators: a toast about a live stream (internet radio); the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1088
+#, rust-format
+msgid "“{}” broke off. What was recorded is kept."
+msgstr "“{}”已中断，已录下的内容会保留。"
+
+#. Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
+#. up to then was kept
+#: crates/ferry-gtk/src/application.rs:1102
+msgid "Stream Broke Off"
+msgstr "直播流已中断"
+
 #: crates/ferry-gtk/src/application.rs:1093
 #: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"

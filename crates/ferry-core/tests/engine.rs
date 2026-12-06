@@ -157,6 +157,65 @@ async fn an_endless_stream_is_stopped_and_kept() {
     assert!(!state::part_path(&completed_path(&seen)).exists());
 }
 
+/// Settings for a stream whose connection hangs: give up on it after a moment.
+fn live_settings() -> Settings {
+    Settings { read_timeout: Duration::from_millis(400), max_retries: 2, ..settings() }
+}
+
+#[tokio::test]
+async fn a_live_stream_that_breaks_off_records_on_after_what_arrived() {
+    let body = data(100_000, 8);
+    let opts = Options { stall_count: 1, stall_after: 40_000, ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("live-reconnect");
+    let engine = EngineHandle::start(live_settings()).unwrap();
+    engine.send(Command::Add { id: 5, spec: spec(server.url("/endless/radio.mp3"), &dir, 8), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 200_000).await;
+    engine.send(Command::Keep(5));
+    watch(&engine, &mut seen, finished).await;
+    let kept = std::fs::read(completed_path(&seen)).unwrap();
+    // The first 40 000 bytes are kept as they were; the new connection's stream (from the file's start) follows.
+    assert!(kept.len() > 200_000);
+    assert_eq!(kept[..40_000], body[..40_000]);
+    assert!(kept[40_000..].iter().enumerate().all(|(i, b)| *b == body[i % body.len()]));
+    assert!(matches!(seen.status, Some(Status::Completed { cut_short: false, .. })));
+}
+
+#[tokio::test]
+async fn a_live_stream_that_goes_off_the_air_keeps_what_was_recorded() {
+    let body = data(100_000, 9);
+    let opts = Options { stall_count: 1, stall_after: 60_000, endless_streams: Some(1), ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("live-gone");
+    let engine = EngineHandle::start(live_settings()).unwrap();
+    engine.send(Command::Add { id: 6, spec: spec(server.url("/endless/radio.mp3"), &dir, 8), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    let kept = std::fs::read(completed_path(&seen)).unwrap();
+    assert_eq!(kept, body[..60_000]);
+    assert!(matches!(seen.status, Some(Status::Completed { size: 60_000, cut_short: true, .. })));
+    assert!(!state::part_path(&completed_path(&seen)).exists());
+}
+
+#[tokio::test]
+async fn a_file_without_a_size_still_starts_over_when_its_connection_breaks() {
+    // Not sound or video: a new connection sends the file from its start again, so nothing is appended.
+    let body = data(300_000, 10);
+    // Two: the first request (the probe, answered with the whole file) takes one.
+    let opts = Options { ranges: false, send_length: false, stall_count: 2, stall_after: 50_000, ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("unknown-restart");
+    let engine = EngineHandle::start(live_settings()).unwrap();
+    engine.send(Command::Add { id: 7, spec: spec(server.url("/stream"), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    // The probe, the stream that hung and the one that started over.
+    assert!(server.state.body_requests.load(Ordering::SeqCst) >= 3);
+    assert!(matches!(seen.status, Some(Status::Completed { cut_short: false, .. })));
+}
+
 #[tokio::test]
 async fn keep_is_ignored_for_a_download_of_known_size() {
     let body = data(2 * MIB, 7);

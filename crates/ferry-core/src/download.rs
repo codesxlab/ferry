@@ -74,8 +74,16 @@ pub(crate) enum JobNote {
 }
 
 pub(crate) enum Outcome {
-    Completed { path: PathBuf, size: u64, verified: Option<crate::checksum::Checksum> },
-    Skipped { path: PathBuf },
+    /// `cut_short`: a live broadcast broke off and could not be reached again; the file is what was recorded.
+    Completed {
+        path: PathBuf,
+        size: u64,
+        verified: Option<crate::checksum::Checksum>,
+        cut_short: bool,
+    },
+    Skipped {
+        path: PathBuf,
+    },
     Stopped,
     Failed(Error),
 }
@@ -93,6 +101,8 @@ struct Shared {
     cap: AtomicUsize,
     source: Source,
     ranged: bool,
+    /// A live broadcast: a broken connection is opened again and records on after what arrived.
+    live: bool,
     /// The server the data comes from, for the shared connection limits.
     host: String,
     /// Bytes fetched by each running connection, by connection number.
@@ -194,6 +204,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         cap: AtomicUsize::new(learned.unwrap_or(usize::MAX)),
         source: Source::Http { client, url: info.final_url.clone(), headers },
         ranged: info.ranges,
+        live: info.live,
         host: host.clone(),
         meters: Mutex::new(std::collections::HashMap::new()),
         next_connection: std::sync::atomic::AtomicU64::new(0),
@@ -292,6 +303,21 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     while set.join_next().await.is_some() {}
     emit_progress(ctx, &shared, &info, &mut meter);
 
+    // A broadcast that broke off for good keeps what was recorded, like "Stop and keep".
+    let mut cut_short = false;
+    let result = match result {
+        Err(e)
+            if info.live
+                && !ctx.cancel.is_cancelled()
+                && (e.is_retryable() || matches!(e, Error::Status(_)))
+                && shared.map.lock().unwrap().downloaded() > 0 =>
+        {
+            kept = true;
+            cut_short = true;
+            Ok(())
+        }
+        other => other,
+    };
     if let Err(e) = result {
         save(&shared)?;
         return Err(if ctx.cancel.is_cancelled() { Error::Stopped } else { e });
@@ -330,7 +356,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     };
     std::fs::rename(&part, &final_path)?;
     let _ = std::fs::remove_file(state::state_path(&target));
-    Ok(Outcome::Completed { path: final_path, size, verified: expected })
+    Ok(Outcome::Completed { path: final_path, size, verified: expected, cut_short })
 }
 
 /// Whether `target` has a continuable partial download with some data in it.
@@ -606,8 +632,9 @@ async fn fetch_segment(
             _ = stop.cancelled() => return Err(Error::Stopped),
             _ = tokio::time::sleep(delay) => {}
         }
-        if !shared.ranged {
-            // Without ranges the server can only start over.
+        if !shared.ranged && !shared.live {
+            // Without ranges the server can only start over. A broadcast goes on instead: the new connection's data
+            // is what is on air now, recorded after what arrived before.
             shared.map.lock().unwrap().rewind(index);
         }
     }
