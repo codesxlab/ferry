@@ -68,12 +68,15 @@ pub(crate) fn make_executable(path: &Path) -> io::Result<()> {
 
 /// A new folder only this user can open. On Windows the user's own temporary folder already is one.
 pub(crate) fn create_private_dir(path: &Path) -> io::Result<()> {
-    let mut builder = std::fs::DirBuilder::new();
     #[cfg(unix)]
-    {
+    let builder = {
         use std::os::unix::fs::DirBuilderExt;
+        let mut builder = std::fs::DirBuilder::new();
         builder.mode(0o700);
-    }
+        builder
+    };
+    #[cfg(not(unix))]
+    let builder = std::fs::DirBuilder::new();
     builder.create(path)
 }
 
