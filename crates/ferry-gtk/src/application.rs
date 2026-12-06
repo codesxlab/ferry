@@ -78,6 +78,10 @@ pub struct Inner {
     /// From the keyring, loaded at start-up: the manual proxy's password and the site logins (host -> user, password).
     proxy_password: RefCell<Option<String>>,
     site_logins: RefCell<HashMap<String, (String, String)>>,
+    /// Passwords of ftp(s) links, by `user@host:port`: kept in the keyring, never in the download list.
+    ftp_passwords: RefCell<HashMap<String, String>>,
+    /// Downloads restored from the list that wait for their FTP password from the keyring: (id, paused).
+    waiting_for_password: RefCell<Vec<(u64, bool)>>,
     /// Failed downloads restored from the list: the engine reports them as paused once, which must not hide the
     /// failure.
     restored_failed: RefCell<std::collections::HashSet<u64>>,
@@ -118,6 +122,8 @@ pub fn run() -> glib::ExitCode {
         save_pending: Cell::new(false),
         proxy_password: RefCell::new(None),
         site_logins: RefCell::new(HashMap::new()),
+        ftp_passwords: RefCell::new(HashMap::new()),
+        waiting_for_password: RefCell::new(Vec::new()),
         restored_failed: RefCell::new(std::collections::HashSet::new()),
         queues: RefCell::new(Vec::new()),
         queue_running: RefCell::new(HashMap::new()),
@@ -526,7 +532,31 @@ impl Ferry {
         let weak = self.weak();
         let proxy_key = (!self.0.settings.string("proxy-user").is_empty()).then(|| self.proxy_secret_key());
         let sites = self.0.settings.value("site-logins").get::<Vec<(String, String)>>().unwrap_or_default();
+        let waiting = std::mem::take(&mut *self.0.waiting_for_password.borrow_mut());
+        let ftp_keys: std::collections::BTreeSet<String> = waiting
+            .iter()
+            .filter_map(|(id, _)| self.get(*id))
+            .flat_map(|d| std::iter::once(d.url()).chain(d.mirror_list()).collect::<Vec<_>>())
+            .filter_map(|l| ferry_core::ftp_login_key(&l))
+            .collect();
         glib::spawn_future_local(async move {
+            // FTP downloads restored from the list wait for their passwords. Without one the server refuses the login,
+            // and the download says so.
+            for key in ftp_keys {
+                if let Some(password) = secrets::load(secrets::FTP, &key).await
+                    && let Some(inner) = weak.upgrade()
+                {
+                    inner.ftp_passwords.borrow_mut().insert(key, password);
+                }
+            }
+            if let Some(inner) = weak.upgrade() {
+                let ferry = Ferry(inner);
+                for (id, paused) in waiting {
+                    if let Some(d) = ferry.get(id) {
+                        ferry.send(Command::Add { id, spec: ferry.spec_for(&d, true), paused });
+                    }
+                }
+            }
             if let Some(key) = proxy_key {
                 let password = secrets::load(secrets::PROXY, &key).await;
                 if let Some(inner) = weak.upgrade() {
@@ -594,13 +624,15 @@ impl Ferry {
         // Everything below (the list entry, the login, the engine) uses the link as the engine parses it.
         let Some(link) = ferry_core::parse_link(&new.url) else { return };
         new.url = link.url;
+        // An FTP password goes to the keyring: the list shows and keeps the link without it.
+        let shown_url = self.keep_ftp_password(&new.url);
         let id = self.0.next_id.get();
         self.0.next_id.set(id + 1);
         let name = new
             .filename
             .clone()
             .or_else(|| glib::Uri::parse(&new.url, glib::UriFlags::NONE).ok().and_then(|u| url_name(&u.path())))
-            .unwrap_or_else(|| new.url.clone());
+            .unwrap_or_else(|| shown_url.clone());
         // A video's file name comes from yt-dlp; until then the list names the site.
         let name = match &new.video {
             Some(_) if new.filename.is_none() => {
@@ -609,7 +641,7 @@ impl Ferry {
             }
             _ => name,
         };
-        let object = DownloadObject::new(id, &new.url, &name);
+        let object = DownloadObject::new(id, &shown_url, &name);
         if let Some(v) = &new.video {
             object.set_video(serde_json::to_string(v).unwrap_or_default());
         }
@@ -637,7 +669,7 @@ impl Ferry {
         }
         // Nor mirrors: a video page is not a file.
         let mirrors = if new.video.is_none() { new.mirrors } else { Vec::new() };
-        object.set_mirrors(mirrors.join("\n"));
+        object.set_mirrors(mirrors.iter().map(|m| self.keep_ftp_password(m)).collect::<Vec<_>>().join("\n"));
         let spec = DownloadSpec {
             url: new.url,
             filename: new.filename,
@@ -700,11 +732,20 @@ impl Ferry {
             if matches!(s.state, StoredState::Completed | StoredState::Cancelled) {
                 continue;
             }
-            let spec = self.spec_for(&object, true);
             if s.state == StoredState::Failed {
                 self.0.restored_failed.borrow_mut().insert(s.id);
             }
-            self.send(Command::Add { id: s.id, spec, paused: s.state != StoredState::Queued });
+            let paused = s.state != StoredState::Queued;
+            // Its FTP password comes from the keyring first ([`Self::load_secrets`]).
+            if std::iter::once(object.url())
+                .chain(object.mirror_list())
+                .any(|l| ferry_core::ftp_login_key(&l).is_some())
+            {
+                self.0.waiting_for_password.borrow_mut().push((s.id, paused));
+                continue;
+            }
+            let spec = self.spec_for(&object, true);
+            self.send(Command::Add { id: s.id, spec, paused });
         }
         self.0.next_id.set(max_id + 1);
     }
@@ -713,7 +754,7 @@ impl Ferry {
     fn spec_for(&self, d: &DownloadObject, resume: bool) -> DownloadSpec {
         let path = d.path();
         DownloadSpec {
-            url: d.url(),
+            url: self.give_ftp_password(&d.url()),
             dirs: self.dest_dirs(),
             connections: (d.wanted_connections() > 0).then(|| d.wanted_connections() as usize),
             resume_path: (resume && !path.is_empty()).then(|| PathBuf::from(path)),
@@ -722,9 +763,30 @@ impl Ferry {
             video: serde_json::from_str(&d.video()).ok(),
             sequential: d.sequential(),
             checksum: ferry_core::Checksum::parse(&d.checksum()),
-            mirrors: d.mirror_list(),
+            mirrors: d.mirror_list().iter().map(|m| self.give_ftp_password(m)).collect(),
             ..Default::default()
         }
+    }
+
+    /// Takes the password out of an ftp(s) link into the keyring (and this session's memory) and returns the link
+    /// without it; any other link comes back as it is.
+    fn keep_ftp_password(&self, link: &str) -> String {
+        let Some((bare, password, key)) = ferry_core::take_ftp_password(link) else { return link.to_string() };
+        self.0.ftp_passwords.borrow_mut().insert(key.clone(), password.clone());
+        glib::spawn_future_local(async move {
+            // Translators: the placeholder is a user name and server; shown in keyring tools
+            let label = fill(&gettext("Ferry FTP login for {}"), &[&key]);
+            if let Err(e) = secrets::store(secrets::FTP, &key, &label, &password).await {
+                eprintln!("ferry: cannot keep the FTP password in the keyring: {e}");
+            }
+        });
+        bare
+    }
+
+    /// The link with its FTP password back in, when it names a user and the password is known.
+    fn give_ftp_password(&self, link: &str) -> String {
+        let password = ferry_core::ftp_login_key(link).and_then(|key| self.0.ftp_passwords.borrow().get(&key).cloned());
+        password.and_then(|p| ferry_core::with_ftp_password(link, &p)).unwrap_or_else(|| link.to_string())
     }
 
     fn on_event(&self, event: Event) {
@@ -1523,7 +1585,7 @@ impl Ferry {
         if !crate::relink::can_relink(d) || d.url() == url {
             return;
         }
-        d.set_url(url);
+        d.set_url(self.keep_ftp_password(url));
         d.set_error("");
         self.send(Command::SetUrl { id: d.id(), url: url.to_string() });
         self.schedule_save();
@@ -1924,8 +1986,12 @@ fn error_text(kind: ErrorKind, code: Option<u16>, message: &str) -> String {
         ErrorKind::LinkMismatch => gettext(
             "The new link cannot continue this download: it leads to a different file, or its server cannot resume. The downloaded part was kept; give another link, or restart from the beginning",
         ),
+        ErrorKind::ProxyUnsupported => gettext(
+            "FTP links cannot go through the proxy set in Ferry; give the FTP server a site rule without a proxy",
+        ),
         ErrorKind::Http => match code {
             Some(404) => gettext("The file is not on the server (anymore)"),
+            Some(530) => gettext("The FTP server did not accept the user name or password in the link"),
             Some(429) => gettext("The server asks to slow down; try again later"),
             // Translators: the placeholder is an HTTP status code
             Some(c) => fill(&gettext("The server answered with error {}"), &[&c.to_string()]),

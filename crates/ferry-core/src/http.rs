@@ -69,20 +69,50 @@ pub struct Link {
     pub url: String,
     /// Lower case.
     pub host: String,
+    /// An https link: the only kind a saved site login is sent with.
     pub https: bool,
 }
 
-/// Parses an http(s) link with a host, or `None`. Use the result for anything that depends on the host (logins), so
-/// the UI and the engine can never disagree about where a request goes.
+/// Parses a download link with a host (http, https, ftp or ftps), or `None`. Use the result for anything that depends
+/// on the host (logins), so the UI and the engine can never disagree about where a request goes.
 pub fn parse_link(text: &str) -> Option<Link> {
     let url = Url::parse(text.trim()).ok()?;
     let https = match url.scheme() {
         "https" => true,
-        "http" => false,
+        "http" | "ftp" | "ftps" => false,
         _ => return None,
     };
     let host = url.host_str().filter(|h| !h.is_empty())?.to_ascii_lowercase();
     Some(Link { url: url.as_str().to_string(), host, https })
+}
+
+/// Takes the password out of an ftp(s) link, so it can go to the keyring instead of the download list: returns the
+/// link without it, the password (as written in the link) and the key it is kept under ([`ftp_login_key`]). `None`
+/// for other links and for links without a password.
+pub fn take_ftp_password(link: &str) -> Option<(String, String, String)> {
+    let mut url = Url::parse(link.trim()).ok()?;
+    let password = url.password().filter(|p| !p.is_empty())?.to_string();
+    let key = ftp_login_key(url.as_str())?;
+    url.set_password(None).ok()?;
+    Some((url.to_string(), password, key))
+}
+
+/// The key an ftp(s) link's password is kept under: `user@host:port`. `None` for other links and without a user.
+pub fn ftp_login_key(link: &str) -> Option<String> {
+    let url = Url::parse(link.trim()).ok()?;
+    if !matches!(url.scheme(), "ftp" | "ftps") || url.username().is_empty() {
+        return None;
+    }
+    // ftps is explicit TLS on FTP's own port ([`crate::ftp`]).
+    Some(format!("{}@{}:{}", url.username(), url.host_str()?, url.port().unwrap_or(21)))
+}
+
+/// Puts a password taken by [`take_ftp_password`] back into its link.
+pub fn with_ftp_password(link: &str, password: &str) -> Option<String> {
+    let mut url = Url::parse(link.trim()).ok()?;
+    ftp_login_key(url.as_str())?;
+    url.set_password(Some(password)).ok()?;
+    Some(url.to_string())
 }
 
 /// Follows up to 10 redirects but never from https down to http. A redirect to a host under another site rule (or
@@ -302,7 +332,8 @@ mod tests {
         assert_eq!(l.url, "https://files.example.com/a%20b.iso");
         // A backslash ends the host for WHATWG parsers: the login must not go to the name after the "@".
         assert_eq!(parse_link("https://evil.example\\@site.example/x").unwrap().host, "evil.example");
-        assert!(parse_link("ftp://example.com/x").is_none());
+        assert!(parse_link("ftp://example.com/x").is_some_and(|l| !l.https && l.host == "example.com"));
+        assert!(parse_link("sftp://example.com/x").is_none());
         assert!(parse_link("file:///etc/passwd").is_none());
         assert!(parse_link("not a link").is_none());
     }
@@ -364,6 +395,21 @@ mod tests {
         let mut scheme = pairs();
         keep_credentials_for("https://a.example/old", "http://a.example/old", &mut scheme);
         assert_eq!(scheme.len(), 1);
+    }
+
+    #[test]
+    fn ftp_passwords_come_out_of_links_and_back() {
+        let (bare, password, key) = take_ftp_password("ftp://me:p%40ss@files.example:2121/a.iso").unwrap();
+        assert_eq!(bare, "ftp://me@files.example:2121/a.iso");
+        assert_eq!((password.as_str(), key.as_str()), ("p%40ss", "me@files.example:2121"));
+        assert_eq!(ftp_login_key(&bare).as_deref(), Some("me@files.example:2121"));
+        assert_eq!(with_ftp_password(&bare, &password).as_deref(), Some("ftp://me:p%40ss@files.example:2121/a.iso"));
+        assert_eq!(ftp_login_key("ftps://me@h.example/a").as_deref(), Some("me@h.example:21"));
+        // Nothing to take: no password, no user, or not FTP.
+        assert!(take_ftp_password("ftp://me@h.example/a").is_none());
+        assert!(take_ftp_password("ftp://h.example/a").is_none());
+        assert!(take_ftp_password("https://me:x@h.example/a").is_none());
+        assert!(with_ftp_password("https://h.example/a", "x").is_none());
     }
 
     #[test]

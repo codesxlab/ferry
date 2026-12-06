@@ -21,6 +21,8 @@ pub enum ErrorKind {
     /// A mirror sent other bytes than the main link where they were compared at the end. The mirror's parts are to be
     /// fetched again from the main link; the message is the mirror as the user gave it.
     MirrorMismatch,
+    /// An FTP link while a proxy is set: FTP does not go through it, and is not let around it either.
+    ProxyUnsupported,
     /// A helper program (yt-dlp) is not installed or cannot be started.
     ToolMissing,
     Other,
@@ -37,6 +39,9 @@ pub enum Error {
     RateLimited(Option<u64>),
     #[error("network error: {0}")]
     Network(String),
+    /// An FTP server's answer: its reply code and text.
+    #[error("the FTP server answered {0} {1}")]
+    Ftp(u16, String),
     #[error("the connection ended before the data was complete")]
     Incomplete,
     #[error("the server did not honour the byte range")]
@@ -46,6 +51,8 @@ pub enum Error {
     /// A replacement link does not lead to the file partly downloaded, or that file cannot be continued from it.
     #[error("the new link {0}")]
     LinkMismatch(&'static str),
+    #[error("FTP links cannot go through the proxy set in Ferry")]
+    ProxyUnsupported,
     /// The message is the mirror as the user gave it.
     #[error("{0}")]
     MirrorMismatch(String),
@@ -67,12 +74,16 @@ impl Error {
             Error::InvalidUrl(_) => ErrorKind::InvalidUrl,
             Error::Status(401 | 403 | 410) => ErrorKind::LinkExpired,
             Error::Status(_) | Error::RateLimited(_) => ErrorKind::Http,
+            // Busy, or the data connection broke: like a network error. Anything else is the server's no.
+            Error::Ftp(421 | 425 | 426 | 450 | 451, _) => ErrorKind::Network,
+            Error::Ftp(..) => ErrorKind::Http,
             Error::Network(_) => ErrorKind::Network,
             Error::Incomplete | Error::RangeIgnored => ErrorKind::Server,
             Error::LinkMismatch(_) => ErrorKind::LinkMismatch,
             Error::Io(_) => ErrorKind::Disk,
             Error::ChecksumMismatch { .. } => ErrorKind::Corrupt,
             Error::MirrorMismatch(_) => ErrorKind::MirrorMismatch,
+            Error::ProxyUnsupported => ErrorKind::ProxyUnsupported,
             Error::ToolMissing(_) => ErrorKind::ToolMissing,
             Error::Tool(_) => ErrorKind::Other,
             Error::Other(_) | Error::Stopped => ErrorKind::Other,
@@ -84,6 +95,9 @@ impl Error {
         match self {
             Error::Status(code) => Some(*code),
             Error::RateLimited(_) => Some(429),
+            // "No such file" reads like HTTP's 404; other codes are shown as the server's own.
+            Error::Ftp(550, _) => Some(404),
+            Error::Ftp(code, _) => Some(*code),
             _ => None,
         }
     }
@@ -93,8 +107,14 @@ impl Error {
         match self {
             Error::Network(_) | Error::Incomplete | Error::RateLimited(_) => true,
             Error::Status(code) => *code >= 500 || *code == 408 || *code == 429,
+            Error::Ftp(code, _) => matches!(code, 421 | 425 | 426 | 450 | 451),
             _ => false,
         }
+    }
+
+    /// The server refuses more connections for now (HTTP 429 or 503, FTP 421): the connection steps back.
+    pub fn is_busy(&self) -> bool {
+        matches!(self, Error::RateLimited(_) | Error::Status(503) | Error::Ftp(421, _))
     }
 }
 

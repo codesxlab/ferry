@@ -7,6 +7,8 @@ use crate::config::APP_ID;
 
 pub const PROXY: &str = "proxy";
 pub const SITE: &str = "site";
+/// The password of an ftp(s) link, by `user@host:port`.
+pub const FTP: &str = "ftp";
 
 fn attributes<'a>(kind: &'a str, key: &'a str) -> HashMap<&'a str, &'a str> {
     HashMap::from([("application", APP_ID), ("kind", kind), ("key", key)])

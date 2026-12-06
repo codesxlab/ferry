@@ -385,7 +385,7 @@ pub fn mirror_status(used: usize, dropped: &[(String, ferry_core::MirrorIssue)])
     for (link, issue) in dropped {
         let host = ferry_core::parse_link(link).map_or_else(|| link.clone(), |l| l.host);
         let why = match issue {
-            M::BadLink => gettext("not an http or https link"),
+            M::BadLink => gettext("not a download link"),
             // Translators: the placeholder is a technical error message
             M::Unreachable(e) => fill(&gettext("could not be reached ({})"), &[e]),
             M::NoRanges => gettext("its server does not send parts of files"),

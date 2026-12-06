@@ -3,6 +3,8 @@
 
 #![allow(dead_code)]
 
+pub mod ftp;
+
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};

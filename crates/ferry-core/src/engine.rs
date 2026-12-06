@@ -172,7 +172,7 @@ pub struct DownloadSpec {
 /// Why a mirror is not used.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MirrorIssue {
-    /// Not an http or https link.
+    /// Not an http, https, ftp or ftps link.
     BadLink,
     /// It could not be reached; the message says why.
     Unreachable(String),

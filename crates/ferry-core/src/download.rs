@@ -211,15 +211,19 @@ pub(crate) async fn run(ctx: JobContext) -> Outcome {
 
 async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     let url = Url::parse(&ctx.spec.url).map_err(|e| Error::InvalidUrl(format!("{}: {e}", ctx.spec.url)))?;
-    if !matches!(url.scheme(), "http" | "https") {
-        return Err(Error::InvalidUrl(format!("unsupported scheme: {}", url.scheme())));
-    }
-    let start = (ctx.client.clone(), ctx.settings.proxy.clone(), http::header_map(&ctx.spec.headers));
-    let (info, client, url, headers) = find_file(ctx, url, start).await?;
-    // Segments go straight to the redirect target: do not hand it cookies meant for another origin.
-    let headers = http::headers_for(&url, &info.final_url, &headers);
+    let (info, main) = match url.scheme() {
+        "http" | "https" => {
+            let start = (ctx.client.clone(), ctx.settings.proxy.clone(), http::header_map(&ctx.spec.headers));
+            let (info, client, url, headers) = find_file(ctx, url, start).await?;
+            // Segments go straight to the redirect target: do not hand it cookies meant for another origin.
+            let headers = http::headers_for(&url, &info.final_url, &headers);
+            let main = Source::Http { client, url: info.final_url.clone(), headers };
+            (info, main)
+        }
+        "ftp" | "ftps" => find_ftp_file(ctx, &url).await?,
+        other => return Err(Error::InvalidUrl(format!("unsupported scheme: {other}"))),
+    };
     let resumable = info.ranges && info.size.is_some_and(|s| s > 0);
-    let main = Source::Http { client, url: info.final_url.clone(), headers };
     let host = info.final_url.host_str().unwrap_or_default().to_string();
     // A server that refused extra connections lately gets no more than it accepted, from the start.
     let learned = ctx.host_limits.get(&host);
@@ -658,18 +662,25 @@ async fn check_mirror(
 ) -> std::result::Result<Source, Option<MirrorIssue>> {
     let unreachable =
         |e: Error| if matches!(e, Error::Stopped) { None } else { Some(MirrorIssue::Unreachable(e.to_string())) };
-    let url =
-        Url::parse(link).ok().filter(|u| matches!(u.scheme(), "http" | "https")).ok_or(Some(MirrorIssue::BadLink))?;
-    let start = setup_for(ctx, first, &url, &ctx.client, &ctx.settings.proxy).map_err(unreachable)?;
-    let (found, client, url, headers) = find_file(ctx, url, start).await.map_err(unreachable)?;
+    let url = Url::parse(link)
+        .ok()
+        .filter(|u| matches!(u.scheme(), "http" | "https" | "ftp" | "ftps"))
+        .ok_or(Some(MirrorIssue::BadLink))?;
+    let (found, source) = if url.scheme().starts_with("ftp") {
+        find_ftp_file(ctx, &url).await.map_err(unreachable)?
+    } else {
+        let start = setup_for(ctx, first, &url, &ctx.client, &ctx.settings.proxy).map_err(unreachable)?;
+        let (found, client, url, headers) = find_file(ctx, url, start).await.map_err(unreachable)?;
+        let headers = http::headers_for(&url, &found.final_url, &headers);
+        let source = Source::Http { client, url: found.final_url.clone(), headers };
+        (found, source)
+    };
     if !found.ranges {
         return Err(Some(MirrorIssue::NoRanges));
     }
     if found.size != info.size {
         return Err(Some(MirrorIssue::OtherSize));
     }
-    let headers = http::headers_for(&url, &found.final_url, &headers);
-    let source = Source::Http { client, url: found.final_url, headers };
     for (offset, bytes) in expected {
         let sample = read_sample(ctx, &source, *offset, bytes.len() as u64, false).await.map_err(unreachable)?;
         if sample != *bytes {
@@ -710,12 +721,34 @@ async fn probe_with_retries(
     url: &Url,
     headers: &HeaderMap,
 ) -> Result<Probed> {
+    with_retries(ctx, || http::probe(client, url.clone(), headers)).await
+}
+
+/// An FTP link's file, asked with retries. FTP connects directly: a proxy set in Ferry for its host (or for all) is
+/// never bypassed in silence, the download fails instead.
+async fn find_ftp_file(ctx: &JobContext, url: &Url) -> Result<(ProbeInfo, Source)> {
+    let rule = url.host_str().and_then(|h| rules::find(&ctx.settings.site_rules, h));
+    let proxy = rule.and_then(|r| r.proxy.clone()).unwrap_or_else(|| ctx.general_proxy.clone());
+    if matches!(proxy, Proxy::Manual { .. }) {
+        return Err(Error::ProxyUnsupported);
+    }
+    let target = Arc::new(crate::ftp::FtpTarget::new(url, ctx.settings.connect_timeout)?);
+    let info = with_retries(ctx, || target.probe()).await?;
+    Ok((info, Source::Ftp(target)))
+}
+
+/// Runs `attempt` until it succeeds, retrying what is worth it with backoff (a rate limit waits what it asks).
+async fn with_retries<T, F, Fut>(ctx: &JobContext, mut run: F) -> Result<T>
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = Result<T>>,
+{
     let mut attempt = 0u32;
     loop {
         let err = tokio::select! {
             _ = ctx.cancel.cancelled() => return Err(Error::Stopped),
-            r = http::probe(client, url.clone(), headers) => match r {
-                Ok(info) => return Ok(info),
+            r = run() => match r {
+                Ok(found) => return Ok(found),
                 Err(e) => e,
             },
         };
@@ -897,7 +930,7 @@ async fn fetch_segment(
         if matches!(err, Error::Stopped) {
             return Err(err);
         }
-        if matches!(err, Error::RateLimited(_) | Error::Status(503)) && try_retire(shared) {
+        if err.is_busy() && try_retire(shared) {
             limit_to_alive(ctx, shared);
             return Ok(Fetch::Retired);
         }
@@ -981,8 +1014,7 @@ async fn fetch_once(
         Err(e) => {
             // A short break (network, rate limit, busy server) is counted; any other answer means it cannot serve the
             // file.
-            let fatal =
-                !matches!(e, Error::Network(_) | Error::Incomplete | Error::RateLimited(_) | Error::Status(503));
+            let fatal = !(matches!(e, Error::Network(_) | Error::Incomplete) || e.is_busy() || e.is_retryable());
             let failures = slot.failures.fetch_add(1, Ordering::SeqCst) + 1;
             if (fatal || failures >= MIRROR_FAILURES) && !slot.dropped.swap(true, Ordering::SeqCst) {
                 let used = shared.sources.iter().skip(1).filter(|s| !s.dropped.load(Ordering::SeqCst)).count();

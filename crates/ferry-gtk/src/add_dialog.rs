@@ -38,7 +38,7 @@ const VIDEO_SITES: [&str; 16] = [
     "bandcamp.com",
 ];
 
-/// Reads the mirrors field: one link per line, empty lines ignored. `Err` when a line is not an http(s) link.
+/// Reads the mirrors field: one link per line, empty lines ignored. `Err` when a line is not a download link.
 pub fn read_mirrors(text: &str) -> Result<Vec<String>, ()> {
     text.lines().map(str::trim).filter(|l| !l.is_empty()).map(|l| download_url(l).ok_or(())).collect()
 }
@@ -238,7 +238,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
                 mirrors_row.set_subtitle(&mirrors_hint);
             } else {
                 mirrors_row.add_css_class("error");
-                mirrors_row.set_subtitle(&gettext("Each line must be an http or https link"));
+                mirrors_row.set_subtitle(&gettext("Each line must be an http, https or ftp link"));
             }
             start.set_sensitive(download_url(&url_row.text()).is_some() && sum_ok && mirrors_ok);
         })
@@ -364,7 +364,8 @@ mod tests {
             read_mirrors(" https://a.example/f.iso \n\nhttp://b.example/f.iso\n"),
             Ok(vec!["https://a.example/f.iso".to_string(), "http://b.example/f.iso".to_string()])
         );
-        assert_eq!(read_mirrors("https://a.example/f.iso\nftp://b.example/f.iso"), Err(()));
+        assert_eq!(read_mirrors("https://a.example/f.iso\nftp://b.example/f.iso").map(|m| m.len()), Ok(2));
+        assert_eq!(read_mirrors("https://a.example/f.iso\nfile:///etc/passwd"), Err(()));
         assert_eq!(read_mirrors("not a link"), Err(()));
     }
 }

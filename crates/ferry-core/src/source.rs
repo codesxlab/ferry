@@ -1,7 +1,7 @@
 //! Where the bytes of a download come from.
 //!
 //! The segment planner and the connections in [`crate::download`] only ask a [`Source`] for a stream of bytes from a
-//! given offset; how that stream is opened (an HTTP range request today, FTP and mirrors later) stays here.
+//! given offset; how that stream is opened (an HTTP range request, or `REST` + `RETR` on FTP) stays here.
 
 use bytes::Bytes;
 use futures_util::StreamExt;
@@ -19,6 +19,7 @@ pub(crate) type ByteStream = BoxStream<'static, Result<Bytes>>;
 #[derive(Clone, Debug)]
 pub(crate) enum Source {
     Http { client: Client, url: Url, headers: HeaderMap },
+    Ftp(std::sync::Arc<crate::ftp::FtpTarget>),
 }
 
 impl Source {
@@ -29,6 +30,7 @@ impl Source {
                 Some(port) => format!("{}:{port}", url.host_str().unwrap_or_default()),
                 None => url.host_str().unwrap_or_default().to_string(),
             },
+            Source::Ftp(target) => target.host(),
         }
     }
 
@@ -49,6 +51,8 @@ impl Source {
     async fn request(&self, offset: u64, range: Option<Option<u64>>) -> Result<ByteStream> {
         let ranged = range.is_some();
         match self {
+            // FTP has no end to a transfer: the reader stops after what it needs and closes the connection.
+            Source::Ftp(target) => target.open(offset, ranged).await,
             Source::Http { client, url, headers } => {
                 let mut req = client.get(url.clone()).headers(headers.clone());
                 match range {
