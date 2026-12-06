@@ -13,6 +13,7 @@ use ferry_core::{
 use gettextrs::{gettext, ngettext};
 use gtk::{gdk, gio, glib};
 
+use crate::browser::in_flatpak;
 use crate::config::{self, APP_ID};
 use crate::download_object::{DownloadObject, DownloadState};
 use crate::format::fill;
@@ -98,6 +99,7 @@ pub struct Inner {
     clipboard_links: RefCell<Vec<String>>,
     /// In Flatpak: whether Ferry may start programs on the system (the user allowed it), found out at start-up.
     host_spawn: Cell<bool>,
+    dock: crate::dock::Dock,
 }
 
 pub fn run() -> glib::ExitCode {
@@ -125,6 +127,7 @@ pub fn run() -> glib::ExitCode {
         clipboard_seen: RefCell::new(String::new()),
         clipboard_links: RefCell::new(Vec::new()),
         host_spawn: Cell::new(false),
+        dock: crate::dock::Dock::default(),
         app: app.clone(),
     }));
     let f = ferry.clone();
@@ -192,12 +195,22 @@ impl Ferry {
         self.update_tray();
         self.watch_clipboard();
         let weak = self.weak();
-        glib::timeout_add_seconds_local(2, move || {
+        glib::timeout_add_seconds_local(1, move || {
             let Some(inner) = weak.upgrade() else { return glib::ControlFlow::Break };
             let f = Ferry(inner);
             if let Some(tray) = f.0.tray.borrow().as_ref() {
                 tray.set_tooltip(&f.activity_summary());
             }
+            let state = crate::dock::state_of(
+                f.0.by_id
+                    .borrow()
+                    .values()
+                    .filter(|d| d.state() == DownloadState::Downloading)
+                    .map(|d| (d.downloaded(), d.size()))
+                    .collect::<Vec<_>>()
+                    .into_iter(),
+            );
+            f.0.dock.update(f.0.app.upcast_ref(), state);
             glib::ControlFlow::Continue
         });
     }
@@ -269,7 +282,7 @@ impl Ferry {
         if self.0.background.borrow().is_none() {
             *self.0.background.borrow_mut() = Some(self.0.app.hold());
         }
-        if crate::browser::in_flatpak() {
+        if in_flatpak() {
             self.request_background_portal();
         }
         if !self.0.background_told.replace(true) {
@@ -341,6 +354,7 @@ impl Ferry {
     }
 
     fn shutdown(&self) {
+        self.0.dock.clear(self.0.app.upcast_ref());
         self.save_now();
         // Running downloads save their resume state before the engine thread ends.
         if let Some(engine) = self.0.engine.borrow_mut().take() {
@@ -1816,11 +1830,6 @@ pub fn finish_command_problem(line: &str) -> Option<String> {
             &[&word],
         )),
     }
-}
-
-/// Running as a Flatpak.
-pub fn in_flatpak() -> bool {
-    Path::new("/.flatpak-info").exists()
 }
 
 /// Where the preview link of the download saved as `target` goes: a hidden file next to it that keeps its

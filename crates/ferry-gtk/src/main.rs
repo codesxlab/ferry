@@ -6,6 +6,7 @@ mod checksum_dialog;
 mod classic;
 mod config;
 mod details;
+mod dock;
 mod download_object;
 mod format;
 mod language;
