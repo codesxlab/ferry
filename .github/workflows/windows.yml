@@ -47,6 +47,32 @@ jobs:
           build-aux/package-windows.sh dist "$iscc"
       - name: Portable zip
         run: cd dist && zip -qr "Ferry-$(sed -n 's/^version = "\(.*\)"/\1/p' ../Cargo.toml | head -n1)-windows-portable.zip" Ferry
+      - name: Install, start and take a screenshot
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\Ferry-Setup-*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/CURRENTUSER','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Ferry\bin\ferry.exe'
+          if (-not (Test-Path $exe)) { throw "not installed at $exe" }
+          $app = Start-Process $exe -PassThru -RedirectStandardError dist\ferry-stderr.txt
+          Start-Sleep -Seconds 20
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+          $bitmap.Save("dist\ferry-windows.png")
+          $running = -not $app.HasExited
+          if ($running) { Stop-Process -Id $app.Id -Force }
+          Get-Content dist\ferry-stderr.txt -ErrorAction SilentlyContinue | Select-Object -First 40
+          if (-not $running) { throw "Ferry exited with code $($app.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ferry-windows-screenshot
+          path: |
+            dist/ferry-windows.png
+            dist/ferry-stderr.txt
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: ferry-windows
