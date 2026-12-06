@@ -1,3 +1,6 @@
+// A window program on Windows: no console window opens next to it.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 mod add_dialog;
 mod application;
 mod browser;
