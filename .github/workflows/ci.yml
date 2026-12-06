@@ -34,6 +34,31 @@ jobs:
       - run: cargo clippy -p ferry-core --all-targets --locked -- -D warnings
       - run: cargo test -p ferry-core --locked
 
+  app-windows:
+    name: App on Windows (MSYS2, GTK 4, libadwaita)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libadwaita
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gettext
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-cc
+      - run: cargo clippy -p ferry-gtk --locked -- -D warnings
+      - run: cargo test -p ferry-gtk --locked
+
   app-compat:
     name: App on Ubuntu 24.04 libraries (libadwaita 1.5, GTK 4.14)
     runs-on: ubuntu-24.04

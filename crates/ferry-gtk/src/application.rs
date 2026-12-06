@@ -55,12 +55,16 @@ pub fn restart_requested() -> bool {
 /// Starts a new Ferry a moment after this process ends, when the old one has given up its D-Bus name.
 pub fn start_again() {
     let Ok(program) = config::launcher() else { return };
+    #[cfg(unix)]
     let _ = std::process::Command::new("sh")
         .arg("-c")
         .arg("sleep 1; exec \"$0\"")
         .arg(program)
         .stdin(std::process::Stdio::null())
         .spawn();
+    // Windows has no single-instance name to give up: start the new one right away.
+    #[cfg(not(unix))]
+    let _ = std::process::Command::new(program).stdin(std::process::Stdio::null()).spawn();
 }
 
 #[derive(Clone)]
