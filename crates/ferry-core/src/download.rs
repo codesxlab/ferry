@@ -729,7 +729,10 @@ async fn probe_with_retries(
 async fn find_ftp_file(ctx: &JobContext, url: &Url) -> Result<(ProbeInfo, Source)> {
     let rule = url.host_str().and_then(|h| rules::find(&ctx.settings.site_rules, h));
     let proxy = rule.and_then(|r| r.proxy.clone()).unwrap_or_else(|| ctx.general_proxy.clone());
-    if matches!(proxy, Proxy::Manual { .. }) {
+    let host = url.host_str().unwrap_or_default();
+    let from_environment =
+        proxy == Proxy::System && crate::ftp::environment_proxy_applies(host, |k| std::env::var(k).ok());
+    if matches!(proxy, Proxy::Manual { .. }) || from_environment {
         return Err(Error::ProxyUnsupported);
     }
     let target = Arc::new(crate::ftp::FtpTarget::new(url, ctx.settings.connect_timeout)?);

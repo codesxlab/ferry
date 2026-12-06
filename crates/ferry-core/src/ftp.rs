@@ -144,6 +144,23 @@ impl FtpTarget {
     }
 }
 
+/// Whether the environment names a proxy for FTP to `host` (`ftp_proxy` or `all_proxy`, unless `no_proxy` exempts
+/// the host). FTP cannot go through it, so with "the system's proxy" the download must not go around it either.
+pub(crate) fn environment_proxy_applies(host: &str, var: impl Fn(&str) -> Option<String>) -> bool {
+    let get = |name: &str| var(name).or_else(|| var(&name.to_uppercase())).filter(|v| !v.trim().is_empty());
+    if get("ftp_proxy").or_else(|| get("all_proxy")).is_none() {
+        return false;
+    }
+    let host = host.trim_start_matches('[').trim_end_matches(']').to_ascii_lowercase();
+    let exempt = get("no_proxy").is_some_and(|list| {
+        list.split(',')
+            .map(|e| e.trim().trim_start_matches('*').trim_start_matches('.').to_ascii_lowercase())
+            .any(|e| !e.is_empty() && (host == e || host.ends_with(&format!(".{e}"))))
+            || list.split(',').any(|e| e.trim() == "*")
+    });
+    !exempt
+}
+
 /// TLS that checks the server's certificate against the system's trusted ones.
 fn tls() -> Result<AsyncRustlsConnector> {
     use rustls_platform_verifier::ConfigVerifierExt;
@@ -184,6 +201,22 @@ mod tests {
         assert_eq!((t.host.as_str(), t.port, t.secure), ("::1", 2121, true));
         assert_eq!((t.user.as_str(), t.password.as_str()), ("me", "p@ss"));
         assert!(!format!("{t:?}").contains("p@ss"), "the password never shows");
+    }
+
+    #[test]
+    fn a_proxy_from_the_environment_counts_unless_exempt() {
+        let env = |pairs: &'static [(&'static str, &'static str)]| {
+            move |k: &str| pairs.iter().find(|(n, _)| *n == k).map(|(_, v)| v.to_string())
+        };
+        assert!(!environment_proxy_applies("f.example", env(&[])));
+        assert!(!environment_proxy_applies("f.example", env(&[("http_proxy", "http://p:3128")])));
+        assert!(environment_proxy_applies("f.example", env(&[("ALL_PROXY", "socks5://p:1080")])));
+        assert!(environment_proxy_applies("f.example", env(&[("ftp_proxy", "http://p:3128")])));
+        let exempt = env(&[("all_proxy", "socks5://p:1080"), ("no_proxy", "localhost, .example.org,10.0.0.1")]);
+        assert!(!environment_proxy_applies("ftp.example.org", exempt));
+        assert!(!environment_proxy_applies("10.0.0.1", exempt));
+        assert!(environment_proxy_applies("example.com", exempt));
+        assert!(!environment_proxy_applies("x.example", env(&[("all_proxy", "socks5://p:1080"), ("NO_PROXY", "*")])));
     }
 
     #[test]

@@ -97,14 +97,15 @@ pub fn take_ftp_password(link: &str) -> Option<(String, String, String)> {
     Some((url.to_string(), password, key))
 }
 
-/// The key an ftp(s) link's password is kept under: `user@host:port`. `None` for other links and without a user.
+/// The key an ftp(s) link's password is kept under: `scheme://user@host:port`. The scheme is part of it, so a password
+/// given for ftps never goes out over plain ftp. `None` for other links and without a user.
 pub fn ftp_login_key(link: &str) -> Option<String> {
     let url = Url::parse(link.trim()).ok()?;
     if !matches!(url.scheme(), "ftp" | "ftps") || url.username().is_empty() {
         return None;
     }
     // ftps is explicit TLS on FTP's own port ([`crate::ftp`]).
-    Some(format!("{}@{}:{}", url.username(), url.host_str()?, url.port().unwrap_or(21)))
+    Some(format!("{}://{}@{}:{}", url.scheme(), url.username(), url.host_str()?, url.port().unwrap_or(21)))
 }
 
 /// Puts a password taken by [`take_ftp_password`] back into its link.
@@ -401,10 +402,12 @@ mod tests {
     fn ftp_passwords_come_out_of_links_and_back() {
         let (bare, password, key) = take_ftp_password("ftp://me:p%40ss@files.example:2121/a.iso").unwrap();
         assert_eq!(bare, "ftp://me@files.example:2121/a.iso");
-        assert_eq!((password.as_str(), key.as_str()), ("p%40ss", "me@files.example:2121"));
-        assert_eq!(ftp_login_key(&bare).as_deref(), Some("me@files.example:2121"));
+        assert_eq!((password.as_str(), key.as_str()), ("p%40ss", "ftp://me@files.example:2121"));
+        assert_eq!(ftp_login_key(&bare).as_deref(), Some("ftp://me@files.example:2121"));
         assert_eq!(with_ftp_password(&bare, &password).as_deref(), Some("ftp://me:p%40ss@files.example:2121/a.iso"));
-        assert_eq!(ftp_login_key("ftps://me@h.example/a").as_deref(), Some("me@h.example:21"));
+        // Not the same key over TLS and without: the password never moves from one to the other.
+        assert_eq!(ftp_login_key("ftps://me@h.example/a").as_deref(), Some("ftps://me@h.example:21"));
+        assert_ne!(ftp_login_key("ftp://me@h.example/a"), ftp_login_key("ftps://me@h.example/a"));
         // Nothing to take: no password, no user, or not FTP.
         assert!(take_ftp_password("ftp://me@h.example/a").is_none());
         assert!(take_ftp_password("ftp://h.example/a").is_none());
