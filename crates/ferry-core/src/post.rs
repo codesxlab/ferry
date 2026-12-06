@@ -5,6 +5,8 @@
 //! `;` in it stays one argument. The placeholders `{file}`, `{folder}` and `{name}` are replaced only when they are a
 //! whole argument, so a file name can never become part of a script given to `sh -c`; a script takes the file as an
 //! argument instead (`sh -c 'gzip "$1"' sh {file}`). Without a placeholder the file's path is added at the end.
+//! A value that would start with `-` gets `./` in front, so a file name from a server can never pass as an option
+//! (the command runs in the file's folder, so `./name` is the same file).
 
 use std::path::Path;
 
@@ -106,9 +108,9 @@ pub fn check(line: &str) -> Result<(), CommandError> {
 pub fn argv(line: &str, file: &Path) -> Result<Vec<String>, CommandError> {
     check(line)?;
     let words = split(line)?;
-    let text = |p: &Path| p.to_string_lossy().into_owned();
+    let text = |p: &Path| not_an_option(p.to_string_lossy().into_owned());
     let folder = file.parent().map(text).unwrap_or_default();
-    let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let name = not_an_option(file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
     let mut used = false;
     let mut out: Vec<String> = words
         .into_iter()
@@ -132,6 +134,11 @@ pub fn argv(line: &str, file: &Path) -> Result<Vec<String>, CommandError> {
         out.push(text(file));
     }
     Ok(out)
+}
+
+/// `-name` → `./-name`: never read as an option by the program.
+fn not_an_option(value: String) -> String {
+    if value.starts_with('-') { format!("./{value}") } else { value }
 }
 
 #[cfg(test)]
@@ -165,6 +172,16 @@ mod tests {
         assert_eq!(argv("echo {name} {folder}", file).unwrap()[1..], ["My film; $(rm -rf ~).mkv", "/home/u/Downloads"]);
         // No placeholder: the path goes last.
         assert_eq!(argv("clamscan", file).unwrap(), ["clamscan", "/home/u/Downloads/My film; $(rm -rf ~).mkv"]);
+    }
+
+    #[test]
+    fn a_file_name_never_passes_as_an_option() {
+        let file = Path::new("--delete-everything.txt");
+        assert_eq!(argv("tool {name}", file).unwrap(), ["tool", "./--delete-everything.txt"]);
+        assert_eq!(argv("tool {file}", file).unwrap(), ["tool", "./--delete-everything.txt"]);
+        let absolute = Path::new("/d/-rf");
+        assert_eq!(argv("rm {name}", absolute).unwrap(), ["rm", "./-rf"]);
+        assert_eq!(argv("rm {file}", absolute).unwrap(), ["rm", "/d/-rf"]);
     }
 
     #[test]
