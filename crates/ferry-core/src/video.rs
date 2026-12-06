@@ -53,6 +53,8 @@ pub(crate) struct Invocation<'a> {
     pub dir: &'a Path,
     pub request: &'a VideoRequest,
     pub ffmpeg: Option<&'a Path>,
+    /// The JavaScript runtime yt-dlp runs YouTube's player code with.
+    pub deno: Option<&'a Path>,
     pub connections: usize,
     /// Bytes per second, 0 = unlimited.
     pub rate: u64,
@@ -72,7 +74,7 @@ const PASSED_HEADERS: [&str; 2] = ["referer", "user-agent"];
 
 /// The yt-dlp command line for a download.
 pub(crate) fn arguments(inv: &Invocation) -> Vec<String> {
-    let Invocation { url, dir, request, ffmpeg, connections, rate, no_proxy, config, cookies, headers } = *inv;
+    let Invocation { url, dir, request, ffmpeg, deno, connections, rate, no_proxy, config, cookies, headers } = *inv;
     let mut a: Vec<String> =
         ["--newline", "--no-colors", "--progress", "--no-simulate", "--continue", "--no-mtime", "--progress-template"]
             .iter()
@@ -99,6 +101,9 @@ pub(crate) fn arguments(inv: &Invocation) -> Vec<String> {
     }
     if let Some(f) = ffmpeg {
         a.extend(["--ffmpeg-location".into(), f.to_string_lossy().into_owned()]);
+    }
+    if let Some(d) = deno {
+        a.extend(["--js-runtimes".into(), format!("deno:{}", d.to_string_lossy())]);
     }
     a.extend(["--concurrent-fragments".into(), connections.clamp(1, 32).to_string()]);
     if rate > 0 {
@@ -178,6 +183,7 @@ async fn run_inner(ctx: &JobContext, request: &VideoRequest) -> Result<Outcome> 
         dir: &dir,
         request,
         ffmpeg: ctx.settings.ffmpeg.as_deref(),
+        deno: ctx.settings.deno.as_deref(),
         connections: ctx.target.load(std::sync::atomic::Ordering::SeqCst),
         rate: ctx.spec.rate.max(ctx.settings.global_rate),
         no_proxy: ctx.settings.proxy == Proxy::None,
@@ -393,6 +399,7 @@ mod tests {
             dir: Path::new("/d"),
             request,
             ffmpeg,
+            deno: None,
             connections: 4,
             rate: 0,
             no_proxy: true,
@@ -414,6 +421,7 @@ mod tests {
             dir: Path::new("/d"),
             request: &VideoRequest::default(),
             ffmpeg: None,
+            deno: None,
             connections: 1,
             rate: 0,
             no_proxy: false,
@@ -456,5 +464,26 @@ mod tests {
         let audio = VideoRequest { quality: VideoQuality::Audio, ..Default::default() };
         let mp3 = args("u", &audio, Some(Path::new("/f")));
         assert!(mp3.windows(2).any(|w| w[0] == "--audio-format" && w[1] == "mp3"));
+    }
+
+    #[test]
+    fn deno_is_named_with_its_path() {
+        let mut inv = Invocation {
+            url: "u",
+            dir: Path::new("/d"),
+            request: &VideoRequest::default(),
+            ffmpeg: None,
+            deno: Some(Path::new("/data/tools/deno")),
+            connections: 1,
+            rate: 0,
+            no_proxy: true,
+            config: None,
+            cookies: None,
+            headers: &[],
+        };
+        let a = arguments(&inv);
+        assert!(a.windows(2).any(|w| w[0] == "--js-runtimes" && w[1] == "deno:/data/tools/deno"));
+        inv.deno = None;
+        assert!(!arguments(&inv).contains(&"--js-runtimes".to_string()));
     }
 }

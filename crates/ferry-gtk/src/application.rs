@@ -449,6 +449,7 @@ impl Ferry {
             },
             ytdlp: ferry_core::tools::find_ytdlp(&data_dir()),
             ffmpeg: ferry_core::tools::find_ffmpeg(&data_dir()),
+            deno: ferry_core::tools::find_deno(&data_dir()),
             site_rules: {
                 let network = self.network_proxy();
                 crate::site_rules::load(s).iter().filter_map(|r| r.to_core(network.as_ref())).collect()

@@ -976,17 +976,19 @@ fn browser_page(p: &Rc<Parts>) -> gtk::Widget {
 
 fn videos_page(p: &Rc<Parts>) -> gtk::Widget {
     let ytdlp = gtk::Label::builder().xalign(0.0).wrap(true).build();
+    let deno = gtk::Label::builder().xalign(0.0).wrap(true).build();
     let ffmpeg = gtk::Label::builder().xalign(0.0).wrap(true).build();
     let result = gtk::Label::builder().xalign(0.0).wrap(true).build();
     result.add_css_class("dimmed");
     let button = gtk::Button::builder().label(gettext("_Set Up")).use_underline(true).halign(gtk::Align::Start).build();
     let refresh = {
-        let (ytdlp, ffmpeg, button) = (ytdlp.clone(), ffmpeg.clone(), button.clone());
+        let (ytdlp, deno, ffmpeg, button) = (ytdlp.clone(), deno.clone(), ffmpeg.clone(), button.clone());
         Rc::new(move || {
-            let (ytdlp, ffmpeg, button) = (ytdlp.clone(), ffmpeg.clone(), button.clone());
+            let (ytdlp, deno, ffmpeg, button) = (ytdlp.clone(), deno.clone(), ffmpeg.clone(), button.clone());
             glib::spawn_future_local(async move {
                 let status = crate::video_tools::status().await;
                 ytdlp.set_label(&status.ytdlp);
+                deno.set_label(&status.deno);
                 ffmpeg.set_label(&status.ffmpeg);
                 button.set_label(&if status.ytdlp_ready { gettext("_Update") } else { gettext("_Set Up") });
             });
@@ -1007,9 +1009,14 @@ fn videos_page(p: &Rc<Parts>) -> gtk::Widget {
         &[
             frame(
                 "yt-dlp",
+                &[hint(&gettext("Fetches the video on a page: YouTube and many other sites.")), ytdlp.upcast()],
+            ),
+            frame(
+                "Deno",
                 &[
-                    hint(&gettext("Fetches the video on a page: YouTube and many other sites.")),
-                    ytdlp.upcast(),
+                    hint(&gettext("Runs YouTube’s player code for yt-dlp, so all of YouTube’s formats are offered.")),
+                    deno.upcast(),
+                    hint(&gettext("Setting up downloads yt-dlp and Deno, about 80 MB.")),
                     button.upcast(),
                     result.upcast(),
                 ],

@@ -1,4 +1,5 @@
-//! The state of the helper programs for videos, as both preference windows show it, and setting up yt-dlp.
+//! The state of the helper programs for videos, as both preference windows show it, and setting up yt-dlp and
+//! Deno together.
 
 use gettextrs::gettext;
 use gtk::glib;
@@ -7,31 +8,43 @@ use gtk::prelude::*;
 use crate::application::{Ferry, data_dir};
 use crate::format::fill;
 
-/// What the preferences say about yt-dlp and ffmpeg.
+/// What the preferences say about yt-dlp, Deno and ffmpeg.
 pub struct Status {
     pub ytdlp: String,
+    pub deno: String,
     pub ffmpeg: String,
-    /// The button reads "Update" rather than "Set Up".
+    /// The button reads "Update" rather than "Set Up": yt-dlp and Deno are both there.
     pub ytdlp_ready: bool,
+}
+
+/// "Version 1.2, Ferry's own copy" or "Version 1.2, from the system (/usr/bin/x)".
+fn found(version: &str, path: &std::path::Path, own: bool) -> String {
+    if own {
+        // Translators: the placeholder is a version number
+        fill(&gettext("Version {}, Ferry’s own copy"), &[version])
+    } else {
+        // Translators: the placeholders are a version number and a file path
+        fill(&gettext("Version {}, from the system ({})"), &[version, &path.display().to_string()])
+    }
 }
 
 /// Looks at both programs (running `--version`), off the UI thread.
 pub async fn status() -> Status {
     gtk::gio::spawn_blocking(|| {
         let data = data_dir();
-        let (ytdlp, ytdlp_ready) = match ferry_core::tools::find_ytdlp(&data) {
+        let (ytdlp, has_ytdlp) = match ferry_core::tools::find_ytdlp(&data) {
             Some(path) => {
                 let version = ferry_core::tools::version(&path).unwrap_or_else(|| "?".into());
-                let text = if ferry_core::tools::is_own(&path, &data) {
-                    // Translators: the placeholder is a version number
-                    fill(&gettext("Version {}, Ferry’s own copy"), &[&version])
-                } else {
-                    // Translators: the placeholders are a version number and a file path
-                    fill(&gettext("Version {}, from the system ({})"), &[&version, &path.display().to_string()])
-                };
-                (text, true)
+                (found(&version, &path, ferry_core::tools::is_own(&path, &data)), true)
             }
             None => (gettext("Not set up: needed for videos"), false),
+        };
+        let (deno, has_deno) = match ferry_core::tools::find_deno(&data) {
+            Some(path) => {
+                let version = ferry_core::tools::deno_version(&path).unwrap_or_else(|| "?".into());
+                (found(&version, &path, ferry_core::tools::is_own(&path, &data)), true)
+            }
+            None => (gettext("Not set up: YouTube may offer fewer formats, often not the best quality"), false),
         };
         let ffmpeg = match ferry_core::tools::find_ffmpeg(&data) {
             // Translators: the placeholder is a file path
@@ -40,29 +53,41 @@ pub async fn status() -> Status {
                 "Not found: videos come as the best single file the site offers, often up to 720p. Install ffmpeg from your system’s software to get the best quality.",
             ),
         };
-        Status { ytdlp, ffmpeg, ytdlp_ready }
+        Status { ytdlp, deno, ffmpeg, ytdlp_ready: has_ytdlp && has_deno }
     })
     .await
-    .unwrap_or(Status { ytdlp: String::new(), ffmpeg: String::new(), ytdlp_ready: false })
+    .unwrap_or(Status { ytdlp: String::new(), deno: String::new(), ffmpeg: String::new(), ytdlp_ready: false })
 }
 
-/// Downloads the latest yt-dlp (checked against its published checksum) and tells the engine. `report` gets a
-/// sentence for the user; `button` is insensitive meanwhile.
+/// Downloads the latest yt-dlp and Deno (each checked against its published checksum) and tells the engine.
+/// `report` gets a sentence for the user; `button` is insensitive meanwhile.
 pub fn install(ferry: &Ferry, button: &gtk::Button, report: impl Fn(&str) + 'static) {
     button.set_sensitive(false);
     let (ferry, button) = (ferry.clone(), button.clone());
     glib::spawn_future_local(async move {
-        let result = gtk::gio::spawn_blocking(|| ferry_core::tools::install_ytdlp(&data_dir())).await;
+        let result = gtk::gio::spawn_blocking(|| {
+            let data = data_dir();
+            let ytdlp = ferry_core::tools::install_ytdlp(&data);
+            // Deno only after yt-dlp worked: without yt-dlp it is of no use.
+            let deno = ytdlp.as_ref().ok().map(|_| ferry_core::tools::install_deno(&data));
+            (ytdlp, deno)
+        })
+        .await;
         button.set_sensitive(true);
         let text = match result {
-            Ok(Ok(version)) => {
+            Ok((Ok(ytdlp), Some(Ok(deno)))) => {
                 ferry.tools_changed();
-                // Translators: the placeholder is a version number
-                fill(&gettext("yt-dlp {} is ready"), &[&version])
+                // Translators: the placeholders are version numbers of yt-dlp and Deno
+                fill(&gettext("yt-dlp {} and Deno {} are ready"), &[&ytdlp, &deno])
+            }
+            Ok((Ok(ytdlp), Some(Err(e)))) => {
+                ferry.tools_changed();
+                // Translators: the placeholders are a version number and a technical error message
+                fill(&gettext("yt-dlp {} is ready, but Deno could not be set up: {}"), &[&ytdlp, &e.to_string()])
             }
             // Translators: the placeholder is a technical error message
-            Ok(Err(e)) => fill(&gettext("yt-dlp could not be set up: {}"), &[&e.to_string()]),
-            Err(_) => gettext("yt-dlp could not be set up"),
+            Ok((Err(e), _)) => fill(&gettext("yt-dlp could not be set up: {}"), &[&e.to_string()]),
+            Ok((Ok(_), None)) | Err(_) => gettext("yt-dlp could not be set up"),
         };
         report(&text);
     });

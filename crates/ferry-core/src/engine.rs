@@ -108,6 +108,9 @@ pub struct Settings {
     /// ffmpeg, which yt-dlp needs to join video and sound and to convert to MP3. Without it, videos come as the
     /// best single file the site offers.
     pub ffmpeg: Option<PathBuf>,
+    /// Deno, the JavaScript runtime yt-dlp needs for all of YouTube's formats. Without it, YouTube may offer fewer
+    /// formats (often not the highest quality).
+    pub deno: Option<PathBuf>,
     /// Per-site browser identity, headers, connections and proxy ([`crate::rules`]).
     pub site_rules: Vec<SiteRule>,
 }
@@ -131,6 +134,7 @@ impl Default for Settings {
             on_exists: ExistsPolicy::Rename,
             ytdlp: None,
             ffmpeg: None,
+            deno: None,
             site_rules: Vec::new(),
         }
     }
