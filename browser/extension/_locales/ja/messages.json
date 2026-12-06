@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Ferry › 設定 › ブラウザー を開き、「セットアップ」をクリックしてください。それまではダウンロードはブラウザー内で行われます。"
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Ferry で動画をダウンロード"
+  },
+  "popupDownloadVideo": {
+    "message": "このページの動画をダウンロード"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry が動画を受け取れませんでした"
   }
 }

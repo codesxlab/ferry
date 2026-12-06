@@ -4,185 +4,1093 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\nPOT-Creation-Date: 2026-12-05 02:32+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: vi\nLanguage: vi\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:44+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: vi\nLanguage: vi\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
 
-#: crates/ferry-gtk/src/add_dialog.rs:32
+#: crates/ferry-gtk/src/add_dialog.rs:50
+msgid "Best Available"
+msgstr "Tốt nhất hiện có"
+
+#: crates/ferry-gtk/src/add_dialog.rs:51
+msgid "Up to 2160p (4K)"
+msgstr "Tối đa 2160p (4K)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:52
+msgid "Up to 1080p"
+msgstr "Tối đa 1080p"
+
+#: crates/ferry-gtk/src/add_dialog.rs:53
+msgid "Up to 720p"
+msgstr "Tối đa 720p"
+
+#: crates/ferry-gtk/src/add_dialog.rs:54
+msgid "Up to 480p"
+msgstr "Tối đa 480p"
+
+#: crates/ferry-gtk/src/add_dialog.rs:55
+msgid "Sound Only"
+msgstr "Chỉ âm thanh"
+
+#: crates/ferry-gtk/src/add_dialog.rs:71 crates/ferry-gtk/src/relink.rs:37
 msgid "Link"
 msgstr "Liên kết"
 
-#: crates/ferry-gtk/src/add_dialog.rs:38
+#: crates/ferry-gtk/src/add_dialog.rs:77
+#: crates/ferry-gtk/src/classic/options.rs:52
+#: crates/ferry-gtk/src/classic/options.rs:548
 msgid "Save To"
 msgstr "Lưu vào"
 
-#: crates/ferry-gtk/src/add_dialog.rs:42
+#: crates/ferry-gtk/src/add_dialog.rs:81
+#: crates/ferry-gtk/src/link_grabber.rs:107
 #: crates/ferry-gtk/src/preferences/downloads.rs:24
 msgid "_Change…"
 msgstr "_Thay đổi…"
 
-#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/details.rs:126
+#: crates/ferry-gtk/src/add_dialog.rs:85
+#: crates/ferry-gtk/src/classic/options.rs:624
+#: crates/ferry-gtk/src/details.rs:127
 #: crates/ferry-gtk/src/preferences/connections.rs:12
 #: crates/ferry-gtk/src/preferences/connections.rs:16
 #: crates/ferry-gtk/src/table.rs:24
 msgid "Connections"
 msgstr "Số kết nối"
 
-#: crates/ferry-gtk/src/add_dialog.rs:47
+#: crates/ferry-gtk/src/add_dialog.rs:86
 msgid "Used when the server allows it"
 msgstr "Dùng khi máy chủ cho phép"
 
-#: crates/ferry-gtk/src/add_dialog.rs:55
-#: crates/ferry-gtk/src/preferences/network.rs:170
-#: crates/ferry-gtk/src/window.rs:534
+#: crates/ferry-gtk/src/add_dialog.rs:91
+msgid "Checksum, SHA-256 or SHA-512 (Optional)"
+msgstr "Mã kiểm tra SHA-256 hoặc SHA-512 (tùy chọn)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:103
+#: crates/ferry-gtk/src/classic/options.rs:572
+#: crates/ferry-gtk/src/preferences/downloads.rs:57
+#: crates/ferry-gtk/src/sidebar.rs:80
+msgid "Queue"
+msgstr "Hàng đợi"
+
+#: crates/ferry-gtk/src/add_dialog.rs:112
+msgid "Video Page"
+msgstr "Trang video"
+
+#: crates/ferry-gtk/src/add_dialog.rs:113
+msgid "Fetch the video on this page with yt-dlp (YouTube and many other sites)"
+msgstr "Tải video trên trang này bằng yt-dlp (YouTube và nhiều trang khác)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:121
+msgid "Quality"
+msgstr "Chất lượng"
+
+#: crates/ferry-gtk/src/add_dialog.rs:125
+msgid "Without ffmpeg, the best single file the site offers"
+msgstr "Không có ffmpeg, tải tệp đơn tốt nhất mà trang web cung cấp"
+
+#: crates/ferry-gtk/src/add_dialog.rs:129
+msgid "Whole Playlist"
+msgstr "Cả danh sách phát"
+
+#: crates/ferry-gtk/src/add_dialog.rs:130
+msgid "When the link belongs to a playlist"
+msgstr "Khi liên kết thuộc một danh sách phát"
+
+#: crates/ferry-gtk/src/add_dialog.rs:133
+msgid "Subtitles, for Example en,tr (Optional)"
+msgstr "Phụ đề, ví dụ en,tr (tùy chọn)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:154
+#: crates/ferry-gtk/src/application.rs:1000
+#: crates/ferry-gtk/src/application.rs:1605
+#: crates/ferry-gtk/src/classic/options.rs:142
+#: crates/ferry-gtk/src/classic/options.rs:884
+#: crates/ferry-gtk/src/link_grabber.rs:126
+#: crates/ferry-gtk/src/preferences/network.rs:171
+#: crates/ferry-gtk/src/queue_dialog.rs:193 crates/ferry-gtk/src/relink.rs:33
+#: crates/ferry-gtk/src/site_rules.rs:231
+#: crates/ferry-gtk/src/site_rules.rs:386 crates/ferry-gtk/src/window.rs:917
 msgid "_Cancel"
 msgstr "_Hủy"
 
-#: crates/ferry-gtk/src/add_dialog.rs:56
+#: crates/ferry-gtk/src/add_dialog.rs:155
+#: crates/ferry-gtk/src/application.rs:1775
+#: crates/ferry-gtk/src/link_grabber.rs:127
+#: crates/ferry-gtk/src/link_grabber.rs:331
 msgid "_Download"
 msgstr "_Tải xuống"
 
-#: crates/ferry-gtk/src/add_dialog.rs:75 crates/ferry-gtk/src/window.rs:183
-#: crates/ferry-gtk/src/window.rs:184
+#: crates/ferry-gtk/src/add_dialog.rs:174 crates/ferry-gtk/src/window.rs:352
+#: crates/ferry-gtk/src/window.rs:353
 msgid "Add Download"
 msgstr "Thêm tải xuống"
 
-#: crates/ferry-gtk/src/add_dialog.rs:100
+#: crates/ferry-gtk/src/add_dialog.rs:231
+#: crates/ferry-gtk/src/link_grabber.rs:212
 msgid "Save Downloads To"
 msgstr "Lưu tải xuống vào"
 
-#: crates/ferry-gtk/src/application.rs:427
+#: crates/ferry-gtk/src/application.rs:263
+msgid "Nothing is downloading"
+msgstr "Không có gì đang tải"
+
+#. Translators: a number of downloads and the total speed, e.g. "2 downloading, 3 MB/s"
+#: crates/ferry-gtk/src/application.rs:268 crates/ferry-gtk/src/window.rs:825
+#, rust-format
+msgid "{} downloading, {}"
+msgid_plural "{} downloading, {}"
+msgstr[0] "{} đang tải, {}"
+
+#: crates/ferry-gtk/src/application.rs:289
+msgid "Ferry Keeps Running"
+msgstr "Ferry vẫn đang chạy"
+
+#: crates/ferry-gtk/src/application.rs:291
+msgid "Downloads and scheduled queues go on in the background. Open Ferry again to see them."
+msgstr "Các tải xuống và hàng đợi theo lịch vẫn tiếp tục chạy nền. Mở lại Ferry để xem."
+
+#: crates/ferry-gtk/src/application.rs:303
+msgid "Downloads go on after the window is closed"
+msgstr "Tải xuống vẫn tiếp tục sau khi đóng cửa sổ"
+
+#. Translators: a video being looked up, the placeholder is a site, e.g. "Video from youtube.com"
+#: crates/ferry-gtk/src/application.rs:602
+#, rust-format
+msgid "Video from {}"
+msgstr "Video từ {}"
+
+#: crates/ferry-gtk/src/application.rs:674
 msgid "Download added from the browser"
 msgstr "Đã thêm tải xuống từ trình duyệt"
 
-#: crates/ferry-gtk/src/application.rs:566
+#: crates/ferry-gtk/src/application.rs:818
+msgid "Downloads are running"
+msgstr "Đang có tải xuống chạy"
+
+#. Translators: the name of a new queue, the placeholder is a number
+#: crates/ferry-gtk/src/application.rs:866
+#, rust-format
+msgid "Queue {}"
+msgstr "Hàng đợi {}"
+
+#: crates/ferry-gtk/src/application.rs:980
+msgid "Suspend the Computer?"
+msgstr "Tạm ngưng máy tính?"
+
+#. Translators: a queue name, then a number of seconds
+#: crates/ferry-gtk/src/application.rs:982
+#, rust-format
+msgid "“{}” is done. The computer suspends in {} seconds."
+msgstr "“{}” đã xong. Máy tính sẽ tạm ngưng sau {} giây."
+
+#: crates/ferry-gtk/src/application.rs:983
+msgid "_Suspend Now"
+msgstr "_Tạm ngưng ngay"
+
+#: crates/ferry-gtk/src/application.rs:986
+msgid "Shut Down the Computer?"
+msgstr "Tắt máy tính?"
+
+#. Translators: a queue name, then a number of seconds
+#: crates/ferry-gtk/src/application.rs:988
+#, rust-format
+msgid "“{}” is done. The computer shuts down in {} seconds."
+msgstr "“{}” đã xong. Máy tính sẽ tắt sau {} giây."
+
+#: crates/ferry-gtk/src/application.rs:989
+msgid "_Shut Down Now"
+msgstr "_Tắt ngay"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/application.rs:1047
+#, rust-format
+msgid "The computer could not be suspended or shut down ({})"
+msgstr "Không thể tạm ngưng hoặc tắt máy tính ({})"
+
+#: crates/ferry-gtk/src/application.rs:1057
 msgid "Download Failed"
 msgstr "Tải xuống thất bại"
 
 #. Translators: a notification body, file name and the reason
-#: crates/ferry-gtk/src/application.rs:568
+#: crates/ferry-gtk/src/application.rs:1059
 #, rust-format
 msgid "{}: {}"
 msgstr "{}: {}"
 
+#: crates/ferry-gtk/src/application.rs:1061
+msgid "New Link…"
+msgstr "Liên kết mới…"
+
 #. Translators: a toast, the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:589
+#: crates/ferry-gtk/src/application.rs:1086
 #, rust-format
 msgid "“{}” finished"
 msgstr "Đã tải xong “{}”"
 
-#: crates/ferry-gtk/src/application.rs:596
-#: crates/ferry-gtk/src/application.rs:608
+#: crates/ferry-gtk/src/application.rs:1093
+#: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"
 msgstr "Đã tải xong"
 
-#: crates/ferry-gtk/src/application.rs:599 crates/ferry-gtk/src/window.rs:48
+#: crates/ferry-gtk/src/application.rs:1096 crates/ferry-gtk/src/window.rs:62
+#: crates/ferry-gtk/src/window.rs:215
 msgid "Show in Folder"
 msgstr "Hiện trong thư mục"
 
-#: crates/ferry-gtk/src/application.rs:614
+#: crates/ferry-gtk/src/application.rs:1111
+#: crates/ferry-gtk/src/checksum_dialog.rs:78
 msgid "_Close"
 msgstr "Đó_ng"
 
-#: crates/ferry-gtk/src/application.rs:615 crates/ferry-gtk/src/window.rs:56
+#: crates/ferry-gtk/src/application.rs:1112 crates/ferry-gtk/src/window.rs:71
+#: crates/ferry-gtk/src/window.rs:157
 msgid "Show in _Folder"
 msgstr "Hiện t_rong thư mục"
 
-#: crates/ferry-gtk/src/application.rs:616 crates/ferry-gtk/src/window.rs:55
+#: crates/ferry-gtk/src/application.rs:1113 crates/ferry-gtk/src/window.rs:69
+#: crates/ferry-gtk/src/window.rs:155
 msgid "_Open"
 msgstr "_Mở"
 
+#. Translators: the placeholders are a file name and a technical error message
+#: crates/ferry-gtk/src/application.rs:1373
+#, rust-format
+msgid "The command after “{}” failed: {}"
+msgstr "Lệnh chạy sau “{}” thất bại: {}"
+
+#: crates/ferry-gtk/src/application.rs:1377
+msgid "Command Failed"
+msgstr "Lệnh thất bại"
+
+#. Translators: the placeholder is a process exit code
+#: crates/ferry-gtk/src/application.rs:1396
+#, rust-format
+msgid "exit code {}"
+msgstr "mã thoát {}"
+
+#: crates/ferry-gtk/src/application.rs:1461
+msgid "No player could open the file"
+msgstr "Không có trình phát nào mở được tệp này"
+
 #. Translators: the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:806
+#: crates/ferry-gtk/src/application.rs:1527
 #, rust-format
 msgid "The partly downloaded “{}” will be deleted."
 msgstr "“{}” đã tải một phần sẽ bị xóa."
 
-#: crates/ferry-gtk/src/application.rs:811
+#: crates/ferry-gtk/src/application.rs:1532
 #, rust-format
 msgid "The partly downloaded data of {} download will be deleted."
 msgid_plural "The partly downloaded data of {} downloads will be deleted."
 msgstr[0] "Dữ liệu đã tải một phần của {} tải xuống sẽ bị xóa."
 
-#: crates/ferry-gtk/src/application.rs:819
+#: crates/ferry-gtk/src/application.rs:1540
 msgid "Cancel Download?"
 msgstr "Hủy tải xuống?"
 
-#: crates/ferry-gtk/src/application.rs:825
+#: crates/ferry-gtk/src/application.rs:1546
 msgid "_Keep Downloading"
 msgstr "_Tiếp tục tải"
 
-#: crates/ferry-gtk/src/application.rs:825
-#: crates/ferry-gtk/src/application.rs:872
+#: crates/ferry-gtk/src/application.rs:1546
 msgid "_Keep"
 msgstr "_Giữ lại"
 
-#: crates/ferry-gtk/src/application.rs:826 crates/ferry-gtk/src/window.rs:62
+#: crates/ferry-gtk/src/application.rs:1547 crates/ferry-gtk/src/window.rs:79
+#: crates/ferry-gtk/src/window.rs:175
 msgid "_Cancel Download"
 msgstr "_Hủy tải xuống"
 
-#: crates/ferry-gtk/src/application.rs:865
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1579
+#, rust-format
+msgid "“{}” is removed from the list."
+msgstr "Đã xóa “{}” khỏi danh sách."
+
+#: crates/ferry-gtk/src/application.rs:1584
+#, rust-format
+msgid "{} download is removed from the list."
+msgid_plural "{} downloads are removed from the list."
+msgstr[0] "Đã xóa {} tải xuống khỏi danh sách."
+
+#: crates/ferry-gtk/src/application.rs:1594
+msgid "The unfinished download is cancelled and its partly downloaded data is deleted."
+msgid_plural "Unfinished downloads are cancelled and their partly downloaded data is deleted."
+msgstr[0] "Tải xuống chưa hoàn tất sẽ bị hủy và phần dữ liệu đã tải sẽ bị xóa."
+
+#: crates/ferry-gtk/src/application.rs:1600
 msgid "Remove Download?"
 msgid_plural "Remove Downloads?"
 msgstr[0] "Xóa tải xuống?"
 
-#: crates/ferry-gtk/src/application.rs:867
-msgid "Unfinished downloads are cancelled and their partly downloaded data is deleted. Finished files stay where they are."
-msgstr "Các tải xuống chưa xong sẽ bị hủy và dữ liệu đã tải một phần sẽ bị xóa. Các tệp đã xong vẫn ở nguyên chỗ cũ."
-
-#: crates/ferry-gtk/src/application.rs:872
+#: crates/ferry-gtk/src/application.rs:1605
 msgid "_Remove"
 msgstr "_Xóa"
 
-#: crates/ferry-gtk/src/application.rs:897
+#: crates/ferry-gtk/src/application.rs:1609
+#, rust-format
+msgid "Also move the downloaded file to the _Trash"
+msgid_plural "Also move the {} downloaded files to the _Trash"
+msgstr[0] "Đồng thời chuyển tệp đã tải vào _Thùng rác"
+
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1660
+#, rust-format
+msgid "“{}” could not be moved to the Trash; it is still there"
+msgstr "Không thể chuyển “{}” vào Thùng rác; tệp vẫn còn ở đó"
+
+#. Translators: the placeholder is a number of files
+#: crates/ferry-gtk/src/application.rs:1663
+#, rust-format
+msgid "{} files could not be moved to the Trash; they are still there"
+msgstr "Không thể chuyển {} tệp vào Thùng rác; các tệp vẫn còn ở đó"
+
+#: crates/ferry-gtk/src/application.rs:1685
 msgid "The file could not be opened. Was it moved or deleted?"
 msgstr "Không thể mở tệp. Tệp đã bị di chuyển hoặc xóa?"
 
-#: crates/ferry-gtk/src/application.rs:919
+#: crates/ferry-gtk/src/application.rs:1706
 msgid "There is no download link on the clipboard"
 msgstr "Không có liên kết tải xuống trong bảng nháp"
 
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1765
+#, rust-format
+msgid "Copied: {}"
+msgstr "Đã sao chép: {}"
+
+#. Translators: the placeholder is a number of links
+#: crates/ferry-gtk/src/application.rs:1770
+#, rust-format
+msgid "{} link copied"
+msgid_plural "{} links copied"
+msgstr[0] "Đã sao chép {} liên kết"
+
+#: crates/ferry-gtk/src/application.rs:1779
+msgid "Download"
+msgstr "Tải xuống"
+
 #. Translators: replace with your name, one per line, to be credited in the About dialog
-#: crates/ferry-gtk/src/application.rs:937
+#: crates/ferry-gtk/src/application.rs:1797
 msgid "translator-credits"
 msgstr "CodesXlab"
 
-#: crates/ferry-gtk/src/application.rs:953
+#: crates/ferry-gtk/src/application.rs:1823
+#, rust-format
+msgid "{file} stands for the downloaded file, {folder} for its folder and {name} for its name, each as an argument of its own; without one the file is added at the end. No shell runs the command: for a script, write sh -c 'your script \"$1\"' sh {file}."
+msgstr "{file} là tệp đã tải, {folder} là thư mục chứa tệp và {name} là tên tệp, mỗi cái là một đối số riêng; nếu không có cái nào, tệp được thêm vào cuối. Lệnh không chạy qua shell: với tập lệnh, hãy viết sh -c 'tập lệnh của bạn \"$1\"' sh {file}."
+
+#: crates/ferry-gtk/src/application.rs:1828
+msgid "In the Flatpak version the command runs inside Ferry’s sandbox, unless you allow Ferry to start programs on the system: flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.codesxlab.Ferry"
+msgstr "Trong bản Flatpak, lệnh chạy bên trong hộp cát của Ferry, trừ khi bạn cho phép Ferry khởi chạy chương trình trên hệ thống: flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.codesxlab.Ferry"
+
+#: crates/ferry-gtk/src/application.rs:1839
+msgid "A quote is not closed."
+msgstr "Có dấu ngoặc kép chưa được đóng."
+
+#: crates/ferry-gtk/src/application.rs:1843
+#, rust-format
+msgid "{file}, {folder} and {name} must stand alone, not inside “{}”: the file name must never become part of a script."
+msgstr "{file}, {folder} và {name} phải đứng riêng, không nằm trong “{}”: tên tệp không bao giờ được trở thành một phần của tập lệnh."
+
+#: crates/ferry-gtk/src/application.rs:1884
 msgid "This is not a valid download link"
 msgstr "Đây không phải là liên kết tải xuống hợp lệ"
 
-#: crates/ferry-gtk/src/application.rs:958
+#: crates/ferry-gtk/src/application.rs:1885
+#: crates/ferry-gtk/src/application.rs:1893
 msgid "The file is not on the server (anymore)"
 msgstr "Tệp không (còn) có trên máy chủ"
 
-#: crates/ferry-gtk/src/application.rs:959
-msgid "The server refused access; the link may have expired"
-msgstr "Máy chủ từ chối truy cập; liên kết có thể đã hết hạn"
+#: crates/ferry-gtk/src/application.rs:1887
+msgid "The server refused access; the link may have expired. Copy the link again from the website and choose “New Link…”"
+msgstr "Máy chủ từ chối truy cập; liên kết có thể đã hết hạn. Hãy sao chép lại liên kết từ trang web và chọn “Liên kết mới…”"
 
-#: crates/ferry-gtk/src/application.rs:960
+#: crates/ferry-gtk/src/application.rs:1890
+msgid "The new link cannot continue this download: it leads to a different file, or its server cannot resume. The downloaded part was kept; give another link, or restart from the beginning"
+msgstr "Liên kết mới không thể tiếp tục tải xuống này: nó dẫn đến một tệp khác, hoặc máy chủ của nó không hỗ trợ tải tiếp. Phần đã tải vẫn được giữ lại; hãy đưa liên kết khác, hoặc bắt đầu lại từ đầu"
+
+#: crates/ferry-gtk/src/application.rs:1894
 msgid "The server asks to slow down; try again later"
 msgstr "Máy chủ yêu cầu giảm tốc; hãy thử lại sau"
 
 #. Translators: the placeholder is an HTTP status code
-#: crates/ferry-gtk/src/application.rs:962
+#: crates/ferry-gtk/src/application.rs:1896
 #, rust-format
 msgid "The server answered with error {}"
 msgstr "Máy chủ trả về lỗi {}"
 
-#: crates/ferry-gtk/src/application.rs:963
+#: crates/ferry-gtk/src/application.rs:1897
 msgid "The server answered with an error"
 msgstr "Máy chủ trả về lỗi"
 
-#: crates/ferry-gtk/src/application.rs:966
+#: crates/ferry-gtk/src/application.rs:1899
+msgid "The file is damaged: it does not match its checksum. Restart the download"
+msgstr "Tệp bị hỏng: không khớp với mã kiểm tra. Hãy bắt đầu lại tải xuống"
+
+#: crates/ferry-gtk/src/application.rs:1900
+msgid "yt-dlp is needed for videos; set it up in the preferences"
+msgstr "Cần yt-dlp để tải video; hãy thiết lập trong phần Tùy chỉnh"
+
+#: crates/ferry-gtk/src/application.rs:1901
 msgid "The connection failed; check your internet connection"
 msgstr "Kết nối thất bại; hãy kiểm tra kết nối internet"
 
-#: crates/ferry-gtk/src/application.rs:967
+#: crates/ferry-gtk/src/application.rs:1902
 msgid "The server sent incomplete data; try again"
 msgstr "Máy chủ gửi dữ liệu không đầy đủ; hãy thử lại"
 
-#: crates/ferry-gtk/src/application.rs:969
+#: crates/ferry-gtk/src/application.rs:1904
 #, rust-format
 msgid "The file could not be written ({})"
 msgstr "Không thể ghi tệp ({})"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:36
+#, rust-format
+msgid "Paste the checksum the website lists for “{}”. Without one, checking shows the file’s SHA-256."
+msgstr "Dán mã kiểm tra mà trang web ghi cho “{}”. Nếu không có, việc kiểm tra sẽ hiện SHA-256 của tệp."
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:43
+#, rust-format
+msgid "Ferry checks “{}” against this checksum when it has finished downloading. Leave it empty to check nothing."
+msgstr "Ferry đối chiếu “{}” với mã kiểm tra này khi tải xong. Để trống nếu không muốn kiểm tra."
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:50
+msgid "SHA-256 or SHA-512 Checksum"
+msgstr "Mã kiểm tra SHA-256 hoặc SHA-512"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:80
+msgid "C_heck"
+msgstr "_Kiểm tra"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:80
+#: crates/ferry-gtk/src/site_rules.rs:229
+msgid "_Save"
+msgstr "_Lưu"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:91
+#: crates/ferry-gtk/src/details.rs:49
+msgid "Checksum"
+msgstr "Mã kiểm tra"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:166
+msgid "The file matches the checksum: it arrived complete and unchanged."
+msgstr "Tệp khớp với mã kiểm tra: tệp đến nơi đầy đủ và không bị thay đổi."
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:172
+#, rust-format
+msgid "The file does not match the checksum. Its {} is:\n{}\nRestart the download, or check that the checksum is the one for this file."
+msgstr "Tệp không khớp với mã kiểm tra. {} của tệp là:\n{}\nHãy bắt đầu lại tải xuống, hoặc kiểm tra xem mã kiểm tra có đúng là của tệp này không."
+
+#. Translators: the placeholder is the file's SHA-256 checksum in hex
+#: crates/ferry-gtk/src/checksum_dialog.rs:179
+#, rust-format
+msgid "The file’s SHA-256 is:\n{}"
+msgstr "SHA-256 của tệp là:\n{}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/checksum_dialog.rs:181
+#, rust-format
+msgid "The file could not be read ({})"
+msgstr "Không thể đọc tệp ({})"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:182
+msgid "The file could not be read"
+msgstr "Không thể đọc tệp"
+
+#: crates/ferry-gtk/src/classic/options.rs:42
+#: crates/ferry-gtk/src/classic/options.rs:694
+#: crates/ferry-gtk/src/preferences/network.rs:24
+#: crates/ferry-gtk/src/preferences/network.rs:28
+#: crates/ferry-gtk/src/site_rules.rs:201
+#: crates/ferry-gtk/src/site_rules.rs:217
+msgid "Proxy"
+msgstr "Proxy"
+
+#: crates/ferry-gtk/src/classic/options.rs:43
+#: crates/ferry-gtk/src/classic/options.rs:760
+msgid "Site Logins"
+msgstr "Đăng nhập trang web"
+
+#: crates/ferry-gtk/src/classic/options.rs:44
+#: crates/ferry-gtk/src/classic/options.rs:849
+#: crates/ferry-gtk/src/classic/options.rs:851
+#: crates/ferry-gtk/src/site_rules.rs:406
+msgid "Site Rules"
+msgstr "Quy tắc trang web"
+
+#: crates/ferry-gtk/src/classic/options.rs:45
+#: crates/ferry-gtk/src/classic/options.rs:961
+#: crates/ferry-gtk/src/preferences/browser.rs:12
+#: crates/ferry-gtk/src/preferences/browser.rs:15
+msgid "Browser"
+msgstr "Trình duyệt"
+
+#: crates/ferry-gtk/src/classic/options.rs:46
+#: crates/ferry-gtk/src/classic/options.rs:1008
+#: crates/ferry-gtk/src/preferences/downloads.rs:85
+#: crates/ferry-gtk/src/sidebar.rs:81
+msgid "Videos"
+msgstr "Video"
+
+#: crates/ferry-gtk/src/classic/options.rs:47
+#: crates/ferry-gtk/src/classic/options.rs:1077
+#: crates/ferry-gtk/src/preferences/appearance.rs:13
+msgid "Appearance"
+msgstr "Diện mạo"
+
+#: crates/ferry-gtk/src/classic/options.rs:50
+#: crates/ferry-gtk/src/classic/options.rs:356
+#: crates/ferry-gtk/src/preferences/general.rs:12
+msgid "General"
+msgstr "Chung"
+
+#: crates/ferry-gtk/src/classic/options.rs:51
+#: crates/ferry-gtk/src/classic/options.rs:460
+#: crates/ferry-gtk/src/preferences/downloads.rs:46
+#: crates/ferry-gtk/src/sidebar.rs:235
+msgid "File Types"
+msgstr "Kiểu tệp"
+
+#: crates/ferry-gtk/src/classic/options.rs:53
+#: crates/ferry-gtk/src/classic/options.rs:569
+#: crates/ferry-gtk/src/preferences/downloads.rs:17
+#: crates/ferry-gtk/src/table.rs:251
+msgid "Downloads"
+msgstr "Tải xuống"
+
+#: crates/ferry-gtk/src/classic/options.rs:54
+#: crates/ferry-gtk/src/details.rs:64
+msgid "Connection"
+msgstr "Kết nối"
+
+#: crates/ferry-gtk/src/classic/options.rs:63
+msgid "Ferry Options"
+msgstr "Tùy chọn Ferry"
+
+#: crates/ferry-gtk/src/classic/options.rs:90
+msgid "Option Pages"
+msgstr "Các trang tùy chọn"
+
+#: crates/ferry-gtk/src/classic/options.rs:140
+msgid "_OK"
+msgstr "Đồng _ý"
+
+#: crates/ferry-gtk/src/classic/options.rs:191
+#: crates/ferry-gtk/src/preferences/network.rs:59
+msgid "Ferry proxy password"
+msgstr "Mật khẩu proxy của Ferry"
+
+#. Translators: the placeholder is a host name; shown in keyring tools
+#: crates/ferry-gtk/src/classic/options.rs:198
+#: crates/ferry-gtk/src/preferences/network.rs:199
+#, rust-format
+msgid "Ferry login for {}"
+msgstr "Đăng nhập Ferry cho {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:214
+msgid "Restart Ferry?"
+msgstr "Khởi động lại Ferry?"
+
+#: crates/ferry-gtk/src/classic/options.rs:215
+msgid "The new language is used after a restart."
+msgstr "Ngôn ngữ mới sẽ được dùng sau khi khởi động lại."
+
+#: crates/ferry-gtk/src/classic/options.rs:219
+msgid "_Later"
+msgstr "Để _sau"
+
+#: crates/ferry-gtk/src/classic/options.rs:219
+#: crates/ferry-gtk/src/preferences/appearance.rs:69
+msgid "_Restart Now"
+msgstr "_Khởi động lại ngay"
+
+#: crates/ferry-gtk/src/classic/options.rs:359
+#: crates/ferry-gtk/src/preferences/general.rs:14
+msgid "While Downloading"
+msgstr "Trong khi tải xuống"
+
+#: crates/ferry-gtk/src/classic/options.rs:361
+#: data/io.github.codesxlab.Ferry.gschema.xml:62
+msgid "Ask before quitting while downloads run"
+msgstr "Hỏi trước khi thoát nếu đang có tải xuống chạy"
+
+#: crates/ferry-gtk/src/classic/options.rs:362
+#: data/io.github.codesxlab.Ferry.gschema.xml:106
+msgid "Keep running when the window is closed"
+msgstr "Tiếp tục chạy khi đóng cửa sổ"
+
+#: crates/ferry-gtk/src/classic/options.rs:363
+msgid "Show an icon in the panel (where the desktop has one)"
+msgstr "Hiện biểu tượng ở khay hệ thống (nếu môi trường làm việc có)"
+
+#: crates/ferry-gtk/src/classic/options.rs:365
+#: data/io.github.codesxlab.Ferry.gschema.xml:116
+msgid "Keep the computer awake while downloads run"
+msgstr "Giữ máy tính thức khi đang tải xuống"
+
+#: crates/ferry-gtk/src/classic/options.rs:366
+#: data/io.github.codesxlab.Ferry.gschema.xml:221
+msgid "Show the total speed in the window title"
+msgstr "Hiện tổng tốc độ trên tiêu đề cửa sổ"
+
+#: crates/ferry-gtk/src/classic/options.rs:370
+#: crates/ferry-gtk/src/preferences/general.rs:54
+msgid "When a Download Finishes"
+msgstr "Khi tải xuống xong"
+
+#: crates/ferry-gtk/src/classic/options.rs:372
+msgid "Notify me (while Ferry’s window is not in front)"
+msgstr "Thông báo cho tôi (khi cửa sổ Ferry không ở phía trước)"
+
+#: crates/ferry-gtk/src/classic/options.rs:373
+msgid "Notify me about failed downloads"
+msgstr "Thông báo cho tôi về tải xuống thất bại"
+
+#: crates/ferry-gtk/src/classic/options.rs:374
+msgid "Show a window with Open and Show in Folder"
+msgstr "Hiện cửa sổ có Mở và Hiện trong thư mục"
+
+#: crates/ferry-gtk/src/classic/options.rs:377
+#: crates/ferry-gtk/src/preferences/general.rs:66
+msgid "Command After Each Download"
+msgstr "Lệnh sau mỗi tải xuống"
+
+#: crates/ferry-gtk/src/classic/options.rs:379
+#: crates/ferry-gtk/src/preferences/general.rs:42
+msgid "When the File Already Exists"
+msgstr "Khi tệp đã tồn tại"
+
+#: crates/ferry-gtk/src/classic/options.rs:381
+msgid "Existing file:"
+msgstr "Tệp đã có:"
+
+#: crates/ferry-gtk/src/classic/options.rs:387
+msgid "Save under a new name"
+msgstr "Lưu với tên mới"
+
+#: crates/ferry-gtk/src/classic/options.rs:388
+msgid "Replace it when complete"
+msgstr "Thay thế khi hoàn tất"
+
+#: crates/ferry-gtk/src/classic/options.rs:389
+msgid "Skip the download"
+msgstr "Bỏ qua tải xuống"
+
+#: crates/ferry-gtk/src/classic/options.rs:401
+msgid "Run this command after each finished download:"
+msgstr "Chạy lệnh này sau mỗi lần tải xong:"
+
+#: crates/ferry-gtk/src/classic/options.rs:404
+msgid "Command"
+msgstr "Lệnh"
+
+#: crates/ferry-gtk/src/classic/options.rs:436
+#: crates/ferry-gtk/src/preferences/network.rs:33
+#: crates/ferry-gtk/src/site_rules.rs:208
+msgid "Type"
+msgstr "Loại"
+
+#: crates/ferry-gtk/src/classic/options.rs:437
+msgid "Your extensions, separated by commas"
+msgstr "Phần mở rộng của bạn, cách nhau bằng dấu phẩy"
+
+#: crates/ferry-gtk/src/classic/options.rs:443
+#: crates/ferry-gtk/src/preferences/downloads.rs:156
+msgid "Everything that is not listed elsewhere"
+msgstr "Mọi thứ không có trong danh sách khác"
+
+#. Translators: followed by a list of file extensions
+#: crates/ferry-gtk/src/classic/options.rs:446
+#, rust-format
+msgid "Built in: {}"
+msgstr "Có sẵn: {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:462
+msgid "Extensions"
+msgstr "Phần mở rộng"
+
+#: crates/ferry-gtk/src/classic/options.rs:465
+msgid "Extensions decide the type of a file and its folder. Your extensions come before the built-in ones; point at a type to see them."
+msgstr "Phần mở rộng quyết định kiểu tệp và thư mục của tệp. Phần mở rộng của bạn được ưu tiên hơn phần có sẵn; trỏ chuột vào một kiểu để xem."
+
+#: crates/ferry-gtk/src/classic/options.rs:485
+msgid "_Browse…"
+msgstr "_Duyệt…"
+
+#: crates/ferry-gtk/src/classic/options.rs:486
+msgid "Choose the download folder"
+msgstr "Chọn thư mục tải xuống"
+
+#: crates/ferry-gtk/src/classic/options.rs:494
+#: crates/ferry-gtk/src/classic/options.rs:550
+#: crates/ferry-gtk/src/preferences/downloads.rs:21
+#: crates/ferry-gtk/src/preferences/downloads.rs:30
+msgid "Download Folder"
+msgstr "Thư mục tải xuống"
+
+#: crates/ferry-gtk/src/classic/options.rs:501
+msgid "Sort into folders by file type"
+msgstr "Phân loại vào thư mục theo kiểu tệp"
+
+#: crates/ferry-gtk/src/classic/options.rs:508
+#: crates/ferry-gtk/src/preferences/downloads.rs:139
+#: data/io.github.codesxlab.Ferry.gschema.xml:6
+msgid "Download folder"
+msgstr "Thư mục tải xuống"
+
+#. Translators: the placeholder is a file type, e.g. "Videos"
+#: crates/ferry-gtk/src/classic/options.rs:515
+#, rust-format
+msgid "Choose the folder for {}"
+msgstr "Chọn thư mục cho {}"
+
+#. Translators: the placeholder is a file type, e.g. "Videos"
+#: crates/ferry-gtk/src/classic/options.rs:520
+#, rust-format
+msgid "Use the download folder for {}"
+msgstr "Dùng thư mục tải xuống cho {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:527
+#: crates/ferry-gtk/src/preferences/downloads.rs:185
+#: crates/ferry-gtk/src/preferences/downloads.rs:186
+#: crates/ferry-gtk/src/preferences/downloads.rs:196
+msgid "Choose Folder"
+msgstr "Chọn thư mục"
+
+#: crates/ferry-gtk/src/classic/options.rs:551
+msgid "Folders by File Type"
+msgstr "Thư mục theo kiểu tệp"
+
+#: crates/ferry-gtk/src/classic/options.rs:558
+msgid "Limit the total speed"
+msgstr "Giới hạn tổng tốc độ"
+
+#: crates/ferry-gtk/src/classic/options.rs:562
+#: crates/ferry-gtk/src/window.rs:145
+msgid "_Queues and Schedules…"
+msgstr "_Hàng đợi và lịch…"
+
+#: crates/ferry-gtk/src/classic/options.rs:575
+msgid "Downloads at the same time:"
+msgstr "Số tải xuống cùng lúc:"
+
+#: crates/ferry-gtk/src/classic/options.rs:578
+msgid "Other downloads wait in their queue."
+msgstr "Các tải xuống khác chờ trong hàng đợi của chúng."
+
+#: crates/ferry-gtk/src/classic/options.rs:583
+msgid "Clipboard"
+msgstr "Bảng nháp"
+
+#: crates/ferry-gtk/src/classic/options.rs:585
+#: data/io.github.codesxlab.Ferry.gschema.xml:102
+msgid "Offer download links copied to the clipboard"
+msgstr "Đề xuất tải các liên kết được sao chép vào bảng nháp"
+
+#: crates/ferry-gtk/src/classic/options.rs:586
+msgid "On Wayland, Ferry notices a copied link when its window is in front."
+msgstr "Trên Wayland, Ferry chỉ nhận ra liên kết đã sao chép khi cửa sổ của nó ở phía trước."
+
+#: crates/ferry-gtk/src/classic/options.rs:590
+msgid "Speed Limits"
+msgstr "Giới hạn tốc độ"
+
+#: crates/ferry-gtk/src/classic/options.rs:594
+msgid "Total speed (KB/s):"
+msgstr "Tổng tốc độ (KB/giây):"
+
+#: crates/ferry-gtk/src/classic/options.rs:596
+msgid "Each new download (KB/s, 0 = no limit):"
+msgstr "Mỗi tải xuống mới (KB/giây, 0 = không giới hạn):"
+
+#: crates/ferry-gtk/src/classic/options.rs:612
+#: crates/ferry-gtk/src/preferences/connections.rs:80
+#: crates/ferry-gtk/src/site_rules.rs:25
+msgid "Custom"
+msgstr "Tự chọn"
+
+#: crates/ferry-gtk/src/classic/options.rs:621
+msgid "Connections and Limits"
+msgstr "Kết nối và giới hạn"
+
+#: crates/ferry-gtk/src/classic/options.rs:626
+msgid "Connections per download:"
+msgstr "Số kết nối mỗi tải xuống:"
+
+#: crates/ferry-gtk/src/classic/options.rs:627
+msgid "Retries without progress:"
+msgstr "Số lần thử lại khi không có tiến triển:"
+
+#: crates/ferry-gtk/src/classic/options.rs:628
+msgid "First retry after (seconds):"
+msgstr "Thử lại lần đầu sau (giây):"
+
+#: crates/ferry-gtk/src/classic/options.rs:629
+msgid "Timeout (seconds):"
+msgstr "Thời gian chờ (giây):"
+
+#: crates/ferry-gtk/src/classic/options.rs:633
+#: crates/ferry-gtk/src/preferences/connections.rs:72
+msgid "Identification"
+msgstr "Nhận dạng"
+
+#: crates/ferry-gtk/src/classic/options.rs:636
+#: crates/ferry-gtk/src/preferences/connections.rs:73
+msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
+msgstr "Một số máy chủ chỉ cung cấp tệp cho trình duyệt. Các tải xuống từ tiện ích mở rộng trình duyệt luôn dùng thông tin nhận dạng riêng của trình duyệt."
+
+#: crates/ferry-gtk/src/classic/options.rs:639
+msgid "Identify as:"
+msgstr "Nhận dạng là:"
+
+#: crates/ferry-gtk/src/classic/options.rs:640
+msgid "Custom user agent:"
+msgstr "User agent tự chọn:"
+
+#: crates/ferry-gtk/src/classic/options.rs:651
+msgid "No proxy"
+msgstr "Không dùng proxy"
+
+#: crates/ferry-gtk/src/classic/options.rs:652
+msgid "Use the system’s proxy (http_proxy, https_proxy)"
+msgstr "Dùng proxy của hệ thống (http_proxy, https_proxy)"
+
+#: crates/ferry-gtk/src/classic/options.rs:653
+msgid "Use this proxy:"
+msgstr "Dùng proxy này:"
+
+#: crates/ferry-gtk/src/classic/options.rs:671
+msgid "Unchanged"
+msgstr "Không đổi"
+
+#: crates/ferry-gtk/src/classic/options.rs:683
+msgid "Type:"
+msgstr "Loại:"
+
+#: crates/ferry-gtk/src/classic/options.rs:684
+msgid "Server:"
+msgstr "Máy chủ:"
+
+#: crates/ferry-gtk/src/classic/options.rs:685
+msgid "Port:"
+msgstr "Cổng:"
+
+#: crates/ferry-gtk/src/classic/options.rs:686
+msgid "User name (optional):"
+msgstr "Tên người dùng (tùy chọn):"
+
+#: crates/ferry-gtk/src/classic/options.rs:687
+#: crates/ferry-gtk/src/classic/options.rs:876
+msgid "Password:"
+msgstr "Mật khẩu:"
+
+#: crates/ferry-gtk/src/classic/options.rs:693
+msgid "The password is kept in your keyring, never in the settings."
+msgstr "Mật khẩu được giữ trong chùm chìa khóa của bạn, không bao giờ nằm trong thiết lập."
+
+#: crates/ferry-gtk/src/classic/options.rs:694
+msgid "Proxy Server"
+msgstr "Máy chủ proxy"
+
+#: crates/ferry-gtk/src/classic/options.rs:704
+msgid "Sites with a login"
+msgstr "Trang web cần đăng nhập"
+
+#: crates/ferry-gtk/src/classic/options.rs:707
+#: crates/ferry-gtk/src/classic/options.rs:779
+msgid "_New…"
+msgstr "_Mới…"
+
+#: crates/ferry-gtk/src/classic/options.rs:708
+#: crates/ferry-gtk/src/classic/options.rs:781
+#: crates/ferry-gtk/src/queue_dialog.rs:193
+#: crates/ferry-gtk/src/site_rules.rs:386
+msgid "_Delete"
+msgstr "_Xóa"
+
+#: crates/ferry-gtk/src/classic/options.rs:762
+#: crates/ferry-gtk/src/preferences/network.rs:96
+msgid "Sites With a Login"
+msgstr "Trang web cần đăng nhập"
+
+#: crates/ferry-gtk/src/classic/options.rs:765
+#: crates/ferry-gtk/src/preferences/network.rs:98
+msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
+msgstr "Ferry đăng nhập vào các trang này bằng tên người dùng và mật khẩu (đăng nhập HTTP cơ bản, chỉ qua HTTPS). Mật khẩu được giữ trong chùm chìa khóa của bạn."
+
+#: crates/ferry-gtk/src/classic/options.rs:776
+msgid "Site rules"
+msgstr "Quy tắc trang web"
+
+#: crates/ferry-gtk/src/classic/options.rs:780
+msgid "_Edit…"
+msgstr "_Sửa…"
+
+#: crates/ferry-gtk/src/classic/options.rs:854
+#: crates/ferry-gtk/src/site_rules.rs:408
+msgid "Settings for the downloads from one site: how Ferry identifies itself, extra headers, connections and proxy."
+msgstr "Thiết lập cho các tải xuống từ một trang web: cách Ferry nhận dạng, tiêu đề HTTP bổ sung, kết nối và proxy."
+
+#: crates/ferry-gtk/src/classic/options.rs:874
+msgid "Site:"
+msgstr "Trang web:"
+
+#: crates/ferry-gtk/src/classic/options.rs:875
+msgid "User name:"
+msgstr "Tên người dùng:"
+
+#: crates/ferry-gtk/src/classic/options.rs:879
+#: crates/ferry-gtk/src/preferences/network.rs:103
+#: crates/ferry-gtk/src/preferences/network.rs:104
+#: crates/ferry-gtk/src/preferences/network.rs:166
+msgid "Add Site"
+msgstr "Thêm trang web"
+
+#: crates/ferry-gtk/src/classic/options.rs:884
+#: crates/ferry-gtk/src/preferences/network.rs:171
+msgid "_Add"
+msgstr "Th_êm"
+
+#: crates/ferry-gtk/src/classic/options.rs:917
+#: crates/ferry-gtk/src/preferences/browser.rs:16
+msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
+msgstr "Các tải xuống bạn bắt đầu trong Chrome, Chromium, Brave, Edge, Vivaldi hoặc Firefox sẽ mở trong Ferry."
+
+#: crates/ferry-gtk/src/classic/options.rs:919
+msgid "Run this command once in a terminal:"
+msgstr "Chạy lệnh này một lần trong cửa sổ dòng lệnh:"
+
+#: crates/ferry-gtk/src/classic/options.rs:929
+msgid "_Copy Command"
+msgstr "_Sao chép lệnh"
+
+#: crates/ferry-gtk/src/classic/options.rs:939
+#: crates/ferry-gtk/src/classic/options.rs:983
+#: crates/ferry-gtk/src/classic/options.rs:993
+#: crates/ferry-gtk/src/preferences/browser.rs:54
+#: crates/ferry-gtk/src/preferences/downloads.rs:92
+#: crates/ferry-gtk/src/preferences/downloads.rs:108
+msgid "_Set Up"
+msgstr "_Thiết lập"
+
+#: crates/ferry-gtk/src/classic/options.rs:943
+#: crates/ferry-gtk/src/preferences/browser.rs:60
+msgid "No supported browser was found"
+msgstr "Không tìm thấy trình duyệt được hỗ trợ"
+
+#: crates/ferry-gtk/src/classic/options.rs:944
+#: crates/ferry-gtk/src/preferences/browser.rs:61
+msgid "Done. Now add the Ferry extension to your browser."
+msgstr "Xong. Giờ hãy thêm tiện ích mở rộng Ferry vào trình duyệt."
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/classic/options.rs:946
+#: crates/ferry-gtk/src/preferences/browser.rs:63
+#, rust-format
+msgid "Setup failed: {}"
+msgstr "Thiết lập thất bại: {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:955
+msgid "How to get the browser extension"
+msgstr "Cách tải tiện ích mở rộng cho trình duyệt"
+
+#: crates/ferry-gtk/src/classic/options.rs:963
+#: crates/ferry-gtk/src/preferences/browser.rs:18
+msgid "Browser Connection"
+msgstr "Kết nối trình duyệt"
+
+#: crates/ferry-gtk/src/classic/options.rs:965
+msgid "Downloads From the Browser"
+msgstr "Tải xuống từ trình duyệt"
+
+#: crates/ferry-gtk/src/classic/options.rs:969
+msgid "Ask before downloading (show the Add Download window)"
+msgstr "Hỏi trước khi tải xuống (hiện cửa sổ Thêm tải xuống)"
+
+#: crates/ferry-gtk/src/classic/options.rs:993
+#: crates/ferry-gtk/src/preferences/downloads.rs:108
+msgid "_Update"
+msgstr "_Cập nhật"
+
+#: crates/ferry-gtk/src/classic/options.rs:1012
+msgid "Fetches the video on a page: YouTube and many other sites."
+msgstr "Tải video trên một trang: YouTube và nhiều trang khác."
+
+#: crates/ferry-gtk/src/classic/options.rs:1017
+msgid "Runs YouTube’s player code for yt-dlp, so all of YouTube’s formats are offered."
+msgstr "Chạy mã trình phát của YouTube cho yt-dlp, để có đủ mọi định dạng của YouTube."
+
+#: crates/ferry-gtk/src/classic/options.rs:1019
+msgid "Setting up downloads yt-dlp and Deno, about 80 MB."
+msgstr "Thiết lập sẽ tải yt-dlp và Deno, khoảng 80 MB."
+
+#: crates/ferry-gtk/src/classic/options.rs:1024
+msgid "Joins the best video with the best sound."
+msgstr "Ghép video tốt nhất với âm thanh tốt nhất."
+
+#: crates/ferry-gtk/src/classic/options.rs:1032
+#: crates/ferry-gtk/src/preferences/browser.rs:91
+msgid "Not set up"
+msgstr "Chưa thiết lập"
+
+#. Translators: followed by a list of browser names
+#: crates/ferry-gtk/src/classic/options.rs:1035
+#: crates/ferry-gtk/src/preferences/browser.rs:94
+#, rust-format
+msgid "Set up for {}"
+msgstr "Đã thiết lập cho {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:1041
+msgid "Modern: a sidebar and a compact header"
+msgstr "Hiện đại: thanh bên và thanh tiêu đề gọn"
+
+#: crates/ferry-gtk/src/classic/options.rs:1043
+msgid "Classic: a menu bar, a large toolbar and a status bar"
+msgstr "Cổ điển: thanh trình đơn, thanh công cụ lớn và thanh trạng thái"
+
+#: crates/ferry-gtk/src/classic/options.rs:1060
+msgid "System language"
+msgstr "Ngôn ngữ hệ thống"
+
+#: crates/ferry-gtk/src/classic/options.rs:1079
+#: crates/ferry-gtk/src/preferences/appearance.rs:27
+msgid "Window Layout"
+msgstr "Bố cục cửa sổ"
+
+#: crates/ferry-gtk/src/classic/options.rs:1081
+msgid "Colors"
+msgstr "Màu sắc"
+
+#: crates/ferry-gtk/src/classic/options.rs:1083
+msgid "Style:"
+msgstr "Kiểu dáng:"
+
+#: crates/ferry-gtk/src/classic/options.rs:1088
+msgid "Follow system"
+msgstr "Theo hệ thống"
+
+#: crates/ferry-gtk/src/classic/options.rs:1088
+#: crates/ferry-gtk/src/preferences/appearance.rs:22
+msgid "Light"
+msgstr "Sáng"
+
+#: crates/ferry-gtk/src/classic/options.rs:1088
+#: crates/ferry-gtk/src/preferences/appearance.rs:22
+msgid "Dark"
+msgstr "Tối"
+
+#: crates/ferry-gtk/src/classic/options.rs:1094
+#: crates/ferry-gtk/src/preferences/appearance.rs:45
+#: crates/ferry-gtk/src/preferences/appearance.rs:51
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+#: crates/ferry-gtk/src/classic/options.rs:1096
+msgid "Language:"
+msgstr "Ngôn ngữ:"
+
+#: crates/ferry-gtk/src/classic/options.rs:1097
+msgid "Takes effect when Ferry starts again."
+msgstr "Có hiệu lực khi Ferry khởi động lại."
 
 #: crates/ferry-gtk/src/details.rs:43
 msgid "Address"
@@ -197,11 +1105,13 @@ msgid "Size"
 msgstr "Kích thước"
 
 #: crates/ferry-gtk/src/details.rs:46 crates/ferry-gtk/src/table.rs:20
+#: crates/ferry-gtk/src/window.rs:491
 msgid "Status"
 msgstr "Trạng thái"
 
-#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:63
-#: crates/ferry-gtk/src/preferences/network.rs:33
+#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:64
+#: crates/ferry-gtk/src/preferences/network.rs:34
+#: crates/ferry-gtk/src/site_rules.rs:212
 msgid "Server"
 msgstr "Máy chủ"
 
@@ -209,94 +1119,103 @@ msgstr "Máy chủ"
 msgid "Can Resume"
 msgstr "Có thể tiếp tục"
 
-#: crates/ferry-gtk/src/details.rs:49 crates/ferry-gtk/src/table.rs:25
+#: crates/ferry-gtk/src/details.rs:50 crates/ferry-gtk/src/table.rs:25
 msgid "Added"
 msgstr "Ngày thêm"
 
 #. Translators: the time a download finished
-#: crates/ferry-gtk/src/details.rs:51
+#: crates/ferry-gtk/src/details.rs:52
 msgctxt "time"
 msgid "Finished"
 msgstr "Ngày hoàn tất"
 
-#: crates/ferry-gtk/src/details.rs:63
-msgid "Connection"
-msgstr "Kết nối"
-
-#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/details.rs:64
 msgid "Range"
 msgstr "Phạm vi"
 
-#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/details.rs:64
 msgid "Done"
 msgstr "Đã xong"
 
-#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/details.rs:64
 #: crates/ferry-gtk/src/preferences/connections.rs:47
 #: crates/ferry-gtk/src/table.rs:22
 msgid "Speed"
 msgstr "Tốc độ"
 
-#: crates/ferry-gtk/src/details.rs:113 crates/ferry-gtk/src/details.rs:201
+#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
 msgid "No Download Selected"
 msgstr "Chưa chọn tải xuống nào"
 
-#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
+#: crates/ferry-gtk/src/details.rs:115 crates/ferry-gtk/src/details.rs:203
 msgid "Select a download to see its parts and connections"
 msgstr "Chọn một tải xuống để xem các phần và kết nối của nó"
 
-#: crates/ferry-gtk/src/details.rs:119
+#: crates/ferry-gtk/src/details.rs:120
 msgid "Parts"
 msgstr "Các phần"
 
-#: crates/ferry-gtk/src/details.rs:120
+#: crates/ferry-gtk/src/details.rs:121
 msgid "Info"
 msgstr "Thông tin"
 
-#: crates/ferry-gtk/src/details.rs:127
+#: crates/ferry-gtk/src/details.rs:128
 msgid "Connections for this download"
 msgstr "Số kết nối cho tải xuống này"
 
-#: crates/ferry-gtk/src/details.rs:225
+#: crates/ferry-gtk/src/details.rs:226
 msgid "Download complete"
 msgstr "Đã tải xong"
 
-#: crates/ferry-gtk/src/details.rs:228
+#: crates/ferry-gtk/src/details.rs:229
 msgid "Waiting for the server"
 msgstr "Đang chờ máy chủ"
 
-#: crates/ferry-gtk/src/details.rs:229
+#: crates/ferry-gtk/src/details.rs:230
 msgid "The parts show up while the download runs"
 msgstr "Các phần sẽ hiện khi đang tải xuống"
 
-#: crates/ferry-gtk/src/details.rs:234
+#: crates/ferry-gtk/src/details.rs:235
 #, rust-format
 msgid "{} of {} part done"
 msgid_plural "{} of {} parts done"
 msgstr[0] "Đã xong {}/{} phần"
 
-#: crates/ferry-gtk/src/details.rs:239
+#: crates/ferry-gtk/src/details.rs:240
 #, rust-format
 msgid "{} connection active"
 msgid_plural "{} connections active"
 msgstr[0] "{} kết nối đang hoạt động"
 
-#: crates/ferry-gtk/src/details.rs:276
+#. Translators: a start time, e.g. "from 02:00"
+#: crates/ferry-gtk/src/details.rs:277 crates/ferry-gtk/src/queues.rs:157
 #, rust-format
 msgid "from {}"
 msgstr "từ {}"
 
-#: crates/ferry-gtk/src/details.rs:314
+#: crates/ferry-gtk/src/details.rs:315
 msgid "Unknown"
 msgstr "Không rõ"
 
-#: crates/ferry-gtk/src/details.rs:323
+#: crates/ferry-gtk/src/details.rs:324
 msgid "Yes"
 msgstr "Có"
 
-#: crates/ferry-gtk/src/details.rs:325
+#: crates/ferry-gtk/src/details.rs:326
 msgid "No: the server sends the file in one piece"
 msgstr "Không: máy chủ gửi tệp nguyên một khối"
+
+#: crates/ferry-gtk/src/details.rs:348
+msgid "the file matches"
+msgstr "tệp khớp"
+
+#: crates/ferry-gtk/src/details.rs:349
+msgid "not checked"
+msgstr "chưa kiểm tra"
+
+#: crates/ferry-gtk/src/details.rs:351
+msgid "checked when the download finishes"
+msgstr "kiểm tra khi tải xong"
 
 #. Translators: a download speed, for example "8.2 MB/s"
 #: crates/ferry-gtk/src/format.rs:30
@@ -322,47 +1241,107 @@ msgstr "{} phút"
 msgid "{} h {} min"
 msgstr "{} giờ {} phút"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:12
-msgid "Appearance"
-msgstr "Diện mạo"
+#: crates/ferry-gtk/src/link_grabber.rs:59
+msgid "Text with links"
+msgstr "Văn bản chứa liên kết"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:15
-#: crates/ferry-gtk/src/preferences/appearance.rs:19
+#: crates/ferry-gtk/src/link_grabber.rs:63
+msgid "Paste links or any text that contains them:"
+msgstr "Dán liên kết hoặc bất kỳ văn bản nào chứa liên kết:"
+
+#: crates/ferry-gtk/src/link_grabber.rs:68
+msgid "Filter by name"
+msgstr "Lọc theo tên"
+
+#: crates/ferry-gtk/src/link_grabber.rs:69
+msgid "All Types"
+msgstr "Mọi kiểu"
+
+#: crates/ferry-gtk/src/link_grabber.rs:74
+msgid "File type"
+msgstr "Kiểu tệp"
+
+#: crates/ferry-gtk/src/link_grabber.rs:75
+msgid "Select _All"
+msgstr "Chọn tất _cả"
+
+#: crates/ferry-gtk/src/link_grabber.rs:76
+msgid "Select _None"
+msgstr "_Bỏ chọn tất cả"
+
+#: crates/ferry-gtk/src/link_grabber.rs:85
+msgid "Links found"
+msgstr "Liên kết tìm thấy"
+
+#: crates/ferry-gtk/src/link_grabber.rs:86
+msgid "No links yet"
+msgstr "Chưa có liên kết nào"
+
+#: crates/ferry-gtk/src/link_grabber.rs:108
+msgid "Save to:"
+msgstr "Lưu vào:"
+
+#: crates/ferry-gtk/src/link_grabber.rs:114
+msgid "Queue:"
+msgstr "Hàng đợi:"
+
+#: crates/ferry-gtk/src/link_grabber.rs:117
+msgid "Start downloading now"
+msgstr "Bắt đầu tải ngay"
+
+#: crates/ferry-gtk/src/link_grabber.rs:152
+msgid "Add Many Links"
+msgstr "Thêm nhiều liên kết"
+
+#: crates/ferry-gtk/src/link_grabber.rs:322
+#, rust-format
+msgid "{} link found, {} selected"
+msgid_plural "{} links found, {} selected"
+msgstr[0] "Tìm thấy {} liên kết, đã chọn {}"
+
+#. Translators: the button that adds the selected links; the placeholder is how many
+#: crates/ferry-gtk/src/link_grabber.rs:329
+#, rust-format
+msgid "_Download {}"
+msgid_plural "_Download {}"
+msgstr[0] "_Tải xuống {}"
+
+#: crates/ferry-gtk/src/preferences/appearance.rs:16
+#: crates/ferry-gtk/src/preferences/appearance.rs:20
 msgid "Style"
 msgstr "Kiểu dáng"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:21
+#: crates/ferry-gtk/src/preferences/appearance.rs:22
 msgid "Follow System"
 msgstr "Theo hệ thống"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:21
-msgid "Light"
-msgstr "Sáng"
+#: crates/ferry-gtk/src/preferences/appearance.rs:29
+msgid "Modern"
+msgstr "Hiện đại"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:21
-msgid "Dark"
-msgstr "Tối"
+#: crates/ferry-gtk/src/preferences/appearance.rs:29
+msgid "Classic"
+msgstr "Cổ điển"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:26
+#: crates/ferry-gtk/src/preferences/appearance.rs:34
 msgid "Show Total Speed in the Window Title"
 msgstr "Hiện tổng tốc độ trên tiêu đề cửa sổ"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:27
+#: crates/ferry-gtk/src/preferences/appearance.rs:35
 msgid "Visible in the taskbar and the window switcher"
 msgstr "Hiện trên thanh tác vụ và trình chuyển cửa sổ"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:12
-#: crates/ferry-gtk/src/preferences/browser.rs:15
-msgid "Browser"
-msgstr "Trình duyệt"
+#: crates/ferry-gtk/src/preferences/appearance.rs:46
+msgid "System Language"
+msgstr "Ngôn ngữ hệ thống"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:16
-msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
-msgstr "Các tải xuống bạn bắt đầu trong Chrome, Chromium, Brave, Edge, Vivaldi hoặc Firefox sẽ mở trong Ferry."
+#: crates/ferry-gtk/src/preferences/appearance.rs:52
+msgid "Takes effect when Ferry starts again"
+msgstr "Có hiệu lực khi Ferry khởi động lại"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:18
-msgid "Browser Connection"
-msgstr "Kết nối trình duyệt"
+#: crates/ferry-gtk/src/preferences/appearance.rs:68
+msgid "The new language is used after a restart"
+msgstr "Ngôn ngữ mới sẽ được dùng sau khi khởi động lại"
 
 #: crates/ferry-gtk/src/preferences/browser.rs:21
 msgid "Run this command once in a terminal"
@@ -377,24 +1356,6 @@ msgstr "Sao chép lệnh"
 msgid "Command copied. Paste it into a terminal and press Enter."
 msgstr "Đã sao chép lệnh. Hãy dán vào cửa sổ dòng lệnh và nhấn Enter."
 
-#: crates/ferry-gtk/src/preferences/browser.rs:54
-msgid "_Set Up"
-msgstr "_Thiết lập"
-
-#: crates/ferry-gtk/src/preferences/browser.rs:60
-msgid "No supported browser was found"
-msgstr "Không tìm thấy trình duyệt được hỗ trợ"
-
-#: crates/ferry-gtk/src/preferences/browser.rs:61
-msgid "Done. Now add the Ferry extension to your browser."
-msgstr "Xong. Giờ hãy thêm tiện ích mở rộng Ferry vào trình duyệt."
-
-#. Translators: the placeholder is a technical error message
-#: crates/ferry-gtk/src/preferences/browser.rs:63
-#, rust-format
-msgid "Setup failed: {}"
-msgstr "Thiết lập thất bại: {}"
-
 #: crates/ferry-gtk/src/preferences/browser.rs:72
 msgid "Get the Browser Extension"
 msgstr "Tải tiện ích mở rộng cho trình duyệt"
@@ -403,17 +1364,8 @@ msgstr "Tải tiện ích mở rộng cho trình duyệt"
 msgid "Installation steps on the project page"
 msgstr "Các bước cài đặt trên trang dự án"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:91
-msgid "Not set up"
-msgstr "Chưa thiết lập"
-
-#. Translators: followed by a list of browser names
-#: crates/ferry-gtk/src/preferences/browser.rs:94
-#, rust-format
-msgid "Set up for {}"
-msgstr "Đã thiết lập cho {}"
-
 #: crates/ferry-gtk/src/preferences/connections.rs:20
+#: crates/ferry-gtk/src/site_rules.rs:164
 msgid "Connections per Download"
 msgstr "Số kết nối mỗi tải xuống"
 
@@ -465,39 +1417,19 @@ msgstr "Giới hạn mỗi tải xuống (KB/giây)"
 msgid "For each new download; 0 means no limit"
 msgstr "Cho mỗi tải xuống mới; 0 nghĩa là không giới hạn"
 
-#: crates/ferry-gtk/src/preferences/connections.rs:72
-msgid "Identification"
-msgstr "Nhận dạng"
-
-#: crates/ferry-gtk/src/preferences/connections.rs:73
-msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
-msgstr "Một số máy chủ chỉ cung cấp tệp cho trình duyệt. Các tải xuống từ tiện ích mở rộng trình duyệt luôn dùng thông tin nhận dạng riêng của trình duyệt."
-
 #: crates/ferry-gtk/src/preferences/connections.rs:78
+#: crates/ferry-gtk/src/site_rules.rs:157
 msgid "Identify As"
 msgstr "Nhận dạng là"
 
-#: crates/ferry-gtk/src/preferences/connections.rs:80
-msgid "Custom"
-msgstr "Tự chọn"
-
 #: crates/ferry-gtk/src/preferences/connections.rs:83
+#: crates/ferry-gtk/src/site_rules.rs:161
 msgid "Custom User Agent"
 msgstr "User agent tự chọn"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:17
-#: crates/ferry-gtk/src/table.rs:235
-msgid "Downloads"
-msgstr "Tải xuống"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:20
 msgid "Folder"
 msgstr "Thư mục"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:21
-#: crates/ferry-gtk/src/preferences/downloads.rs:30
-msgid "Download Folder"
-msgstr "Thư mục tải xuống"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:39
 msgid "Sort Into Folders by Type"
@@ -507,18 +1439,9 @@ msgstr "Phân loại vào thư mục theo kiểu"
 msgid "Each file type goes to its own folder, set below"
 msgstr "Mỗi kiểu tệp vào thư mục riêng, đặt ở bên dưới"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:46
-#: crates/ferry-gtk/src/sidebar.rs:154
-msgid "File Types"
-msgstr "Kiểu tệp"
-
 #: crates/ferry-gtk/src/preferences/downloads.rs:48
 msgid "Extensions decide the type of a file in the sidebar and its folder. Your extensions come first."
 msgstr "Phần mở rộng quyết định kiểu tệp trong thanh bên và thư mục của tệp. Phần mở rộng của bạn được ưu tiên."
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:57
-msgid "Queue"
-msgstr "Hàng đợi"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:61
 msgid "Simultaneous Downloads"
@@ -529,51 +1452,41 @@ msgid "Others wait in the queue"
 msgstr "Các tải xuống khác chờ trong hàng đợi"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:68
+msgid "Offer Copied Links"
+msgstr "Đề xuất liên kết đã sao chép"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:69
+msgid "A copied download link can be added with one click. On Wayland, Ferry notices it when its window is in front"
+msgstr "Liên kết tải xuống đã sao chép có thể được thêm chỉ bằng một cú nhấp. Trên Wayland, Ferry chỉ nhận ra khi cửa sổ của nó ở phía trước"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:74
 msgid "Ask Before Downloading From the Browser"
 msgstr "Hỏi trước khi tải xuống từ trình duyệt"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:69
+#: crates/ferry-gtk/src/preferences/downloads.rs:75
 msgid "Shows the Add Download window instead of starting at once"
 msgstr "Hiện cửa sổ Thêm tải xuống thay vì bắt đầu ngay"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:90
-msgid "Download folder"
-msgstr "Thư mục tải xuống"
+#: crates/ferry-gtk/src/preferences/downloads.rs:87
+msgid "Videos on web pages are fetched with yt-dlp, which needs Deno for all of YouTube’s formats; ffmpeg joins the best video and sound. Setting up downloads yt-dlp and Deno, about 80 MB."
+msgstr "Video trên trang web được tải bằng yt-dlp, công cụ này cần Deno để có mọi định dạng của YouTube; ffmpeg ghép video và âm thanh tốt nhất. Thiết lập sẽ tải yt-dlp và Deno, khoảng 80 MB."
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:105
+#: crates/ferry-gtk/src/preferences/downloads.rs:154
 msgid "Built In"
 msgstr "Có sẵn"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:107
-msgid "Everything that is not listed elsewhere"
-msgstr "Mọi thứ không có trong danh sách khác"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:117
+#: crates/ferry-gtk/src/preferences/downloads.rs:166
 msgid "Your Extensions, Separated by Commas"
 msgstr "Phần mở rộng của bạn, cách nhau bằng dấu phẩy"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:131
+#: crates/ferry-gtk/src/preferences/downloads.rs:180
 msgid "Folder When Sorting by Type"
 msgstr "Thư mục khi phân loại theo kiểu"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:136
-#: crates/ferry-gtk/src/preferences/downloads.rs:137
-#: crates/ferry-gtk/src/preferences/downloads.rs:147
-msgid "Choose Folder"
-msgstr "Chọn thư mục"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:140
-#: crates/ferry-gtk/src/preferences/downloads.rs:141
+#: crates/ferry-gtk/src/preferences/downloads.rs:189
+#: crates/ferry-gtk/src/preferences/downloads.rs:190
 msgid "Use the Default Folder"
 msgstr "Dùng thư mục mặc định"
-
-#: crates/ferry-gtk/src/preferences/general.rs:12
-msgid "General"
-msgstr "Chung"
-
-#: crates/ferry-gtk/src/preferences/general.rs:14
-msgid "While Downloading"
-msgstr "Trong khi tải xuống"
 
 #: crates/ferry-gtk/src/preferences/general.rs:18
 msgid "Ask Before Quitting"
@@ -584,280 +1497,591 @@ msgid "Running downloads continue where they stopped the next time either way"
 msgstr "Dù chọn thế nào, các tải xuống đang chạy sẽ tiếp tục từ chỗ đã dừng vào lần sau"
 
 #: crates/ferry-gtk/src/preferences/general.rs:24
-msgid "When the File Already Exists"
-msgstr "Khi tệp đã tồn tại"
+msgid "Keep Running Without the Window"
+msgstr "Tiếp tục chạy khi không có cửa sổ"
 
 #: crates/ferry-gtk/src/preferences/general.rs:25
+msgid "Closing the window does not stop downloads or scheduled queues"
+msgstr "Đóng cửa sổ không dừng các tải xuống hay hàng đợi theo lịch"
+
+#: crates/ferry-gtk/src/preferences/general.rs:30
+msgid "Show an Icon in the Panel"
+msgstr "Hiện biểu tượng ở khay hệ thống"
+
+#: crates/ferry-gtk/src/preferences/general.rs:31
+msgid "On desktops that show panel icons, such as KDE Plasma, Cinnamon or Ubuntu"
+msgstr "Trên các môi trường có hiện biểu tượng khay, như KDE Plasma, Cinnamon hoặc Ubuntu"
+
+#: crates/ferry-gtk/src/preferences/general.rs:36
+msgid "Keep the Computer Awake"
+msgstr "Giữ máy tính luôn thức"
+
+#: crates/ferry-gtk/src/preferences/general.rs:37
+msgid "While downloads run, the computer does not go to sleep on its own"
+msgstr "Khi đang tải xuống, máy tính sẽ không tự chuyển sang chế độ ngủ"
+
+#: crates/ferry-gtk/src/preferences/general.rs:43
 msgid "For new downloads whose file name is already taken in the folder"
 msgstr "Cho các tải xuống mới có tên tệp đã tồn tại trong thư mục"
 
-#: crates/ferry-gtk/src/preferences/general.rs:30
+#: crates/ferry-gtk/src/preferences/general.rs:48
 msgid "Existing File"
 msgstr "Tệp đã có"
 
-#: crates/ferry-gtk/src/preferences/general.rs:32
+#: crates/ferry-gtk/src/preferences/general.rs:50
 msgid "Save Under a New Name"
 msgstr "Lưu với tên mới"
 
-#: crates/ferry-gtk/src/preferences/general.rs:32
+#: crates/ferry-gtk/src/preferences/general.rs:50
 msgid "Replace It When Complete"
 msgstr "Thay thế khi hoàn tất"
 
-#: crates/ferry-gtk/src/preferences/general.rs:32
+#: crates/ferry-gtk/src/preferences/general.rs:50
 msgid "Skip the Download"
 msgstr "Bỏ qua tải xuống"
 
-#: crates/ferry-gtk/src/preferences/general.rs:36
-msgid "When a Download Finishes"
-msgstr "Khi tải xuống xong"
-
-#: crates/ferry-gtk/src/preferences/general.rs:40
+#: crates/ferry-gtk/src/preferences/general.rs:58
 msgid "Notify When Finished"
 msgstr "Thông báo khi xong"
 
-#: crates/ferry-gtk/src/preferences/general.rs:41
+#: crates/ferry-gtk/src/preferences/general.rs:59
 msgid "Only while Ferry’s window is not in front"
 msgstr "Chỉ khi cửa sổ Ferry không ở phía trước"
 
-#: crates/ferry-gtk/src/preferences/general.rs:43
+#: crates/ferry-gtk/src/preferences/general.rs:61
 msgid "Notify About Failed Downloads"
 msgstr "Thông báo về tải xuống thất bại"
 
-#: crates/ferry-gtk/src/preferences/general.rs:44
+#: crates/ferry-gtk/src/preferences/general.rs:62
 msgid "Show a Window With Open and Show in Folder"
 msgstr "Hiện cửa sổ có Mở và Hiện trong thư mục"
 
-#: crates/ferry-gtk/src/preferences/general.rs:48
-msgid "Quit When All Downloads Are Done"
-msgstr "Thoát khi tất cả tải xuống đã xong"
+#: crates/ferry-gtk/src/preferences/general.rs:69
+msgid "Run a Command"
+msgstr "Chạy lệnh"
 
-#: crates/ferry-gtk/src/preferences/general.rs:49
-msgid "A few seconds after the last download finishes"
-msgstr "Vài giây sau khi tải xuống cuối cùng xong"
+#: crates/ferry-gtk/src/preferences/general.rs:71
+#, rust-format
+msgid "Command, for Example clamscan {file}"
+msgstr "Lệnh, ví dụ clamscan {file}"
 
 #: crates/ferry-gtk/src/preferences/network.rs:15
 msgid "Network"
 msgstr "Mạng"
 
-#: crates/ferry-gtk/src/preferences/network.rs:23
-#: crates/ferry-gtk/src/preferences/network.rs:27
-msgid "Proxy"
-msgstr "Proxy"
-
-#: crates/ferry-gtk/src/preferences/network.rs:29
+#: crates/ferry-gtk/src/preferences/network.rs:30
+#: crates/ferry-gtk/src/site_rules.rs:33
 msgid "No Proxy"
 msgstr "Không dùng proxy"
 
-#: crates/ferry-gtk/src/preferences/network.rs:29
+#: crates/ferry-gtk/src/preferences/network.rs:30
 msgid "From the System"
 msgstr "Từ hệ thống"
 
-#: crates/ferry-gtk/src/preferences/network.rs:29
+#: crates/ferry-gtk/src/preferences/network.rs:30
 msgid "Manual"
 msgstr "Thủ công"
 
-#: crates/ferry-gtk/src/preferences/network.rs:31
+#: crates/ferry-gtk/src/preferences/network.rs:32
 msgid "“From the system” uses the http_proxy and https_proxy environment variables"
 msgstr "“Từ hệ thống” dùng các biến môi trường http_proxy và https_proxy"
 
-#: crates/ferry-gtk/src/preferences/network.rs:32
-msgid "Type"
-msgstr "Loại"
-
-#: crates/ferry-gtk/src/preferences/network.rs:39
+#: crates/ferry-gtk/src/preferences/network.rs:40
+#: crates/ferry-gtk/src/site_rules.rs:215
 msgid "Port"
 msgstr "Cổng"
 
-#: crates/ferry-gtk/src/preferences/network.rs:42
+#: crates/ferry-gtk/src/preferences/network.rs:43
 msgid "User Name (Optional)"
 msgstr "Tên người dùng (tùy chọn)"
 
-#: crates/ferry-gtk/src/preferences/network.rs:51
-#: crates/ferry-gtk/src/preferences/network.rs:158
+#: crates/ferry-gtk/src/preferences/network.rs:52
+#: crates/ferry-gtk/src/preferences/network.rs:159
 msgid "Password"
 msgstr "Mật khẩu"
 
-#: crates/ferry-gtk/src/preferences/network.rs:58
-msgid "Ferry proxy password"
-msgstr "Mật khẩu proxy của Ferry"
-
-#: crates/ferry-gtk/src/preferences/network.rs:60
+#: crates/ferry-gtk/src/preferences/network.rs:61
 msgid "Password saved in the keyring"
 msgstr "Đã lưu mật khẩu vào chùm chìa khóa"
 
-#: crates/ferry-gtk/src/preferences/network.rs:63
-#: crates/ferry-gtk/src/preferences/network.rs:202
+#: crates/ferry-gtk/src/preferences/network.rs:64
+#: crates/ferry-gtk/src/preferences/network.rs:203
 #, rust-format
 msgid "The password could not be saved in the keyring ({}); it is used until Ferry quits"
 msgstr "Không thể lưu mật khẩu vào chùm chìa khóa ({}); mật khẩu sẽ được dùng đến khi thoát Ferry"
 
-#: crates/ferry-gtk/src/preferences/network.rs:95
-msgid "Sites With a Login"
-msgstr "Trang web cần đăng nhập"
-
-#: crates/ferry-gtk/src/preferences/network.rs:97
-msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
-msgstr "Ferry đăng nhập vào các trang này bằng tên người dùng và mật khẩu (đăng nhập HTTP cơ bản, chỉ qua HTTPS). Mật khẩu được giữ trong chùm chìa khóa của bạn."
-
-#: crates/ferry-gtk/src/preferences/network.rs:102
-#: crates/ferry-gtk/src/preferences/network.rs:103
-#: crates/ferry-gtk/src/preferences/network.rs:165
-msgid "Add Site"
-msgstr "Thêm trang web"
-
-#: crates/ferry-gtk/src/preferences/network.rs:120
+#: crates/ferry-gtk/src/preferences/network.rs:121
 msgid "No sites yet"
 msgstr "Chưa có trang web nào"
 
 #. Translators: the placeholder is a host name
-#: crates/ferry-gtk/src/preferences/network.rs:129
+#: crates/ferry-gtk/src/preferences/network.rs:130
 #, rust-format
 msgid "Remove {}"
 msgstr "Xóa {}"
 
-#: crates/ferry-gtk/src/preferences/network.rs:156
+#: crates/ferry-gtk/src/preferences/network.rs:157
 msgid "Site, for Example files.example.com"
 msgstr "Trang web, ví dụ files.example.com"
 
-#: crates/ferry-gtk/src/preferences/network.rs:157
+#: crates/ferry-gtk/src/preferences/network.rs:158
 msgid "User Name"
 msgstr "Tên người dùng"
 
-#: crates/ferry-gtk/src/preferences/network.rs:170
-msgid "_Add"
-msgstr "Th_êm"
+#: crates/ferry-gtk/src/queue_dialog.rs:32
+#: crates/ferry-gtk/src/queue_dialog.rs:46 crates/ferry-gtk/src/sidebar.rs:233
+#: crates/ferry-gtk/src/window.rs:217
+msgid "Queues"
+msgstr "Hàng đợi"
 
-#. Translators: the placeholder is a host name; shown in keyring tools
-#: crates/ferry-gtk/src/preferences/network.rs:198
+#: crates/ferry-gtk/src/queue_dialog.rs:63
+#: crates/ferry-gtk/src/queue_dialog.rs:64
+msgid "Add Queue"
+msgstr "Thêm hàng đợi"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:67
+msgid "Downloads wait in a queue. The main queue always runs; your own queues start with their switch or on a schedule."
+msgstr "Tải xuống chờ trong hàng đợi. Hàng đợi chính luôn chạy; các hàng đợi riêng của bạn bắt đầu bằng công tắc của chúng hoặc theo lịch."
+
+#. Translators: accessible name of the switch that starts or stops a queue
+#: crates/ferry-gtk/src/queue_dialog.rs:86
 #, rust-format
-msgid "Ferry login for {}"
-msgstr "Đăng nhập Ferry cho {}"
+msgid "Run “{}”"
+msgstr "Chạy “{}”"
 
-#: crates/ferry-gtk/src/sidebar.rs:65
+#: crates/ferry-gtk/src/queue_dialog.rs:120 crates/ferry-gtk/src/table.rs:18
+msgid "Name"
+msgstr "Tên"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:130
+msgid "Downloads at Once"
+msgstr "Số tải xuống cùng lúc"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:131
+msgid "0 means no limit of its own; the limit for all downloads still applies"
+msgstr "0 nghĩa là không có giới hạn riêng; giới hạn chung cho mọi tải xuống vẫn áp dụng"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:150
+msgid "When Done"
+msgstr "Khi xong"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:152
+msgid "Only when no other download is running. Before suspending or shutting down, Ferry waits a minute so you can cancel."
+msgstr "Chỉ khi không có tải xuống nào khác đang chạy. Trước khi tạm ngưng hoặc tắt máy, Ferry chờ một phút để bạn có thể hủy."
+
+#: crates/ferry-gtk/src/queue_dialog.rs:158
+msgid "When the Queue Is Done"
+msgstr "Khi hàng đợi xong"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:173
+msgid "_Delete Queue"
+msgstr "_Xóa hàng đợi"
+
+#. Translators: the placeholder is a queue name
+#: crates/ferry-gtk/src/queue_dialog.rs:188
+#, rust-format
+msgid "Delete “{}”?"
+msgstr "Xóa “{}”?"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:189
+msgid "Its downloads move to the main queue."
+msgstr "Các tải xuống của nó sẽ chuyển sang hàng đợi chính."
+
+#: crates/ferry-gtk/src/queue_dialog.rs:216
+msgid "Always running"
+msgstr "Luôn chạy"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:218
+msgid "Started by hand"
+msgstr "Bắt đầu thủ công"
+
+#. Translators: a queue's schedule, then what happens when it is done
+#: crates/ferry-gtk/src/queue_dialog.rs:224
+#, rust-format
+msgid "{} · then: {}"
+msgstr "{} · sau đó: {}"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:232
+msgid "Schedule"
+msgstr "Lịch"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:235
+msgid "Start on a Schedule"
+msgstr "Bắt đầu theo lịch"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:236
+msgid "Ferry has to be running, also in the background"
+msgstr "Ferry phải đang chạy, kể cả chạy nền"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:240
+#: crates/ferry-gtk/src/queue_dialog.rs:243
+msgid "Days"
+msgstr "Ngày"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:255
+msgid "Start At"
+msgstr "Bắt đầu lúc"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:258
+msgid "Stop at a Set Time"
+msgstr "Dừng vào giờ đã đặt"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:259
+msgid "Otherwise the queue runs until it is done"
+msgstr "Nếu không, hàng đợi chạy cho đến khi xong"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:262
+msgid "Stop At"
+msgstr "Dừng lúc"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:350
+#, rust-format
+msgid "{}, hours"
+msgstr "{}, giờ"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:351
+#, rust-format
+msgid "{}, minutes"
+msgstr "{}, phút"
+
+#: crates/ferry-gtk/src/queues.rs:31
+msgid "Do Nothing"
+msgstr "Không làm gì"
+
+#: crates/ferry-gtk/src/queues.rs:32
+msgid "Quit Ferry"
+msgstr "Thoát Ferry"
+
+#: crates/ferry-gtk/src/queues.rs:33
+msgid "Suspend the Computer"
+msgstr "Tạm ngưng máy tính"
+
+#: crates/ferry-gtk/src/queues.rs:34
+msgid "Shut Down the Computer"
+msgstr "Tắt máy tính"
+
+#: crates/ferry-gtk/src/queues.rs:64
+msgid "Main Queue"
+msgstr "Hàng đợi chính"
+
+#: crates/ferry-gtk/src/queues.rs:144
+msgid "Every day"
+msgstr "Hằng ngày"
+
+#: crates/ferry-gtk/src/queues.rs:145
+msgid "Weekdays"
+msgstr "Ngày thường"
+
+#: crates/ferry-gtk/src/queues.rs:146
+msgid "Weekends"
+msgstr "Cuối tuần"
+
+#: crates/ferry-gtk/src/queues.rs:153
+msgid "all day"
+msgstr "cả ngày"
+
+#. Translators: a time window, e.g. "23:00–07:00"
+#: crates/ferry-gtk/src/queues.rs:155
+#, rust-format
+msgid "{}–{}"
+msgstr "{}–{}"
+
+#. Translators: days, then times, e.g. "Weekdays, 23:00–07:00"
+#: crates/ferry-gtk/src/queues.rs:160
+#, rust-format
+msgid "{}, {}"
+msgstr "{}, {}"
+
+#: crates/ferry-gtk/src/relink.rs:22
+msgid "New Link"
+msgstr "Liên kết mới"
+
+#: crates/ferry-gtk/src/relink.rs:26
+#, rust-format
+msgid "Paste a fresh link to “{}”, for example copied again from the website. If it leads to the same file, the download continues where it stopped."
+msgstr "Dán liên kết mới cho “{}”, ví dụ sao chép lại từ trang web. Nếu nó dẫn đến cùng tệp, tải xuống sẽ tiếp tục từ chỗ đã dừng."
+
+#: crates/ferry-gtk/src/relink.rs:33
+msgid "_Use Link"
+msgstr "_Dùng liên kết"
+
+#: crates/ferry-gtk/src/sidebar.rs:71
 msgid "All Downloads"
 msgstr "Tất cả tải xuống"
 
-#: crates/ferry-gtk/src/sidebar.rs:66
+#: crates/ferry-gtk/src/sidebar.rs:72
 msgctxt "sidebar"
 msgid "Downloading"
 msgstr "Đang tải xuống"
 
-#: crates/ferry-gtk/src/sidebar.rs:67
+#: crates/ferry-gtk/src/sidebar.rs:73
 msgctxt "sidebar"
 msgid "Queued"
 msgstr "Trong hàng đợi"
 
-#: crates/ferry-gtk/src/sidebar.rs:68
+#: crates/ferry-gtk/src/sidebar.rs:74
 msgctxt "sidebar"
 msgid "Paused"
 msgstr "Đã tạm dừng"
 
-#: crates/ferry-gtk/src/sidebar.rs:69
+#: crates/ferry-gtk/src/sidebar.rs:75
 msgctxt "sidebar"
 msgid "Finished"
 msgstr "Đã xong"
 
-#: crates/ferry-gtk/src/sidebar.rs:70
+#: crates/ferry-gtk/src/sidebar.rs:76
 msgctxt "sidebar"
 msgid "Failed"
 msgstr "Thất bại"
 
-#: crates/ferry-gtk/src/sidebar.rs:71
+#: crates/ferry-gtk/src/sidebar.rs:77
 msgctxt "sidebar"
 msgid "Cancelled"
 msgstr "Đã hủy"
 
-#: crates/ferry-gtk/src/sidebar.rs:72
-msgid "Videos"
-msgstr "Video"
+#: crates/ferry-gtk/src/sidebar.rs:78
+msgctxt "sidebar"
+msgid "Unfinished"
+msgstr "Chưa xong"
 
-#: crates/ferry-gtk/src/sidebar.rs:73
+#: crates/ferry-gtk/src/sidebar.rs:82
 msgid "Music"
 msgstr "Nhạc"
 
-#: crates/ferry-gtk/src/sidebar.rs:74
+#: crates/ferry-gtk/src/sidebar.rs:83
 msgid "Documents"
 msgstr "Tài liệu"
 
-#: crates/ferry-gtk/src/sidebar.rs:75
+#: crates/ferry-gtk/src/sidebar.rs:84
 msgid "Archives"
 msgstr "Tệp nén"
 
-#: crates/ferry-gtk/src/sidebar.rs:76
+#: crates/ferry-gtk/src/sidebar.rs:85
 msgid "Programs & Disk Images"
 msgstr "Chương trình & ảnh đĩa"
 
-#: crates/ferry-gtk/src/sidebar.rs:77
+#: crates/ferry-gtk/src/sidebar.rs:86
 msgid "Pictures"
 msgstr "Ảnh"
 
-#: crates/ferry-gtk/src/sidebar.rs:78
+#: crates/ferry-gtk/src/sidebar.rs:87
 msgid "Other Files"
 msgstr "Tệp khác"
 
-#: crates/ferry-gtk/src/sidebar.rs:104
+#: crates/ferry-gtk/src/sidebar.rs:154
 msgid "Nothing Downloading"
 msgstr "Không có gì đang tải"
 
-#: crates/ferry-gtk/src/sidebar.rs:104
+#: crates/ferry-gtk/src/sidebar.rs:154
 msgid "Running downloads show up here"
 msgstr "Các tải xuống đang chạy sẽ hiện ở đây"
 
-#: crates/ferry-gtk/src/sidebar.rs:105
+#: crates/ferry-gtk/src/sidebar.rs:155
 msgid "Nothing Queued"
 msgstr "Hàng đợi trống"
 
-#: crates/ferry-gtk/src/sidebar.rs:105
+#: crates/ferry-gtk/src/sidebar.rs:155
 msgid "Downloads waiting for a free slot show up here"
 msgstr "Các tải xuống đang chờ lượt sẽ hiện ở đây"
 
-#: crates/ferry-gtk/src/sidebar.rs:106
+#: crates/ferry-gtk/src/sidebar.rs:156
 msgid "Nothing Paused"
 msgstr "Không có gì tạm dừng"
 
-#: crates/ferry-gtk/src/sidebar.rs:106
+#: crates/ferry-gtk/src/sidebar.rs:156
 msgid "Paused downloads show up here"
 msgstr "Các tải xuống đã tạm dừng sẽ hiện ở đây"
 
-#: crates/ferry-gtk/src/sidebar.rs:107
+#: crates/ferry-gtk/src/sidebar.rs:157
 msgid "Nothing Finished Yet"
 msgstr "Chưa có gì tải xong"
 
-#: crates/ferry-gtk/src/sidebar.rs:107
+#: crates/ferry-gtk/src/sidebar.rs:157
 msgid "Finished downloads show up here"
 msgstr "Các tải xuống đã xong sẽ hiện ở đây"
 
-#: crates/ferry-gtk/src/sidebar.rs:109
+#: crates/ferry-gtk/src/sidebar.rs:159
 msgid "No Failed Downloads"
 msgstr "Không có tải xuống thất bại"
 
-#: crates/ferry-gtk/src/sidebar.rs:109
+#: crates/ferry-gtk/src/sidebar.rs:159
 msgid "Downloads that could not finish show up here"
 msgstr "Các tải xuống không thể hoàn tất sẽ hiện ở đây"
 
-#: crates/ferry-gtk/src/sidebar.rs:111
+#: crates/ferry-gtk/src/sidebar.rs:161
 msgid "Nothing Cancelled"
 msgstr "Không có gì bị hủy"
 
-#: crates/ferry-gtk/src/sidebar.rs:111
+#: crates/ferry-gtk/src/sidebar.rs:161
 msgid "Cancelled downloads show up here"
 msgstr "Các tải xuống đã hủy sẽ hiện ở đây"
 
-#: crates/ferry-gtk/src/sidebar.rs:112
+#: crates/ferry-gtk/src/sidebar.rs:163
+msgid "Nothing Unfinished"
+msgstr "Không có gì chưa xong"
+
+#: crates/ferry-gtk/src/sidebar.rs:163
+msgid "Downloads that are not finished yet show up here"
+msgstr "Các tải xuống chưa xong sẽ hiện ở đây"
+
+#: crates/ferry-gtk/src/sidebar.rs:166
+msgid "Nothing in This Queue"
+msgstr "Hàng đợi này trống"
+
+#: crates/ferry-gtk/src/sidebar.rs:166
+msgid "Downloads you put in this queue show up here"
+msgstr "Các tải xuống bạn đưa vào hàng đợi này sẽ hiện ở đây"
+
+#: crates/ferry-gtk/src/sidebar.rs:168
 msgid "No Downloads of This Type"
 msgstr "Không có tải xuống thuộc loại này"
 
-#: crates/ferry-gtk/src/sidebar.rs:112
+#: crates/ferry-gtk/src/sidebar.rs:168
 msgid "Downloads of this file type show up here"
 msgstr "Các tải xuống thuộc kiểu tệp này sẽ hiện ở đây"
 
-#: crates/ferry-gtk/src/sidebar.rs:127
+#: crates/ferry-gtk/src/sidebar.rs:217 crates/ferry-gtk/src/window.rs:453
 msgid "Categories"
 msgstr "Danh mục"
 
-#: crates/ferry-gtk/src/table.rs:18
-msgid "Name"
-msgstr "Tên"
+#: crates/ferry-gtk/src/sidebar.rs:335
+msgid "_Stop Queue"
+msgstr "_Dừng hàng đợi"
+
+#: crates/ferry-gtk/src/sidebar.rs:337
+msgid "_Start Queue"
+msgstr "_Bắt đầu hàng đợi"
+
+#: crates/ferry-gtk/src/sidebar.rs:343 crates/ferry-gtk/src/window.rs:796
+msgid "_Edit Queues…"
+msgstr "_Sửa hàng đợi…"
+
+#: crates/ferry-gtk/src/sidebar.rs:415
+msgid "Stopped"
+msgstr "Đã dừng"
+
+#: crates/ferry-gtk/src/site_rules.rs:21 crates/ferry-gtk/src/site_rules.rs:32
+msgid "General Setting"
+msgstr "Thiết lập chung"
+
+#: crates/ferry-gtk/src/site_rules.rs:34
+msgid "Network Proxy"
+msgstr "Proxy mạng"
+
+#: crates/ferry-gtk/src/site_rules.rs:35
+msgid "Other Server"
+msgstr "Máy chủ khác"
+
+#. Translators: a site rule summary item, the placeholder is a browser name
+#: crates/ferry-gtk/src/site_rules.rs:103
+#, rust-format
+msgid "as {}"
+msgstr "nhận dạng là {}"
+
+#. Translators: a site rule summary item
+#: crates/ferry-gtk/src/site_rules.rs:108
+#, rust-format
+msgid "{} header"
+msgid_plural "{} headers"
+msgstr[0] "{} tiêu đề"
+
+#: crates/ferry-gtk/src/site_rules.rs:113
+#, rust-format
+msgid "{} connection"
+msgid_plural "{} connections"
+msgstr[0] "{} kết nối"
+
+#: crates/ferry-gtk/src/site_rules.rs:118
+msgid "no proxy"
+msgstr "không dùng proxy"
+
+#: crates/ferry-gtk/src/site_rules.rs:119
+msgid "own proxy"
+msgstr "proxy riêng"
+
+#: crates/ferry-gtk/src/site_rules.rs:122
+msgid "Changes nothing yet"
+msgstr "Chưa thay đổi gì"
+
+#: crates/ferry-gtk/src/site_rules.rs:145
+msgid "Site, for Example example.com"
+msgstr "Trang web, ví dụ example.com"
+
+#: crates/ferry-gtk/src/site_rules.rs:149
+msgid "example.com also covers the sites under it, such as cdn.example.com; *.example.com covers only those."
+msgstr "example.com bao gồm cả các trang con, như cdn.example.com; *.example.com chỉ bao gồm các trang con đó."
+
+#: crates/ferry-gtk/src/site_rules.rs:165
+msgid "0 keeps the general setting"
+msgstr "0 giữ thiết lập chung"
+
+#: crates/ferry-gtk/src/site_rules.rs:167
+msgid "Requests"
+msgstr "Yêu cầu"
+
+#: crates/ferry-gtk/src/site_rules.rs:183
+#: crates/ferry-gtk/src/site_rules.rs:190
+msgid "Extra Headers"
+msgstr "Tiêu đề HTTP bổ sung"
+
+#: crates/ferry-gtk/src/site_rules.rs:192
+msgid "One per line, as Name: value, for example Referer: https://example.com/. They replace headers of the same name, also those from the browser."
+msgstr "Mỗi dòng một tiêu đề, dạng Tên: giá trị, ví dụ Referer: https://example.com/. Chúng thay thế các tiêu đề cùng tên, kể cả tiêu đề từ trình duyệt."
+
+#: crates/ferry-gtk/src/site_rules.rs:239
+msgid "Site Rule"
+msgstr "Quy tắc trang web"
+
+#: crates/ferry-gtk/src/site_rules.rs:239
+msgid "New Site Rule"
+msgstr "Quy tắc trang web mới"
+
+#: crates/ferry-gtk/src/site_rules.rs:267
+msgid "There is already a rule for this site"
+msgstr "Đã có quy tắc cho trang web này"
+
+#: crates/ferry-gtk/src/site_rules.rs:275
+msgid "No proxy server is filled in in the network settings yet"
+msgstr "Chưa điền máy chủ proxy nào trong thiết lập mạng"
+
+#: crates/ferry-gtk/src/site_rules.rs:276
+msgid "The proxy server filled in in the network settings"
+msgstr "Máy chủ proxy đã điền trong thiết lập mạng"
+
+#: crates/ferry-gtk/src/site_rules.rs:291
+#, rust-format
+msgid "Line {}: Ferry sets {} itself, so a rule cannot change it"
+msgstr "Dòng {}: Ferry tự đặt {}, nên quy tắc không thể thay đổi"
+
+#: crates/ferry-gtk/src/site_rules.rs:296
+#, rust-format
+msgid "Line {} is not a header Ferry can send (Name: value)"
+msgstr "Dòng {} không phải là tiêu đề mà Ferry có thể gửi (Tên: giá trị)"
+
+#: crates/ferry-gtk/src/site_rules.rs:380
+msgid "Delete Site Rule?"
+msgstr "Xóa quy tắc trang web?"
+
+#. Translators: the placeholder is a site such as example.com
+#: crates/ferry-gtk/src/site_rules.rs:382
+#, rust-format
+msgid "Downloads from {} use the general settings again."
+msgstr "Các tải xuống từ {} sẽ dùng lại thiết lập chung."
+
+#: crates/ferry-gtk/src/site_rules.rs:413
+#: crates/ferry-gtk/src/site_rules.rs:414
+msgid "Add Site Rule"
+msgstr "Thêm quy tắc trang web"
+
+#: crates/ferry-gtk/src/site_rules.rs:438
+msgid "No site rules yet"
+msgstr "Chưa có quy tắc trang web nào"
+
+#. Translators: the placeholder is a site such as example.com
+#: crates/ferry-gtk/src/site_rules.rs:452
+#, rust-format
+msgid "Delete the rule for {}"
+msgstr "Xóa quy tắc cho {}"
 
 #: crates/ferry-gtk/src/table.rs:21
 msgid "Progress"
@@ -897,110 +2121,307 @@ msgid "Cancelled"
 msgstr "Đã hủy"
 
 #. Translators: the placeholder is a number of downloads
-#: crates/ferry-gtk/src/table.rs:391
+#: crates/ferry-gtk/src/table.rs:419
 #, rust-format
 msgid "{} downloads selected"
 msgstr "Đã chọn {} tải xuống"
 
-#: crates/ferry-gtk/src/window.rs:43
+#: crates/ferry-gtk/src/tray.rs:93
+msgid "Show Ferry"
+msgstr "Hiện Ferry"
+
+#: crates/ferry-gtk/src/tray.rs:94 crates/ferry-gtk/src/window.rs:212
+msgid "Pause All"
+msgstr "Tạm dừng tất cả"
+
+#: crates/ferry-gtk/src/tray.rs:95
+msgid "Resume All"
+msgstr "Tiếp tục tất cả"
+
+#: crates/ferry-gtk/src/tray.rs:96
+msgid "Quit"
+msgstr "Thoát"
+
+#. Translators: the placeholder is a version number
+#: crates/ferry-gtk/src/video_tools.rs:24
+#, rust-format
+msgid "Version {}, Ferry’s own copy"
+msgstr "Phiên bản {}, bản riêng của Ferry"
+
+#. Translators: the placeholders are a version number and a file path
+#: crates/ferry-gtk/src/video_tools.rs:27
+#, rust-format
+msgid "Version {}, from the system ({})"
+msgstr "Phiên bản {}, từ hệ thống ({})"
+
+#: crates/ferry-gtk/src/video_tools.rs:40
+msgid "Not set up: needed for videos"
+msgstr "Chưa thiết lập: cần cho video"
+
+#: crates/ferry-gtk/src/video_tools.rs:47
+msgid "Not set up: YouTube may offer fewer formats, often not the best quality"
+msgstr "Chưa thiết lập: YouTube có thể cung cấp ít định dạng hơn, thường không phải chất lượng tốt nhất"
+
+#. Translators: the placeholder is a file path
+#: crates/ferry-gtk/src/video_tools.rs:51
+#, rust-format
+msgid "Found ({}): the best video and sound are joined"
+msgstr "Đã tìm thấy ({}): video và âm thanh tốt nhất được ghép lại"
+
+#: crates/ferry-gtk/src/video_tools.rs:53
+msgid "Not found: videos come as the best single file the site offers, often up to 720p. Install ffmpeg from your system’s software to get the best quality."
+msgstr "Không tìm thấy: video được tải dưới dạng tệp đơn tốt nhất mà trang web cung cấp, thường tối đa 720p. Hãy cài ffmpeg từ kho phần mềm của hệ thống để có chất lượng tốt nhất."
+
+#. Translators: the placeholders are version numbers of yt-dlp and Deno
+#: crates/ferry-gtk/src/video_tools.rs:81
+#, rust-format
+msgid "yt-dlp {} and Deno {} are ready"
+msgstr "yt-dlp {} và Deno {} đã sẵn sàng"
+
+#. Translators: the placeholders are a version number and a technical error message
+#: crates/ferry-gtk/src/video_tools.rs:86
+#, rust-format
+msgid "yt-dlp {} is ready, but Deno could not be set up: {}"
+msgstr "yt-dlp {} đã sẵn sàng, nhưng không thể thiết lập Deno: {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/video_tools.rs:89
+#, rust-format
+msgid "yt-dlp could not be set up: {}"
+msgstr "Không thể thiết lập yt-dlp: {}"
+
+#: crates/ferry-gtk/src/video_tools.rs:90
+msgid "yt-dlp could not be set up"
+msgstr "Không thể thiết lập yt-dlp"
+
+#: crates/ferry-gtk/src/window.rs:57 crates/ferry-gtk/src/window.rs:210
 msgid "Resume"
 msgstr "Tiếp tục"
 
-#: crates/ferry-gtk/src/window.rs:44
+#: crates/ferry-gtk/src/window.rs:58 crates/ferry-gtk/src/window.rs:211
 msgid "Pause"
 msgstr "Tạm dừng"
 
-#: crates/ferry-gtk/src/window.rs:45
+#: crates/ferry-gtk/src/window.rs:59
 msgid "Restart"
 msgstr "Bắt đầu lại"
 
-#: crates/ferry-gtk/src/window.rs:46
+#: crates/ferry-gtk/src/window.rs:60
 msgid "Cancel"
 msgstr "Hủy"
 
-#: crates/ferry-gtk/src/window.rs:47
+#: crates/ferry-gtk/src/window.rs:61 crates/ferry-gtk/src/window.rs:213
 msgid "Remove"
 msgstr "Xóa"
 
-#: crates/ferry-gtk/src/window.rs:59
+#: crates/ferry-gtk/src/window.rs:70 crates/ferry-gtk/src/window.rs:156
+msgid "Pre_view"
+msgstr "X_em trước"
+
+#: crates/ferry-gtk/src/window.rs:74 crates/ferry-gtk/src/window.rs:170
 msgid "_Resume"
 msgstr "_Tiếp tục"
 
-#: crates/ferry-gtk/src/window.rs:60
+#: crates/ferry-gtk/src/window.rs:75 crates/ferry-gtk/src/window.rs:171
 msgid "_Pause"
 msgstr "Tạm _dừng"
 
-#: crates/ferry-gtk/src/window.rs:61
+#. Translators: ends a live stream (internet radio) and keeps what was recorded as the finished file
+#: crates/ferry-gtk/src/window.rs:77 crates/ferry-gtk/src/window.rs:173
+msgid "Stop and _Keep"
+msgstr "Dừng và _giữ lại"
+
+#: crates/ferry-gtk/src/window.rs:78 crates/ferry-gtk/src/window.rs:174
 msgid "Re_start"
 msgstr "_Bắt đầu lại"
 
-#: crates/ferry-gtk/src/window.rs:65
+#: crates/ferry-gtk/src/window.rs:80 crates/ferry-gtk/src/window.rs:176
+msgid "Download in _Order"
+msgstr "Tải the_o thứ tự"
+
+#: crates/ferry-gtk/src/window.rs:83 crates/ferry-gtk/src/window.rs:185
+msgid "Move to _Queue"
+msgstr "_Chuyển sang hàng đợi"
+
+#: crates/ferry-gtk/src/window.rs:84 crates/ferry-gtk/src/window.rs:160
 msgid "Copy _Address"
 msgstr "_Sao chép địa chỉ"
 
-#: crates/ferry-gtk/src/window.rs:66
+#: crates/ferry-gtk/src/window.rs:85 crates/ferry-gtk/src/window.rs:161
+msgid "New _Link…"
+msgstr "_Liên kết mới…"
+
+#: crates/ferry-gtk/src/window.rs:86 crates/ferry-gtk/src/window.rs:162
+msgid "C_hecksum…"
+msgstr "Mã _kiểm tra…"
+
+#: crates/ferry-gtk/src/window.rs:87 crates/ferry-gtk/src/window.rs:163
 msgid "_Properties"
 msgstr "Th_uộc tính"
 
-#: crates/ferry-gtk/src/window.rs:67
+#: crates/ferry-gtk/src/window.rs:88 crates/ferry-gtk/src/window.rs:164
 msgid "Remove From _List"
 msgstr "_Xóa khỏi danh sách"
 
-#: crates/ferry-gtk/src/window.rs:78
+#: crates/ferry-gtk/src/window.rs:99
 msgid "Columns"
 msgstr "Cột"
 
-#: crates/ferry-gtk/src/window.rs:85
+#: crates/ferry-gtk/src/window.rs:106 crates/ferry-gtk/src/window.rs:141
+msgid "Add _Many Links…"
+msgstr "Thêm _nhiều liên kết…"
+
+#: crates/ferry-gtk/src/window.rs:107
 msgid "_Pause All"
 msgstr "Tạm _dừng tất cả"
 
-#: crates/ferry-gtk/src/window.rs:86
+#: crates/ferry-gtk/src/window.rs:108
 msgid "_Resume All"
 msgstr "_Tiếp tục tất cả"
 
-#: crates/ferry-gtk/src/window.rs:87
+#: crates/ferry-gtk/src/window.rs:109
 msgid "_Clear Finished"
 msgstr "_Xóa mục đã xong"
 
-#: crates/ferry-gtk/src/window.rs:90
+#: crates/ferry-gtk/src/window.rs:110
+msgid "_Queues and Schedules"
+msgstr "_Hàng đợi và lịch"
+
+#: crates/ferry-gtk/src/window.rs:113 crates/ferry-gtk/src/window.rs:191
 msgid "Show _Details"
 msgstr "Hiện ch_i tiết"
 
-#: crates/ferry-gtk/src/window.rs:93
+#: crates/ferry-gtk/src/window.rs:114
+msgid "_Layout"
+msgstr "_Bố cục"
+
+#: crates/ferry-gtk/src/window.rs:117
 msgid "_Preferences"
 msgstr "Tùy _chỉnh"
 
-#: crates/ferry-gtk/src/window.rs:94
+#: crates/ferry-gtk/src/window.rs:118 crates/ferry-gtk/src/window.rs:200
 msgid "_About Ferry"
 msgstr "_Giới thiệu Ferry"
 
 #: crates/ferry-gtk/src/window.rs:126
+msgid "_Modern"
+msgstr "_Hiện đại"
+
+#: crates/ferry-gtk/src/window.rs:126
+msgid "_Classic"
+msgstr "Cổ điể_n"
+
+#: crates/ferry-gtk/src/window.rs:140
+msgid "_Add Download…"
+msgstr "Th_êm tải xuống…"
+
+#: crates/ferry-gtk/src/window.rs:142
+msgid "_Paste Link"
+msgstr "_Dán liên kết"
+
+#: crates/ferry-gtk/src/window.rs:146
+msgid "_Options…"
+msgstr "Tùy _chọn…"
+
+#: crates/ferry-gtk/src/window.rs:149 crates/ferry-gtk/src/window.rs:917
+msgid "_Quit"
+msgstr "_Thoát"
+
+#: crates/ferry-gtk/src/window.rs:151
+msgid "_Tasks"
+msgstr "Tác _vụ"
+
+#: crates/ferry-gtk/src/window.rs:166
+msgid "_File"
+msgstr "_Tệp"
+
+#: crates/ferry-gtk/src/window.rs:179
+msgid "Pause _All"
+msgstr "Tạm dừ_ng tất cả"
+
+#: crates/ferry-gtk/src/window.rs:180
+msgid "Resume A_ll"
+msgstr "T_iếp tục tất cả"
+
+#: crates/ferry-gtk/src/window.rs:183
+msgid "Clear _Finished"
+msgstr "_Xóa mục đã xong"
+
+#: crates/ferry-gtk/src/window.rs:184
+msgid "Clear Ca_ncelled"
+msgstr "Xóa _mục đã hủy"
+
+#: crates/ferry-gtk/src/window.rs:187
+msgid "_Downloads"
+msgstr "Tả_i xuống"
+
+#: crates/ferry-gtk/src/window.rs:192
+msgid "_Columns"
+msgstr "_Cột"
+
+#: crates/ferry-gtk/src/window.rs:194
+msgid "Layout"
+msgstr "Bố cục"
+
+#: crates/ferry-gtk/src/window.rs:195
+msgid "_View"
+msgstr "_Xem"
+
+#: crates/ferry-gtk/src/window.rs:198
+msgid "Project _Website"
+msgstr "_Trang web dự án"
+
+#: crates/ferry-gtk/src/window.rs:199
+msgid "_Report a Problem"
+msgstr "_Báo lỗi"
+
+#: crates/ferry-gtk/src/window.rs:201
+msgid "_Help"
+msgstr "Trợ _giúp"
+
+#: crates/ferry-gtk/src/window.rs:208
+msgid "Add"
+msgstr "Thêm"
+
+#: crates/ferry-gtk/src/window.rs:214
+msgid "Clear Finished"
+msgstr "Xóa mục đã xong"
+
+#: crates/ferry-gtk/src/window.rs:218
+msgid "Options"
+msgstr "Tùy chọn"
+
+#: crates/ferry-gtk/src/window.rs:251
 msgid "_Add Download"
 msgstr "Th_êm tải xuống"
 
-#: crates/ferry-gtk/src/window.rs:135
+#: crates/ferry-gtk/src/window.rs:260
 msgid "No Downloads"
 msgstr "Không có tải xuống"
 
-#: crates/ferry-gtk/src/window.rs:137
+#: crates/ferry-gtk/src/window.rs:262
 msgid "Add a link with the + button, paste one with Ctrl+V or drop it here. With the browser extension, downloads open in Ferry by themselves."
 msgstr "Thêm liên kết bằng nút +, dán bằng Ctrl+V hoặc thả vào đây. Với tiện ích mở rộng trình duyệt, tải xuống sẽ tự mở trong Ferry."
 
-#: crates/ferry-gtk/src/window.rs:187 crates/ferry-gtk/src/window.rs:188
+#: crates/ferry-gtk/src/window.rs:356 crates/ferry-gtk/src/window.rs:357
+#: crates/ferry-gtk/src/window.rs:425
 msgid "Main Menu"
 msgstr "Trình đơn chính"
 
-#: crates/ferry-gtk/src/window.rs:529
+#. Translators: the status bar, the placeholder is a number
+#: crates/ferry-gtk/src/window.rs:816
+#, rust-format
+msgid "{} download"
+msgid_plural "{} downloads"
+msgstr[0] "{} tải xuống"
+
+#: crates/ferry-gtk/src/window.rs:912
 msgid "Quit Ferry?"
 msgstr "Thoát Ferry?"
 
-#: crates/ferry-gtk/src/window.rs:530
+#: crates/ferry-gtk/src/window.rs:913
 msgid "Running downloads stop now and continue where they left off the next time you open Ferry."
 msgstr "Các tải xuống đang chạy sẽ dừng ngay và tiếp tục từ chỗ dừng vào lần tới bạn mở Ferry."
-
-#: crates/ferry-gtk/src/window.rs:534
-msgid "_Quit"
-msgstr "_Thoát"
 
 #: data/io.github.codesxlab.Ferry.desktop:2
 msgid "Ferry"
@@ -1015,7 +2436,6 @@ msgstr "Trình quản lý tải xuống"
 msgid "Download files faster and continue them any time"
 msgstr "Tải tệp nhanh hơn và tiếp tục bất cứ lúc nào"
 
-#. Translators: search terms, separated by semicolons; keep the English ones and add yours
 #: data/io.github.codesxlab.Ferry.desktop:11
 msgid "download;manager;accelerator;resume;segment;"
 msgstr "download;manager;accelerator;resume;segment;tải xuống;quản lý;tăng tốc;tiếp tục;phân đoạn;"
@@ -1041,73 +2461,309 @@ msgid "Continues interrupted downloads, and starts over only when the file on th
 msgstr "Tiếp tục các tải xuống bị gián đoạn, chỉ tải lại từ đầu khi tệp trên máy chủ đã thay đổi"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Sidebar with download states and file types, a sortable table and a details pane"
-msgstr "Thanh bên với trạng thái tải xuống và kiểu tệp, bảng có thể sắp xếp và khung chi tiết"
+msgid "Modern or classic layout: a sidebar with download states, file types and queues, a sortable table and a details pane"
+msgstr "Bố cục hiện đại hoặc cổ điển: thanh bên với trạng thái tải xuống, kiểu tệp và hàng đợi, bảng có thể sắp xếp và khung chi tiết"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
-msgstr "Hàng đợi, giới hạn tốc độ, proxy, trang web cần đăng nhập và phân loại vào thư mục theo kiểu tệp"
+msgid "Queues with schedules; when one is done, Ferry can suspend or shut down the computer"
+msgstr "Hàng đợi theo lịch; khi một hàng đợi xong, Ferry có thể tạm ngưng hoặc tắt máy tính"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:20
+msgid "Videos from YouTube and many other sites with yt-dlp, in the quality you choose"
+msgstr "Video từ YouTube và nhiều trang khác bằng yt-dlp, với chất lượng bạn chọn"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Add many links at once from any text, and check finished files against a checksum"
+msgstr "Thêm nhiều liên kết cùng lúc từ bất kỳ văn bản nào, và kiểm tra tệp đã tải xong bằng mã kiểm tra"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:22
+msgid "Speed limits, proxy, site rules, sites with a login and sorting into folders by file type"
+msgstr "Giới hạn tốc độ, proxy, quy tắc trang web, trang web cần đăng nhập và phân loại vào thư mục theo kiểu tệp"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "Keeps working in the background, with an icon in the panel where the desktop has one"
+msgstr "Vẫn chạy nền, với biểu tượng ở khay hệ thống nếu môi trường máy tính có khay"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:24
 msgid "Works with servers that limit connections"
 msgstr "Hoạt động với máy chủ giới hạn số kết nối"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "Tiếp nhận tải xuống từ Chrome, Chromium, Brave, Edge, Vivaldi và Firefox nhờ tiện ích mở rộng trình duyệt"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:25
+#: data/io.github.codesxlab.Ferry.metainfo.xml:29
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:51
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Downloads in progress"
 msgstr "Tải xuống đang thực hiện"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:55
-msgid "Adding a download"
-msgstr "Thêm tải xuống"
-
 #: data/io.github.codesxlab.Ferry.metainfo.xml:59
+msgid "The classic layout"
+msgstr "Bố cục cổ điển"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
+msgid "Adding a video"
+msgstr "Thêm video"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:67
+msgid "Adding many links at once"
+msgstr "Thêm nhiều liên kết cùng lúc"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "A queue with a schedule"
+msgstr "Hàng đợi có lịch"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "Tùy chỉnh"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Queues, videos and many links at once:"
+msgstr "Hàng đợi, video và nhiều liên kết cùng lúc:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Queues with their own limits and schedules; when one is done, Ferry can quit, suspend or shut down the computer"
+msgstr "Hàng đợi với giới hạn và lịch riêng; khi một hàng đợi xong, Ferry có thể tự thoát, tạm ngưng hoặc tắt máy tính"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "Videos from web pages through yt-dlp, with the quality, sound only, playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask"
+msgstr "Video từ trang web qua yt-dlp, với tùy chọn chất lượng, chỉ âm thanh, danh sách phát và phụ đề; Ferry cài đặt yt-dlp và Deno khi bạn yêu cầu"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:74
+msgid "Add many links at once from pasted text, and an offer to add download links you copy"
+msgstr "Thêm nhiều liên kết cùng lúc từ văn bản đã dán, và đề xuất thêm các liên kết tải xuống bạn sao chép"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:75
+msgid "Checksums for downloads, a new link for one that expired, and rules for single sites"
+msgstr "Mã kiểm tra cho tải xuống, liên kết mới cho tải xuống đã hết hạn và quy tắc cho từng trang web"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:76
+msgid "Download in order to preview a video before it is complete, and stop a live stream and keep it"
+msgstr "Tải theo thứ tự để xem trước video khi chưa tải xong, và dừng một buổi phát trực tiếp mà vẫn giữ lại"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:77
+msgid "A classic layout, an icon in the panel, progress on the dock and a command after each download"
+msgstr "Bố cục cổ điển, biểu tượng ở khay hệ thống, tiến độ trên dock và một lệnh sau mỗi tải xuống"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:78
+msgid "Choose the language of the interface in the preferences"
+msgstr "Chọn ngôn ngữ giao diện trong phần Tùy chỉnh"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
 msgid "A new main window and many more settings:"
 msgstr "Cửa sổ chính mới và nhiều thiết lập hơn:"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+#: data/io.github.codesxlab.Ferry.metainfo.xml:86
 msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
 msgstr "Thanh bên với trạng thái tải xuống và kiểu tệp, bảng có thể sắp xếp với các cột tùy chọn, và thanh công cụ"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+#: data/io.github.codesxlab.Ferry.metainfo.xml:87
 msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
 msgstr "Khung chi tiết với thanh các phần của tệp và các kết nối; thay đổi số kết nối khi đang tải xuống"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+#: data/io.github.codesxlab.Ferry.metainfo.xml:88
 msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
 msgstr "Tùy chỉnh cho tệp đã có, thông báo, thử lại, thời gian chờ, giới hạn tốc độ mỗi tải xuống, user agent, proxy và trang web cần đăng nhập (mật khẩu nằm trong chùm chìa khóa)"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "Your own extensions and folders for each file type"
 msgstr "Phần mở rộng và thư mục riêng cho từng kiểu tệp"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+#: data/io.github.codesxlab.Ferry.metainfo.xml:90
 msgid "Cancelled downloads stay in the list and can be restarted"
 msgstr "Các tải xuống đã hủy vẫn nằm trong danh sách và có thể bắt đầu lại"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+#: data/io.github.codesxlab.Ferry.metainfo.xml:91
 msgid "A new icon"
 msgstr "Biểu tượng mới"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+#: data/io.github.codesxlab.Ferry.metainfo.xml:97
 msgid "Sharp icons in the AppImage: it now carries the SVG loader."
 msgstr "Biểu tượng sắc nét trong AppImage: giờ đã kèm trình nạp SVG."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+#: data/io.github.codesxlab.Ferry.metainfo.xml:102
 msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
 msgstr "Các cách mới để cài đặt Ferry: kho Flatpak có chữ ký với cập nhật tự động, gói .deb và AppImage cho Ubuntu 24.04, Linux Mint 22, Debian 13 trở lên."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:89
+#: data/io.github.codesxlab.Ferry.metainfo.xml:107
 msgid "First release."
 msgstr "Bản phát hành đầu tiên."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:7
+msgid "Empty means the XDG download folder."
+msgstr "Để trống nghĩa là thư mục tải xuống XDG."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:11
+msgid "Sort finished files into the music, video, picture and document folders"
+msgstr "Phân loại tệp đã tải xong vào các thư mục nhạc, video, ảnh và tài liệu"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:15
+msgid "Notify when a download finishes"
+msgstr "Thông báo khi tải xuống xong"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:20
+msgid "Connections per download"
+msgstr "Số kết nối mỗi tải xuống"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:25
+msgid "Downloads running at the same time"
+msgstr "Số tải xuống chạy cùng lúc"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:29
+msgid "Limit the total download speed"
+msgstr "Giới hạn tổng tốc độ tải xuống"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:34
+msgid "Total speed limit in KiB/s"
+msgstr "Giới hạn tổng tốc độ tính bằng KiB/s"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:38
+msgid "Window width"
+msgstr "Chiều rộng cửa sổ"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:42
+msgid "Window height"
+msgstr "Chiều cao cửa sổ"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:46
+msgid "Window maximized"
+msgstr "Cửa sổ được phóng to tối đa"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:50
+msgid "Show the details pane under the download table"
+msgstr "Hiện khung chi tiết bên dưới bảng tải xuống"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:54
+msgid "Height of the details pane in pixels"
+msgstr "Chiều cao khung chi tiết tính bằng điểm ảnh"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:58
+msgid "Columns of the download table that are hidden"
+msgstr "Các cột bị ẩn của bảng tải xuống"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:71
+msgid "What a new download does when its file name is taken"
+msgstr "Hành động của tải xuống mới khi tên tệp đã tồn tại"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:75
+msgid "Notify when a download fails"
+msgstr "Thông báo khi tải xuống thất bại"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:79
+msgid "Show a window with Open and Show in Folder when a download finishes"
+msgstr "Hiện cửa sổ có Mở và Hiện trong thư mục khi tải xuống xong"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:83
+msgid "Quit Ferry when all downloads are done"
+msgstr "Thoát Ferry khi mọi tải xuống đã xong"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:84
+msgid "Replaced by the main queue's \"when done\" action; read once to set it up."
+msgstr "Đã được thay bằng hành động \"khi xong\" của hàng đợi chính; chỉ đọc một lần để thiết lập hành động đó."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:92
+msgid "Window layout"
+msgstr "Bố cục cửa sổ"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:93
+msgid "modern: a sidebar and a compact header; classic: a menu bar, a large toolbar, a category tree and a status bar."
+msgstr "modern: thanh bên và thanh tiêu đề gọn; classic: thanh trình đơn, thanh công cụ lớn, cây danh mục và thanh trạng thái."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:97
+msgid "Language of the interface"
+msgstr "Ngôn ngữ giao diện"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:98
+msgid "A code from po/LINGUAS or \"en\"; empty for the system language. Takes effect at the next start."
+msgstr "Một mã trong po/LINGUAS hoặc \"en\"; để trống để dùng ngôn ngữ hệ thống. Có hiệu lực ở lần khởi động sau."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:107
+msgid "While downloads run, a queue has a schedule or the panel icon is shown."
+msgstr "Khi đang tải xuống, khi có hàng đợi được lên lịch hoặc khi biểu tượng khay đang hiện."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:111
+msgid "Show an icon in the panel"
+msgstr "Hiện biểu tượng ở khay hệ thống"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:112
+msgid "On desktops with panel icons (StatusNotifierItem)."
+msgstr "Trên các môi trường có biểu tượng khay (StatusNotifierItem)."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:120
+msgid "Extensions the user assigned to file types (archive, audio, video, document, image, program, other)"
+msgstr "Các phần mở rộng do người dùng gán cho kiểu tệp (archive, audio, video, document, image, program, other)"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:124
+msgid "Folder per file type when sorting by type; missing types use the defaults"
+msgstr "Thư mục cho mỗi kiểu tệp khi phân loại theo kiểu; kiểu nào thiếu thì dùng mặc định"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:128
+msgid "Show the Add Download window for downloads from the browser instead of starting them"
+msgstr "Hiện cửa sổ Thêm tải xuống cho các tải xuống từ trình duyệt thay vì bắt đầu ngay"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:133
+msgid "Retries per part without progress before a download fails"
+msgstr "Số lần thử lại cho mỗi phần khi không có tiến triển trước khi tải xuống thất bại"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:138
+msgid "First retry delay in seconds (doubles each time)"
+msgstr "Thời gian chờ trước lần thử lại đầu tiên, tính bằng giây (tăng gấp đôi mỗi lần)"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:143
+msgid "Seconds without data before a connection counts as broken"
+msgstr "Số giây không có dữ liệu trước khi kết nối bị coi là đứt"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:148
+msgid "Speed limit for each new download in KiB/s, 0 for none"
+msgstr "Giới hạn tốc độ cho mỗi tải xuống mới tính bằng KiB/s, 0 là không giới hạn"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:158
+msgid "How Ferry identifies itself to servers"
+msgstr "Cách Ferry nhận dạng với máy chủ"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:162
+msgid "User agent used when user-agent is custom"
+msgstr "User agent dùng khi user-agent là custom"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:171
+msgid "Proxy: none, from the environment, or set here"
+msgstr "Proxy: không dùng, lấy từ môi trường, hoặc đặt tại đây"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:179
+msgid "Kind of manual proxy"
+msgstr "Loại proxy thủ công"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:183
+msgid "Manual proxy host"
+msgstr "Máy chủ proxy thủ công"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:188
+msgid "Manual proxy port"
+msgstr "Cổng proxy thủ công"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:192
+msgid "Manual proxy user name; the password is kept in the keyring"
+msgstr "Tên người dùng proxy thủ công; mật khẩu được giữ trong chùm chìa khóa"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:196
+msgid "Sites with a login (host, user name); passwords are kept in the keyring"
+msgstr "Trang web cần đăng nhập (máy chủ, tên người dùng); mật khẩu được giữ trong chùm chìa khóa"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:200
+msgid "Run a command after each finished download"
+msgstr "Chạy một lệnh sau mỗi lần tải xong"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:204
+msgid "The command run after each finished download; {file}, {folder} and {name} stand for the file"
+msgstr "Lệnh chạy sau mỗi lần tải xong; {file}, {folder} và {name} đại diện cho tệp"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:208
+msgid "Site rules as JSON: browser identity, extra headers, connections and proxy per site"
+msgstr "Quy tắc trang web dạng JSON: nhận dạng trình duyệt, tiêu đề HTTP bổ sung, kết nối và proxy cho từng trang"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:217
+msgid "Light or dark style, or follow the system"
+msgstr "Kiểu sáng hoặc tối, hoặc theo hệ thống"

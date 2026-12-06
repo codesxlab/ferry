@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Ouvrez Ferry › Préférences › Navigateur et cliquez sur Configurer. En attendant, les téléchargements restent dans le navigateur."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Télécharger la vidéo avec Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "Télécharger la vidéo de cette page"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry n’a pas pu prendre la vidéo"
   }
 }

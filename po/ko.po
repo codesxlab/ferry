@@ -4,185 +4,1093 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\nPOT-Creation-Date: 2026-12-05 02:32+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: ko\nLanguage: ko\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:44+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: ko\nLanguage: ko\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
 
-#: crates/ferry-gtk/src/add_dialog.rs:32
+#: crates/ferry-gtk/src/add_dialog.rs:50
+msgid "Best Available"
+msgstr "최고 화질"
+
+#: crates/ferry-gtk/src/add_dialog.rs:51
+msgid "Up to 2160p (4K)"
+msgstr "최대 2160p(4K)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:52
+msgid "Up to 1080p"
+msgstr "최대 1080p"
+
+#: crates/ferry-gtk/src/add_dialog.rs:53
+msgid "Up to 720p"
+msgstr "최대 720p"
+
+#: crates/ferry-gtk/src/add_dialog.rs:54
+msgid "Up to 480p"
+msgstr "최대 480p"
+
+#: crates/ferry-gtk/src/add_dialog.rs:55
+msgid "Sound Only"
+msgstr "소리만"
+
+#: crates/ferry-gtk/src/add_dialog.rs:71 crates/ferry-gtk/src/relink.rs:37
 msgid "Link"
 msgstr "링크"
 
-#: crates/ferry-gtk/src/add_dialog.rs:38
+#: crates/ferry-gtk/src/add_dialog.rs:77
+#: crates/ferry-gtk/src/classic/options.rs:52
+#: crates/ferry-gtk/src/classic/options.rs:548
 msgid "Save To"
 msgstr "저장 위치"
 
-#: crates/ferry-gtk/src/add_dialog.rs:42
+#: crates/ferry-gtk/src/add_dialog.rs:81
+#: crates/ferry-gtk/src/link_grabber.rs:107
 #: crates/ferry-gtk/src/preferences/downloads.rs:24
 msgid "_Change…"
 msgstr "바꾸기(_C)…"
 
-#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/details.rs:126
+#: crates/ferry-gtk/src/add_dialog.rs:85
+#: crates/ferry-gtk/src/classic/options.rs:624
+#: crates/ferry-gtk/src/details.rs:127
 #: crates/ferry-gtk/src/preferences/connections.rs:12
 #: crates/ferry-gtk/src/preferences/connections.rs:16
 #: crates/ferry-gtk/src/table.rs:24
 msgid "Connections"
 msgstr "연결 수"
 
-#: crates/ferry-gtk/src/add_dialog.rs:47
+#: crates/ferry-gtk/src/add_dialog.rs:86
 msgid "Used when the server allows it"
 msgstr "서버가 허용하는 경우 사용됩니다"
 
-#: crates/ferry-gtk/src/add_dialog.rs:55
-#: crates/ferry-gtk/src/preferences/network.rs:170
-#: crates/ferry-gtk/src/window.rs:534
+#: crates/ferry-gtk/src/add_dialog.rs:91
+msgid "Checksum, SHA-256 or SHA-512 (Optional)"
+msgstr "체크섬, SHA-256 또는 SHA-512(선택 사항)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:103
+#: crates/ferry-gtk/src/classic/options.rs:572
+#: crates/ferry-gtk/src/preferences/downloads.rs:57
+#: crates/ferry-gtk/src/sidebar.rs:80
+msgid "Queue"
+msgstr "대기열"
+
+#: crates/ferry-gtk/src/add_dialog.rs:112
+msgid "Video Page"
+msgstr "동영상 페이지"
+
+#: crates/ferry-gtk/src/add_dialog.rs:113
+msgid "Fetch the video on this page with yt-dlp (YouTube and many other sites)"
+msgstr "yt-dlp로 이 페이지의 동영상을 받습니다(YouTube 및 다른 여러 사이트)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:121
+msgid "Quality"
+msgstr "화질"
+
+#: crates/ferry-gtk/src/add_dialog.rs:125
+msgid "Without ffmpeg, the best single file the site offers"
+msgstr "ffmpeg가 없으면 사이트가 제공하는 가장 좋은 단일 파일"
+
+#: crates/ferry-gtk/src/add_dialog.rs:129
+msgid "Whole Playlist"
+msgstr "재생 목록 전체"
+
+#: crates/ferry-gtk/src/add_dialog.rs:130
+msgid "When the link belongs to a playlist"
+msgstr "링크가 재생 목록에 속한 경우"
+
+#: crates/ferry-gtk/src/add_dialog.rs:133
+msgid "Subtitles, for Example en,tr (Optional)"
+msgstr "자막, 예: en,tr(선택 사항)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:154
+#: crates/ferry-gtk/src/application.rs:1000
+#: crates/ferry-gtk/src/application.rs:1605
+#: crates/ferry-gtk/src/classic/options.rs:142
+#: crates/ferry-gtk/src/classic/options.rs:884
+#: crates/ferry-gtk/src/link_grabber.rs:126
+#: crates/ferry-gtk/src/preferences/network.rs:171
+#: crates/ferry-gtk/src/queue_dialog.rs:193 crates/ferry-gtk/src/relink.rs:33
+#: crates/ferry-gtk/src/site_rules.rs:231
+#: crates/ferry-gtk/src/site_rules.rs:386 crates/ferry-gtk/src/window.rs:917
 msgid "_Cancel"
 msgstr "취소(_C)"
 
-#: crates/ferry-gtk/src/add_dialog.rs:56
+#: crates/ferry-gtk/src/add_dialog.rs:155
+#: crates/ferry-gtk/src/application.rs:1775
+#: crates/ferry-gtk/src/link_grabber.rs:127
+#: crates/ferry-gtk/src/link_grabber.rs:331
 msgid "_Download"
 msgstr "다운로드(_D)"
 
-#: crates/ferry-gtk/src/add_dialog.rs:75 crates/ferry-gtk/src/window.rs:183
-#: crates/ferry-gtk/src/window.rs:184
+#: crates/ferry-gtk/src/add_dialog.rs:174 crates/ferry-gtk/src/window.rs:352
+#: crates/ferry-gtk/src/window.rs:353
 msgid "Add Download"
 msgstr "다운로드 추가"
 
-#: crates/ferry-gtk/src/add_dialog.rs:100
+#: crates/ferry-gtk/src/add_dialog.rs:231
+#: crates/ferry-gtk/src/link_grabber.rs:212
 msgid "Save Downloads To"
 msgstr "다운로드 저장 위치"
 
-#: crates/ferry-gtk/src/application.rs:427
+#: crates/ferry-gtk/src/application.rs:263
+msgid "Nothing is downloading"
+msgstr "진행 중인 다운로드 없음"
+
+#. Translators: a number of downloads and the total speed, e.g. "2 downloading, 3 MB/s"
+#: crates/ferry-gtk/src/application.rs:268 crates/ferry-gtk/src/window.rs:825
+#, rust-format
+msgid "{} downloading, {}"
+msgid_plural "{} downloading, {}"
+msgstr[0] "{}개 다운로드 중, {}"
+
+#: crates/ferry-gtk/src/application.rs:289
+msgid "Ferry Keeps Running"
+msgstr "Ferry가 계속 실행됩니다"
+
+#: crates/ferry-gtk/src/application.rs:291
+msgid "Downloads and scheduled queues go on in the background. Open Ferry again to see them."
+msgstr "다운로드와 예약된 대기열은 백그라운드에서 계속 진행됩니다. 확인하려면 Ferry를 다시 여세요."
+
+#: crates/ferry-gtk/src/application.rs:303
+msgid "Downloads go on after the window is closed"
+msgstr "창을 닫은 뒤에도 다운로드가 계속됩니다"
+
+#. Translators: a video being looked up, the placeholder is a site, e.g. "Video from youtube.com"
+#: crates/ferry-gtk/src/application.rs:602
+#, rust-format
+msgid "Video from {}"
+msgstr "{}의 동영상"
+
+#: crates/ferry-gtk/src/application.rs:674
 msgid "Download added from the browser"
 msgstr "브라우저에서 다운로드를 추가했습니다"
 
-#: crates/ferry-gtk/src/application.rs:566
+#: crates/ferry-gtk/src/application.rs:818
+msgid "Downloads are running"
+msgstr "다운로드가 진행 중입니다"
+
+#. Translators: the name of a new queue, the placeholder is a number
+#: crates/ferry-gtk/src/application.rs:866
+#, rust-format
+msgid "Queue {}"
+msgstr "대기열 {}"
+
+#: crates/ferry-gtk/src/application.rs:980
+msgid "Suspend the Computer?"
+msgstr "컴퓨터를 대기 모드로 전환하시겠습니까?"
+
+#. Translators: a queue name, then a number of seconds
+#: crates/ferry-gtk/src/application.rs:982
+#, rust-format
+msgid "“{}” is done. The computer suspends in {} seconds."
+msgstr "‘{}’ 완료. {}초 후에 컴퓨터가 대기 모드로 전환됩니다."
+
+#: crates/ferry-gtk/src/application.rs:983
+msgid "_Suspend Now"
+msgstr "지금 대기 모드로 전환(_S)"
+
+#: crates/ferry-gtk/src/application.rs:986
+msgid "Shut Down the Computer?"
+msgstr "컴퓨터를 끄시겠습니까?"
+
+#. Translators: a queue name, then a number of seconds
+#: crates/ferry-gtk/src/application.rs:988
+#, rust-format
+msgid "“{}” is done. The computer shuts down in {} seconds."
+msgstr "‘{}’ 완료. {}초 후에 컴퓨터가 꺼집니다."
+
+#: crates/ferry-gtk/src/application.rs:989
+msgid "_Shut Down Now"
+msgstr "지금 끄기(_S)"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/application.rs:1047
+#, rust-format
+msgid "The computer could not be suspended or shut down ({})"
+msgstr "컴퓨터를 대기 모드로 전환하거나 끌 수 없습니다({})"
+
+#: crates/ferry-gtk/src/application.rs:1057
 msgid "Download Failed"
 msgstr "다운로드 실패"
 
 #. Translators: a notification body, file name and the reason
-#: crates/ferry-gtk/src/application.rs:568
+#: crates/ferry-gtk/src/application.rs:1059
 #, rust-format
 msgid "{}: {}"
 msgstr "{}: {}"
 
+#: crates/ferry-gtk/src/application.rs:1061
+msgid "New Link…"
+msgstr "새 링크…"
+
 #. Translators: a toast, the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:589
+#: crates/ferry-gtk/src/application.rs:1086
 #, rust-format
 msgid "“{}” finished"
 msgstr "‘{}’ 다운로드 완료"
 
-#: crates/ferry-gtk/src/application.rs:596
-#: crates/ferry-gtk/src/application.rs:608
+#: crates/ferry-gtk/src/application.rs:1093
+#: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"
 msgstr "다운로드 완료"
 
-#: crates/ferry-gtk/src/application.rs:599 crates/ferry-gtk/src/window.rs:48
+#: crates/ferry-gtk/src/application.rs:1096 crates/ferry-gtk/src/window.rs:62
+#: crates/ferry-gtk/src/window.rs:215
 msgid "Show in Folder"
 msgstr "폴더에서 보기"
 
-#: crates/ferry-gtk/src/application.rs:614
+#: crates/ferry-gtk/src/application.rs:1111
+#: crates/ferry-gtk/src/checksum_dialog.rs:78
 msgid "_Close"
 msgstr "닫기(_C)"
 
-#: crates/ferry-gtk/src/application.rs:615 crates/ferry-gtk/src/window.rs:56
+#: crates/ferry-gtk/src/application.rs:1112 crates/ferry-gtk/src/window.rs:71
+#: crates/ferry-gtk/src/window.rs:157
 msgid "Show in _Folder"
 msgstr "폴더에서 보기(_F)"
 
-#: crates/ferry-gtk/src/application.rs:616 crates/ferry-gtk/src/window.rs:55
+#: crates/ferry-gtk/src/application.rs:1113 crates/ferry-gtk/src/window.rs:69
+#: crates/ferry-gtk/src/window.rs:155
 msgid "_Open"
 msgstr "열기(_O)"
 
+#. Translators: the placeholders are a file name and a technical error message
+#: crates/ferry-gtk/src/application.rs:1373
+#, rust-format
+msgid "The command after “{}” failed: {}"
+msgstr "‘{}’ 이후 명령이 실패했습니다: {}"
+
+#: crates/ferry-gtk/src/application.rs:1377
+msgid "Command Failed"
+msgstr "명령 실패"
+
+#. Translators: the placeholder is a process exit code
+#: crates/ferry-gtk/src/application.rs:1396
+#, rust-format
+msgid "exit code {}"
+msgstr "종료 코드 {}"
+
+#: crates/ferry-gtk/src/application.rs:1461
+msgid "No player could open the file"
+msgstr "파일을 열 수 있는 플레이어가 없습니다"
+
 #. Translators: the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:806
+#: crates/ferry-gtk/src/application.rs:1527
 #, rust-format
 msgid "The partly downloaded “{}” will be deleted."
 msgstr "일부만 다운로드된 ‘{}’ 파일이 삭제됩니다."
 
-#: crates/ferry-gtk/src/application.rs:811
+#: crates/ferry-gtk/src/application.rs:1532
 #, rust-format
 msgid "The partly downloaded data of {} download will be deleted."
 msgid_plural "The partly downloaded data of {} downloads will be deleted."
 msgstr[0] "다운로드 {}개의 일부만 받은 데이터가 삭제됩니다."
 
-#: crates/ferry-gtk/src/application.rs:819
+#: crates/ferry-gtk/src/application.rs:1540
 msgid "Cancel Download?"
 msgstr "다운로드를 취소하시겠습니까?"
 
-#: crates/ferry-gtk/src/application.rs:825
+#: crates/ferry-gtk/src/application.rs:1546
 msgid "_Keep Downloading"
 msgstr "계속 다운로드(_K)"
 
-#: crates/ferry-gtk/src/application.rs:825
-#: crates/ferry-gtk/src/application.rs:872
+#: crates/ferry-gtk/src/application.rs:1546
 msgid "_Keep"
 msgstr "유지(_K)"
 
-#: crates/ferry-gtk/src/application.rs:826 crates/ferry-gtk/src/window.rs:62
+#: crates/ferry-gtk/src/application.rs:1547 crates/ferry-gtk/src/window.rs:79
+#: crates/ferry-gtk/src/window.rs:175
 msgid "_Cancel Download"
 msgstr "다운로드 취소(_C)"
 
-#: crates/ferry-gtk/src/application.rs:865
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1579
+#, rust-format
+msgid "“{}” is removed from the list."
+msgstr "‘{}’ 항목을 목록에서 제거했습니다."
+
+#: crates/ferry-gtk/src/application.rs:1584
+#, rust-format
+msgid "{} download is removed from the list."
+msgid_plural "{} downloads are removed from the list."
+msgstr[0] "다운로드 {}개를 목록에서 제거했습니다."
+
+#: crates/ferry-gtk/src/application.rs:1594
+msgid "The unfinished download is cancelled and its partly downloaded data is deleted."
+msgid_plural "Unfinished downloads are cancelled and their partly downloaded data is deleted."
+msgstr[0] "끝나지 않은 다운로드는 취소되고, 일부만 받은 데이터는 삭제됩니다."
+
+#: crates/ferry-gtk/src/application.rs:1600
 msgid "Remove Download?"
 msgid_plural "Remove Downloads?"
 msgstr[0] "다운로드를 제거하시겠습니까?"
 
-#: crates/ferry-gtk/src/application.rs:867
-msgid "Unfinished downloads are cancelled and their partly downloaded data is deleted. Finished files stay where they are."
-msgstr "완료되지 않은 다운로드는 취소되고 일부만 받은 데이터는 삭제됩니다. 완료된 파일은 그대로 남습니다."
-
-#: crates/ferry-gtk/src/application.rs:872
+#: crates/ferry-gtk/src/application.rs:1605
 msgid "_Remove"
 msgstr "제거(_R)"
 
-#: crates/ferry-gtk/src/application.rs:897
+#: crates/ferry-gtk/src/application.rs:1609
+#, rust-format
+msgid "Also move the downloaded file to the _Trash"
+msgid_plural "Also move the {} downloaded files to the _Trash"
+msgstr[0] "다운로드한 파일 {}개도 휴지통으로 옮기기(_T)"
+
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1660
+#, rust-format
+msgid "“{}” could not be moved to the Trash; it is still there"
+msgstr "‘{}’ 파일을 휴지통으로 옮길 수 없습니다. 파일은 그대로 있습니다"
+
+#. Translators: the placeholder is a number of files
+#: crates/ferry-gtk/src/application.rs:1663
+#, rust-format
+msgid "{} files could not be moved to the Trash; they are still there"
+msgstr "파일 {}개를 휴지통으로 옮길 수 없습니다. 파일은 그대로 있습니다"
+
+#: crates/ferry-gtk/src/application.rs:1685
 msgid "The file could not be opened. Was it moved or deleted?"
 msgstr "파일을 열 수 없습니다. 파일을 옮기거나 삭제했습니까?"
 
-#: crates/ferry-gtk/src/application.rs:919
+#: crates/ferry-gtk/src/application.rs:1706
 msgid "There is no download link on the clipboard"
 msgstr "클립보드에 다운로드 링크가 없습니다"
 
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1765
+#, rust-format
+msgid "Copied: {}"
+msgstr "복사함: {}"
+
+#. Translators: the placeholder is a number of links
+#: crates/ferry-gtk/src/application.rs:1770
+#, rust-format
+msgid "{} link copied"
+msgid_plural "{} links copied"
+msgstr[0] "링크 {}개 복사함"
+
+#: crates/ferry-gtk/src/application.rs:1779
+msgid "Download"
+msgstr "다운로드"
+
 #. Translators: replace with your name, one per line, to be credited in the About dialog
-#: crates/ferry-gtk/src/application.rs:937
+#: crates/ferry-gtk/src/application.rs:1797
 msgid "translator-credits"
 msgstr "CodesXlab"
 
-#: crates/ferry-gtk/src/application.rs:953
+#: crates/ferry-gtk/src/application.rs:1823
+#, rust-format
+msgid "{file} stands for the downloaded file, {folder} for its folder and {name} for its name, each as an argument of its own; without one the file is added at the end. No shell runs the command: for a script, write sh -c 'your script \"$1\"' sh {file}."
+msgstr "{file}은(는) 다운로드한 파일, {folder}은(는) 그 폴더, {name}은(는) 파일 이름을 나타내며 각각 별도의 인수로 전달됩니다. 아무것도 쓰지 않으면 파일이 맨 끝에 추가됩니다. 명령은 셸 없이 실행됩니다. 스크립트를 실행하려면 sh -c '스크립트 \"$1\"' sh {file} 형식으로 입력하세요."
+
+#: crates/ferry-gtk/src/application.rs:1828
+msgid "In the Flatpak version the command runs inside Ferry’s sandbox, unless you allow Ferry to start programs on the system: flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.codesxlab.Ferry"
+msgstr "Flatpak 버전에서는 Ferry가 시스템의 프로그램을 시작하도록 허용하지 않는 한 명령이 Ferry의 샌드박스 안에서 실행됩니다: flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.codesxlab.Ferry"
+
+#: crates/ferry-gtk/src/application.rs:1839
+msgid "A quote is not closed."
+msgstr "따옴표가 닫히지 않았습니다."
+
+#: crates/ferry-gtk/src/application.rs:1843
+#, rust-format
+msgid "{file}, {folder} and {name} must stand alone, not inside “{}”: the file name must never become part of a script."
+msgstr "{file}, {folder}, {name}은(는) ‘{}’ 안이 아니라 단독으로 써야 합니다. 파일 이름이 스크립트의 일부가 되어서는 안 됩니다."
+
+#: crates/ferry-gtk/src/application.rs:1884
 msgid "This is not a valid download link"
 msgstr "올바른 다운로드 링크가 아닙니다"
 
-#: crates/ferry-gtk/src/application.rs:958
+#: crates/ferry-gtk/src/application.rs:1885
+#: crates/ferry-gtk/src/application.rs:1893
 msgid "The file is not on the server (anymore)"
 msgstr "서버에 파일이 (더 이상) 없습니다"
 
-#: crates/ferry-gtk/src/application.rs:959
-msgid "The server refused access; the link may have expired"
-msgstr "서버가 접근을 거부했습니다. 링크가 만료되었을 수 있습니다"
+#: crates/ferry-gtk/src/application.rs:1887
+msgid "The server refused access; the link may have expired. Copy the link again from the website and choose “New Link…”"
+msgstr "서버가 접근을 거부했습니다. 링크가 만료되었을 수 있습니다. 웹사이트에서 링크를 다시 복사하고 ‘새 링크…’를 선택하세요"
 
-#: crates/ferry-gtk/src/application.rs:960
+#: crates/ferry-gtk/src/application.rs:1890
+msgid "The new link cannot continue this download: it leads to a different file, or its server cannot resume. The downloaded part was kept; give another link, or restart from the beginning"
+msgstr "새 링크로는 이 다운로드를 이어서 받을 수 없습니다. 다른 파일로 연결되거나 서버가 이어받기를 지원하지 않습니다. 받은 부분은 보존했습니다. 다른 링크를 입력하거나 처음부터 다시 시작하세요"
+
+#: crates/ferry-gtk/src/application.rs:1894
 msgid "The server asks to slow down; try again later"
 msgstr "서버가 속도를 줄이라고 요청합니다. 나중에 다시 시도하세요"
 
 #. Translators: the placeholder is an HTTP status code
-#: crates/ferry-gtk/src/application.rs:962
+#: crates/ferry-gtk/src/application.rs:1896
 #, rust-format
 msgid "The server answered with error {}"
 msgstr "서버가 {} 오류로 응답했습니다"
 
-#: crates/ferry-gtk/src/application.rs:963
+#: crates/ferry-gtk/src/application.rs:1897
 msgid "The server answered with an error"
 msgstr "서버가 오류로 응답했습니다"
 
-#: crates/ferry-gtk/src/application.rs:966
+#: crates/ferry-gtk/src/application.rs:1899
+msgid "The file is damaged: it does not match its checksum. Restart the download"
+msgstr "파일이 손상되었습니다. 체크섬과 일치하지 않습니다. 다운로드를 다시 시작하세요"
+
+#: crates/ferry-gtk/src/application.rs:1900
+msgid "yt-dlp is needed for videos; set it up in the preferences"
+msgstr "동영상을 받으려면 yt-dlp가 필요합니다. 기본 설정에서 설치하세요"
+
+#: crates/ferry-gtk/src/application.rs:1901
 msgid "The connection failed; check your internet connection"
 msgstr "연결하지 못했습니다. 인터넷 연결을 확인하세요"
 
-#: crates/ferry-gtk/src/application.rs:967
+#: crates/ferry-gtk/src/application.rs:1902
 msgid "The server sent incomplete data; try again"
 msgstr "서버가 불완전한 데이터를 보냈습니다. 다시 시도하세요"
 
-#: crates/ferry-gtk/src/application.rs:969
+#: crates/ferry-gtk/src/application.rs:1904
 #, rust-format
 msgid "The file could not be written ({})"
 msgstr "파일을 쓸 수 없습니다({})"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:36
+#, rust-format
+msgid "Paste the checksum the website lists for “{}”. Without one, checking shows the file’s SHA-256."
+msgstr "웹사이트에 나와 있는 ‘{}’의 체크섬을 붙여 넣으세요. 비워 두면 확인할 때 파일의 SHA-256을 보여 줍니다."
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:43
+#, rust-format
+msgid "Ferry checks “{}” against this checksum when it has finished downloading. Leave it empty to check nothing."
+msgstr "Ferry는 ‘{}’ 다운로드가 끝나면 이 체크섬과 대조합니다. 확인하지 않으려면 비워 두세요."
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:50
+msgid "SHA-256 or SHA-512 Checksum"
+msgstr "SHA-256 또는 SHA-512 체크섬"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:80
+msgid "C_heck"
+msgstr "확인(_H)"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:80
+#: crates/ferry-gtk/src/site_rules.rs:229
+msgid "_Save"
+msgstr "저장(_S)"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:91
+#: crates/ferry-gtk/src/details.rs:49
+msgid "Checksum"
+msgstr "체크섬"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:166
+msgid "The file matches the checksum: it arrived complete and unchanged."
+msgstr "파일이 체크섬과 일치합니다. 빠짐없이 바뀌지 않은 상태로 도착했습니다."
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:172
+#, rust-format
+msgid "The file does not match the checksum. Its {} is:\n{}\nRestart the download, or check that the checksum is the one for this file."
+msgstr "파일이 체크섬과 일치하지 않습니다. 파일의 {} 값:\n{}\n다운로드를 다시 시작하거나, 이 파일의 체크섬이 맞는지 확인하세요."
+
+#. Translators: the placeholder is the file's SHA-256 checksum in hex
+#: crates/ferry-gtk/src/checksum_dialog.rs:179
+#, rust-format
+msgid "The file’s SHA-256 is:\n{}"
+msgstr "파일의 SHA-256 값:\n{}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/checksum_dialog.rs:181
+#, rust-format
+msgid "The file could not be read ({})"
+msgstr "파일을 읽을 수 없습니다({})"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:182
+msgid "The file could not be read"
+msgstr "파일을 읽을 수 없습니다"
+
+#: crates/ferry-gtk/src/classic/options.rs:42
+#: crates/ferry-gtk/src/classic/options.rs:694
+#: crates/ferry-gtk/src/preferences/network.rs:24
+#: crates/ferry-gtk/src/preferences/network.rs:28
+#: crates/ferry-gtk/src/site_rules.rs:201
+#: crates/ferry-gtk/src/site_rules.rs:217
+msgid "Proxy"
+msgstr "프록시"
+
+#: crates/ferry-gtk/src/classic/options.rs:43
+#: crates/ferry-gtk/src/classic/options.rs:760
+msgid "Site Logins"
+msgstr "사이트 로그인"
+
+#: crates/ferry-gtk/src/classic/options.rs:44
+#: crates/ferry-gtk/src/classic/options.rs:849
+#: crates/ferry-gtk/src/classic/options.rs:851
+#: crates/ferry-gtk/src/site_rules.rs:406
+msgid "Site Rules"
+msgstr "사이트 규칙"
+
+#: crates/ferry-gtk/src/classic/options.rs:45
+#: crates/ferry-gtk/src/classic/options.rs:961
+#: crates/ferry-gtk/src/preferences/browser.rs:12
+#: crates/ferry-gtk/src/preferences/browser.rs:15
+msgid "Browser"
+msgstr "브라우저"
+
+#: crates/ferry-gtk/src/classic/options.rs:46
+#: crates/ferry-gtk/src/classic/options.rs:1008
+#: crates/ferry-gtk/src/preferences/downloads.rs:85
+#: crates/ferry-gtk/src/sidebar.rs:81
+msgid "Videos"
+msgstr "동영상"
+
+#: crates/ferry-gtk/src/classic/options.rs:47
+#: crates/ferry-gtk/src/classic/options.rs:1077
+#: crates/ferry-gtk/src/preferences/appearance.rs:13
+msgid "Appearance"
+msgstr "모양"
+
+#: crates/ferry-gtk/src/classic/options.rs:50
+#: crates/ferry-gtk/src/classic/options.rs:356
+#: crates/ferry-gtk/src/preferences/general.rs:12
+msgid "General"
+msgstr "일반"
+
+#: crates/ferry-gtk/src/classic/options.rs:51
+#: crates/ferry-gtk/src/classic/options.rs:460
+#: crates/ferry-gtk/src/preferences/downloads.rs:46
+#: crates/ferry-gtk/src/sidebar.rs:235
+msgid "File Types"
+msgstr "파일 형식"
+
+#: crates/ferry-gtk/src/classic/options.rs:53
+#: crates/ferry-gtk/src/classic/options.rs:569
+#: crates/ferry-gtk/src/preferences/downloads.rs:17
+#: crates/ferry-gtk/src/table.rs:251
+msgid "Downloads"
+msgstr "다운로드"
+
+#: crates/ferry-gtk/src/classic/options.rs:54
+#: crates/ferry-gtk/src/details.rs:64
+msgid "Connection"
+msgstr "연결"
+
+#: crates/ferry-gtk/src/classic/options.rs:63
+msgid "Ferry Options"
+msgstr "Ferry 옵션"
+
+#: crates/ferry-gtk/src/classic/options.rs:90
+msgid "Option Pages"
+msgstr "옵션 페이지"
+
+#: crates/ferry-gtk/src/classic/options.rs:140
+msgid "_OK"
+msgstr "확인(_O)"
+
+#: crates/ferry-gtk/src/classic/options.rs:191
+#: crates/ferry-gtk/src/preferences/network.rs:59
+msgid "Ferry proxy password"
+msgstr "Ferry 프록시 암호"
+
+#. Translators: the placeholder is a host name; shown in keyring tools
+#: crates/ferry-gtk/src/classic/options.rs:198
+#: crates/ferry-gtk/src/preferences/network.rs:199
+#, rust-format
+msgid "Ferry login for {}"
+msgstr "{}의 Ferry 로그인"
+
+#: crates/ferry-gtk/src/classic/options.rs:214
+msgid "Restart Ferry?"
+msgstr "Ferry를 다시 시작하시겠습니까?"
+
+#: crates/ferry-gtk/src/classic/options.rs:215
+msgid "The new language is used after a restart."
+msgstr "새 언어는 다시 시작한 뒤에 적용됩니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:219
+msgid "_Later"
+msgstr "나중에(_L)"
+
+#: crates/ferry-gtk/src/classic/options.rs:219
+#: crates/ferry-gtk/src/preferences/appearance.rs:69
+msgid "_Restart Now"
+msgstr "지금 다시 시작(_R)"
+
+#: crates/ferry-gtk/src/classic/options.rs:359
+#: crates/ferry-gtk/src/preferences/general.rs:14
+msgid "While Downloading"
+msgstr "다운로드 중"
+
+#: crates/ferry-gtk/src/classic/options.rs:361
+#: data/io.github.codesxlab.Ferry.gschema.xml:62
+msgid "Ask before quitting while downloads run"
+msgstr "다운로드 중에 끝내기 전에 확인"
+
+#: crates/ferry-gtk/src/classic/options.rs:362
+#: data/io.github.codesxlab.Ferry.gschema.xml:106
+msgid "Keep running when the window is closed"
+msgstr "창을 닫아도 계속 실행"
+
+#: crates/ferry-gtk/src/classic/options.rs:363
+msgid "Show an icon in the panel (where the desktop has one)"
+msgstr "패널에 아이콘 표시(데스크톱이 지원하는 경우)"
+
+#: crates/ferry-gtk/src/classic/options.rs:365
+#: data/io.github.codesxlab.Ferry.gschema.xml:116
+msgid "Keep the computer awake while downloads run"
+msgstr "다운로드 중에는 컴퓨터가 절전 모드로 들어가지 않게 하기"
+
+#: crates/ferry-gtk/src/classic/options.rs:366
+#: data/io.github.codesxlab.Ferry.gschema.xml:221
+msgid "Show the total speed in the window title"
+msgstr "창 제목에 전체 속도 표시"
+
+#: crates/ferry-gtk/src/classic/options.rs:370
+#: crates/ferry-gtk/src/preferences/general.rs:54
+msgid "When a Download Finishes"
+msgstr "다운로드가 끝나면"
+
+#: crates/ferry-gtk/src/classic/options.rs:372
+msgid "Notify me (while Ferry’s window is not in front)"
+msgstr "알림(Ferry 창이 앞에 있지 않을 때)"
+
+#: crates/ferry-gtk/src/classic/options.rs:373
+msgid "Notify me about failed downloads"
+msgstr "실패한 다운로드 알림"
+
+#: crates/ferry-gtk/src/classic/options.rs:374
+msgid "Show a window with Open and Show in Folder"
+msgstr "‘열기’와 ‘폴더에서 보기’가 있는 창 표시"
+
+#: crates/ferry-gtk/src/classic/options.rs:377
+#: crates/ferry-gtk/src/preferences/general.rs:66
+msgid "Command After Each Download"
+msgstr "다운로드마다 실행할 명령"
+
+#: crates/ferry-gtk/src/classic/options.rs:379
+#: crates/ferry-gtk/src/preferences/general.rs:42
+msgid "When the File Already Exists"
+msgstr "파일이 이미 있을 때"
+
+#: crates/ferry-gtk/src/classic/options.rs:381
+msgid "Existing file:"
+msgstr "기존 파일:"
+
+#: crates/ferry-gtk/src/classic/options.rs:387
+msgid "Save under a new name"
+msgstr "새 이름으로 저장"
+
+#: crates/ferry-gtk/src/classic/options.rs:388
+msgid "Replace it when complete"
+msgstr "완료되면 바꾸기"
+
+#: crates/ferry-gtk/src/classic/options.rs:389
+msgid "Skip the download"
+msgstr "다운로드 건너뛰기"
+
+#: crates/ferry-gtk/src/classic/options.rs:401
+msgid "Run this command after each finished download:"
+msgstr "다운로드가 끝날 때마다 이 명령 실행:"
+
+#: crates/ferry-gtk/src/classic/options.rs:404
+msgid "Command"
+msgstr "명령"
+
+#: crates/ferry-gtk/src/classic/options.rs:436
+#: crates/ferry-gtk/src/preferences/network.rs:33
+#: crates/ferry-gtk/src/site_rules.rs:208
+msgid "Type"
+msgstr "유형"
+
+#: crates/ferry-gtk/src/classic/options.rs:437
+msgid "Your extensions, separated by commas"
+msgstr "직접 추가한 확장자(쉼표로 구분)"
+
+#: crates/ferry-gtk/src/classic/options.rs:443
+#: crates/ferry-gtk/src/preferences/downloads.rs:156
+msgid "Everything that is not listed elsewhere"
+msgstr "다른 곳에 없는 모든 항목"
+
+#. Translators: followed by a list of file extensions
+#: crates/ferry-gtk/src/classic/options.rs:446
+#, rust-format
+msgid "Built in: {}"
+msgstr "기본 제공: {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:462
+msgid "Extensions"
+msgstr "확장자"
+
+#: crates/ferry-gtk/src/classic/options.rs:465
+msgid "Extensions decide the type of a file and its folder. Your extensions come before the built-in ones; point at a type to see them."
+msgstr "확장자에 따라 파일 형식과 저장 폴더가 정해집니다. 직접 추가한 확장자가 기본 제공 확장자보다 우선합니다. 형식 위에 포인터를 올리면 확장자를 볼 수 있습니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:485
+msgid "_Browse…"
+msgstr "찾아보기(_B)…"
+
+#: crates/ferry-gtk/src/classic/options.rs:486
+msgid "Choose the download folder"
+msgstr "다운로드 폴더 선택"
+
+#: crates/ferry-gtk/src/classic/options.rs:494
+#: crates/ferry-gtk/src/classic/options.rs:550
+#: crates/ferry-gtk/src/preferences/downloads.rs:21
+#: crates/ferry-gtk/src/preferences/downloads.rs:30
+msgid "Download Folder"
+msgstr "다운로드 폴더"
+
+#: crates/ferry-gtk/src/classic/options.rs:501
+msgid "Sort into folders by file type"
+msgstr "파일 형식별로 폴더에 분류"
+
+#: crates/ferry-gtk/src/classic/options.rs:508
+#: crates/ferry-gtk/src/preferences/downloads.rs:139
+#: data/io.github.codesxlab.Ferry.gschema.xml:6
+msgid "Download folder"
+msgstr "다운로드 폴더"
+
+#. Translators: the placeholder is a file type, e.g. "Videos"
+#: crates/ferry-gtk/src/classic/options.rs:515
+#, rust-format
+msgid "Choose the folder for {}"
+msgstr "{} 폴더 선택"
+
+#. Translators: the placeholder is a file type, e.g. "Videos"
+#: crates/ferry-gtk/src/classic/options.rs:520
+#, rust-format
+msgid "Use the download folder for {}"
+msgstr "{}에 다운로드 폴더 사용"
+
+#: crates/ferry-gtk/src/classic/options.rs:527
+#: crates/ferry-gtk/src/preferences/downloads.rs:185
+#: crates/ferry-gtk/src/preferences/downloads.rs:186
+#: crates/ferry-gtk/src/preferences/downloads.rs:196
+msgid "Choose Folder"
+msgstr "폴더 선택"
+
+#: crates/ferry-gtk/src/classic/options.rs:551
+msgid "Folders by File Type"
+msgstr "파일 형식별 폴더"
+
+#: crates/ferry-gtk/src/classic/options.rs:558
+msgid "Limit the total speed"
+msgstr "전체 속도 제한"
+
+#: crates/ferry-gtk/src/classic/options.rs:562
+#: crates/ferry-gtk/src/window.rs:145
+msgid "_Queues and Schedules…"
+msgstr "대기열 및 예약(_Q)…"
+
+#: crates/ferry-gtk/src/classic/options.rs:575
+msgid "Downloads at the same time:"
+msgstr "동시 다운로드 수:"
+
+#: crates/ferry-gtk/src/classic/options.rs:578
+msgid "Other downloads wait in their queue."
+msgstr "나머지 다운로드는 각자의 대기열에서 기다립니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:583
+msgid "Clipboard"
+msgstr "클립보드"
+
+#: crates/ferry-gtk/src/classic/options.rs:585
+#: data/io.github.codesxlab.Ferry.gschema.xml:102
+msgid "Offer download links copied to the clipboard"
+msgstr "클립보드에 복사한 다운로드 링크 제안"
+
+#: crates/ferry-gtk/src/classic/options.rs:586
+msgid "On Wayland, Ferry notices a copied link when its window is in front."
+msgstr "Wayland에서는 Ferry 창이 앞에 있을 때 복사한 링크를 알아챕니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:590
+msgid "Speed Limits"
+msgstr "속도 제한"
+
+#: crates/ferry-gtk/src/classic/options.rs:594
+msgid "Total speed (KB/s):"
+msgstr "전체 속도(KB/초):"
+
+#: crates/ferry-gtk/src/classic/options.rs:596
+msgid "Each new download (KB/s, 0 = no limit):"
+msgstr "새 다운로드마다(KB/초, 0 = 제한 없음):"
+
+#: crates/ferry-gtk/src/classic/options.rs:612
+#: crates/ferry-gtk/src/preferences/connections.rs:80
+#: crates/ferry-gtk/src/site_rules.rs:25
+msgid "Custom"
+msgstr "사용자 지정"
+
+#: crates/ferry-gtk/src/classic/options.rs:621
+msgid "Connections and Limits"
+msgstr "연결 및 제한"
+
+#: crates/ferry-gtk/src/classic/options.rs:626
+msgid "Connections per download:"
+msgstr "다운로드당 연결 수:"
+
+#: crates/ferry-gtk/src/classic/options.rs:627
+msgid "Retries without progress:"
+msgstr "진행 없을 때 재시도 횟수:"
+
+#: crates/ferry-gtk/src/classic/options.rs:628
+msgid "First retry after (seconds):"
+msgstr "첫 재시도까지 대기(초):"
+
+#: crates/ferry-gtk/src/classic/options.rs:629
+msgid "Timeout (seconds):"
+msgstr "시간 제한(초):"
+
+#: crates/ferry-gtk/src/classic/options.rs:633
+#: crates/ferry-gtk/src/preferences/connections.rs:72
+msgid "Identification"
+msgstr "식별 정보"
+
+#: crates/ferry-gtk/src/classic/options.rs:636
+#: crates/ferry-gtk/src/preferences/connections.rs:73
+msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
+msgstr "일부 서버는 브라우저에만 파일을 제공합니다. 브라우저 확장 프로그램에서 받은 다운로드는 항상 브라우저 자체의 식별 정보를 사용합니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:639
+msgid "Identify as:"
+msgstr "다음으로 식별:"
+
+#: crates/ferry-gtk/src/classic/options.rs:640
+msgid "Custom user agent:"
+msgstr "사용자 지정 사용자 에이전트:"
+
+#: crates/ferry-gtk/src/classic/options.rs:651
+msgid "No proxy"
+msgstr "프록시 없음"
+
+#: crates/ferry-gtk/src/classic/options.rs:652
+msgid "Use the system’s proxy (http_proxy, https_proxy)"
+msgstr "시스템 프록시 사용(http_proxy, https_proxy)"
+
+#: crates/ferry-gtk/src/classic/options.rs:653
+msgid "Use this proxy:"
+msgstr "다음 프록시 사용:"
+
+#: crates/ferry-gtk/src/classic/options.rs:671
+msgid "Unchanged"
+msgstr "바꾸지 않음"
+
+#: crates/ferry-gtk/src/classic/options.rs:683
+msgid "Type:"
+msgstr "유형:"
+
+#: crates/ferry-gtk/src/classic/options.rs:684
+msgid "Server:"
+msgstr "서버:"
+
+#: crates/ferry-gtk/src/classic/options.rs:685
+msgid "Port:"
+msgstr "포트:"
+
+#: crates/ferry-gtk/src/classic/options.rs:686
+msgid "User name (optional):"
+msgstr "사용자 이름(선택 사항):"
+
+#: crates/ferry-gtk/src/classic/options.rs:687
+#: crates/ferry-gtk/src/classic/options.rs:876
+msgid "Password:"
+msgstr "암호:"
+
+#: crates/ferry-gtk/src/classic/options.rs:693
+msgid "The password is kept in your keyring, never in the settings."
+msgstr "암호는 설정이 아니라 키 모음에 보관됩니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:694
+msgid "Proxy Server"
+msgstr "프록시 서버"
+
+#: crates/ferry-gtk/src/classic/options.rs:704
+msgid "Sites with a login"
+msgstr "로그인이 필요한 사이트"
+
+#: crates/ferry-gtk/src/classic/options.rs:707
+#: crates/ferry-gtk/src/classic/options.rs:779
+msgid "_New…"
+msgstr "새로 만들기(_N)…"
+
+#: crates/ferry-gtk/src/classic/options.rs:708
+#: crates/ferry-gtk/src/classic/options.rs:781
+#: crates/ferry-gtk/src/queue_dialog.rs:193
+#: crates/ferry-gtk/src/site_rules.rs:386
+msgid "_Delete"
+msgstr "삭제(_D)"
+
+#: crates/ferry-gtk/src/classic/options.rs:762
+#: crates/ferry-gtk/src/preferences/network.rs:96
+msgid "Sites With a Login"
+msgstr "로그인이 필요한 사이트"
+
+#: crates/ferry-gtk/src/classic/options.rs:765
+#: crates/ferry-gtk/src/preferences/network.rs:98
+msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
+msgstr "Ferry는 사용자 이름과 암호로 이 사이트에 로그인합니다(HTTP 기본 인증, HTTPS에서만). 암호는 키 모음에 보관됩니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:776
+msgid "Site rules"
+msgstr "사이트 규칙"
+
+#: crates/ferry-gtk/src/classic/options.rs:780
+msgid "_Edit…"
+msgstr "편집(_E)…"
+
+#: crates/ferry-gtk/src/classic/options.rs:854
+#: crates/ferry-gtk/src/site_rules.rs:408
+msgid "Settings for the downloads from one site: how Ferry identifies itself, extra headers, connections and proxy."
+msgstr "한 사이트에서 받는 다운로드에 적용할 설정입니다: Ferry의 식별 방식, 추가 헤더, 연결 수, 프록시."
+
+#: crates/ferry-gtk/src/classic/options.rs:874
+msgid "Site:"
+msgstr "사이트:"
+
+#: crates/ferry-gtk/src/classic/options.rs:875
+msgid "User name:"
+msgstr "사용자 이름:"
+
+#: crates/ferry-gtk/src/classic/options.rs:879
+#: crates/ferry-gtk/src/preferences/network.rs:103
+#: crates/ferry-gtk/src/preferences/network.rs:104
+#: crates/ferry-gtk/src/preferences/network.rs:166
+msgid "Add Site"
+msgstr "사이트 추가"
+
+#: crates/ferry-gtk/src/classic/options.rs:884
+#: crates/ferry-gtk/src/preferences/network.rs:171
+msgid "_Add"
+msgstr "추가(_A)"
+
+#: crates/ferry-gtk/src/classic/options.rs:917
+#: crates/ferry-gtk/src/preferences/browser.rs:16
+msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
+msgstr "Chrome, Chromium, Brave, Edge, Vivaldi 또는 Firefox에서 시작한 다운로드가 Ferry에서 열립니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:919
+msgid "Run this command once in a terminal:"
+msgstr "터미널에서 이 명령을 한 번 실행하세요:"
+
+#: crates/ferry-gtk/src/classic/options.rs:929
+msgid "_Copy Command"
+msgstr "명령 복사(_C)"
+
+#: crates/ferry-gtk/src/classic/options.rs:939
+#: crates/ferry-gtk/src/classic/options.rs:983
+#: crates/ferry-gtk/src/classic/options.rs:993
+#: crates/ferry-gtk/src/preferences/browser.rs:54
+#: crates/ferry-gtk/src/preferences/downloads.rs:92
+#: crates/ferry-gtk/src/preferences/downloads.rs:108
+msgid "_Set Up"
+msgstr "설정(_S)"
+
+#: crates/ferry-gtk/src/classic/options.rs:943
+#: crates/ferry-gtk/src/preferences/browser.rs:60
+msgid "No supported browser was found"
+msgstr "지원하는 브라우저를 찾지 못했습니다"
+
+#: crates/ferry-gtk/src/classic/options.rs:944
+#: crates/ferry-gtk/src/preferences/browser.rs:61
+msgid "Done. Now add the Ferry extension to your browser."
+msgstr "완료했습니다. 이제 브라우저에 Ferry 확장 프로그램을 추가하세요."
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/classic/options.rs:946
+#: crates/ferry-gtk/src/preferences/browser.rs:63
+#, rust-format
+msgid "Setup failed: {}"
+msgstr "설정 실패: {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:955
+msgid "How to get the browser extension"
+msgstr "브라우저 확장 프로그램 받는 방법"
+
+#: crates/ferry-gtk/src/classic/options.rs:963
+#: crates/ferry-gtk/src/preferences/browser.rs:18
+msgid "Browser Connection"
+msgstr "브라우저 연결"
+
+#: crates/ferry-gtk/src/classic/options.rs:965
+msgid "Downloads From the Browser"
+msgstr "브라우저에서 받는 다운로드"
+
+#: crates/ferry-gtk/src/classic/options.rs:969
+msgid "Ask before downloading (show the Add Download window)"
+msgstr "다운로드하기 전에 확인(‘다운로드 추가’ 창 표시)"
+
+#: crates/ferry-gtk/src/classic/options.rs:993
+#: crates/ferry-gtk/src/preferences/downloads.rs:108
+msgid "_Update"
+msgstr "업데이트(_U)"
+
+#: crates/ferry-gtk/src/classic/options.rs:1012
+msgid "Fetches the video on a page: YouTube and many other sites."
+msgstr "페이지의 동영상을 받습니다: YouTube 및 다른 여러 사이트."
+
+#: crates/ferry-gtk/src/classic/options.rs:1017
+msgid "Runs YouTube’s player code for yt-dlp, so all of YouTube’s formats are offered."
+msgstr "yt-dlp를 위해 YouTube의 플레이어 코드를 실행하여 YouTube의 모든 형식을 제공합니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:1019
+msgid "Setting up downloads yt-dlp and Deno, about 80 MB."
+msgstr "설치하면 yt-dlp와 Deno를 다운로드합니다(약 80 MB)."
+
+#: crates/ferry-gtk/src/classic/options.rs:1024
+msgid "Joins the best video with the best sound."
+msgstr "가장 좋은 영상과 가장 좋은 소리를 합칩니다."
+
+#: crates/ferry-gtk/src/classic/options.rs:1032
+#: crates/ferry-gtk/src/preferences/browser.rs:91
+msgid "Not set up"
+msgstr "설정되지 않음"
+
+#. Translators: followed by a list of browser names
+#: crates/ferry-gtk/src/classic/options.rs:1035
+#: crates/ferry-gtk/src/preferences/browser.rs:94
+#, rust-format
+msgid "Set up for {}"
+msgstr "{}에 설정됨"
+
+#: crates/ferry-gtk/src/classic/options.rs:1041
+msgid "Modern: a sidebar and a compact header"
+msgstr "모던: 사이드바와 간결한 헤더"
+
+#: crates/ferry-gtk/src/classic/options.rs:1043
+msgid "Classic: a menu bar, a large toolbar and a status bar"
+msgstr "클래식: 메뉴 모음, 큰 도구 모음, 상태 표시줄"
+
+#: crates/ferry-gtk/src/classic/options.rs:1060
+msgid "System language"
+msgstr "시스템 언어"
+
+#: crates/ferry-gtk/src/classic/options.rs:1079
+#: crates/ferry-gtk/src/preferences/appearance.rs:27
+msgid "Window Layout"
+msgstr "창 배치"
+
+#: crates/ferry-gtk/src/classic/options.rs:1081
+msgid "Colors"
+msgstr "색"
+
+#: crates/ferry-gtk/src/classic/options.rs:1083
+msgid "Style:"
+msgstr "스타일:"
+
+#: crates/ferry-gtk/src/classic/options.rs:1088
+msgid "Follow system"
+msgstr "시스템 설정 따르기"
+
+#: crates/ferry-gtk/src/classic/options.rs:1088
+#: crates/ferry-gtk/src/preferences/appearance.rs:22
+msgid "Light"
+msgstr "밝게"
+
+#: crates/ferry-gtk/src/classic/options.rs:1088
+#: crates/ferry-gtk/src/preferences/appearance.rs:22
+msgid "Dark"
+msgstr "어둡게"
+
+#: crates/ferry-gtk/src/classic/options.rs:1094
+#: crates/ferry-gtk/src/preferences/appearance.rs:45
+#: crates/ferry-gtk/src/preferences/appearance.rs:51
+msgid "Language"
+msgstr "언어"
+
+#: crates/ferry-gtk/src/classic/options.rs:1096
+msgid "Language:"
+msgstr "언어:"
+
+#: crates/ferry-gtk/src/classic/options.rs:1097
+msgid "Takes effect when Ferry starts again."
+msgstr "Ferry를 다시 시작하면 적용됩니다."
 
 #: crates/ferry-gtk/src/details.rs:43
 msgid "Address"
@@ -197,11 +1105,13 @@ msgid "Size"
 msgstr "크기"
 
 #: crates/ferry-gtk/src/details.rs:46 crates/ferry-gtk/src/table.rs:20
+#: crates/ferry-gtk/src/window.rs:491
 msgid "Status"
 msgstr "상태"
 
-#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:63
-#: crates/ferry-gtk/src/preferences/network.rs:33
+#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:64
+#: crates/ferry-gtk/src/preferences/network.rs:34
+#: crates/ferry-gtk/src/site_rules.rs:212
 msgid "Server"
 msgstr "서버"
 
@@ -209,94 +1119,103 @@ msgstr "서버"
 msgid "Can Resume"
 msgstr "이어받기 가능"
 
-#: crates/ferry-gtk/src/details.rs:49 crates/ferry-gtk/src/table.rs:25
+#: crates/ferry-gtk/src/details.rs:50 crates/ferry-gtk/src/table.rs:25
 msgid "Added"
 msgstr "추가한 날짜"
 
 #. Translators: the time a download finished
-#: crates/ferry-gtk/src/details.rs:51
+#: crates/ferry-gtk/src/details.rs:52
 msgctxt "time"
 msgid "Finished"
 msgstr "완료한 날짜"
 
-#: crates/ferry-gtk/src/details.rs:63
-msgid "Connection"
-msgstr "연결"
-
-#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/details.rs:64
 msgid "Range"
 msgstr "범위"
 
-#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/details.rs:64
 msgid "Done"
 msgstr "완료"
 
-#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/details.rs:64
 #: crates/ferry-gtk/src/preferences/connections.rs:47
 #: crates/ferry-gtk/src/table.rs:22
 msgid "Speed"
 msgstr "속도"
 
-#: crates/ferry-gtk/src/details.rs:113 crates/ferry-gtk/src/details.rs:201
+#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
 msgid "No Download Selected"
 msgstr "선택한 다운로드 없음"
 
-#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
+#: crates/ferry-gtk/src/details.rs:115 crates/ferry-gtk/src/details.rs:203
 msgid "Select a download to see its parts and connections"
 msgstr "다운로드를 선택하면 조각과 연결을 볼 수 있습니다"
 
-#: crates/ferry-gtk/src/details.rs:119
+#: crates/ferry-gtk/src/details.rs:120
 msgid "Parts"
 msgstr "조각"
 
-#: crates/ferry-gtk/src/details.rs:120
+#: crates/ferry-gtk/src/details.rs:121
 msgid "Info"
 msgstr "정보"
 
-#: crates/ferry-gtk/src/details.rs:127
+#: crates/ferry-gtk/src/details.rs:128
 msgid "Connections for this download"
 msgstr "이 다운로드의 연결 수"
 
-#: crates/ferry-gtk/src/details.rs:225
+#: crates/ferry-gtk/src/details.rs:226
 msgid "Download complete"
 msgstr "다운로드 완료"
 
-#: crates/ferry-gtk/src/details.rs:228
+#: crates/ferry-gtk/src/details.rs:229
 msgid "Waiting for the server"
 msgstr "서버를 기다리는 중"
 
-#: crates/ferry-gtk/src/details.rs:229
+#: crates/ferry-gtk/src/details.rs:230
 msgid "The parts show up while the download runs"
 msgstr "다운로드가 진행되는 동안 조각이 표시됩니다"
 
-#: crates/ferry-gtk/src/details.rs:234
+#: crates/ferry-gtk/src/details.rs:235
 #, rust-format
 msgid "{} of {} part done"
 msgid_plural "{} of {} parts done"
 msgstr[0] "조각 {}/{}개 완료"
 
-#: crates/ferry-gtk/src/details.rs:239
+#: crates/ferry-gtk/src/details.rs:240
 #, rust-format
 msgid "{} connection active"
 msgid_plural "{} connections active"
 msgstr[0] "활성 연결 {}개"
 
-#: crates/ferry-gtk/src/details.rs:276
+#. Translators: a start time, e.g. "from 02:00"
+#: crates/ferry-gtk/src/details.rs:277 crates/ferry-gtk/src/queues.rs:157
 #, rust-format
 msgid "from {}"
 msgstr "{}부터"
 
-#: crates/ferry-gtk/src/details.rs:314
+#: crates/ferry-gtk/src/details.rs:315
 msgid "Unknown"
 msgstr "알 수 없음"
 
-#: crates/ferry-gtk/src/details.rs:323
+#: crates/ferry-gtk/src/details.rs:324
 msgid "Yes"
 msgstr "예"
 
-#: crates/ferry-gtk/src/details.rs:325
+#: crates/ferry-gtk/src/details.rs:326
 msgid "No: the server sends the file in one piece"
 msgstr "아니요: 서버가 파일을 한 번에 통째로 보냅니다"
+
+#: crates/ferry-gtk/src/details.rs:348
+msgid "the file matches"
+msgstr "파일 일치"
+
+#: crates/ferry-gtk/src/details.rs:349
+msgid "not checked"
+msgstr "확인 안 함"
+
+#: crates/ferry-gtk/src/details.rs:351
+msgid "checked when the download finishes"
+msgstr "다운로드가 끝나면 확인"
 
 #. Translators: a download speed, for example "8.2 MB/s"
 #: crates/ferry-gtk/src/format.rs:30
@@ -322,47 +1241,107 @@ msgstr "{}분"
 msgid "{} h {} min"
 msgstr "{}시간 {}분"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:12
-msgid "Appearance"
-msgstr "모양"
+#: crates/ferry-gtk/src/link_grabber.rs:59
+msgid "Text with links"
+msgstr "링크가 있는 텍스트"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:15
-#: crates/ferry-gtk/src/preferences/appearance.rs:19
+#: crates/ferry-gtk/src/link_grabber.rs:63
+msgid "Paste links or any text that contains them:"
+msgstr "링크 또는 링크가 들어 있는 아무 텍스트나 붙여 넣으세요:"
+
+#: crates/ferry-gtk/src/link_grabber.rs:68
+msgid "Filter by name"
+msgstr "이름으로 거르기"
+
+#: crates/ferry-gtk/src/link_grabber.rs:69
+msgid "All Types"
+msgstr "모든 형식"
+
+#: crates/ferry-gtk/src/link_grabber.rs:74
+msgid "File type"
+msgstr "파일 형식"
+
+#: crates/ferry-gtk/src/link_grabber.rs:75
+msgid "Select _All"
+msgstr "모두 선택(_A)"
+
+#: crates/ferry-gtk/src/link_grabber.rs:76
+msgid "Select _None"
+msgstr "선택 해제(_N)"
+
+#: crates/ferry-gtk/src/link_grabber.rs:85
+msgid "Links found"
+msgstr "찾은 링크"
+
+#: crates/ferry-gtk/src/link_grabber.rs:86
+msgid "No links yet"
+msgstr "아직 링크 없음"
+
+#: crates/ferry-gtk/src/link_grabber.rs:108
+msgid "Save to:"
+msgstr "저장 위치:"
+
+#: crates/ferry-gtk/src/link_grabber.rs:114
+msgid "Queue:"
+msgstr "대기열:"
+
+#: crates/ferry-gtk/src/link_grabber.rs:117
+msgid "Start downloading now"
+msgstr "지금 다운로드 시작"
+
+#: crates/ferry-gtk/src/link_grabber.rs:152
+msgid "Add Many Links"
+msgstr "여러 링크 추가"
+
+#: crates/ferry-gtk/src/link_grabber.rs:322
+#, rust-format
+msgid "{} link found, {} selected"
+msgid_plural "{} links found, {} selected"
+msgstr[0] "링크 {}개 찾음, {}개 선택됨"
+
+#. Translators: the button that adds the selected links; the placeholder is how many
+#: crates/ferry-gtk/src/link_grabber.rs:329
+#, rust-format
+msgid "_Download {}"
+msgid_plural "_Download {}"
+msgstr[0] "{}개 다운로드(_D)"
+
+#: crates/ferry-gtk/src/preferences/appearance.rs:16
+#: crates/ferry-gtk/src/preferences/appearance.rs:20
 msgid "Style"
 msgstr "스타일"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:21
+#: crates/ferry-gtk/src/preferences/appearance.rs:22
 msgid "Follow System"
 msgstr "시스템 설정 따르기"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:21
-msgid "Light"
-msgstr "밝게"
+#: crates/ferry-gtk/src/preferences/appearance.rs:29
+msgid "Modern"
+msgstr "모던"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:21
-msgid "Dark"
-msgstr "어둡게"
+#: crates/ferry-gtk/src/preferences/appearance.rs:29
+msgid "Classic"
+msgstr "클래식"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:26
+#: crates/ferry-gtk/src/preferences/appearance.rs:34
 msgid "Show Total Speed in the Window Title"
 msgstr "창 제목에 전체 속도 표시"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:27
+#: crates/ferry-gtk/src/preferences/appearance.rs:35
 msgid "Visible in the taskbar and the window switcher"
 msgstr "작업 표시줄과 창 전환기에 표시됩니다"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:12
-#: crates/ferry-gtk/src/preferences/browser.rs:15
-msgid "Browser"
-msgstr "브라우저"
+#: crates/ferry-gtk/src/preferences/appearance.rs:46
+msgid "System Language"
+msgstr "시스템 언어"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:16
-msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
-msgstr "Chrome, Chromium, Brave, Edge, Vivaldi 또는 Firefox에서 시작한 다운로드가 Ferry에서 열립니다."
+#: crates/ferry-gtk/src/preferences/appearance.rs:52
+msgid "Takes effect when Ferry starts again"
+msgstr "Ferry를 다시 시작하면 적용됩니다"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:18
-msgid "Browser Connection"
-msgstr "브라우저 연결"
+#: crates/ferry-gtk/src/preferences/appearance.rs:68
+msgid "The new language is used after a restart"
+msgstr "새 언어는 다시 시작한 뒤에 적용됩니다"
 
 #: crates/ferry-gtk/src/preferences/browser.rs:21
 msgid "Run this command once in a terminal"
@@ -377,24 +1356,6 @@ msgstr "명령 복사"
 msgid "Command copied. Paste it into a terminal and press Enter."
 msgstr "명령을 복사했습니다. 터미널에 붙여 넣고 Enter 키를 누르세요."
 
-#: crates/ferry-gtk/src/preferences/browser.rs:54
-msgid "_Set Up"
-msgstr "설정(_S)"
-
-#: crates/ferry-gtk/src/preferences/browser.rs:60
-msgid "No supported browser was found"
-msgstr "지원하는 브라우저를 찾지 못했습니다"
-
-#: crates/ferry-gtk/src/preferences/browser.rs:61
-msgid "Done. Now add the Ferry extension to your browser."
-msgstr "완료했습니다. 이제 브라우저에 Ferry 확장 프로그램을 추가하세요."
-
-#. Translators: the placeholder is a technical error message
-#: crates/ferry-gtk/src/preferences/browser.rs:63
-#, rust-format
-msgid "Setup failed: {}"
-msgstr "설정 실패: {}"
-
 #: crates/ferry-gtk/src/preferences/browser.rs:72
 msgid "Get the Browser Extension"
 msgstr "브라우저 확장 프로그램 받기"
@@ -403,17 +1364,8 @@ msgstr "브라우저 확장 프로그램 받기"
 msgid "Installation steps on the project page"
 msgstr "프로젝트 페이지의 설치 방법"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:91
-msgid "Not set up"
-msgstr "설정되지 않음"
-
-#. Translators: followed by a list of browser names
-#: crates/ferry-gtk/src/preferences/browser.rs:94
-#, rust-format
-msgid "Set up for {}"
-msgstr "{}에 설정됨"
-
 #: crates/ferry-gtk/src/preferences/connections.rs:20
+#: crates/ferry-gtk/src/site_rules.rs:164
 msgid "Connections per Download"
 msgstr "다운로드당 연결 수"
 
@@ -465,39 +1417,19 @@ msgstr "다운로드당 제한(KB/초)"
 msgid "For each new download; 0 means no limit"
 msgstr "새 다운로드마다 적용됩니다. 0은 제한 없음입니다"
 
-#: crates/ferry-gtk/src/preferences/connections.rs:72
-msgid "Identification"
-msgstr "식별 정보"
-
-#: crates/ferry-gtk/src/preferences/connections.rs:73
-msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
-msgstr "일부 서버는 브라우저에만 파일을 제공합니다. 브라우저 확장 프로그램에서 받은 다운로드는 항상 브라우저 자체의 식별 정보를 사용합니다."
-
 #: crates/ferry-gtk/src/preferences/connections.rs:78
+#: crates/ferry-gtk/src/site_rules.rs:157
 msgid "Identify As"
 msgstr "다음으로 식별"
 
-#: crates/ferry-gtk/src/preferences/connections.rs:80
-msgid "Custom"
-msgstr "사용자 지정"
-
 #: crates/ferry-gtk/src/preferences/connections.rs:83
+#: crates/ferry-gtk/src/site_rules.rs:161
 msgid "Custom User Agent"
 msgstr "사용자 지정 사용자 에이전트"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:17
-#: crates/ferry-gtk/src/table.rs:235
-msgid "Downloads"
-msgstr "다운로드"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:20
 msgid "Folder"
 msgstr "폴더"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:21
-#: crates/ferry-gtk/src/preferences/downloads.rs:30
-msgid "Download Folder"
-msgstr "다운로드 폴더"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:39
 msgid "Sort Into Folders by Type"
@@ -507,18 +1439,9 @@ msgstr "형식별로 폴더에 분류"
 msgid "Each file type goes to its own folder, set below"
 msgstr "파일 형식마다 아래에서 설정한 폴더에 저장됩니다"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:46
-#: crates/ferry-gtk/src/sidebar.rs:154
-msgid "File Types"
-msgstr "파일 형식"
-
 #: crates/ferry-gtk/src/preferences/downloads.rs:48
 msgid "Extensions decide the type of a file in the sidebar and its folder. Your extensions come first."
 msgstr "확장자에 따라 사이드바의 파일 형식과 저장 폴더가 정해집니다. 직접 추가한 확장자가 우선합니다."
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:57
-msgid "Queue"
-msgstr "대기열"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:61
 msgid "Simultaneous Downloads"
@@ -529,51 +1452,41 @@ msgid "Others wait in the queue"
 msgstr "나머지는 대기열에서 기다립니다"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:68
+msgid "Offer Copied Links"
+msgstr "복사한 링크 제안"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:69
+msgid "A copied download link can be added with one click. On Wayland, Ferry notices it when its window is in front"
+msgstr "복사한 다운로드 링크를 클릭 한 번으로 추가할 수 있습니다. Wayland에서는 Ferry 창이 앞에 있을 때 알아챕니다"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:74
 msgid "Ask Before Downloading From the Browser"
 msgstr "브라우저에서 다운로드하기 전에 확인"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:69
+#: crates/ferry-gtk/src/preferences/downloads.rs:75
 msgid "Shows the Add Download window instead of starting at once"
 msgstr "바로 시작하지 않고 ‘다운로드 추가’ 창을 표시합니다"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:90
-msgid "Download folder"
-msgstr "다운로드 폴더"
+#: crates/ferry-gtk/src/preferences/downloads.rs:87
+msgid "Videos on web pages are fetched with yt-dlp, which needs Deno for all of YouTube’s formats; ffmpeg joins the best video and sound. Setting up downloads yt-dlp and Deno, about 80 MB."
+msgstr "웹 페이지의 동영상은 yt-dlp로 받으며, YouTube의 모든 형식을 받으려면 Deno가 필요합니다. ffmpeg는 가장 좋은 영상과 소리를 합칩니다. 설치하면 yt-dlp와 Deno를 다운로드합니다(약 80 MB)."
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:105
+#: crates/ferry-gtk/src/preferences/downloads.rs:154
 msgid "Built In"
 msgstr "기본 제공"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:107
-msgid "Everything that is not listed elsewhere"
-msgstr "다른 곳에 없는 모든 항목"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:117
+#: crates/ferry-gtk/src/preferences/downloads.rs:166
 msgid "Your Extensions, Separated by Commas"
 msgstr "직접 추가한 확장자(쉼표로 구분)"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:131
+#: crates/ferry-gtk/src/preferences/downloads.rs:180
 msgid "Folder When Sorting by Type"
 msgstr "형식별 분류 시 폴더"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:136
-#: crates/ferry-gtk/src/preferences/downloads.rs:137
-#: crates/ferry-gtk/src/preferences/downloads.rs:147
-msgid "Choose Folder"
-msgstr "폴더 선택"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:140
-#: crates/ferry-gtk/src/preferences/downloads.rs:141
+#: crates/ferry-gtk/src/preferences/downloads.rs:189
+#: crates/ferry-gtk/src/preferences/downloads.rs:190
 msgid "Use the Default Folder"
 msgstr "기본 폴더 사용"
-
-#: crates/ferry-gtk/src/preferences/general.rs:12
-msgid "General"
-msgstr "일반"
-
-#: crates/ferry-gtk/src/preferences/general.rs:14
-msgid "While Downloading"
-msgstr "다운로드 중"
 
 #: crates/ferry-gtk/src/preferences/general.rs:18
 msgid "Ask Before Quitting"
@@ -584,280 +1497,591 @@ msgid "Running downloads continue where they stopped the next time either way"
 msgstr "어느 쪽이든 진행 중인 다운로드는 다음에 멈춘 곳부터 이어집니다"
 
 #: crates/ferry-gtk/src/preferences/general.rs:24
-msgid "When the File Already Exists"
-msgstr "파일이 이미 있을 때"
+msgid "Keep Running Without the Window"
+msgstr "창 없이 계속 실행"
 
 #: crates/ferry-gtk/src/preferences/general.rs:25
+msgid "Closing the window does not stop downloads or scheduled queues"
+msgstr "창을 닫아도 다운로드나 예약된 대기열은 멈추지 않습니다"
+
+#: crates/ferry-gtk/src/preferences/general.rs:30
+msgid "Show an Icon in the Panel"
+msgstr "패널에 아이콘 표시"
+
+#: crates/ferry-gtk/src/preferences/general.rs:31
+msgid "On desktops that show panel icons, such as KDE Plasma, Cinnamon or Ubuntu"
+msgstr "KDE Plasma, Cinnamon, Ubuntu처럼 패널 아이콘을 보여 주는 데스크톱에서"
+
+#: crates/ferry-gtk/src/preferences/general.rs:36
+msgid "Keep the Computer Awake"
+msgstr "컴퓨터 절전 모드 방지"
+
+#: crates/ferry-gtk/src/preferences/general.rs:37
+msgid "While downloads run, the computer does not go to sleep on its own"
+msgstr "다운로드 중에는 컴퓨터가 저절로 절전 모드로 들어가지 않습니다"
+
+#: crates/ferry-gtk/src/preferences/general.rs:43
 msgid "For new downloads whose file name is already taken in the folder"
 msgstr "폴더에 같은 파일 이름이 이미 있는 새 다운로드에 적용됩니다"
 
-#: crates/ferry-gtk/src/preferences/general.rs:30
+#: crates/ferry-gtk/src/preferences/general.rs:48
 msgid "Existing File"
 msgstr "기존 파일"
 
-#: crates/ferry-gtk/src/preferences/general.rs:32
+#: crates/ferry-gtk/src/preferences/general.rs:50
 msgid "Save Under a New Name"
 msgstr "새 이름으로 저장"
 
-#: crates/ferry-gtk/src/preferences/general.rs:32
+#: crates/ferry-gtk/src/preferences/general.rs:50
 msgid "Replace It When Complete"
 msgstr "완료되면 바꾸기"
 
-#: crates/ferry-gtk/src/preferences/general.rs:32
+#: crates/ferry-gtk/src/preferences/general.rs:50
 msgid "Skip the Download"
 msgstr "다운로드 건너뛰기"
 
-#: crates/ferry-gtk/src/preferences/general.rs:36
-msgid "When a Download Finishes"
-msgstr "다운로드가 끝나면"
-
-#: crates/ferry-gtk/src/preferences/general.rs:40
+#: crates/ferry-gtk/src/preferences/general.rs:58
 msgid "Notify When Finished"
 msgstr "완료되면 알림"
 
-#: crates/ferry-gtk/src/preferences/general.rs:41
+#: crates/ferry-gtk/src/preferences/general.rs:59
 msgid "Only while Ferry’s window is not in front"
 msgstr "Ferry 창이 앞에 있지 않을 때만"
 
-#: crates/ferry-gtk/src/preferences/general.rs:43
+#: crates/ferry-gtk/src/preferences/general.rs:61
 msgid "Notify About Failed Downloads"
 msgstr "실패한 다운로드 알림"
 
-#: crates/ferry-gtk/src/preferences/general.rs:44
+#: crates/ferry-gtk/src/preferences/general.rs:62
 msgid "Show a Window With Open and Show in Folder"
 msgstr "‘열기’와 ‘폴더에서 보기’가 있는 창 표시"
 
-#: crates/ferry-gtk/src/preferences/general.rs:48
-msgid "Quit When All Downloads Are Done"
-msgstr "모든 다운로드가 끝나면 끝내기"
+#: crates/ferry-gtk/src/preferences/general.rs:69
+msgid "Run a Command"
+msgstr "명령 실행"
 
-#: crates/ferry-gtk/src/preferences/general.rs:49
-msgid "A few seconds after the last download finishes"
-msgstr "마지막 다운로드가 끝나고 몇 초 뒤"
+#: crates/ferry-gtk/src/preferences/general.rs:71
+#, rust-format
+msgid "Command, for Example clamscan {file}"
+msgstr "명령, 예: clamscan {file}"
 
 #: crates/ferry-gtk/src/preferences/network.rs:15
 msgid "Network"
 msgstr "네트워크"
 
-#: crates/ferry-gtk/src/preferences/network.rs:23
-#: crates/ferry-gtk/src/preferences/network.rs:27
-msgid "Proxy"
-msgstr "프록시"
-
-#: crates/ferry-gtk/src/preferences/network.rs:29
+#: crates/ferry-gtk/src/preferences/network.rs:30
+#: crates/ferry-gtk/src/site_rules.rs:33
 msgid "No Proxy"
 msgstr "프록시 없음"
 
-#: crates/ferry-gtk/src/preferences/network.rs:29
+#: crates/ferry-gtk/src/preferences/network.rs:30
 msgid "From the System"
 msgstr "시스템에서"
 
-#: crates/ferry-gtk/src/preferences/network.rs:29
+#: crates/ferry-gtk/src/preferences/network.rs:30
 msgid "Manual"
 msgstr "수동"
 
-#: crates/ferry-gtk/src/preferences/network.rs:31
+#: crates/ferry-gtk/src/preferences/network.rs:32
 msgid "“From the system” uses the http_proxy and https_proxy environment variables"
 msgstr "‘시스템에서’는 http_proxy 및 https_proxy 환경 변수를 사용합니다"
 
-#: crates/ferry-gtk/src/preferences/network.rs:32
-msgid "Type"
-msgstr "유형"
-
-#: crates/ferry-gtk/src/preferences/network.rs:39
+#: crates/ferry-gtk/src/preferences/network.rs:40
+#: crates/ferry-gtk/src/site_rules.rs:215
 msgid "Port"
 msgstr "포트"
 
-#: crates/ferry-gtk/src/preferences/network.rs:42
+#: crates/ferry-gtk/src/preferences/network.rs:43
 msgid "User Name (Optional)"
 msgstr "사용자 이름(선택 사항)"
 
-#: crates/ferry-gtk/src/preferences/network.rs:51
-#: crates/ferry-gtk/src/preferences/network.rs:158
+#: crates/ferry-gtk/src/preferences/network.rs:52
+#: crates/ferry-gtk/src/preferences/network.rs:159
 msgid "Password"
 msgstr "암호"
 
-#: crates/ferry-gtk/src/preferences/network.rs:58
-msgid "Ferry proxy password"
-msgstr "Ferry 프록시 암호"
-
-#: crates/ferry-gtk/src/preferences/network.rs:60
+#: crates/ferry-gtk/src/preferences/network.rs:61
 msgid "Password saved in the keyring"
 msgstr "암호를 키 모음에 저장했습니다"
 
-#: crates/ferry-gtk/src/preferences/network.rs:63
-#: crates/ferry-gtk/src/preferences/network.rs:202
+#: crates/ferry-gtk/src/preferences/network.rs:64
+#: crates/ferry-gtk/src/preferences/network.rs:203
 #, rust-format
 msgid "The password could not be saved in the keyring ({}); it is used until Ferry quits"
 msgstr "암호를 키 모음에 저장할 수 없습니다({}). Ferry를 끝낼 때까지 사용됩니다"
 
-#: crates/ferry-gtk/src/preferences/network.rs:95
-msgid "Sites With a Login"
-msgstr "로그인이 필요한 사이트"
-
-#: crates/ferry-gtk/src/preferences/network.rs:97
-msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
-msgstr "Ferry는 사용자 이름과 암호로 이 사이트에 로그인합니다(HTTP 기본 인증, HTTPS에서만). 암호는 키 모음에 보관됩니다."
-
-#: crates/ferry-gtk/src/preferences/network.rs:102
-#: crates/ferry-gtk/src/preferences/network.rs:103
-#: crates/ferry-gtk/src/preferences/network.rs:165
-msgid "Add Site"
-msgstr "사이트 추가"
-
-#: crates/ferry-gtk/src/preferences/network.rs:120
+#: crates/ferry-gtk/src/preferences/network.rs:121
 msgid "No sites yet"
 msgstr "아직 사이트 없음"
 
 #. Translators: the placeholder is a host name
-#: crates/ferry-gtk/src/preferences/network.rs:129
+#: crates/ferry-gtk/src/preferences/network.rs:130
 #, rust-format
 msgid "Remove {}"
 msgstr "{} 제거"
 
-#: crates/ferry-gtk/src/preferences/network.rs:156
+#: crates/ferry-gtk/src/preferences/network.rs:157
 msgid "Site, for Example files.example.com"
 msgstr "사이트(예: files.example.com)"
 
-#: crates/ferry-gtk/src/preferences/network.rs:157
+#: crates/ferry-gtk/src/preferences/network.rs:158
 msgid "User Name"
 msgstr "사용자 이름"
 
-#: crates/ferry-gtk/src/preferences/network.rs:170
-msgid "_Add"
-msgstr "추가(_A)"
+#: crates/ferry-gtk/src/queue_dialog.rs:32
+#: crates/ferry-gtk/src/queue_dialog.rs:46 crates/ferry-gtk/src/sidebar.rs:233
+#: crates/ferry-gtk/src/window.rs:217
+msgid "Queues"
+msgstr "대기열"
 
-#. Translators: the placeholder is a host name; shown in keyring tools
-#: crates/ferry-gtk/src/preferences/network.rs:198
+#: crates/ferry-gtk/src/queue_dialog.rs:63
+#: crates/ferry-gtk/src/queue_dialog.rs:64
+msgid "Add Queue"
+msgstr "대기열 추가"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:67
+msgid "Downloads wait in a queue. The main queue always runs; your own queues start with their switch or on a schedule."
+msgstr "다운로드는 대기열에서 기다립니다. 기본 대기열은 항상 실행되며, 직접 만든 대기열은 스위치나 예약으로 시작합니다."
+
+#. Translators: accessible name of the switch that starts or stops a queue
+#: crates/ferry-gtk/src/queue_dialog.rs:86
 #, rust-format
-msgid "Ferry login for {}"
-msgstr "{}의 Ferry 로그인"
+msgid "Run “{}”"
+msgstr "‘{}’ 실행"
 
-#: crates/ferry-gtk/src/sidebar.rs:65
+#: crates/ferry-gtk/src/queue_dialog.rs:120 crates/ferry-gtk/src/table.rs:18
+msgid "Name"
+msgstr "이름"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:130
+msgid "Downloads at Once"
+msgstr "동시 다운로드 수"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:131
+msgid "0 means no limit of its own; the limit for all downloads still applies"
+msgstr "0은 이 대기열만의 제한이 없다는 뜻입니다. 모든 다운로드에 대한 제한은 그대로 적용됩니다"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:150
+msgid "When Done"
+msgstr "완료되면"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:152
+msgid "Only when no other download is running. Before suspending or shutting down, Ferry waits a minute so you can cancel."
+msgstr "다른 다운로드가 진행 중이지 않을 때만 실행됩니다. 대기 모드로 전환하거나 끄기 전에 취소할 수 있도록 Ferry가 1분 동안 기다립니다."
+
+#: crates/ferry-gtk/src/queue_dialog.rs:158
+msgid "When the Queue Is Done"
+msgstr "대기열이 완료되면"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:173
+msgid "_Delete Queue"
+msgstr "대기열 삭제(_D)"
+
+#. Translators: the placeholder is a queue name
+#: crates/ferry-gtk/src/queue_dialog.rs:188
+#, rust-format
+msgid "Delete “{}”?"
+msgstr "‘{}’ 대기열을 삭제하시겠습니까?"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:189
+msgid "Its downloads move to the main queue."
+msgstr "이 대기열의 다운로드는 기본 대기열로 옮겨집니다."
+
+#: crates/ferry-gtk/src/queue_dialog.rs:216
+msgid "Always running"
+msgstr "항상 실행"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:218
+msgid "Started by hand"
+msgstr "직접 시작"
+
+#. Translators: a queue's schedule, then what happens when it is done
+#: crates/ferry-gtk/src/queue_dialog.rs:224
+#, rust-format
+msgid "{} · then: {}"
+msgstr "{} · 완료 후: {}"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:232
+msgid "Schedule"
+msgstr "예약"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:235
+msgid "Start on a Schedule"
+msgstr "예약으로 시작"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:236
+msgid "Ferry has to be running, also in the background"
+msgstr "Ferry가 실행 중이어야 합니다(백그라운드 실행 포함)"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:240
+#: crates/ferry-gtk/src/queue_dialog.rs:243
+msgid "Days"
+msgstr "요일"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:255
+msgid "Start At"
+msgstr "시작 시각"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:258
+msgid "Stop at a Set Time"
+msgstr "정한 시각에 멈추기"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:259
+msgid "Otherwise the queue runs until it is done"
+msgstr "끄면 대기열이 완료될 때까지 실행됩니다"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:262
+msgid "Stop At"
+msgstr "멈출 시각"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:350
+#, rust-format
+msgid "{}, hours"
+msgstr "{}, 시"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:351
+#, rust-format
+msgid "{}, minutes"
+msgstr "{}, 분"
+
+#: crates/ferry-gtk/src/queues.rs:31
+msgid "Do Nothing"
+msgstr "아무것도 안 함"
+
+#: crates/ferry-gtk/src/queues.rs:32
+msgid "Quit Ferry"
+msgstr "Ferry 끝내기"
+
+#: crates/ferry-gtk/src/queues.rs:33
+msgid "Suspend the Computer"
+msgstr "컴퓨터 대기 모드"
+
+#: crates/ferry-gtk/src/queues.rs:34
+msgid "Shut Down the Computer"
+msgstr "컴퓨터 끄기"
+
+#: crates/ferry-gtk/src/queues.rs:64
+msgid "Main Queue"
+msgstr "기본 대기열"
+
+#: crates/ferry-gtk/src/queues.rs:144
+msgid "Every day"
+msgstr "매일"
+
+#: crates/ferry-gtk/src/queues.rs:145
+msgid "Weekdays"
+msgstr "평일"
+
+#: crates/ferry-gtk/src/queues.rs:146
+msgid "Weekends"
+msgstr "주말"
+
+#: crates/ferry-gtk/src/queues.rs:153
+msgid "all day"
+msgstr "종일"
+
+#. Translators: a time window, e.g. "23:00–07:00"
+#: crates/ferry-gtk/src/queues.rs:155
+#, rust-format
+msgid "{}–{}"
+msgstr "{}–{}"
+
+#. Translators: days, then times, e.g. "Weekdays, 23:00–07:00"
+#: crates/ferry-gtk/src/queues.rs:160
+#, rust-format
+msgid "{}, {}"
+msgstr "{}, {}"
+
+#: crates/ferry-gtk/src/relink.rs:22
+msgid "New Link"
+msgstr "새 링크"
+
+#: crates/ferry-gtk/src/relink.rs:26
+#, rust-format
+msgid "Paste a fresh link to “{}”, for example copied again from the website. If it leads to the same file, the download continues where it stopped."
+msgstr "‘{}’의 새 링크를 붙여 넣으세요. 예를 들어 웹사이트에서 다시 복사한 링크를 쓸 수 있습니다. 같은 파일로 연결되면 멈춘 곳부터 다운로드를 이어서 받습니다."
+
+#: crates/ferry-gtk/src/relink.rs:33
+msgid "_Use Link"
+msgstr "링크 사용(_U)"
+
+#: crates/ferry-gtk/src/sidebar.rs:71
 msgid "All Downloads"
 msgstr "모든 다운로드"
 
-#: crates/ferry-gtk/src/sidebar.rs:66
+#: crates/ferry-gtk/src/sidebar.rs:72
 msgctxt "sidebar"
 msgid "Downloading"
 msgstr "다운로드 중"
 
-#: crates/ferry-gtk/src/sidebar.rs:67
+#: crates/ferry-gtk/src/sidebar.rs:73
 msgctxt "sidebar"
 msgid "Queued"
 msgstr "대기열에 있음"
 
-#: crates/ferry-gtk/src/sidebar.rs:68
+#: crates/ferry-gtk/src/sidebar.rs:74
 msgctxt "sidebar"
 msgid "Paused"
 msgstr "일시 중지됨"
 
-#: crates/ferry-gtk/src/sidebar.rs:69
+#: crates/ferry-gtk/src/sidebar.rs:75
 msgctxt "sidebar"
 msgid "Finished"
 msgstr "완료"
 
-#: crates/ferry-gtk/src/sidebar.rs:70
+#: crates/ferry-gtk/src/sidebar.rs:76
 msgctxt "sidebar"
 msgid "Failed"
 msgstr "실패"
 
-#: crates/ferry-gtk/src/sidebar.rs:71
+#: crates/ferry-gtk/src/sidebar.rs:77
 msgctxt "sidebar"
 msgid "Cancelled"
 msgstr "취소됨"
 
-#: crates/ferry-gtk/src/sidebar.rs:72
-msgid "Videos"
-msgstr "동영상"
+#: crates/ferry-gtk/src/sidebar.rs:78
+msgctxt "sidebar"
+msgid "Unfinished"
+msgstr "미완료"
 
-#: crates/ferry-gtk/src/sidebar.rs:73
+#: crates/ferry-gtk/src/sidebar.rs:82
 msgid "Music"
 msgstr "음악"
 
-#: crates/ferry-gtk/src/sidebar.rs:74
+#: crates/ferry-gtk/src/sidebar.rs:83
 msgid "Documents"
 msgstr "문서"
 
-#: crates/ferry-gtk/src/sidebar.rs:75
+#: crates/ferry-gtk/src/sidebar.rs:84
 msgid "Archives"
 msgstr "압축 파일"
 
-#: crates/ferry-gtk/src/sidebar.rs:76
+#: crates/ferry-gtk/src/sidebar.rs:85
 msgid "Programs & Disk Images"
 msgstr "프로그램 및 디스크 이미지"
 
-#: crates/ferry-gtk/src/sidebar.rs:77
+#: crates/ferry-gtk/src/sidebar.rs:86
 msgid "Pictures"
 msgstr "그림"
 
-#: crates/ferry-gtk/src/sidebar.rs:78
+#: crates/ferry-gtk/src/sidebar.rs:87
 msgid "Other Files"
 msgstr "기타 파일"
 
-#: crates/ferry-gtk/src/sidebar.rs:104
+#: crates/ferry-gtk/src/sidebar.rs:154
 msgid "Nothing Downloading"
 msgstr "진행 중인 다운로드 없음"
 
-#: crates/ferry-gtk/src/sidebar.rs:104
+#: crates/ferry-gtk/src/sidebar.rs:154
 msgid "Running downloads show up here"
 msgstr "진행 중인 다운로드가 여기에 표시됩니다"
 
-#: crates/ferry-gtk/src/sidebar.rs:105
+#: crates/ferry-gtk/src/sidebar.rs:155
 msgid "Nothing Queued"
 msgstr "대기 중인 다운로드 없음"
 
-#: crates/ferry-gtk/src/sidebar.rs:105
+#: crates/ferry-gtk/src/sidebar.rs:155
 msgid "Downloads waiting for a free slot show up here"
 msgstr "빈 자리를 기다리는 다운로드가 여기에 표시됩니다"
 
-#: crates/ferry-gtk/src/sidebar.rs:106
+#: crates/ferry-gtk/src/sidebar.rs:156
 msgid "Nothing Paused"
 msgstr "일시 중지된 다운로드 없음"
 
-#: crates/ferry-gtk/src/sidebar.rs:106
+#: crates/ferry-gtk/src/sidebar.rs:156
 msgid "Paused downloads show up here"
 msgstr "일시 중지된 다운로드가 여기에 표시됩니다"
 
-#: crates/ferry-gtk/src/sidebar.rs:107
+#: crates/ferry-gtk/src/sidebar.rs:157
 msgid "Nothing Finished Yet"
 msgstr "아직 완료된 다운로드 없음"
 
-#: crates/ferry-gtk/src/sidebar.rs:107
+#: crates/ferry-gtk/src/sidebar.rs:157
 msgid "Finished downloads show up here"
 msgstr "완료된 다운로드가 여기에 표시됩니다"
 
-#: crates/ferry-gtk/src/sidebar.rs:109
+#: crates/ferry-gtk/src/sidebar.rs:159
 msgid "No Failed Downloads"
 msgstr "실패한 다운로드 없음"
 
-#: crates/ferry-gtk/src/sidebar.rs:109
+#: crates/ferry-gtk/src/sidebar.rs:159
 msgid "Downloads that could not finish show up here"
 msgstr "끝내지 못한 다운로드가 여기에 표시됩니다"
 
-#: crates/ferry-gtk/src/sidebar.rs:111
+#: crates/ferry-gtk/src/sidebar.rs:161
 msgid "Nothing Cancelled"
 msgstr "취소된 다운로드 없음"
 
-#: crates/ferry-gtk/src/sidebar.rs:111
+#: crates/ferry-gtk/src/sidebar.rs:161
 msgid "Cancelled downloads show up here"
 msgstr "취소된 다운로드가 여기에 표시됩니다"
 
-#: crates/ferry-gtk/src/sidebar.rs:112
+#: crates/ferry-gtk/src/sidebar.rs:163
+msgid "Nothing Unfinished"
+msgstr "미완료 다운로드 없음"
+
+#: crates/ferry-gtk/src/sidebar.rs:163
+msgid "Downloads that are not finished yet show up here"
+msgstr "아직 끝나지 않은 다운로드가 여기에 표시됩니다"
+
+#: crates/ferry-gtk/src/sidebar.rs:166
+msgid "Nothing in This Queue"
+msgstr "이 대기열에 다운로드 없음"
+
+#: crates/ferry-gtk/src/sidebar.rs:166
+msgid "Downloads you put in this queue show up here"
+msgstr "이 대기열에 넣은 다운로드가 여기에 표시됩니다"
+
+#: crates/ferry-gtk/src/sidebar.rs:168
 msgid "No Downloads of This Type"
 msgstr "이 형식의 다운로드 없음"
 
-#: crates/ferry-gtk/src/sidebar.rs:112
+#: crates/ferry-gtk/src/sidebar.rs:168
 msgid "Downloads of this file type show up here"
 msgstr "이 파일 형식의 다운로드가 여기에 표시됩니다"
 
-#: crates/ferry-gtk/src/sidebar.rs:127
+#: crates/ferry-gtk/src/sidebar.rs:217 crates/ferry-gtk/src/window.rs:453
 msgid "Categories"
 msgstr "분류"
 
-#: crates/ferry-gtk/src/table.rs:18
-msgid "Name"
-msgstr "이름"
+#: crates/ferry-gtk/src/sidebar.rs:335
+msgid "_Stop Queue"
+msgstr "대기열 멈추기(_S)"
+
+#: crates/ferry-gtk/src/sidebar.rs:337
+msgid "_Start Queue"
+msgstr "대기열 시작(_S)"
+
+#: crates/ferry-gtk/src/sidebar.rs:343 crates/ferry-gtk/src/window.rs:796
+msgid "_Edit Queues…"
+msgstr "대기열 편집(_E)…"
+
+#: crates/ferry-gtk/src/sidebar.rs:415
+msgid "Stopped"
+msgstr "멈춤"
+
+#: crates/ferry-gtk/src/site_rules.rs:21 crates/ferry-gtk/src/site_rules.rs:32
+msgid "General Setting"
+msgstr "일반 설정"
+
+#: crates/ferry-gtk/src/site_rules.rs:34
+msgid "Network Proxy"
+msgstr "네트워크 프록시"
+
+#: crates/ferry-gtk/src/site_rules.rs:35
+msgid "Other Server"
+msgstr "다른 서버"
+
+#. Translators: a site rule summary item, the placeholder is a browser name
+#: crates/ferry-gtk/src/site_rules.rs:103
+#, rust-format
+msgid "as {}"
+msgstr "{}(으)로 식별"
+
+#. Translators: a site rule summary item
+#: crates/ferry-gtk/src/site_rules.rs:108
+#, rust-format
+msgid "{} header"
+msgid_plural "{} headers"
+msgstr[0] "헤더 {}개"
+
+#: crates/ferry-gtk/src/site_rules.rs:113
+#, rust-format
+msgid "{} connection"
+msgid_plural "{} connections"
+msgstr[0] "연결 {}개"
+
+#: crates/ferry-gtk/src/site_rules.rs:118
+msgid "no proxy"
+msgstr "프록시 없음"
+
+#: crates/ferry-gtk/src/site_rules.rs:119
+msgid "own proxy"
+msgstr "별도 프록시"
+
+#: crates/ferry-gtk/src/site_rules.rs:122
+msgid "Changes nothing yet"
+msgstr "아직 바꾸는 항목 없음"
+
+#: crates/ferry-gtk/src/site_rules.rs:145
+msgid "Site, for Example example.com"
+msgstr "사이트, 예: example.com"
+
+#: crates/ferry-gtk/src/site_rules.rs:149
+msgid "example.com also covers the sites under it, such as cdn.example.com; *.example.com covers only those."
+msgstr "example.com은 cdn.example.com처럼 그 아래 사이트도 포함합니다. *.example.com은 그 아래 사이트만 포함합니다."
+
+#: crates/ferry-gtk/src/site_rules.rs:165
+msgid "0 keeps the general setting"
+msgstr "0이면 일반 설정을 따릅니다"
+
+#: crates/ferry-gtk/src/site_rules.rs:167
+msgid "Requests"
+msgstr "요청"
+
+#: crates/ferry-gtk/src/site_rules.rs:183
+#: crates/ferry-gtk/src/site_rules.rs:190
+msgid "Extra Headers"
+msgstr "추가 헤더"
+
+#: crates/ferry-gtk/src/site_rules.rs:192
+msgid "One per line, as Name: value, for example Referer: https://example.com/. They replace headers of the same name, also those from the browser."
+msgstr "한 줄에 하나씩 Name: value 형식으로 입력하세요(예: Referer: https://example.com/). 같은 이름의 헤더를 대체하며, 브라우저에서 보낸 헤더도 대체합니다."
+
+#: crates/ferry-gtk/src/site_rules.rs:239
+msgid "Site Rule"
+msgstr "사이트 규칙"
+
+#: crates/ferry-gtk/src/site_rules.rs:239
+msgid "New Site Rule"
+msgstr "새 사이트 규칙"
+
+#: crates/ferry-gtk/src/site_rules.rs:267
+msgid "There is already a rule for this site"
+msgstr "이 사이트에 대한 규칙이 이미 있습니다"
+
+#: crates/ferry-gtk/src/site_rules.rs:275
+msgid "No proxy server is filled in in the network settings yet"
+msgstr "네트워크 설정에 아직 프록시 서버가 입력되지 않았습니다"
+
+#: crates/ferry-gtk/src/site_rules.rs:276
+msgid "The proxy server filled in in the network settings"
+msgstr "네트워크 설정에 입력한 프록시 서버"
+
+#: crates/ferry-gtk/src/site_rules.rs:291
+#, rust-format
+msgid "Line {}: Ferry sets {} itself, so a rule cannot change it"
+msgstr "{}번째 줄: {}은(는) Ferry가 직접 설정하므로 규칙으로 바꿀 수 없습니다"
+
+#: crates/ferry-gtk/src/site_rules.rs:296
+#, rust-format
+msgid "Line {} is not a header Ferry can send (Name: value)"
+msgstr "{}번째 줄은 Ferry가 보낼 수 있는 헤더가 아닙니다(Name: value)"
+
+#: crates/ferry-gtk/src/site_rules.rs:380
+msgid "Delete Site Rule?"
+msgstr "사이트 규칙을 삭제하시겠습니까?"
+
+#. Translators: the placeholder is a site such as example.com
+#: crates/ferry-gtk/src/site_rules.rs:382
+#, rust-format
+msgid "Downloads from {} use the general settings again."
+msgstr "{}에서 받는 다운로드는 다시 일반 설정을 사용합니다."
+
+#: crates/ferry-gtk/src/site_rules.rs:413
+#: crates/ferry-gtk/src/site_rules.rs:414
+msgid "Add Site Rule"
+msgstr "사이트 규칙 추가"
+
+#: crates/ferry-gtk/src/site_rules.rs:438
+msgid "No site rules yet"
+msgstr "아직 사이트 규칙 없음"
+
+#. Translators: the placeholder is a site such as example.com
+#: crates/ferry-gtk/src/site_rules.rs:452
+#, rust-format
+msgid "Delete the rule for {}"
+msgstr "{} 규칙 삭제"
 
 #: crates/ferry-gtk/src/table.rs:21
 msgid "Progress"
@@ -897,110 +2121,307 @@ msgid "Cancelled"
 msgstr "취소됨"
 
 #. Translators: the placeholder is a number of downloads
-#: crates/ferry-gtk/src/table.rs:391
+#: crates/ferry-gtk/src/table.rs:419
 #, rust-format
 msgid "{} downloads selected"
 msgstr "다운로드 {}개 선택됨"
 
-#: crates/ferry-gtk/src/window.rs:43
+#: crates/ferry-gtk/src/tray.rs:93
+msgid "Show Ferry"
+msgstr "Ferry 보기"
+
+#: crates/ferry-gtk/src/tray.rs:94 crates/ferry-gtk/src/window.rs:212
+msgid "Pause All"
+msgstr "모두 일시 중지"
+
+#: crates/ferry-gtk/src/tray.rs:95
+msgid "Resume All"
+msgstr "모두 계속"
+
+#: crates/ferry-gtk/src/tray.rs:96
+msgid "Quit"
+msgstr "끝내기"
+
+#. Translators: the placeholder is a version number
+#: crates/ferry-gtk/src/video_tools.rs:24
+#, rust-format
+msgid "Version {}, Ferry’s own copy"
+msgstr "버전 {}, Ferry 자체 사본"
+
+#. Translators: the placeholders are a version number and a file path
+#: crates/ferry-gtk/src/video_tools.rs:27
+#, rust-format
+msgid "Version {}, from the system ({})"
+msgstr "버전 {}, 시스템에서 제공({})"
+
+#: crates/ferry-gtk/src/video_tools.rs:40
+msgid "Not set up: needed for videos"
+msgstr "설치되지 않음: 동영상에 필요합니다"
+
+#: crates/ferry-gtk/src/video_tools.rs:47
+msgid "Not set up: YouTube may offer fewer formats, often not the best quality"
+msgstr "설치되지 않음: YouTube에서 제공하는 형식이 줄어들고, 가장 좋은 화질이 아닌 경우가 많습니다"
+
+#. Translators: the placeholder is a file path
+#: crates/ferry-gtk/src/video_tools.rs:51
+#, rust-format
+msgid "Found ({}): the best video and sound are joined"
+msgstr "찾음({}): 가장 좋은 영상과 소리를 합칩니다"
+
+#: crates/ferry-gtk/src/video_tools.rs:53
+msgid "Not found: videos come as the best single file the site offers, often up to 720p. Install ffmpeg from your system’s software to get the best quality."
+msgstr "찾을 수 없음: 동영상은 사이트가 제공하는 가장 좋은 단일 파일로 받으며, 대개 최대 720p입니다. 가장 좋은 화질로 받으려면 시스템의 소프트웨어 관리 도구에서 ffmpeg를 설치하세요."
+
+#. Translators: the placeholders are version numbers of yt-dlp and Deno
+#: crates/ferry-gtk/src/video_tools.rs:81
+#, rust-format
+msgid "yt-dlp {} and Deno {} are ready"
+msgstr "yt-dlp {} 및 Deno {} 준비 완료"
+
+#. Translators: the placeholders are a version number and a technical error message
+#: crates/ferry-gtk/src/video_tools.rs:86
+#, rust-format
+msgid "yt-dlp {} is ready, but Deno could not be set up: {}"
+msgstr "yt-dlp {}은(는) 준비되었지만 Deno를 설치할 수 없습니다: {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/video_tools.rs:89
+#, rust-format
+msgid "yt-dlp could not be set up: {}"
+msgstr "yt-dlp를 설치할 수 없습니다: {}"
+
+#: crates/ferry-gtk/src/video_tools.rs:90
+msgid "yt-dlp could not be set up"
+msgstr "yt-dlp를 설치할 수 없습니다"
+
+#: crates/ferry-gtk/src/window.rs:57 crates/ferry-gtk/src/window.rs:210
 msgid "Resume"
 msgstr "계속"
 
-#: crates/ferry-gtk/src/window.rs:44
+#: crates/ferry-gtk/src/window.rs:58 crates/ferry-gtk/src/window.rs:211
 msgid "Pause"
 msgstr "일시 중지"
 
-#: crates/ferry-gtk/src/window.rs:45
+#: crates/ferry-gtk/src/window.rs:59
 msgid "Restart"
 msgstr "다시 시작"
 
-#: crates/ferry-gtk/src/window.rs:46
+#: crates/ferry-gtk/src/window.rs:60
 msgid "Cancel"
 msgstr "취소"
 
-#: crates/ferry-gtk/src/window.rs:47
+#: crates/ferry-gtk/src/window.rs:61 crates/ferry-gtk/src/window.rs:213
 msgid "Remove"
 msgstr "제거"
 
-#: crates/ferry-gtk/src/window.rs:59
+#: crates/ferry-gtk/src/window.rs:70 crates/ferry-gtk/src/window.rs:156
+msgid "Pre_view"
+msgstr "미리 보기(_V)"
+
+#: crates/ferry-gtk/src/window.rs:74 crates/ferry-gtk/src/window.rs:170
 msgid "_Resume"
 msgstr "계속(_R)"
 
-#: crates/ferry-gtk/src/window.rs:60
+#: crates/ferry-gtk/src/window.rs:75 crates/ferry-gtk/src/window.rs:171
 msgid "_Pause"
 msgstr "일시 중지(_P)"
 
-#: crates/ferry-gtk/src/window.rs:61
+#. Translators: ends a live stream (internet radio) and keeps what was recorded as the finished file
+#: crates/ferry-gtk/src/window.rs:77 crates/ferry-gtk/src/window.rs:173
+msgid "Stop and _Keep"
+msgstr "멈추고 저장(_K)"
+
+#: crates/ferry-gtk/src/window.rs:78 crates/ferry-gtk/src/window.rs:174
 msgid "Re_start"
 msgstr "다시 시작(_S)"
 
-#: crates/ferry-gtk/src/window.rs:65
+#: crates/ferry-gtk/src/window.rs:80 crates/ferry-gtk/src/window.rs:176
+msgid "Download in _Order"
+msgstr "순서대로 다운로드(_O)"
+
+#: crates/ferry-gtk/src/window.rs:83 crates/ferry-gtk/src/window.rs:185
+msgid "Move to _Queue"
+msgstr "대기열로 옮기기(_Q)"
+
+#: crates/ferry-gtk/src/window.rs:84 crates/ferry-gtk/src/window.rs:160
 msgid "Copy _Address"
 msgstr "주소 복사(_A)"
 
-#: crates/ferry-gtk/src/window.rs:66
+#: crates/ferry-gtk/src/window.rs:85 crates/ferry-gtk/src/window.rs:161
+msgid "New _Link…"
+msgstr "새 링크(_L)…"
+
+#: crates/ferry-gtk/src/window.rs:86 crates/ferry-gtk/src/window.rs:162
+msgid "C_hecksum…"
+msgstr "체크섬(_H)…"
+
+#: crates/ferry-gtk/src/window.rs:87 crates/ferry-gtk/src/window.rs:163
 msgid "_Properties"
 msgstr "속성(_P)"
 
-#: crates/ferry-gtk/src/window.rs:67
+#: crates/ferry-gtk/src/window.rs:88 crates/ferry-gtk/src/window.rs:164
 msgid "Remove From _List"
 msgstr "목록에서 제거(_L)"
 
-#: crates/ferry-gtk/src/window.rs:78
+#: crates/ferry-gtk/src/window.rs:99
 msgid "Columns"
 msgstr "열"
 
-#: crates/ferry-gtk/src/window.rs:85
+#: crates/ferry-gtk/src/window.rs:106 crates/ferry-gtk/src/window.rs:141
+msgid "Add _Many Links…"
+msgstr "여러 링크 추가(_M)…"
+
+#: crates/ferry-gtk/src/window.rs:107
 msgid "_Pause All"
 msgstr "모두 일시 중지(_P)"
 
-#: crates/ferry-gtk/src/window.rs:86
+#: crates/ferry-gtk/src/window.rs:108
 msgid "_Resume All"
 msgstr "모두 계속(_R)"
 
-#: crates/ferry-gtk/src/window.rs:87
+#: crates/ferry-gtk/src/window.rs:109
 msgid "_Clear Finished"
 msgstr "완료된 항목 지우기(_C)"
 
-#: crates/ferry-gtk/src/window.rs:90
+#: crates/ferry-gtk/src/window.rs:110
+msgid "_Queues and Schedules"
+msgstr "대기열 및 예약(_Q)"
+
+#: crates/ferry-gtk/src/window.rs:113 crates/ferry-gtk/src/window.rs:191
 msgid "Show _Details"
 msgstr "자세히 보기(_D)"
 
-#: crates/ferry-gtk/src/window.rs:93
+#: crates/ferry-gtk/src/window.rs:114
+msgid "_Layout"
+msgstr "배치(_L)"
+
+#: crates/ferry-gtk/src/window.rs:117
 msgid "_Preferences"
 msgstr "기본 설정(_P)"
 
-#: crates/ferry-gtk/src/window.rs:94
+#: crates/ferry-gtk/src/window.rs:118 crates/ferry-gtk/src/window.rs:200
 msgid "_About Ferry"
 msgstr "Ferry 정보(_A)"
 
 #: crates/ferry-gtk/src/window.rs:126
+msgid "_Modern"
+msgstr "모던(_M)"
+
+#: crates/ferry-gtk/src/window.rs:126
+msgid "_Classic"
+msgstr "클래식(_C)"
+
+#: crates/ferry-gtk/src/window.rs:140
+msgid "_Add Download…"
+msgstr "다운로드 추가(_A)…"
+
+#: crates/ferry-gtk/src/window.rs:142
+msgid "_Paste Link"
+msgstr "링크 붙여 넣기(_P)"
+
+#: crates/ferry-gtk/src/window.rs:146
+msgid "_Options…"
+msgstr "옵션(_O)…"
+
+#: crates/ferry-gtk/src/window.rs:149 crates/ferry-gtk/src/window.rs:917
+msgid "_Quit"
+msgstr "끝내기(_Q)"
+
+#: crates/ferry-gtk/src/window.rs:151
+msgid "_Tasks"
+msgstr "작업(_T)"
+
+#: crates/ferry-gtk/src/window.rs:166
+msgid "_File"
+msgstr "파일(_F)"
+
+#: crates/ferry-gtk/src/window.rs:179
+msgid "Pause _All"
+msgstr "모두 일시 중지(_A)"
+
+#: crates/ferry-gtk/src/window.rs:180
+msgid "Resume A_ll"
+msgstr "모두 계속(_L)"
+
+#: crates/ferry-gtk/src/window.rs:183
+msgid "Clear _Finished"
+msgstr "완료된 항목 지우기(_F)"
+
+#: crates/ferry-gtk/src/window.rs:184
+msgid "Clear Ca_ncelled"
+msgstr "취소된 항목 지우기(_N)"
+
+#: crates/ferry-gtk/src/window.rs:187
+msgid "_Downloads"
+msgstr "다운로드(_D)"
+
+#: crates/ferry-gtk/src/window.rs:192
+msgid "_Columns"
+msgstr "열(_C)"
+
+#: crates/ferry-gtk/src/window.rs:194
+msgid "Layout"
+msgstr "배치"
+
+#: crates/ferry-gtk/src/window.rs:195
+msgid "_View"
+msgstr "보기(_V)"
+
+#: crates/ferry-gtk/src/window.rs:198
+msgid "Project _Website"
+msgstr "프로젝트 웹사이트(_W)"
+
+#: crates/ferry-gtk/src/window.rs:199
+msgid "_Report a Problem"
+msgstr "문제 보고(_R)"
+
+#: crates/ferry-gtk/src/window.rs:201
+msgid "_Help"
+msgstr "도움말(_H)"
+
+#: crates/ferry-gtk/src/window.rs:208
+msgid "Add"
+msgstr "추가"
+
+#: crates/ferry-gtk/src/window.rs:214
+msgid "Clear Finished"
+msgstr "완료된 항목 지우기"
+
+#: crates/ferry-gtk/src/window.rs:218
+msgid "Options"
+msgstr "옵션"
+
+#: crates/ferry-gtk/src/window.rs:251
 msgid "_Add Download"
 msgstr "다운로드 추가(_A)"
 
-#: crates/ferry-gtk/src/window.rs:135
+#: crates/ferry-gtk/src/window.rs:260
 msgid "No Downloads"
 msgstr "다운로드 없음"
 
-#: crates/ferry-gtk/src/window.rs:137
+#: crates/ferry-gtk/src/window.rs:262
 msgid "Add a link with the + button, paste one with Ctrl+V or drop it here. With the browser extension, downloads open in Ferry by themselves."
 msgstr "+ 단추로 링크를 추가하거나, Ctrl+V로 붙여 넣거나, 여기에 끌어다 놓으세요. 브라우저 확장 프로그램을 사용하면 다운로드가 자동으로 Ferry에서 열립니다."
 
-#: crates/ferry-gtk/src/window.rs:187 crates/ferry-gtk/src/window.rs:188
+#: crates/ferry-gtk/src/window.rs:356 crates/ferry-gtk/src/window.rs:357
+#: crates/ferry-gtk/src/window.rs:425
 msgid "Main Menu"
 msgstr "주 메뉴"
 
-#: crates/ferry-gtk/src/window.rs:529
+#. Translators: the status bar, the placeholder is a number
+#: crates/ferry-gtk/src/window.rs:816
+#, rust-format
+msgid "{} download"
+msgid_plural "{} downloads"
+msgstr[0] "다운로드 {}개"
+
+#: crates/ferry-gtk/src/window.rs:912
 msgid "Quit Ferry?"
 msgstr "Ferry를 끝내시겠습니까?"
 
-#: crates/ferry-gtk/src/window.rs:530
+#: crates/ferry-gtk/src/window.rs:913
 msgid "Running downloads stop now and continue where they left off the next time you open Ferry."
 msgstr "진행 중인 다운로드는 지금 멈추고, 다음에 Ferry를 열 때 멈춘 곳부터 이어서 받습니다."
-
-#: crates/ferry-gtk/src/window.rs:534
-msgid "_Quit"
-msgstr "끝내기(_Q)"
 
 #: data/io.github.codesxlab.Ferry.desktop:2
 msgid "Ferry"
@@ -1015,7 +2436,6 @@ msgstr "다운로드 관리자"
 msgid "Download files faster and continue them any time"
 msgstr "파일을 더 빠르게 다운로드하고 언제든지 이어서 받으세요"
 
-#. Translators: search terms, separated by semicolons; keep the English ones and add yours
 #: data/io.github.codesxlab.Ferry.desktop:11
 msgid "download;manager;accelerator;resume;segment;"
 msgstr "download;manager;accelerator;resume;segment;다운로드;관리자;가속기;이어받기;분할;"
@@ -1041,73 +2461,309 @@ msgid "Continues interrupted downloads, and starts over only when the file on th
 msgstr "중단된 다운로드를 이어서 받으며, 서버의 파일이 바뀐 경우에만 처음부터 다시 받습니다"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Sidebar with download states and file types, a sortable table and a details pane"
-msgstr "다운로드 상태와 파일 형식이 있는 사이드바, 정렬 가능한 표, 세부 정보 창"
+msgid "Modern or classic layout: a sidebar with download states, file types and queues, a sortable table and a details pane"
+msgstr "모던 또는 클래식 배치: 다운로드 상태, 파일 형식, 대기열이 있는 사이드바, 정렬 가능한 표, 세부 정보 창"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
-msgstr "대기열, 속도 제한, 프록시, 로그인이 필요한 사이트, 파일 형식별 폴더 분류"
+msgid "Queues with schedules; when one is done, Ferry can suspend or shut down the computer"
+msgstr "예약 가능한 대기열. 대기열이 끝나면 Ferry가 컴퓨터를 대기 모드로 전환하거나 끌 수 있습니다"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:20
+msgid "Videos from YouTube and many other sites with yt-dlp, in the quality you choose"
+msgstr "yt-dlp로 YouTube 및 다른 여러 사이트의 동영상을 원하는 화질로 다운로드"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Add many links at once from any text, and check finished files against a checksum"
+msgstr "아무 텍스트에서나 여러 링크를 한 번에 추가하고, 완료된 파일을 체크섬으로 검사"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:22
+msgid "Speed limits, proxy, site rules, sites with a login and sorting into folders by file type"
+msgstr "속도 제한, 프록시, 사이트 규칙, 로그인이 필요한 사이트, 파일 형식별 폴더 분류"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "Keeps working in the background, with an icon in the panel where the desktop has one"
+msgstr "백그라운드에서 계속 작동하며, 데스크톱에 패널이 있으면 패널에 아이콘 표시"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:24
 msgid "Works with servers that limit connections"
 msgstr "연결 수를 제한하는 서버에서도 작동합니다"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "브라우저 확장 프로그램으로 Chrome, Chromium, Brave, Edge, Vivaldi, Firefox의 다운로드를 넘겨받습니다"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:25
+#: data/io.github.codesxlab.Ferry.metainfo.xml:29
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:51
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Downloads in progress"
 msgstr "진행 중인 다운로드"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:55
-msgid "Adding a download"
-msgstr "다운로드 추가"
-
 #: data/io.github.codesxlab.Ferry.metainfo.xml:59
+msgid "The classic layout"
+msgstr "클래식 레이아웃"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
+msgid "Adding a video"
+msgstr "동영상 추가"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:67
+msgid "Adding many links at once"
+msgstr "여러 링크를 한 번에 추가"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "A queue with a schedule"
+msgstr "일정이 있는 대기열"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "기본 설정"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Queues, videos and many links at once:"
+msgstr "대기열, 동영상, 여러 링크 한 번에 추가:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Queues with their own limits and schedules; when one is done, Ferry can quit, suspend or shut down the computer"
+msgstr "자체 제한과 예약이 있는 대기열. 대기열이 끝나면 Ferry가 종료하거나 컴퓨터를 대기 모드로 전환하거나 끌 수 있습니다"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "Videos from web pages through yt-dlp, with the quality, sound only, playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask"
+msgstr "yt-dlp를 통한 웹 페이지 동영상 다운로드. 화질 선택, 소리만, 재생 목록, 자막을 지원하며, 요청하면 Ferry가 yt-dlp와 Deno를 설치합니다"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:74
+msgid "Add many links at once from pasted text, and an offer to add download links you copy"
+msgstr "붙여 넣은 텍스트에서 여러 링크를 한 번에 추가하고, 복사한 다운로드 링크 추가를 제안"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:75
+msgid "Checksums for downloads, a new link for one that expired, and rules for single sites"
+msgstr "다운로드 체크섬, 만료된 다운로드의 새 링크, 개별 사이트 규칙"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:76
+msgid "Download in order to preview a video before it is complete, and stop a live stream and keep it"
+msgstr "순서대로 다운로드해 완료 전에 동영상 미리 보기, 라이브 스트림을 중지하고 그대로 보관"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:77
+msgid "A classic layout, an icon in the panel, progress on the dock and a command after each download"
+msgstr "클래식 배치, 패널 아이콘, 독의 진행률 표시, 다운로드마다 실행할 명령"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:78
+msgid "Choose the language of the interface in the preferences"
+msgstr "기본 설정에서 인터페이스 언어 선택"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
 msgid "A new main window and many more settings:"
 msgstr "새로운 주 창과 더 많은 설정:"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+#: data/io.github.codesxlab.Ferry.metainfo.xml:86
 msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
 msgstr "다운로드 상태와 파일 형식이 있는 사이드바, 열을 고를 수 있는 정렬 가능한 표, 도구 모음"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+#: data/io.github.codesxlab.Ferry.metainfo.xml:87
 msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
 msgstr "파일 조각 막대와 연결을 보여 주는 세부 정보 창. 다운로드 중에 연결 수를 바꿀 수 있습니다"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+#: data/io.github.codesxlab.Ferry.metainfo.xml:88
 msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
 msgstr "기존 파일, 알림, 재시도, 시간 제한, 다운로드별 속도 제한, 사용자 에이전트, 프록시, 로그인이 필요한 사이트에 대한 설정(암호는 키 모음에 보관)"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "Your own extensions and folders for each file type"
 msgstr "파일 형식마다 직접 정하는 확장자와 폴더"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+#: data/io.github.codesxlab.Ferry.metainfo.xml:90
 msgid "Cancelled downloads stay in the list and can be restarted"
 msgstr "취소된 다운로드는 목록에 남아 있으며 다시 시작할 수 있습니다"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+#: data/io.github.codesxlab.Ferry.metainfo.xml:91
 msgid "A new icon"
 msgstr "새 아이콘"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+#: data/io.github.codesxlab.Ferry.metainfo.xml:97
 msgid "Sharp icons in the AppImage: it now carries the SVG loader."
 msgstr "AppImage의 아이콘이 선명해졌습니다. 이제 SVG 로더를 포함합니다."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+#: data/io.github.codesxlab.Ferry.metainfo.xml:102
 msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
 msgstr "Ferry를 설치하는 새로운 방법: 자동 업데이트를 지원하는 서명된 Flatpak 저장소, Ubuntu 24.04, Linux Mint 22, Debian 13 이상용 .deb 패키지와 AppImage."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:89
+#: data/io.github.codesxlab.Ferry.metainfo.xml:107
 msgid "First release."
 msgstr "첫 릴리스입니다."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:7
+msgid "Empty means the XDG download folder."
+msgstr "비어 있으면 XDG 다운로드 폴더를 사용합니다."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:11
+msgid "Sort finished files into the music, video, picture and document folders"
+msgstr "완료된 파일을 음악, 동영상, 그림, 문서 폴더로 분류"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:15
+msgid "Notify when a download finishes"
+msgstr "다운로드가 끝나면 알림"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:20
+msgid "Connections per download"
+msgstr "다운로드당 연결 수"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:25
+msgid "Downloads running at the same time"
+msgstr "동시에 진행할 다운로드 수"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:29
+msgid "Limit the total download speed"
+msgstr "전체 다운로드 속도 제한"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:34
+msgid "Total speed limit in KiB/s"
+msgstr "전체 속도 제한(KiB/s)"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:38
+msgid "Window width"
+msgstr "창 너비"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:42
+msgid "Window height"
+msgstr "창 높이"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:46
+msgid "Window maximized"
+msgstr "창 최대화"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:50
+msgid "Show the details pane under the download table"
+msgstr "다운로드 표 아래에 세부 정보 창 표시"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:54
+msgid "Height of the details pane in pixels"
+msgstr "세부 정보 창 높이(픽셀)"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:58
+msgid "Columns of the download table that are hidden"
+msgstr "다운로드 표에서 숨긴 열"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:71
+msgid "What a new download does when its file name is taken"
+msgstr "새 다운로드의 파일 이름이 이미 있을 때의 동작"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:75
+msgid "Notify when a download fails"
+msgstr "다운로드가 실패하면 알림"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:79
+msgid "Show a window with Open and Show in Folder when a download finishes"
+msgstr "다운로드가 끝나면 ‘열기’와 ‘폴더에서 보기’가 있는 창 표시"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:83
+msgid "Quit Ferry when all downloads are done"
+msgstr "모든 다운로드가 끝나면 Ferry 끝내기"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:84
+msgid "Replaced by the main queue's \"when done\" action; read once to set it up."
+msgstr "기본 대기열의 ‘완료되면’ 동작으로 대체되었습니다. 이를 설정하려고 한 번만 읽습니다."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:92
+msgid "Window layout"
+msgstr "창 배치"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:93
+msgid "modern: a sidebar and a compact header; classic: a menu bar, a large toolbar, a category tree and a status bar."
+msgstr "modern: 사이드바와 간결한 헤더, classic: 메뉴 모음, 큰 도구 모음, 분류 트리, 상태 표시줄."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:97
+msgid "Language of the interface"
+msgstr "인터페이스 언어"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:98
+msgid "A code from po/LINGUAS or \"en\"; empty for the system language. Takes effect at the next start."
+msgstr "po/LINGUAS에 있는 코드 또는 \"en\". 비워 두면 시스템 언어를 사용합니다. 다음에 시작할 때 적용됩니다."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:107
+msgid "While downloads run, a queue has a schedule or the panel icon is shown."
+msgstr "다운로드가 진행 중이거나, 대기열에 예약이 있거나, 패널 아이콘이 표시될 때."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:111
+msgid "Show an icon in the panel"
+msgstr "패널에 아이콘 표시"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:112
+msgid "On desktops with panel icons (StatusNotifierItem)."
+msgstr "패널 아이콘이 있는 데스크톱에서(StatusNotifierItem)."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:120
+msgid "Extensions the user assigned to file types (archive, audio, video, document, image, program, other)"
+msgstr "사용자가 파일 형식(archive, audio, video, document, image, program, other)에 지정한 확장자"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:124
+msgid "Folder per file type when sorting by type; missing types use the defaults"
+msgstr "형식별로 분류할 때 파일 형식마다 사용할 폴더. 지정하지 않은 형식은 기본값을 사용"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:128
+msgid "Show the Add Download window for downloads from the browser instead of starting them"
+msgstr "브라우저에서 받는 다운로드를 바로 시작하지 않고 ‘다운로드 추가’ 창 표시"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:133
+msgid "Retries per part without progress before a download fails"
+msgstr "다운로드가 실패하기 전까지 진행 없이 조각마다 재시도하는 횟수"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:138
+msgid "First retry delay in seconds (doubles each time)"
+msgstr "첫 재시도까지 대기 시간(초, 매번 두 배로 늘어남)"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:143
+msgid "Seconds without data before a connection counts as broken"
+msgstr "연결이 끊긴 것으로 보기 전까지 데이터가 없는 시간(초)"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:148
+msgid "Speed limit for each new download in KiB/s, 0 for none"
+msgstr "새 다운로드마다 적용할 속도 제한(KiB/s, 0이면 제한 없음)"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:158
+msgid "How Ferry identifies itself to servers"
+msgstr "Ferry가 서버에 자신을 식별하는 방식"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:162
+msgid "User agent used when user-agent is custom"
+msgstr "user-agent가 custom일 때 사용할 사용자 에이전트"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:171
+msgid "Proxy: none, from the environment, or set here"
+msgstr "프록시: 없음, 환경 변수에서, 또는 여기서 설정"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:179
+msgid "Kind of manual proxy"
+msgstr "수동 프록시 유형"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:183
+msgid "Manual proxy host"
+msgstr "수동 프록시 호스트"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:188
+msgid "Manual proxy port"
+msgstr "수동 프록시 포트"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:192
+msgid "Manual proxy user name; the password is kept in the keyring"
+msgstr "수동 프록시 사용자 이름. 암호는 키 모음에 보관됩니다"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:196
+msgid "Sites with a login (host, user name); passwords are kept in the keyring"
+msgstr "로그인이 필요한 사이트(호스트, 사용자 이름). 암호는 키 모음에 보관됩니다"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:200
+msgid "Run a command after each finished download"
+msgstr "다운로드가 끝날 때마다 명령 실행"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:204
+msgid "The command run after each finished download; {file}, {folder} and {name} stand for the file"
+msgstr "다운로드가 끝날 때마다 실행할 명령. {file}, {folder}, {name}은(는) 파일을 나타냅니다"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:208
+msgid "Site rules as JSON: browser identity, extra headers, connections and proxy per site"
+msgstr "JSON 형식의 사이트 규칙: 사이트별 브라우저 식별 정보, 추가 헤더, 연결 수, 프록시"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:217
+msgid "Light or dark style, or follow the system"
+msgstr "밝은 스타일, 어두운 스타일 또는 시스템 설정 따르기"

@@ -56,6 +56,7 @@ Architecture: amd64
 Maintainer: codesxlab <codesxlab@users.noreply.github.com>
 Installed-Size: $(du -sk "$deb/usr" | cut -f1)
 Depends: $depends, librsvg2-common
+Recommends: ffmpeg
 Section: net
 Priority: optional
 Homepage: https://github.com/codesxlab/ferry

@@ -31,7 +31,7 @@ fn main() {
     });
     loop {
         match events.recv_blocking() {
-            Ok(Event::Status { status: Status::Completed { path, size }, .. }) => {
+            Ok(Event::Status { status: Status::Completed { path, size, .. }, .. }) => {
                 let secs = start.elapsed().as_secs_f64();
                 println!("{} | {size} bytes | {secs:.2} s | {:.1} MB/s", path.display(), size as f64 / secs / 1e6);
                 break;

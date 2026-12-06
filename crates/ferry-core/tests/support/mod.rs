@@ -1,10 +1,10 @@
 //! A tiny HTTP/1.1 file server for the engine tests: byte ranges on or off, per-connection throttling, dropped
-//! connections, a changeable ETag, and counters for what the client did.
+//! connections, a changeable ETag, an endless stream, and counters for what the client did.
 
 #![allow(dead_code)]
 
 use std::net::SocketAddr;
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -25,6 +25,11 @@ pub struct Options {
     pub send_length: bool,
     /// Answer 429 when this many bodies are already being sent (a per-client connection limit).
     pub max_connections: Option<usize>,
+    /// This many body responses send `stall_after` bytes, then hang without closing the connection.
+    pub stall_count: usize,
+    pub stall_after: u64,
+    /// The first body response is sent at this many bytes per second (a connection stuck on a slow path).
+    pub slow_first: Option<u64>,
 }
 
 pub struct Server {
@@ -43,6 +48,14 @@ pub struct State {
     pub max_active: AtomicUsize,
     /// Requests in absolute form (`GET http://host/path`), as a client sends them to an HTTP proxy.
     pub proxied: AtomicUsize,
+    /// While set, paths under `/signed/` answer 403, like a signed link past its expiry.
+    pub expired: AtomicBool,
+    /// The head of every request, as received.
+    pub heads: Mutex<Vec<String>>,
+    /// Requests answered 429 because of `max_connections`.
+    pub refused: AtomicUsize,
+    stalls_left: AtomicUsize,
+    slow_left: AtomicUsize,
     drops_left: AtomicUsize,
     connections: AtomicUsize,
 }
@@ -55,6 +68,8 @@ impl Server {
             data: Mutex::new(Arc::new(data)),
             etag: Mutex::new("\"v1\"".into()),
             drops_left: AtomicUsize::new(opts.drop_count),
+            stalls_left: AtomicUsize::new(opts.stall_count),
+            slow_left: AtomicUsize::new(usize::from(opts.slow_first.is_some())),
             opts,
             requests: AtomicUsize::new(0),
             body_requests: AtomicUsize::new(0),
@@ -62,6 +77,9 @@ impl Server {
             active: AtomicUsize::new(0),
             max_active: AtomicUsize::new(0),
             proxied: AtomicUsize::new(0),
+            expired: AtomicBool::new(false),
+            heads: Mutex::new(Vec::new()),
+            refused: AtomicUsize::new(0),
             connections: AtomicUsize::new(0),
         });
         let s = state.clone();
@@ -101,6 +119,7 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
     }
     state.requests.fetch_add(1, Ordering::SeqCst);
     let head = String::from_utf8_lossy(&buf).to_string();
+    state.heads.lock().unwrap().push(head.clone());
     let mut lines = head.lines();
     let request_line = lines.next().unwrap_or_default();
     let mut parts = request_line.split_whitespace();
@@ -121,10 +140,45 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
         return Ok(());
     }
 
+    // "/go?to=<link>" answers with a redirect to that link.
+    if let Some(target) = path.strip_prefix("/go?to=") {
+        let msg = format!("HTTP/1.1 302 Found\r\nLocation: {target}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        stream.write_all(msg.as_bytes()).await?;
+        return Ok(());
+    }
+
+    // "/endless/" never ends, like internet radio: the file's bytes over and over, with no length and no ranges.
+    if path.starts_with("/endless/") {
+        stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n").await?;
+        if method == "HEAD" {
+            return Ok(());
+        }
+        let data = state.data.lock().unwrap().clone();
+        let rate = state.opts.throttle.unwrap_or(1024 * 1024);
+        for chunk in data.chunks(16 * 1024).cycle() {
+            stream.write_all(chunk).await?;
+            state.bytes_served.fetch_add(chunk.len() as u64, Ordering::SeqCst);
+            tokio::time::sleep(Duration::from_secs_f64(chunk.len() as f64 / rate as f64)).await;
+        }
+        return Ok(());
+    }
+
+    if path.starts_with("/signed/") && state.expired.load(Ordering::SeqCst) {
+        stream.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await?;
+        return Ok(());
+    }
+
+    // A connection that just sent its last byte may not have been counted out yet: look again after a moment.
+    let over = |state: &State, max| state.active.load(Ordering::SeqCst) >= max;
     if let Some(max) = state.opts.max_connections
         && range.as_deref() != Some("bytes=0-0")
-        && state.active.load(Ordering::SeqCst) >= max
+        && over(&state, max)
+        && {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            over(&state, max)
+        }
     {
+        state.refused.fetch_add(1, Ordering::SeqCst);
         stream.write_all(b"HTTP/1.1 429 Too Many Requests\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await?;
         return Ok(());
     }
@@ -171,7 +225,23 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
     state.max_active.fetch_max(now, Ordering::SeqCst);
     let drop = end - start > 1
         && state.drops_left.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1)).is_ok();
-    let throttle = state.opts.throttle.filter(|_| !(state.opts.first_unthrottled && connection == 1));
+    let mut throttle = state.opts.throttle.filter(|_| !(state.opts.first_unthrottled && connection == 1));
+    let take = |left: &AtomicUsize| {
+        end - start > 1 && left.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1)).is_ok()
+    };
+    if take(&state.slow_left) {
+        throttle = state.opts.slow_first;
+    }
+    if take(&state.stalls_left) {
+        let keep = (state.opts.stall_after as usize).min((end - start) as usize);
+        let _ = stream.write_all(&data[start as usize..start as usize + keep]).await;
+        state.bytes_served.fetch_add(keep as u64, Ordering::SeqCst);
+        // Hang: no more data, no close, until the client gives up on this connection.
+        let mut sink = [0u8; 64];
+        let _ = tokio::time::timeout(Duration::from_secs(60), stream.read(&mut sink)).await;
+        state.active.fetch_sub(1, Ordering::SeqCst);
+        return Ok(());
+    }
     let result = send_body(
         &mut stream,
         &data[start as usize..end as usize],

@@ -4,187 +4,1100 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: https://github.com/codesxlab/ferry/issues\nPOT-Creation-Date: 2026-12-05 02:32+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: fa\nLanguage: fa\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:44+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: fa\nLanguage: fa\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: crates/ferry-gtk/src/add_dialog.rs:32
+#: crates/ferry-gtk/src/add_dialog.rs:50
+msgid "Best Available"
+msgstr "بهترین کیفیت موجود"
+
+#: crates/ferry-gtk/src/add_dialog.rs:51
+msgid "Up to 2160p (4K)"
+msgstr "تا 2160p (4K)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:52
+msgid "Up to 1080p"
+msgstr "تا 1080p"
+
+#: crates/ferry-gtk/src/add_dialog.rs:53
+msgid "Up to 720p"
+msgstr "تا 720p"
+
+#: crates/ferry-gtk/src/add_dialog.rs:54
+msgid "Up to 480p"
+msgstr "تا 480p"
+
+#: crates/ferry-gtk/src/add_dialog.rs:55
+msgid "Sound Only"
+msgstr "فقط صدا"
+
+#: crates/ferry-gtk/src/add_dialog.rs:71 crates/ferry-gtk/src/relink.rs:37
 msgid "Link"
 msgstr "پیوند"
 
-#: crates/ferry-gtk/src/add_dialog.rs:38
+#: crates/ferry-gtk/src/add_dialog.rs:77
+#: crates/ferry-gtk/src/classic/options.rs:52
+#: crates/ferry-gtk/src/classic/options.rs:548
 msgid "Save To"
 msgstr "ذخیره در"
 
-#: crates/ferry-gtk/src/add_dialog.rs:42
+#: crates/ferry-gtk/src/add_dialog.rs:81
+#: crates/ferry-gtk/src/link_grabber.rs:107
 #: crates/ferry-gtk/src/preferences/downloads.rs:24
 msgid "_Change…"
 msgstr "_تغییر…"
 
-#: crates/ferry-gtk/src/add_dialog.rs:46 crates/ferry-gtk/src/details.rs:126
+#: crates/ferry-gtk/src/add_dialog.rs:85
+#: crates/ferry-gtk/src/classic/options.rs:624
+#: crates/ferry-gtk/src/details.rs:127
 #: crates/ferry-gtk/src/preferences/connections.rs:12
 #: crates/ferry-gtk/src/preferences/connections.rs:16
 #: crates/ferry-gtk/src/table.rs:24
 msgid "Connections"
 msgstr "تعداد اتصال‌ها"
 
-#: crates/ferry-gtk/src/add_dialog.rs:47
+#: crates/ferry-gtk/src/add_dialog.rs:86
 msgid "Used when the server allows it"
 msgstr "اگر سرور اجازه دهد استفاده می‌شود"
 
-#: crates/ferry-gtk/src/add_dialog.rs:55
-#: crates/ferry-gtk/src/preferences/network.rs:170
-#: crates/ferry-gtk/src/window.rs:534
+#: crates/ferry-gtk/src/add_dialog.rs:91
+msgid "Checksum, SHA-256 or SHA-512 (Optional)"
+msgstr "جمع‌آزما، SHA-256 یا SHA-512 (اختیاری)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:103
+#: crates/ferry-gtk/src/classic/options.rs:572
+#: crates/ferry-gtk/src/preferences/downloads.rs:57
+#: crates/ferry-gtk/src/sidebar.rs:80
+msgid "Queue"
+msgstr "صف"
+
+#: crates/ferry-gtk/src/add_dialog.rs:112
+msgid "Video Page"
+msgstr "صفحهٔ ویدیو"
+
+#: crates/ferry-gtk/src/add_dialog.rs:113
+msgid "Fetch the video on this page with yt-dlp (YouTube and many other sites)"
+msgstr "دریافت ویدیوی این صفحه با yt-dlp (YouTube و بسیاری پایگاه‌های دیگر)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:121
+msgid "Quality"
+msgstr "کیفیت"
+
+#: crates/ferry-gtk/src/add_dialog.rs:125
+msgid "Without ffmpeg, the best single file the site offers"
+msgstr "بدون ffmpeg، بهترین پروندهٔ تکی که پایگاه ارائه می‌دهد"
+
+#: crates/ferry-gtk/src/add_dialog.rs:129
+msgid "Whole Playlist"
+msgstr "کل فهرست پخش"
+
+#: crates/ferry-gtk/src/add_dialog.rs:130
+msgid "When the link belongs to a playlist"
+msgstr "وقتی پیوند متعلق به یک فهرست پخش است"
+
+#: crates/ferry-gtk/src/add_dialog.rs:133
+msgid "Subtitles, for Example en,tr (Optional)"
+msgstr "زیرنویس‌ها، برای نمونه en,tr (اختیاری)"
+
+#: crates/ferry-gtk/src/add_dialog.rs:154
+#: crates/ferry-gtk/src/application.rs:1000
+#: crates/ferry-gtk/src/application.rs:1605
+#: crates/ferry-gtk/src/classic/options.rs:142
+#: crates/ferry-gtk/src/classic/options.rs:884
+#: crates/ferry-gtk/src/link_grabber.rs:126
+#: crates/ferry-gtk/src/preferences/network.rs:171
+#: crates/ferry-gtk/src/queue_dialog.rs:193 crates/ferry-gtk/src/relink.rs:33
+#: crates/ferry-gtk/src/site_rules.rs:231
+#: crates/ferry-gtk/src/site_rules.rs:386 crates/ferry-gtk/src/window.rs:917
 msgid "_Cancel"
 msgstr "_لغو"
 
-#: crates/ferry-gtk/src/add_dialog.rs:56
+#: crates/ferry-gtk/src/add_dialog.rs:155
+#: crates/ferry-gtk/src/application.rs:1775
+#: crates/ferry-gtk/src/link_grabber.rs:127
+#: crates/ferry-gtk/src/link_grabber.rs:331
 msgid "_Download"
 msgstr "_بارگیری"
 
-#: crates/ferry-gtk/src/add_dialog.rs:75 crates/ferry-gtk/src/window.rs:183
-#: crates/ferry-gtk/src/window.rs:184
+#: crates/ferry-gtk/src/add_dialog.rs:174 crates/ferry-gtk/src/window.rs:352
+#: crates/ferry-gtk/src/window.rs:353
 msgid "Add Download"
 msgstr "افزودن بارگیری"
 
-#: crates/ferry-gtk/src/add_dialog.rs:100
+#: crates/ferry-gtk/src/add_dialog.rs:231
+#: crates/ferry-gtk/src/link_grabber.rs:212
 msgid "Save Downloads To"
 msgstr "ذخیرهٔ بارگیری‌ها در"
 
-#: crates/ferry-gtk/src/application.rs:427
+#: crates/ferry-gtk/src/application.rs:263
+msgid "Nothing is downloading"
+msgstr "چیزی در حال بارگیری نیست"
+
+#. Translators: a number of downloads and the total speed, e.g. "2 downloading, 3 MB/s"
+#: crates/ferry-gtk/src/application.rs:268 crates/ferry-gtk/src/window.rs:825
+#, rust-format
+msgid "{} downloading, {}"
+msgid_plural "{} downloading, {}"
+msgstr[0] "{} بارگیری در جریان، {}"
+msgstr[1] "{} بارگیری در جریان، {}"
+
+#: crates/ferry-gtk/src/application.rs:289
+msgid "Ferry Keeps Running"
+msgstr "Ferry در حال اجرا می‌ماند"
+
+#: crates/ferry-gtk/src/application.rs:291
+msgid "Downloads and scheduled queues go on in the background. Open Ferry again to see them."
+msgstr "بارگیری‌ها و صف‌های زمان‌بندی‌شده در پس‌زمینه ادامه می‌یابند. برای دیدنشان Ferry را دوباره باز کنید."
+
+#: crates/ferry-gtk/src/application.rs:303
+msgid "Downloads go on after the window is closed"
+msgstr "بارگیری‌ها پس از بستن پنجره ادامه می‌یابند"
+
+#. Translators: a video being looked up, the placeholder is a site, e.g. "Video from youtube.com"
+#: crates/ferry-gtk/src/application.rs:602
+#, rust-format
+msgid "Video from {}"
+msgstr "ویدیو از {}"
+
+#: crates/ferry-gtk/src/application.rs:674
 msgid "Download added from the browser"
 msgstr "بارگیری از مرورگر افزوده شد"
 
-#: crates/ferry-gtk/src/application.rs:566
+#: crates/ferry-gtk/src/application.rs:818
+msgid "Downloads are running"
+msgstr "بارگیری‌ها در جریان‌اند"
+
+#. Translators: the name of a new queue, the placeholder is a number
+#: crates/ferry-gtk/src/application.rs:866
+#, rust-format
+msgid "Queue {}"
+msgstr "صف {}"
+
+#: crates/ferry-gtk/src/application.rs:980
+msgid "Suspend the Computer?"
+msgstr "رایانه تعلیق شود؟"
+
+#. Translators: a queue name, then a number of seconds
+#: crates/ferry-gtk/src/application.rs:982
+#, rust-format
+msgid "“{}” is done. The computer suspends in {} seconds."
+msgstr "«{}» تمام شد. رایانه تا {} ثانیهٔ دیگر تعلیق می‌شود."
+
+#: crates/ferry-gtk/src/application.rs:983
+msgid "_Suspend Now"
+msgstr "_تعلیق همین حالا"
+
+#: crates/ferry-gtk/src/application.rs:986
+msgid "Shut Down the Computer?"
+msgstr "رایانه خاموش شود؟"
+
+#. Translators: a queue name, then a number of seconds
+#: crates/ferry-gtk/src/application.rs:988
+#, rust-format
+msgid "“{}” is done. The computer shuts down in {} seconds."
+msgstr "«{}» تمام شد. رایانه تا {} ثانیهٔ دیگر خاموش می‌شود."
+
+#: crates/ferry-gtk/src/application.rs:989
+msgid "_Shut Down Now"
+msgstr "_خاموش کردن همین حالا"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/application.rs:1047
+#, rust-format
+msgid "The computer could not be suspended or shut down ({})"
+msgstr "رایانه تعلیق یا خاموش نشد ({})"
+
+#: crates/ferry-gtk/src/application.rs:1057
 msgid "Download Failed"
 msgstr "بارگیری ناموفق بود"
 
 #. Translators: a notification body, file name and the reason
-#: crates/ferry-gtk/src/application.rs:568
+#: crates/ferry-gtk/src/application.rs:1059
 #, rust-format
 msgid "{}: {}"
 msgstr "{}: {}"
 
+#: crates/ferry-gtk/src/application.rs:1061
+msgid "New Link…"
+msgstr "پیوند تازه…"
+
 #. Translators: a toast, the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:589
+#: crates/ferry-gtk/src/application.rs:1086
 #, rust-format
 msgid "“{}” finished"
 msgstr "«{}» بارگیری شد"
 
-#: crates/ferry-gtk/src/application.rs:596
-#: crates/ferry-gtk/src/application.rs:608
+#: crates/ferry-gtk/src/application.rs:1093
+#: crates/ferry-gtk/src/application.rs:1105
 msgid "Download Finished"
 msgstr "بارگیری تمام شد"
 
-#: crates/ferry-gtk/src/application.rs:599 crates/ferry-gtk/src/window.rs:48
+#: crates/ferry-gtk/src/application.rs:1096 crates/ferry-gtk/src/window.rs:62
+#: crates/ferry-gtk/src/window.rs:215
 msgid "Show in Folder"
 msgstr "نمایش در پوشه"
 
-#: crates/ferry-gtk/src/application.rs:614
+#: crates/ferry-gtk/src/application.rs:1111
+#: crates/ferry-gtk/src/checksum_dialog.rs:78
 msgid "_Close"
 msgstr "ب_ستن"
 
-#: crates/ferry-gtk/src/application.rs:615 crates/ferry-gtk/src/window.rs:56
+#: crates/ferry-gtk/src/application.rs:1112 crates/ferry-gtk/src/window.rs:71
+#: crates/ferry-gtk/src/window.rs:157
 msgid "Show in _Folder"
 msgstr "_نمایش در پوشه"
 
-#: crates/ferry-gtk/src/application.rs:616 crates/ferry-gtk/src/window.rs:55
+#: crates/ferry-gtk/src/application.rs:1113 crates/ferry-gtk/src/window.rs:69
+#: crates/ferry-gtk/src/window.rs:155
 msgid "_Open"
 msgstr "_باز کردن"
 
+#. Translators: the placeholders are a file name and a technical error message
+#: crates/ferry-gtk/src/application.rs:1373
+#, rust-format
+msgid "The command after “{}” failed: {}"
+msgstr "فرمان پس از «{}» شکست خورد: {}"
+
+#: crates/ferry-gtk/src/application.rs:1377
+msgid "Command Failed"
+msgstr "فرمان شکست خورد"
+
+#. Translators: the placeholder is a process exit code
+#: crates/ferry-gtk/src/application.rs:1396
+#, rust-format
+msgid "exit code {}"
+msgstr "کد خروج {}"
+
+#: crates/ferry-gtk/src/application.rs:1461
+msgid "No player could open the file"
+msgstr "هیچ پخش‌کننده‌ای نتوانست پرونده را باز کند"
+
 #. Translators: the placeholder is a file name
-#: crates/ferry-gtk/src/application.rs:806
+#: crates/ferry-gtk/src/application.rs:1527
 #, rust-format
 msgid "The partly downloaded “{}” will be deleted."
 msgstr "بخش بارگیری‌شدهٔ «{}» حذف خواهد شد."
 
-#: crates/ferry-gtk/src/application.rs:811
+#: crates/ferry-gtk/src/application.rs:1532
 #, rust-format
 msgid "The partly downloaded data of {} download will be deleted."
 msgid_plural "The partly downloaded data of {} downloads will be deleted."
 msgstr[0] "دادهٔ نیمه‌کارهٔ {} بارگیری حذف خواهد شد."
 msgstr[1] "دادهٔ نیمه‌کارهٔ {} بارگیری حذف خواهد شد."
 
-#: crates/ferry-gtk/src/application.rs:819
+#: crates/ferry-gtk/src/application.rs:1540
 msgid "Cancel Download?"
 msgstr "بارگیری لغو شود؟"
 
-#: crates/ferry-gtk/src/application.rs:825
+#: crates/ferry-gtk/src/application.rs:1546
 msgid "_Keep Downloading"
 msgstr "_ادامهٔ بارگیری"
 
-#: crates/ferry-gtk/src/application.rs:825
-#: crates/ferry-gtk/src/application.rs:872
+#: crates/ferry-gtk/src/application.rs:1546
 msgid "_Keep"
 msgstr "_نگه‌داشتن"
 
-#: crates/ferry-gtk/src/application.rs:826 crates/ferry-gtk/src/window.rs:62
+#: crates/ferry-gtk/src/application.rs:1547 crates/ferry-gtk/src/window.rs:79
+#: crates/ferry-gtk/src/window.rs:175
 msgid "_Cancel Download"
 msgstr "_لغو بارگیری"
 
-#: crates/ferry-gtk/src/application.rs:865
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1579
+#, rust-format
+msgid "“{}” is removed from the list."
+msgstr "«{}» از فهرست حذف شد."
+
+#: crates/ferry-gtk/src/application.rs:1584
+#, rust-format
+msgid "{} download is removed from the list."
+msgid_plural "{} downloads are removed from the list."
+msgstr[0] "{} بارگیری از فهرست حذف شد."
+msgstr[1] "{} بارگیری از فهرست حذف شدند."
+
+#: crates/ferry-gtk/src/application.rs:1594
+msgid "The unfinished download is cancelled and its partly downloaded data is deleted."
+msgid_plural "Unfinished downloads are cancelled and their partly downloaded data is deleted."
+msgstr[0] "بارگیری نیمه‌کاره لغو می‌شود و دادهٔ بارگیری‌شده‌اش حذف می‌شود."
+msgstr[1] "بارگیری‌های نیمه‌کاره لغو می‌شوند و دادهٔ بارگیری‌شده‌شان حذف می‌شود."
+
+#: crates/ferry-gtk/src/application.rs:1600
 msgid "Remove Download?"
 msgid_plural "Remove Downloads?"
 msgstr[0] "بارگیری حذف شود؟"
 msgstr[1] "بارگیری‌ها حذف شوند؟"
 
-#: crates/ferry-gtk/src/application.rs:867
-msgid "Unfinished downloads are cancelled and their partly downloaded data is deleted. Finished files stay where they are."
-msgstr "بارگیری‌های ناتمام لغو و دادهٔ نیمه‌کارهٔ آن‌ها حذف می‌شود. پرونده‌های تمام‌شده سر جای خود می‌مانند."
-
-#: crates/ferry-gtk/src/application.rs:872
+#: crates/ferry-gtk/src/application.rs:1605
 msgid "_Remove"
 msgstr "_حذف"
 
-#: crates/ferry-gtk/src/application.rs:897
+#: crates/ferry-gtk/src/application.rs:1609
+#, rust-format
+msgid "Also move the downloaded file to the _Trash"
+msgid_plural "Also move the {} downloaded files to the _Trash"
+msgstr[0] "انتقال پروندهٔ بارگیری‌شده به _زباله‌دان نیز"
+msgstr[1] "انتقال {} پروندهٔ بارگیری‌شده به _زباله‌دان نیز"
+
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1660
+#, rust-format
+msgid "“{}” could not be moved to the Trash; it is still there"
+msgstr "«{}» به زباله‌دان منتقل نشد؛ هنوز سر جایش است"
+
+#. Translators: the placeholder is a number of files
+#: crates/ferry-gtk/src/application.rs:1663
+#, rust-format
+msgid "{} files could not be moved to the Trash; they are still there"
+msgstr "{} پرونده به زباله‌دان منتقل نشدند؛ هنوز سر جایشان هستند"
+
+#: crates/ferry-gtk/src/application.rs:1685
 msgid "The file could not be opened. Was it moved or deleted?"
 msgstr "پرونده باز نشد. آیا جابه‌جا یا حذف شده است؟"
 
-#: crates/ferry-gtk/src/application.rs:919
+#: crates/ferry-gtk/src/application.rs:1706
 msgid "There is no download link on the clipboard"
 msgstr "پیوند بارگیری در تخته‌گیره نیست"
 
+#. Translators: the placeholder is a file name
+#: crates/ferry-gtk/src/application.rs:1765
+#, rust-format
+msgid "Copied: {}"
+msgstr "رونوشت گرفته شد: {}"
+
+#. Translators: the placeholder is a number of links
+#: crates/ferry-gtk/src/application.rs:1770
+#, rust-format
+msgid "{} link copied"
+msgid_plural "{} links copied"
+msgstr[0] "از {} پیوند رونوشت گرفته شد"
+msgstr[1] "از {} پیوند رونوشت گرفته شد"
+
+#: crates/ferry-gtk/src/application.rs:1779
+msgid "Download"
+msgstr "بارگیری"
+
 #. Translators: replace with your name, one per line, to be credited in the About dialog
-#: crates/ferry-gtk/src/application.rs:937
+#: crates/ferry-gtk/src/application.rs:1797
 msgid "translator-credits"
 msgstr "CodesXlab"
 
-#: crates/ferry-gtk/src/application.rs:953
+#: crates/ferry-gtk/src/application.rs:1823
+#, rust-format
+msgid "{file} stands for the downloaded file, {folder} for its folder and {name} for its name, each as an argument of its own; without one the file is added at the end. No shell runs the command: for a script, write sh -c 'your script \"$1\"' sh {file}."
+msgstr "{file} به‌جای پروندهٔ بارگیری‌شده، {folder} به‌جای پوشهٔ آن و {name} به‌جای نام آن می‌نشیند، هر کدام به‌عنوان آرگومانی جداگانه؛ اگر هیچ‌کدام نباشد، پرونده به انتهای فرمان افزوده می‌شود. هیچ پوسته‌ای فرمان را اجرا نمی‌کند: برای یک اسکریپت بنویسید sh -c 'اسکریپت شما \"$1\"' sh {file}."
+
+#: crates/ferry-gtk/src/application.rs:1828
+msgid "In the Flatpak version the command runs inside Ferry’s sandbox, unless you allow Ferry to start programs on the system: flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.codesxlab.Ferry"
+msgstr "در نسخهٔ Flatpak، فرمان درون محیط ایزولهٔ Ferry اجرا می‌شود، مگر اینکه به Ferry اجازه دهید برنامه‌ها را روی سامانه اجرا کند: flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.codesxlab.Ferry"
+
+#: crates/ferry-gtk/src/application.rs:1839
+msgid "A quote is not closed."
+msgstr "یک نقل‌قول بسته نشده است."
+
+#: crates/ferry-gtk/src/application.rs:1843
+#, rust-format
+msgid "{file}, {folder} and {name} must stand alone, not inside “{}”: the file name must never become part of a script."
+msgstr "{file}، {folder} و {name} باید جداگانه بیایند، نه درون «{}»: نام پرونده هرگز نباید بخشی از یک اسکریپت شود."
+
+#: crates/ferry-gtk/src/application.rs:1884
 msgid "This is not a valid download link"
 msgstr "این پیوند بارگیری معتبری نیست"
 
-#: crates/ferry-gtk/src/application.rs:958
+#: crates/ferry-gtk/src/application.rs:1885
+#: crates/ferry-gtk/src/application.rs:1893
 msgid "The file is not on the server (anymore)"
 msgstr "پرونده (دیگر) روی سرور نیست"
 
-#: crates/ferry-gtk/src/application.rs:959
-msgid "The server refused access; the link may have expired"
-msgstr "سرور دسترسی را رد کرد؛ شاید پیوند منقضی شده باشد"
+#: crates/ferry-gtk/src/application.rs:1887
+msgid "The server refused access; the link may have expired. Copy the link again from the website and choose “New Link…”"
+msgstr "سرور دسترسی را رد کرد؛ شاید پیوند منقضی شده باشد. پیوند را دوباره از پایگاه وب رونوشت بگیرید و «پیوند تازه…» را برگزینید"
 
-#: crates/ferry-gtk/src/application.rs:960
+#: crates/ferry-gtk/src/application.rs:1890
+msgid "The new link cannot continue this download: it leads to a different file, or its server cannot resume. The downloaded part was kept; give another link, or restart from the beginning"
+msgstr "پیوند تازه نمی‌تواند این بارگیری را ادامه دهد: به پرونده‌ای دیگر می‌رسد، یا سرورش از ازسرگیری پشتیبانی نمی‌کند. بخش بارگیری‌شده نگه داشته شد؛ پیوند دیگری بدهید یا از ابتدا شروع کنید"
+
+#: crates/ferry-gtk/src/application.rs:1894
 msgid "The server asks to slow down; try again later"
 msgstr "سرور درخواست کاهش سرعت دارد؛ بعداً دوباره تلاش کنید"
 
 #. Translators: the placeholder is an HTTP status code
-#: crates/ferry-gtk/src/application.rs:962
+#: crates/ferry-gtk/src/application.rs:1896
 #, rust-format
 msgid "The server answered with error {}"
 msgstr "سرور با خطای {} پاسخ داد"
 
-#: crates/ferry-gtk/src/application.rs:963
+#: crates/ferry-gtk/src/application.rs:1897
 msgid "The server answered with an error"
 msgstr "سرور با خطا پاسخ داد"
 
-#: crates/ferry-gtk/src/application.rs:966
+#: crates/ferry-gtk/src/application.rs:1899
+msgid "The file is damaged: it does not match its checksum. Restart the download"
+msgstr "پرونده خراب است: با جمع‌آزمایش جور نیست. بارگیری را از نو شروع کنید"
+
+#: crates/ferry-gtk/src/application.rs:1900
+msgid "yt-dlp is needed for videos; set it up in the preferences"
+msgstr "yt-dlp برای ویدیوها لازم است؛ آن را در ترجیحات راه‌اندازی کنید"
+
+#: crates/ferry-gtk/src/application.rs:1901
 msgid "The connection failed; check your internet connection"
 msgstr "اتصال برقرار نشد؛ اتصال اینترنت خود را بررسی کنید"
 
-#: crates/ferry-gtk/src/application.rs:967
+#: crates/ferry-gtk/src/application.rs:1902
 msgid "The server sent incomplete data; try again"
 msgstr "سرور داده‌های ناقص فرستاد؛ دوباره تلاش کنید"
 
-#: crates/ferry-gtk/src/application.rs:969
+#: crates/ferry-gtk/src/application.rs:1904
 #, rust-format
 msgid "The file could not be written ({})"
 msgstr "پرونده نوشته نشد ({})"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:36
+#, rust-format
+msgid "Paste the checksum the website lists for “{}”. Without one, checking shows the file’s SHA-256."
+msgstr "جمع‌آزمایی را که پایگاه وب برای «{}» فهرست کرده بچسبانید. بدون آن، بررسی، SHA-256 پرونده را نشان می‌دهد."
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:43
+#, rust-format
+msgid "Ferry checks “{}” against this checksum when it has finished downloading. Leave it empty to check nothing."
+msgstr "Ferry پس از پایان بارگیری، «{}» را با این جمع‌آزما بررسی می‌کند. برای بررسی نکردن، آن را خالی بگذارید."
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:50
+msgid "SHA-256 or SHA-512 Checksum"
+msgstr "جمع‌آزمای SHA-256 یا SHA-512"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:80
+msgid "C_heck"
+msgstr "_بررسی"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:80
+#: crates/ferry-gtk/src/site_rules.rs:229
+msgid "_Save"
+msgstr "_ذخیره"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:91
+#: crates/ferry-gtk/src/details.rs:49
+msgid "Checksum"
+msgstr "جمع‌آزما"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:166
+msgid "The file matches the checksum: it arrived complete and unchanged."
+msgstr "پرونده با جمع‌آزما جور است: کامل و بدون تغییر رسیده است."
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:172
+#, rust-format
+msgid "The file does not match the checksum. Its {} is:\n{}\nRestart the download, or check that the checksum is the one for this file."
+msgstr "پرونده با جمع‌آزما جور نیست. {} آن این است:\n{}\nبارگیری را از نو شروع کنید، یا بررسی کنید که جمع‌آزما مربوط به همین پرونده باشد."
+
+#. Translators: the placeholder is the file's SHA-256 checksum in hex
+#: crates/ferry-gtk/src/checksum_dialog.rs:179
+#, rust-format
+msgid "The file’s SHA-256 is:\n{}"
+msgstr "SHA-256 پرونده این است:\n{}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/checksum_dialog.rs:181
+#, rust-format
+msgid "The file could not be read ({})"
+msgstr "پرونده خوانده نشد ({})"
+
+#: crates/ferry-gtk/src/checksum_dialog.rs:182
+msgid "The file could not be read"
+msgstr "پرونده خوانده نشد"
+
+#: crates/ferry-gtk/src/classic/options.rs:42
+#: crates/ferry-gtk/src/classic/options.rs:694
+#: crates/ferry-gtk/src/preferences/network.rs:24
+#: crates/ferry-gtk/src/preferences/network.rs:28
+#: crates/ferry-gtk/src/site_rules.rs:201
+#: crates/ferry-gtk/src/site_rules.rs:217
+msgid "Proxy"
+msgstr "پیشکار"
+
+#: crates/ferry-gtk/src/classic/options.rs:43
+#: crates/ferry-gtk/src/classic/options.rs:760
+msgid "Site Logins"
+msgstr "ورود به پایگاه‌ها"
+
+#: crates/ferry-gtk/src/classic/options.rs:44
+#: crates/ferry-gtk/src/classic/options.rs:849
+#: crates/ferry-gtk/src/classic/options.rs:851
+#: crates/ferry-gtk/src/site_rules.rs:406
+msgid "Site Rules"
+msgstr "قاعده‌های پایگاه"
+
+#: crates/ferry-gtk/src/classic/options.rs:45
+#: crates/ferry-gtk/src/classic/options.rs:961
+#: crates/ferry-gtk/src/preferences/browser.rs:12
+#: crates/ferry-gtk/src/preferences/browser.rs:15
+msgid "Browser"
+msgstr "مرورگر"
+
+#: crates/ferry-gtk/src/classic/options.rs:46
+#: crates/ferry-gtk/src/classic/options.rs:1008
+#: crates/ferry-gtk/src/preferences/downloads.rs:85
+#: crates/ferry-gtk/src/sidebar.rs:81
+msgid "Videos"
+msgstr "ویدیوها"
+
+#: crates/ferry-gtk/src/classic/options.rs:47
+#: crates/ferry-gtk/src/classic/options.rs:1077
+#: crates/ferry-gtk/src/preferences/appearance.rs:13
+msgid "Appearance"
+msgstr "ظاهر"
+
+#: crates/ferry-gtk/src/classic/options.rs:50
+#: crates/ferry-gtk/src/classic/options.rs:356
+#: crates/ferry-gtk/src/preferences/general.rs:12
+msgid "General"
+msgstr "عمومی"
+
+#: crates/ferry-gtk/src/classic/options.rs:51
+#: crates/ferry-gtk/src/classic/options.rs:460
+#: crates/ferry-gtk/src/preferences/downloads.rs:46
+#: crates/ferry-gtk/src/sidebar.rs:235
+msgid "File Types"
+msgstr "نوع‌های پرونده"
+
+#: crates/ferry-gtk/src/classic/options.rs:53
+#: crates/ferry-gtk/src/classic/options.rs:569
+#: crates/ferry-gtk/src/preferences/downloads.rs:17
+#: crates/ferry-gtk/src/table.rs:251
+msgid "Downloads"
+msgstr "بارگیری‌ها"
+
+#: crates/ferry-gtk/src/classic/options.rs:54
+#: crates/ferry-gtk/src/details.rs:64
+msgid "Connection"
+msgstr "اتصال"
+
+#: crates/ferry-gtk/src/classic/options.rs:63
+msgid "Ferry Options"
+msgstr "گزینه‌های Ferry"
+
+#: crates/ferry-gtk/src/classic/options.rs:90
+msgid "Option Pages"
+msgstr "صفحه‌های گزینه‌ها"
+
+#: crates/ferry-gtk/src/classic/options.rs:140
+msgid "_OK"
+msgstr "_تأیید"
+
+#: crates/ferry-gtk/src/classic/options.rs:191
+#: crates/ferry-gtk/src/preferences/network.rs:59
+msgid "Ferry proxy password"
+msgstr "گذرواژهٔ پیشکار Ferry"
+
+#. Translators: the placeholder is a host name; shown in keyring tools
+#: crates/ferry-gtk/src/classic/options.rs:198
+#: crates/ferry-gtk/src/preferences/network.rs:199
+#, rust-format
+msgid "Ferry login for {}"
+msgstr "ورود Ferry برای {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:214
+msgid "Restart Ferry?"
+msgstr "Ferry دوباره راه‌اندازی شود؟"
+
+#: crates/ferry-gtk/src/classic/options.rs:215
+msgid "The new language is used after a restart."
+msgstr "زبان تازه پس از راه‌اندازی دوباره به کار می‌رود."
+
+#: crates/ferry-gtk/src/classic/options.rs:219
+msgid "_Later"
+msgstr "_بعداً"
+
+#: crates/ferry-gtk/src/classic/options.rs:219
+#: crates/ferry-gtk/src/preferences/appearance.rs:69
+msgid "_Restart Now"
+msgstr "راه‌اندازی دوباره _اکنون"
+
+#: crates/ferry-gtk/src/classic/options.rs:359
+#: crates/ferry-gtk/src/preferences/general.rs:14
+msgid "While Downloading"
+msgstr "در حین بارگیری"
+
+#: crates/ferry-gtk/src/classic/options.rs:361
+#: data/io.github.codesxlab.Ferry.gschema.xml:62
+msgid "Ask before quitting while downloads run"
+msgstr "پرسش پیش از خروج وقتی بارگیری‌ها در جریان‌اند"
+
+#: crates/ferry-gtk/src/classic/options.rs:362
+#: data/io.github.codesxlab.Ferry.gschema.xml:106
+msgid "Keep running when the window is closed"
+msgstr "ادامهٔ اجرا پس از بستن پنجره"
+
+#: crates/ferry-gtk/src/classic/options.rs:363
+msgid "Show an icon in the panel (where the desktop has one)"
+msgstr "نمایش نماد در پنل (اگر میزکار پنل داشته باشد)"
+
+#: crates/ferry-gtk/src/classic/options.rs:365
+#: data/io.github.codesxlab.Ferry.gschema.xml:116
+msgid "Keep the computer awake while downloads run"
+msgstr "بیدار نگه‌داشتن رایانه وقتی بارگیری‌ها در جریان‌اند"
+
+#: crates/ferry-gtk/src/classic/options.rs:366
+#: data/io.github.codesxlab.Ferry.gschema.xml:221
+msgid "Show the total speed in the window title"
+msgstr "نمایش سرعت کل در عنوان پنجره"
+
+#: crates/ferry-gtk/src/classic/options.rs:370
+#: crates/ferry-gtk/src/preferences/general.rs:54
+msgid "When a Download Finishes"
+msgstr "وقتی بارگیری تمام می‌شود"
+
+#: crates/ferry-gtk/src/classic/options.rs:372
+msgid "Notify me (while Ferry’s window is not in front)"
+msgstr "اعلان به من (وقتی پنجرهٔ Ferry در جلو نیست)"
+
+#: crates/ferry-gtk/src/classic/options.rs:373
+msgid "Notify me about failed downloads"
+msgstr "اعلان بارگیری‌های ناموفق به من"
+
+#: crates/ferry-gtk/src/classic/options.rs:374
+msgid "Show a window with Open and Show in Folder"
+msgstr "نمایش پنجره‌ای با «باز کردن» و «نمایش در پوشه»"
+
+#: crates/ferry-gtk/src/classic/options.rs:377
+#: crates/ferry-gtk/src/preferences/general.rs:66
+msgid "Command After Each Download"
+msgstr "فرمان پس از هر بارگیری"
+
+#: crates/ferry-gtk/src/classic/options.rs:379
+#: crates/ferry-gtk/src/preferences/general.rs:42
+msgid "When the File Already Exists"
+msgstr "وقتی پرونده از پیش وجود دارد"
+
+#: crates/ferry-gtk/src/classic/options.rs:381
+msgid "Existing file:"
+msgstr "پروندهٔ موجود:"
+
+#: crates/ferry-gtk/src/classic/options.rs:387
+msgid "Save under a new name"
+msgstr "ذخیره با نامی تازه"
+
+#: crates/ferry-gtk/src/classic/options.rs:388
+msgid "Replace it when complete"
+msgstr "جایگزینی پس از پایان"
+
+#: crates/ferry-gtk/src/classic/options.rs:389
+msgid "Skip the download"
+msgstr "رد کردن بارگیری"
+
+#: crates/ferry-gtk/src/classic/options.rs:401
+msgid "Run this command after each finished download:"
+msgstr "اجرای این فرمان پس از هر بارگیری تمام‌شده:"
+
+#: crates/ferry-gtk/src/classic/options.rs:404
+msgid "Command"
+msgstr "فرمان"
+
+#: crates/ferry-gtk/src/classic/options.rs:436
+#: crates/ferry-gtk/src/preferences/network.rs:33
+#: crates/ferry-gtk/src/site_rules.rs:208
+msgid "Type"
+msgstr "نوع"
+
+#: crates/ferry-gtk/src/classic/options.rs:437
+msgid "Your extensions, separated by commas"
+msgstr "پسوندهای شما، جداشده با ویرگول"
+
+#: crates/ferry-gtk/src/classic/options.rs:443
+#: crates/ferry-gtk/src/preferences/downloads.rs:156
+msgid "Everything that is not listed elsewhere"
+msgstr "هر آنچه در جای دیگری فهرست نشده"
+
+#. Translators: followed by a list of file extensions
+#: crates/ferry-gtk/src/classic/options.rs:446
+#, rust-format
+msgid "Built in: {}"
+msgstr "داخلی: {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:462
+msgid "Extensions"
+msgstr "پسوندها"
+
+#: crates/ferry-gtk/src/classic/options.rs:465
+msgid "Extensions decide the type of a file and its folder. Your extensions come before the built-in ones; point at a type to see them."
+msgstr "پسوندها نوع پرونده و پوشهٔ آن را تعیین می‌کنند. پسوندهای شما پیش از پسوندهای داخلی می‌آیند؛ برای دیدنشان نشانگر را روی یک نوع ببرید."
+
+#: crates/ferry-gtk/src/classic/options.rs:485
+msgid "_Browse…"
+msgstr "_مرور…"
+
+#: crates/ferry-gtk/src/classic/options.rs:486
+msgid "Choose the download folder"
+msgstr "انتخاب پوشهٔ بارگیری"
+
+#: crates/ferry-gtk/src/classic/options.rs:494
+#: crates/ferry-gtk/src/classic/options.rs:550
+#: crates/ferry-gtk/src/preferences/downloads.rs:21
+#: crates/ferry-gtk/src/preferences/downloads.rs:30
+msgid "Download Folder"
+msgstr "پوشهٔ بارگیری"
+
+#: crates/ferry-gtk/src/classic/options.rs:501
+msgid "Sort into folders by file type"
+msgstr "مرتب‌سازی در پوشه‌ها بر پایهٔ نوع پرونده"
+
+#: crates/ferry-gtk/src/classic/options.rs:508
+#: crates/ferry-gtk/src/preferences/downloads.rs:139
+#: data/io.github.codesxlab.Ferry.gschema.xml:6
+msgid "Download folder"
+msgstr "پوشهٔ بارگیری"
+
+#. Translators: the placeholder is a file type, e.g. "Videos"
+#: crates/ferry-gtk/src/classic/options.rs:515
+#, rust-format
+msgid "Choose the folder for {}"
+msgstr "انتخاب پوشه برای {}"
+
+#. Translators: the placeholder is a file type, e.g. "Videos"
+#: crates/ferry-gtk/src/classic/options.rs:520
+#, rust-format
+msgid "Use the download folder for {}"
+msgstr "استفاده از پوشهٔ بارگیری برای {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:527
+#: crates/ferry-gtk/src/preferences/downloads.rs:185
+#: crates/ferry-gtk/src/preferences/downloads.rs:186
+#: crates/ferry-gtk/src/preferences/downloads.rs:196
+msgid "Choose Folder"
+msgstr "انتخاب پوشه"
+
+#: crates/ferry-gtk/src/classic/options.rs:551
+msgid "Folders by File Type"
+msgstr "پوشه‌ها بر پایهٔ نوع پرونده"
+
+#: crates/ferry-gtk/src/classic/options.rs:558
+msgid "Limit the total speed"
+msgstr "محدود کردن سرعت کل"
+
+#: crates/ferry-gtk/src/classic/options.rs:562
+#: crates/ferry-gtk/src/window.rs:145
+msgid "_Queues and Schedules…"
+msgstr "_صف‌ها و زمان‌بندی‌ها…"
+
+#: crates/ferry-gtk/src/classic/options.rs:575
+msgid "Downloads at the same time:"
+msgstr "بارگیری‌های هم‌زمان:"
+
+#: crates/ferry-gtk/src/classic/options.rs:578
+msgid "Other downloads wait in their queue."
+msgstr "بارگیری‌های دیگر در صف خود منتظر می‌مانند."
+
+#: crates/ferry-gtk/src/classic/options.rs:583
+msgid "Clipboard"
+msgstr "تخته‌گیره"
+
+#: crates/ferry-gtk/src/classic/options.rs:585
+#: data/io.github.codesxlab.Ferry.gschema.xml:102
+msgid "Offer download links copied to the clipboard"
+msgstr "پیشنهاد پیوندهای بارگیری رونوشت‌شده در تخته‌گیره"
+
+#: crates/ferry-gtk/src/classic/options.rs:586
+msgid "On Wayland, Ferry notices a copied link when its window is in front."
+msgstr "در Wayland، Ferry پیوند رونوشت‌شده را وقتی پنجره‌اش در جلو است متوجه می‌شود."
+
+#: crates/ferry-gtk/src/classic/options.rs:590
+msgid "Speed Limits"
+msgstr "محدودیت‌های سرعت"
+
+#: crates/ferry-gtk/src/classic/options.rs:594
+msgid "Total speed (KB/s):"
+msgstr "سرعت کل (کیلوبایت/ثانیه):"
+
+#: crates/ferry-gtk/src/classic/options.rs:596
+msgid "Each new download (KB/s, 0 = no limit):"
+msgstr "هر بارگیری تازه (کیلوبایت/ثانیه، 0 = بدون محدودیت):"
+
+#: crates/ferry-gtk/src/classic/options.rs:612
+#: crates/ferry-gtk/src/preferences/connections.rs:80
+#: crates/ferry-gtk/src/site_rules.rs:25
+msgid "Custom"
+msgstr "سفارشی"
+
+#: crates/ferry-gtk/src/classic/options.rs:621
+msgid "Connections and Limits"
+msgstr "اتصال‌ها و محدودیت‌ها"
+
+#: crates/ferry-gtk/src/classic/options.rs:626
+msgid "Connections per download:"
+msgstr "اتصال برای هر بارگیری:"
+
+#: crates/ferry-gtk/src/classic/options.rs:627
+msgid "Retries without progress:"
+msgstr "تلاش‌های دوباره بدون پیشرفت:"
+
+#: crates/ferry-gtk/src/classic/options.rs:628
+msgid "First retry after (seconds):"
+msgstr "نخستین تلاش دوباره پس از (ثانیه):"
+
+#: crates/ferry-gtk/src/classic/options.rs:629
+msgid "Timeout (seconds):"
+msgstr "مهلت (ثانیه):"
+
+#: crates/ferry-gtk/src/classic/options.rs:633
+#: crates/ferry-gtk/src/preferences/connections.rs:72
+msgid "Identification"
+msgstr "شناسه"
+
+#: crates/ferry-gtk/src/classic/options.rs:636
+#: crates/ferry-gtk/src/preferences/connections.rs:73
+msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
+msgstr "برخی سرورها پرونده‌ها را فقط به مرورگرها می‌دهند. بارگیری‌هایی که از افزونهٔ مرورگر می‌آیند همیشه از شناسهٔ خود مرورگر استفاده می‌کنند."
+
+#: crates/ferry-gtk/src/classic/options.rs:639
+msgid "Identify as:"
+msgstr "معرفی به‌عنوان:"
+
+#: crates/ferry-gtk/src/classic/options.rs:640
+msgid "Custom user agent:"
+msgstr "عامل کاربر سفارشی:"
+
+#: crates/ferry-gtk/src/classic/options.rs:651
+msgid "No proxy"
+msgstr "بدون پیشکار"
+
+#: crates/ferry-gtk/src/classic/options.rs:652
+msgid "Use the system’s proxy (http_proxy, https_proxy)"
+msgstr "استفاده از پیشکار سامانه (http_proxy، https_proxy)"
+
+#: crates/ferry-gtk/src/classic/options.rs:653
+msgid "Use this proxy:"
+msgstr "استفاده از این پیشکار:"
+
+#: crates/ferry-gtk/src/classic/options.rs:671
+msgid "Unchanged"
+msgstr "بدون تغییر"
+
+#: crates/ferry-gtk/src/classic/options.rs:683
+msgid "Type:"
+msgstr "نوع:"
+
+#: crates/ferry-gtk/src/classic/options.rs:684
+msgid "Server:"
+msgstr "سرور:"
+
+#: crates/ferry-gtk/src/classic/options.rs:685
+msgid "Port:"
+msgstr "درگاه:"
+
+#: crates/ferry-gtk/src/classic/options.rs:686
+msgid "User name (optional):"
+msgstr "نام کاربری (اختیاری):"
+
+#: crates/ferry-gtk/src/classic/options.rs:687
+#: crates/ferry-gtk/src/classic/options.rs:876
+msgid "Password:"
+msgstr "گذرواژه:"
+
+#: crates/ferry-gtk/src/classic/options.rs:693
+msgid "The password is kept in your keyring, never in the settings."
+msgstr "گذرواژه در دسته‌کلید شما نگه داشته می‌شود، هرگز در تنظیمات."
+
+#: crates/ferry-gtk/src/classic/options.rs:694
+msgid "Proxy Server"
+msgstr "سرور پیشکار"
+
+#: crates/ferry-gtk/src/classic/options.rs:704
+msgid "Sites with a login"
+msgstr "پایگاه‌های دارای ورود"
+
+#: crates/ferry-gtk/src/classic/options.rs:707
+#: crates/ferry-gtk/src/classic/options.rs:779
+msgid "_New…"
+msgstr "_تازه…"
+
+#: crates/ferry-gtk/src/classic/options.rs:708
+#: crates/ferry-gtk/src/classic/options.rs:781
+#: crates/ferry-gtk/src/queue_dialog.rs:193
+#: crates/ferry-gtk/src/site_rules.rs:386
+msgid "_Delete"
+msgstr "_حذف"
+
+#: crates/ferry-gtk/src/classic/options.rs:762
+#: crates/ferry-gtk/src/preferences/network.rs:96
+msgid "Sites With a Login"
+msgstr "پایگاه‌های دارای ورود"
+
+#: crates/ferry-gtk/src/classic/options.rs:765
+#: crates/ferry-gtk/src/preferences/network.rs:98
+msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
+msgstr "Ferry با نام کاربری و گذرواژه به این پایگاه‌ها وارد می‌شود (ورود پایهٔ HTTP، فقط روی HTTPS). گذرواژه‌ها در دسته‌کلید شما نگه داشته می‌شوند."
+
+#: crates/ferry-gtk/src/classic/options.rs:776
+msgid "Site rules"
+msgstr "قاعده‌های پایگاه"
+
+#: crates/ferry-gtk/src/classic/options.rs:780
+msgid "_Edit…"
+msgstr "_ویرایش…"
+
+#: crates/ferry-gtk/src/classic/options.rs:854
+#: crates/ferry-gtk/src/site_rules.rs:408
+msgid "Settings for the downloads from one site: how Ferry identifies itself, extra headers, connections and proxy."
+msgstr "تنظیمات بارگیری‌ها از یک پایگاه: Ferry چگونه خود را معرفی کند، سرآیندهای اضافی، اتصال‌ها و پیشکار."
+
+#: crates/ferry-gtk/src/classic/options.rs:874
+msgid "Site:"
+msgstr "پایگاه:"
+
+#: crates/ferry-gtk/src/classic/options.rs:875
+msgid "User name:"
+msgstr "نام کاربری:"
+
+#: crates/ferry-gtk/src/classic/options.rs:879
+#: crates/ferry-gtk/src/preferences/network.rs:103
+#: crates/ferry-gtk/src/preferences/network.rs:104
+#: crates/ferry-gtk/src/preferences/network.rs:166
+msgid "Add Site"
+msgstr "افزودن پایگاه"
+
+#: crates/ferry-gtk/src/classic/options.rs:884
+#: crates/ferry-gtk/src/preferences/network.rs:171
+msgid "_Add"
+msgstr "ا_فزودن"
+
+#: crates/ferry-gtk/src/classic/options.rs:917
+#: crates/ferry-gtk/src/preferences/browser.rs:16
+msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
+msgstr "بارگیری‌هایی که در Chrome، Chromium، Brave، Edge، Vivaldi یا Firefox آغاز می‌کنید در Ferry باز می‌شوند."
+
+#: crates/ferry-gtk/src/classic/options.rs:919
+msgid "Run this command once in a terminal:"
+msgstr "این فرمان را یک بار در پایانه اجرا کنید:"
+
+#: crates/ferry-gtk/src/classic/options.rs:929
+msgid "_Copy Command"
+msgstr "_رونوشت از فرمان"
+
+#: crates/ferry-gtk/src/classic/options.rs:939
+#: crates/ferry-gtk/src/classic/options.rs:983
+#: crates/ferry-gtk/src/classic/options.rs:993
+#: crates/ferry-gtk/src/preferences/browser.rs:54
+#: crates/ferry-gtk/src/preferences/downloads.rs:92
+#: crates/ferry-gtk/src/preferences/downloads.rs:108
+msgid "_Set Up"
+msgstr "_راه‌اندازی"
+
+#: crates/ferry-gtk/src/classic/options.rs:943
+#: crates/ferry-gtk/src/preferences/browser.rs:60
+msgid "No supported browser was found"
+msgstr "هیچ مرورگر پشتیبانی‌شده‌ای پیدا نشد"
+
+#: crates/ferry-gtk/src/classic/options.rs:944
+#: crates/ferry-gtk/src/preferences/browser.rs:61
+msgid "Done. Now add the Ferry extension to your browser."
+msgstr "انجام شد. حالا افزونهٔ Ferry را به مرورگرتان بیفزایید."
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/classic/options.rs:946
+#: crates/ferry-gtk/src/preferences/browser.rs:63
+#, rust-format
+msgid "Setup failed: {}"
+msgstr "راه‌اندازی شکست خورد: {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:955
+msgid "How to get the browser extension"
+msgstr "چگونه افزونهٔ مرورگر را دریافت کنید"
+
+#: crates/ferry-gtk/src/classic/options.rs:963
+#: crates/ferry-gtk/src/preferences/browser.rs:18
+msgid "Browser Connection"
+msgstr "اتصال به مرورگر"
+
+#: crates/ferry-gtk/src/classic/options.rs:965
+msgid "Downloads From the Browser"
+msgstr "بارگیری‌ها از مرورگر"
+
+#: crates/ferry-gtk/src/classic/options.rs:969
+msgid "Ask before downloading (show the Add Download window)"
+msgstr "پرسش پیش از بارگیری (نمایش پنجرهٔ «افزودن بارگیری»)"
+
+#: crates/ferry-gtk/src/classic/options.rs:993
+#: crates/ferry-gtk/src/preferences/downloads.rs:108
+msgid "_Update"
+msgstr "_به‌روزرسانی"
+
+#: crates/ferry-gtk/src/classic/options.rs:1012
+msgid "Fetches the video on a page: YouTube and many other sites."
+msgstr "ویدیوی یک صفحه را دریافت می‌کند: YouTube و بسیاری پایگاه‌های دیگر."
+
+#: crates/ferry-gtk/src/classic/options.rs:1017
+msgid "Runs YouTube’s player code for yt-dlp, so all of YouTube’s formats are offered."
+msgstr "کد پخش‌کنندهٔ YouTube را برای yt-dlp اجرا می‌کند تا همهٔ قالب‌های YouTube ارائه شوند."
+
+#: crates/ferry-gtk/src/classic/options.rs:1019
+msgid "Setting up downloads yt-dlp and Deno, about 80 MB."
+msgstr "راه‌اندازی، yt-dlp و Deno را بارگیری می‌کند، حدود 80 مگابایت."
+
+#: crates/ferry-gtk/src/classic/options.rs:1024
+msgid "Joins the best video with the best sound."
+msgstr "بهترین ویدیو را با بهترین صدا ترکیب می‌کند."
+
+#: crates/ferry-gtk/src/classic/options.rs:1032
+#: crates/ferry-gtk/src/preferences/browser.rs:91
+msgid "Not set up"
+msgstr "راه‌اندازی نشده"
+
+#. Translators: followed by a list of browser names
+#: crates/ferry-gtk/src/classic/options.rs:1035
+#: crates/ferry-gtk/src/preferences/browser.rs:94
+#, rust-format
+msgid "Set up for {}"
+msgstr "راه‌اندازی‌شده برای {}"
+
+#: crates/ferry-gtk/src/classic/options.rs:1041
+msgid "Modern: a sidebar and a compact header"
+msgstr "مدرن: نوار کناری و سرآیند فشرده"
+
+#: crates/ferry-gtk/src/classic/options.rs:1043
+msgid "Classic: a menu bar, a large toolbar and a status bar"
+msgstr "کلاسیک: نوار فهرست، نوار ابزار بزرگ و نوار وضعیت"
+
+#: crates/ferry-gtk/src/classic/options.rs:1060
+msgid "System language"
+msgstr "زبان سامانه"
+
+#: crates/ferry-gtk/src/classic/options.rs:1079
+#: crates/ferry-gtk/src/preferences/appearance.rs:27
+msgid "Window Layout"
+msgstr "چیدمان پنجره"
+
+#: crates/ferry-gtk/src/classic/options.rs:1081
+msgid "Colors"
+msgstr "رنگ‌ها"
+
+#: crates/ferry-gtk/src/classic/options.rs:1083
+msgid "Style:"
+msgstr "سبک:"
+
+#: crates/ferry-gtk/src/classic/options.rs:1088
+msgid "Follow system"
+msgstr "پیروی از سامانه"
+
+#: crates/ferry-gtk/src/classic/options.rs:1088
+#: crates/ferry-gtk/src/preferences/appearance.rs:22
+msgid "Light"
+msgstr "روشن"
+
+#: crates/ferry-gtk/src/classic/options.rs:1088
+#: crates/ferry-gtk/src/preferences/appearance.rs:22
+msgid "Dark"
+msgstr "تیره"
+
+#: crates/ferry-gtk/src/classic/options.rs:1094
+#: crates/ferry-gtk/src/preferences/appearance.rs:45
+#: crates/ferry-gtk/src/preferences/appearance.rs:51
+msgid "Language"
+msgstr "زبان"
+
+#: crates/ferry-gtk/src/classic/options.rs:1096
+msgid "Language:"
+msgstr "زبان:"
+
+#: crates/ferry-gtk/src/classic/options.rs:1097
+msgid "Takes effect when Ferry starts again."
+msgstr "با اجرای دوبارهٔ Ferry اعمال می‌شود."
 
 #: crates/ferry-gtk/src/details.rs:43
 msgid "Address"
@@ -199,11 +1112,13 @@ msgid "Size"
 msgstr "اندازه"
 
 #: crates/ferry-gtk/src/details.rs:46 crates/ferry-gtk/src/table.rs:20
+#: crates/ferry-gtk/src/window.rs:491
 msgid "Status"
 msgstr "وضعیت"
 
-#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:63
-#: crates/ferry-gtk/src/preferences/network.rs:33
+#: crates/ferry-gtk/src/details.rs:47 crates/ferry-gtk/src/details.rs:64
+#: crates/ferry-gtk/src/preferences/network.rs:34
+#: crates/ferry-gtk/src/site_rules.rs:212
 msgid "Server"
 msgstr "سرور"
 
@@ -211,96 +1126,105 @@ msgstr "سرور"
 msgid "Can Resume"
 msgstr "قابل ازسرگیری"
 
-#: crates/ferry-gtk/src/details.rs:49 crates/ferry-gtk/src/table.rs:25
+#: crates/ferry-gtk/src/details.rs:50 crates/ferry-gtk/src/table.rs:25
 msgid "Added"
 msgstr "زمان افزودن"
 
 #. Translators: the time a download finished
-#: crates/ferry-gtk/src/details.rs:51
+#: crates/ferry-gtk/src/details.rs:52
 msgctxt "time"
 msgid "Finished"
 msgstr "زمان پایان"
 
-#: crates/ferry-gtk/src/details.rs:63
-msgid "Connection"
-msgstr "اتصال"
-
-#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/details.rs:64
 msgid "Range"
 msgstr "بازه"
 
-#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/details.rs:64
 msgid "Done"
 msgstr "انجام‌شده"
 
-#: crates/ferry-gtk/src/details.rs:63
+#: crates/ferry-gtk/src/details.rs:64
 #: crates/ferry-gtk/src/preferences/connections.rs:47
 #: crates/ferry-gtk/src/table.rs:22
 msgid "Speed"
 msgstr "سرعت"
 
-#: crates/ferry-gtk/src/details.rs:113 crates/ferry-gtk/src/details.rs:201
+#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
 msgid "No Download Selected"
 msgstr "هیچ بارگیری‌ای انتخاب نشده"
 
-#: crates/ferry-gtk/src/details.rs:114 crates/ferry-gtk/src/details.rs:202
+#: crates/ferry-gtk/src/details.rs:115 crates/ferry-gtk/src/details.rs:203
 msgid "Select a download to see its parts and connections"
 msgstr "یک بارگیری را برگزینید تا بخش‌ها و اتصال‌هایش را ببینید"
 
-#: crates/ferry-gtk/src/details.rs:119
+#: crates/ferry-gtk/src/details.rs:120
 msgid "Parts"
 msgstr "بخش‌ها"
 
-#: crates/ferry-gtk/src/details.rs:120
+#: crates/ferry-gtk/src/details.rs:121
 msgid "Info"
 msgstr "اطلاعات"
 
-#: crates/ferry-gtk/src/details.rs:127
+#: crates/ferry-gtk/src/details.rs:128
 msgid "Connections for this download"
 msgstr "تعداد اتصال برای این بارگیری"
 
-#: crates/ferry-gtk/src/details.rs:225
+#: crates/ferry-gtk/src/details.rs:226
 msgid "Download complete"
 msgstr "بارگیری کامل شد"
 
-#: crates/ferry-gtk/src/details.rs:228
+#: crates/ferry-gtk/src/details.rs:229
 msgid "Waiting for the server"
 msgstr "در انتظار سرور"
 
-#: crates/ferry-gtk/src/details.rs:229
+#: crates/ferry-gtk/src/details.rs:230
 msgid "The parts show up while the download runs"
 msgstr "بخش‌ها در حین بارگیری نمایش داده می‌شوند"
 
-#: crates/ferry-gtk/src/details.rs:234
+#: crates/ferry-gtk/src/details.rs:235
 #, rust-format
 msgid "{} of {} part done"
 msgid_plural "{} of {} parts done"
 msgstr[0] "{} از {} بخش تمام شد"
 msgstr[1] "{} از {} بخش تمام شد"
 
-#: crates/ferry-gtk/src/details.rs:239
+#: crates/ferry-gtk/src/details.rs:240
 #, rust-format
 msgid "{} connection active"
 msgid_plural "{} connections active"
 msgstr[0] "{} اتصال فعال"
 msgstr[1] "{} اتصال فعال"
 
-#: crates/ferry-gtk/src/details.rs:276
+#. Translators: a start time, e.g. "from 02:00"
+#: crates/ferry-gtk/src/details.rs:277 crates/ferry-gtk/src/queues.rs:157
 #, rust-format
 msgid "from {}"
 msgstr "از {}"
 
-#: crates/ferry-gtk/src/details.rs:314
+#: crates/ferry-gtk/src/details.rs:315
 msgid "Unknown"
 msgstr "نامعلوم"
 
-#: crates/ferry-gtk/src/details.rs:323
+#: crates/ferry-gtk/src/details.rs:324
 msgid "Yes"
 msgstr "بله"
 
-#: crates/ferry-gtk/src/details.rs:325
+#: crates/ferry-gtk/src/details.rs:326
 msgid "No: the server sends the file in one piece"
 msgstr "خیر: سرور پرونده را یک‌جا می‌فرستد"
+
+#: crates/ferry-gtk/src/details.rs:348
+msgid "the file matches"
+msgstr "پرونده جور است"
+
+#: crates/ferry-gtk/src/details.rs:349
+msgid "not checked"
+msgstr "بررسی نشده"
+
+#: crates/ferry-gtk/src/details.rs:351
+msgid "checked when the download finishes"
+msgstr "پس از پایان بارگیری بررسی می‌شود"
 
 #. Translators: a download speed, for example "8.2 MB/s"
 #: crates/ferry-gtk/src/format.rs:30
@@ -326,47 +1250,109 @@ msgstr "{} دقیقه"
 msgid "{} h {} min"
 msgstr "{} ساعت {} دقیقه"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:12
-msgid "Appearance"
-msgstr "ظاهر"
+#: crates/ferry-gtk/src/link_grabber.rs:59
+msgid "Text with links"
+msgstr "متن دارای پیوند"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:15
-#: crates/ferry-gtk/src/preferences/appearance.rs:19
+#: crates/ferry-gtk/src/link_grabber.rs:63
+msgid "Paste links or any text that contains them:"
+msgstr "پیوندها یا هر متنی که آن‌ها را دارد بچسبانید:"
+
+#: crates/ferry-gtk/src/link_grabber.rs:68
+msgid "Filter by name"
+msgstr "پالایش بر پایهٔ نام"
+
+#: crates/ferry-gtk/src/link_grabber.rs:69
+msgid "All Types"
+msgstr "همهٔ نوع‌ها"
+
+#: crates/ferry-gtk/src/link_grabber.rs:74
+msgid "File type"
+msgstr "نوع پرونده"
+
+#: crates/ferry-gtk/src/link_grabber.rs:75
+msgid "Select _All"
+msgstr "گزینش _همه"
+
+#: crates/ferry-gtk/src/link_grabber.rs:76
+msgid "Select _None"
+msgstr "گزینش _هیچ‌کدام"
+
+#: crates/ferry-gtk/src/link_grabber.rs:85
+msgid "Links found"
+msgstr "پیوندهای یافته‌شده"
+
+#: crates/ferry-gtk/src/link_grabber.rs:86
+msgid "No links yet"
+msgstr "هنوز پیوندی نیست"
+
+#: crates/ferry-gtk/src/link_grabber.rs:108
+msgid "Save to:"
+msgstr "ذخیره در:"
+
+#: crates/ferry-gtk/src/link_grabber.rs:114
+msgid "Queue:"
+msgstr "صف:"
+
+#: crates/ferry-gtk/src/link_grabber.rs:117
+msgid "Start downloading now"
+msgstr "همین حالا بارگیری آغاز شود"
+
+#: crates/ferry-gtk/src/link_grabber.rs:152
+msgid "Add Many Links"
+msgstr "افزودن پیوندهای بسیار"
+
+#: crates/ferry-gtk/src/link_grabber.rs:322
+#, rust-format
+msgid "{} link found, {} selected"
+msgid_plural "{} links found, {} selected"
+msgstr[0] "{} پیوند یافت شد، {} گزینش شد"
+msgstr[1] "{} پیوند یافت شد، {} گزینش شد"
+
+#. Translators: the button that adds the selected links; the placeholder is how many
+#: crates/ferry-gtk/src/link_grabber.rs:329
+#, rust-format
+msgid "_Download {}"
+msgid_plural "_Download {}"
+msgstr[0] "_بارگیری {}"
+msgstr[1] "_بارگیری {}"
+
+#: crates/ferry-gtk/src/preferences/appearance.rs:16
+#: crates/ferry-gtk/src/preferences/appearance.rs:20
 msgid "Style"
 msgstr "سبک"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:21
+#: crates/ferry-gtk/src/preferences/appearance.rs:22
 msgid "Follow System"
 msgstr "پیروی از سامانه"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:21
-msgid "Light"
-msgstr "روشن"
+#: crates/ferry-gtk/src/preferences/appearance.rs:29
+msgid "Modern"
+msgstr "مدرن"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:21
-msgid "Dark"
-msgstr "تیره"
+#: crates/ferry-gtk/src/preferences/appearance.rs:29
+msgid "Classic"
+msgstr "کلاسیک"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:26
+#: crates/ferry-gtk/src/preferences/appearance.rs:34
 msgid "Show Total Speed in the Window Title"
 msgstr "نمایش سرعت کل در عنوان پنجره"
 
-#: crates/ferry-gtk/src/preferences/appearance.rs:27
+#: crates/ferry-gtk/src/preferences/appearance.rs:35
 msgid "Visible in the taskbar and the window switcher"
 msgstr "در نوار وظیفه و تعویض‌گر پنجره دیده می‌شود"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:12
-#: crates/ferry-gtk/src/preferences/browser.rs:15
-msgid "Browser"
-msgstr "مرورگر"
+#: crates/ferry-gtk/src/preferences/appearance.rs:46
+msgid "System Language"
+msgstr "زبان سامانه"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:16
-msgid "Downloads you start in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox open in Ferry."
-msgstr "بارگیری‌هایی که در Chrome، Chromium، Brave، Edge، Vivaldi یا Firefox آغاز می‌کنید در Ferry باز می‌شوند."
+#: crates/ferry-gtk/src/preferences/appearance.rs:52
+msgid "Takes effect when Ferry starts again"
+msgstr "با اجرای دوبارهٔ Ferry اعمال می‌شود"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:18
-msgid "Browser Connection"
-msgstr "اتصال به مرورگر"
+#: crates/ferry-gtk/src/preferences/appearance.rs:68
+msgid "The new language is used after a restart"
+msgstr "زبان تازه پس از راه‌اندازی دوباره به کار می‌رود"
 
 #: crates/ferry-gtk/src/preferences/browser.rs:21
 msgid "Run this command once in a terminal"
@@ -381,24 +1367,6 @@ msgstr "رونوشت از فرمان"
 msgid "Command copied. Paste it into a terminal and press Enter."
 msgstr "از فرمان رونوشت گرفته شد. آن را در پایانه بچسبانید و Enter را بزنید."
 
-#: crates/ferry-gtk/src/preferences/browser.rs:54
-msgid "_Set Up"
-msgstr "_راه‌اندازی"
-
-#: crates/ferry-gtk/src/preferences/browser.rs:60
-msgid "No supported browser was found"
-msgstr "هیچ مرورگر پشتیبانی‌شده‌ای پیدا نشد"
-
-#: crates/ferry-gtk/src/preferences/browser.rs:61
-msgid "Done. Now add the Ferry extension to your browser."
-msgstr "انجام شد. حالا افزونهٔ Ferry را به مرورگرتان بیفزایید."
-
-#. Translators: the placeholder is a technical error message
-#: crates/ferry-gtk/src/preferences/browser.rs:63
-#, rust-format
-msgid "Setup failed: {}"
-msgstr "راه‌اندازی شکست خورد: {}"
-
 #: crates/ferry-gtk/src/preferences/browser.rs:72
 msgid "Get the Browser Extension"
 msgstr "دریافت افزونهٔ مرورگر"
@@ -407,17 +1375,8 @@ msgstr "دریافت افزونهٔ مرورگر"
 msgid "Installation steps on the project page"
 msgstr "مراحل نصب در صفحهٔ پروژه"
 
-#: crates/ferry-gtk/src/preferences/browser.rs:91
-msgid "Not set up"
-msgstr "راه‌اندازی نشده"
-
-#. Translators: followed by a list of browser names
-#: crates/ferry-gtk/src/preferences/browser.rs:94
-#, rust-format
-msgid "Set up for {}"
-msgstr "راه‌اندازی‌شده برای {}"
-
 #: crates/ferry-gtk/src/preferences/connections.rs:20
+#: crates/ferry-gtk/src/site_rules.rs:164
 msgid "Connections per Download"
 msgstr "اتصال برای هر بارگیری"
 
@@ -469,39 +1428,19 @@ msgstr "محدودیت هر بارگیری (کیلوبایت/ثانیه)"
 msgid "For each new download; 0 means no limit"
 msgstr "برای هر بارگیری تازه؛ 0 یعنی بدون محدودیت"
 
-#: crates/ferry-gtk/src/preferences/connections.rs:72
-msgid "Identification"
-msgstr "شناسه"
-
-#: crates/ferry-gtk/src/preferences/connections.rs:73
-msgid "Some servers only serve files to browsers. Downloads from the browser extension always use the browser’s own identification."
-msgstr "برخی سرورها پرونده‌ها را فقط به مرورگرها می‌دهند. بارگیری‌هایی که از افزونهٔ مرورگر می‌آیند همیشه از شناسهٔ خود مرورگر استفاده می‌کنند."
-
 #: crates/ferry-gtk/src/preferences/connections.rs:78
+#: crates/ferry-gtk/src/site_rules.rs:157
 msgid "Identify As"
 msgstr "معرفی به‌عنوان"
 
-#: crates/ferry-gtk/src/preferences/connections.rs:80
-msgid "Custom"
-msgstr "سفارشی"
-
 #: crates/ferry-gtk/src/preferences/connections.rs:83
+#: crates/ferry-gtk/src/site_rules.rs:161
 msgid "Custom User Agent"
 msgstr "عامل کاربر سفارشی"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:17
-#: crates/ferry-gtk/src/table.rs:235
-msgid "Downloads"
-msgstr "بارگیری‌ها"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:20
 msgid "Folder"
 msgstr "پوشه"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:21
-#: crates/ferry-gtk/src/preferences/downloads.rs:30
-msgid "Download Folder"
-msgstr "پوشهٔ بارگیری"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:39
 msgid "Sort Into Folders by Type"
@@ -511,18 +1450,9 @@ msgstr "مرتب‌سازی در پوشه‌ها بر پایهٔ نوع"
 msgid "Each file type goes to its own folder, set below"
 msgstr "هر نوع پرونده به پوشهٔ خودش می‌رود که در زیر تنظیم می‌شود"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:46
-#: crates/ferry-gtk/src/sidebar.rs:154
-msgid "File Types"
-msgstr "نوع‌های پرونده"
-
 #: crates/ferry-gtk/src/preferences/downloads.rs:48
 msgid "Extensions decide the type of a file in the sidebar and its folder. Your extensions come first."
 msgstr "پسوندها نوع پرونده در نوار کناری و پوشهٔ آن را تعیین می‌کنند. پسوندهای شما در اولویت‌اند."
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:57
-msgid "Queue"
-msgstr "صف"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:61
 msgid "Simultaneous Downloads"
@@ -533,51 +1463,41 @@ msgid "Others wait in the queue"
 msgstr "بقیه در صف می‌مانند"
 
 #: crates/ferry-gtk/src/preferences/downloads.rs:68
+msgid "Offer Copied Links"
+msgstr "پیشنهاد پیوندهای رونوشت‌شده"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:69
+msgid "A copied download link can be added with one click. On Wayland, Ferry notices it when its window is in front"
+msgstr "پیوند بارگیری رونوشت‌شده را می‌توان با یک کلیک افزود. در Wayland، Ferry آن را وقتی پنجره‌اش در جلو است متوجه می‌شود"
+
+#: crates/ferry-gtk/src/preferences/downloads.rs:74
 msgid "Ask Before Downloading From the Browser"
 msgstr "پرسش پیش از بارگیری از مرورگر"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:69
+#: crates/ferry-gtk/src/preferences/downloads.rs:75
 msgid "Shows the Add Download window instead of starting at once"
 msgstr "به‌جای آغاز فوری، پنجرهٔ «افزودن بارگیری» را نشان می‌دهد"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:90
-msgid "Download folder"
-msgstr "پوشهٔ بارگیری"
+#: crates/ferry-gtk/src/preferences/downloads.rs:87
+msgid "Videos on web pages are fetched with yt-dlp, which needs Deno for all of YouTube’s formats; ffmpeg joins the best video and sound. Setting up downloads yt-dlp and Deno, about 80 MB."
+msgstr "ویدیوهای صفحه‌های وب با yt-dlp دریافت می‌شوند که برای همهٔ قالب‌های YouTube به Deno نیاز دارد؛ ffmpeg بهترین ویدیو و صدا را ترکیب می‌کند. راه‌اندازی، yt-dlp و Deno را بارگیری می‌کند، حدود 80 مگابایت."
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:105
+#: crates/ferry-gtk/src/preferences/downloads.rs:154
 msgid "Built In"
 msgstr "داخلی"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:107
-msgid "Everything that is not listed elsewhere"
-msgstr "هر آنچه در جای دیگری فهرست نشده"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:117
+#: crates/ferry-gtk/src/preferences/downloads.rs:166
 msgid "Your Extensions, Separated by Commas"
 msgstr "پسوندهای شما، جداشده با ویرگول"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:131
+#: crates/ferry-gtk/src/preferences/downloads.rs:180
 msgid "Folder When Sorting by Type"
 msgstr "پوشه هنگام مرتب‌سازی بر پایهٔ نوع"
 
-#: crates/ferry-gtk/src/preferences/downloads.rs:136
-#: crates/ferry-gtk/src/preferences/downloads.rs:137
-#: crates/ferry-gtk/src/preferences/downloads.rs:147
-msgid "Choose Folder"
-msgstr "انتخاب پوشه"
-
-#: crates/ferry-gtk/src/preferences/downloads.rs:140
-#: crates/ferry-gtk/src/preferences/downloads.rs:141
+#: crates/ferry-gtk/src/preferences/downloads.rs:189
+#: crates/ferry-gtk/src/preferences/downloads.rs:190
 msgid "Use the Default Folder"
 msgstr "استفاده از پوشهٔ پیش‌فرض"
-
-#: crates/ferry-gtk/src/preferences/general.rs:12
-msgid "General"
-msgstr "عمومی"
-
-#: crates/ferry-gtk/src/preferences/general.rs:14
-msgid "While Downloading"
-msgstr "در حین بارگیری"
 
 #: crates/ferry-gtk/src/preferences/general.rs:18
 msgid "Ask Before Quitting"
@@ -588,280 +1508,593 @@ msgid "Running downloads continue where they stopped the next time either way"
 msgstr "در هر دو حالت، بارگیری‌های در جریان دفعهٔ بعد از همان جایی که مانده بودند ادامه می‌یابند"
 
 #: crates/ferry-gtk/src/preferences/general.rs:24
-msgid "When the File Already Exists"
-msgstr "وقتی پرونده از پیش وجود دارد"
+msgid "Keep Running Without the Window"
+msgstr "ادامهٔ اجرا بدون پنجره"
 
 #: crates/ferry-gtk/src/preferences/general.rs:25
+msgid "Closing the window does not stop downloads or scheduled queues"
+msgstr "بستن پنجره بارگیری‌ها یا صف‌های زمان‌بندی‌شده را متوقف نمی‌کند"
+
+#: crates/ferry-gtk/src/preferences/general.rs:30
+msgid "Show an Icon in the Panel"
+msgstr "نمایش نماد در پنل"
+
+#: crates/ferry-gtk/src/preferences/general.rs:31
+msgid "On desktops that show panel icons, such as KDE Plasma, Cinnamon or Ubuntu"
+msgstr "در میزکارهایی که نمادهای پنل را نشان می‌دهند، مانند KDE Plasma، Cinnamon یا Ubuntu"
+
+#: crates/ferry-gtk/src/preferences/general.rs:36
+msgid "Keep the Computer Awake"
+msgstr "بیدار نگه‌داشتن رایانه"
+
+#: crates/ferry-gtk/src/preferences/general.rs:37
+msgid "While downloads run, the computer does not go to sleep on its own"
+msgstr "وقتی بارگیری‌ها در جریان‌اند، رایانه خودبه‌خود به خواب نمی‌رود"
+
+#: crates/ferry-gtk/src/preferences/general.rs:43
 msgid "For new downloads whose file name is already taken in the folder"
 msgstr "برای بارگیری‌های تازه‌ای که نام پرونده‌شان در پوشه از پیش گرفته شده"
 
-#: crates/ferry-gtk/src/preferences/general.rs:30
+#: crates/ferry-gtk/src/preferences/general.rs:48
 msgid "Existing File"
 msgstr "پروندهٔ موجود"
 
-#: crates/ferry-gtk/src/preferences/general.rs:32
+#: crates/ferry-gtk/src/preferences/general.rs:50
 msgid "Save Under a New Name"
 msgstr "ذخیره با نامی تازه"
 
-#: crates/ferry-gtk/src/preferences/general.rs:32
+#: crates/ferry-gtk/src/preferences/general.rs:50
 msgid "Replace It When Complete"
 msgstr "جایگزینی پس از پایان"
 
-#: crates/ferry-gtk/src/preferences/general.rs:32
+#: crates/ferry-gtk/src/preferences/general.rs:50
 msgid "Skip the Download"
 msgstr "رد کردن بارگیری"
 
-#: crates/ferry-gtk/src/preferences/general.rs:36
-msgid "When a Download Finishes"
-msgstr "وقتی بارگیری تمام می‌شود"
-
-#: crates/ferry-gtk/src/preferences/general.rs:40
+#: crates/ferry-gtk/src/preferences/general.rs:58
 msgid "Notify When Finished"
 msgstr "اعلان پس از پایان"
 
-#: crates/ferry-gtk/src/preferences/general.rs:41
+#: crates/ferry-gtk/src/preferences/general.rs:59
 msgid "Only while Ferry’s window is not in front"
 msgstr "فقط وقتی پنجرهٔ Ferry در جلو نیست"
 
-#: crates/ferry-gtk/src/preferences/general.rs:43
+#: crates/ferry-gtk/src/preferences/general.rs:61
 msgid "Notify About Failed Downloads"
 msgstr "اعلان بارگیری‌های ناموفق"
 
-#: crates/ferry-gtk/src/preferences/general.rs:44
+#: crates/ferry-gtk/src/preferences/general.rs:62
 msgid "Show a Window With Open and Show in Folder"
 msgstr "نمایش پنجره‌ای با «باز کردن» و «نمایش در پوشه»"
 
-#: crates/ferry-gtk/src/preferences/general.rs:48
-msgid "Quit When All Downloads Are Done"
-msgstr "خروج پس از پایان همهٔ بارگیری‌ها"
+#: crates/ferry-gtk/src/preferences/general.rs:69
+msgid "Run a Command"
+msgstr "اجرای یک فرمان"
 
-#: crates/ferry-gtk/src/preferences/general.rs:49
-msgid "A few seconds after the last download finishes"
-msgstr "چند ثانیه پس از پایان آخرین بارگیری"
+#: crates/ferry-gtk/src/preferences/general.rs:71
+#, rust-format
+msgid "Command, for Example clamscan {file}"
+msgstr "فرمان، برای نمونه clamscan {file}"
 
 #: crates/ferry-gtk/src/preferences/network.rs:15
 msgid "Network"
 msgstr "شبکه"
 
-#: crates/ferry-gtk/src/preferences/network.rs:23
-#: crates/ferry-gtk/src/preferences/network.rs:27
-msgid "Proxy"
-msgstr "پیشکار"
-
-#: crates/ferry-gtk/src/preferences/network.rs:29
+#: crates/ferry-gtk/src/preferences/network.rs:30
+#: crates/ferry-gtk/src/site_rules.rs:33
 msgid "No Proxy"
 msgstr "بدون پیشکار"
 
-#: crates/ferry-gtk/src/preferences/network.rs:29
+#: crates/ferry-gtk/src/preferences/network.rs:30
 msgid "From the System"
 msgstr "از سامانه"
 
-#: crates/ferry-gtk/src/preferences/network.rs:29
+#: crates/ferry-gtk/src/preferences/network.rs:30
 msgid "Manual"
 msgstr "دستی"
 
-#: crates/ferry-gtk/src/preferences/network.rs:31
+#: crates/ferry-gtk/src/preferences/network.rs:32
 msgid "“From the system” uses the http_proxy and https_proxy environment variables"
 msgstr "«از سامانه» از متغیرهای محیطی http_proxy و https_proxy استفاده می‌کند"
 
-#: crates/ferry-gtk/src/preferences/network.rs:32
-msgid "Type"
-msgstr "نوع"
-
-#: crates/ferry-gtk/src/preferences/network.rs:39
+#: crates/ferry-gtk/src/preferences/network.rs:40
+#: crates/ferry-gtk/src/site_rules.rs:215
 msgid "Port"
 msgstr "درگاه"
 
-#: crates/ferry-gtk/src/preferences/network.rs:42
+#: crates/ferry-gtk/src/preferences/network.rs:43
 msgid "User Name (Optional)"
 msgstr "نام کاربری (اختیاری)"
 
-#: crates/ferry-gtk/src/preferences/network.rs:51
-#: crates/ferry-gtk/src/preferences/network.rs:158
+#: crates/ferry-gtk/src/preferences/network.rs:52
+#: crates/ferry-gtk/src/preferences/network.rs:159
 msgid "Password"
 msgstr "گذرواژه"
 
-#: crates/ferry-gtk/src/preferences/network.rs:58
-msgid "Ferry proxy password"
-msgstr "گذرواژهٔ پیشکار Ferry"
-
-#: crates/ferry-gtk/src/preferences/network.rs:60
+#: crates/ferry-gtk/src/preferences/network.rs:61
 msgid "Password saved in the keyring"
 msgstr "گذرواژه در دسته‌کلید ذخیره شد"
 
-#: crates/ferry-gtk/src/preferences/network.rs:63
-#: crates/ferry-gtk/src/preferences/network.rs:202
+#: crates/ferry-gtk/src/preferences/network.rs:64
+#: crates/ferry-gtk/src/preferences/network.rs:203
 #, rust-format
 msgid "The password could not be saved in the keyring ({}); it is used until Ferry quits"
 msgstr "گذرواژه در دسته‌کلید ذخیره نشد ({})؛ تا خروج از Ferry استفاده می‌شود"
 
-#: crates/ferry-gtk/src/preferences/network.rs:95
-msgid "Sites With a Login"
-msgstr "پایگاه‌های دارای ورود"
-
-#: crates/ferry-gtk/src/preferences/network.rs:97
-msgid "Ferry signs in to these sites with the user name and password (HTTP basic login, over HTTPS only). Passwords are kept in your keyring."
-msgstr "Ferry با نام کاربری و گذرواژه به این پایگاه‌ها وارد می‌شود (ورود پایهٔ HTTP، فقط روی HTTPS). گذرواژه‌ها در دسته‌کلید شما نگه داشته می‌شوند."
-
-#: crates/ferry-gtk/src/preferences/network.rs:102
-#: crates/ferry-gtk/src/preferences/network.rs:103
-#: crates/ferry-gtk/src/preferences/network.rs:165
-msgid "Add Site"
-msgstr "افزودن پایگاه"
-
-#: crates/ferry-gtk/src/preferences/network.rs:120
+#: crates/ferry-gtk/src/preferences/network.rs:121
 msgid "No sites yet"
 msgstr "هنوز پایگاهی نیست"
 
 #. Translators: the placeholder is a host name
-#: crates/ferry-gtk/src/preferences/network.rs:129
+#: crates/ferry-gtk/src/preferences/network.rs:130
 #, rust-format
 msgid "Remove {}"
 msgstr "حذف {}"
 
-#: crates/ferry-gtk/src/preferences/network.rs:156
+#: crates/ferry-gtk/src/preferences/network.rs:157
 msgid "Site, for Example files.example.com"
 msgstr "پایگاه، برای نمونه files.example.com"
 
-#: crates/ferry-gtk/src/preferences/network.rs:157
+#: crates/ferry-gtk/src/preferences/network.rs:158
 msgid "User Name"
 msgstr "نام کاربری"
 
-#: crates/ferry-gtk/src/preferences/network.rs:170
-msgid "_Add"
-msgstr "ا_فزودن"
+#: crates/ferry-gtk/src/queue_dialog.rs:32
+#: crates/ferry-gtk/src/queue_dialog.rs:46 crates/ferry-gtk/src/sidebar.rs:233
+#: crates/ferry-gtk/src/window.rs:217
+msgid "Queues"
+msgstr "صف‌ها"
 
-#. Translators: the placeholder is a host name; shown in keyring tools
-#: crates/ferry-gtk/src/preferences/network.rs:198
+#: crates/ferry-gtk/src/queue_dialog.rs:63
+#: crates/ferry-gtk/src/queue_dialog.rs:64
+msgid "Add Queue"
+msgstr "افزودن صف"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:67
+msgid "Downloads wait in a queue. The main queue always runs; your own queues start with their switch or on a schedule."
+msgstr "بارگیری‌ها در صف منتظر می‌مانند. صف اصلی همیشه در جریان است؛ صف‌های خودتان با کلیدشان یا طبق زمان‌بندی آغاز می‌شوند."
+
+#. Translators: accessible name of the switch that starts or stops a queue
+#: crates/ferry-gtk/src/queue_dialog.rs:86
 #, rust-format
-msgid "Ferry login for {}"
-msgstr "ورود Ferry برای {}"
+msgid "Run “{}”"
+msgstr "اجرای «{}»"
 
-#: crates/ferry-gtk/src/sidebar.rs:65
+#: crates/ferry-gtk/src/queue_dialog.rs:120 crates/ferry-gtk/src/table.rs:18
+msgid "Name"
+msgstr "نام"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:130
+msgid "Downloads at Once"
+msgstr "بارگیری‌های هم‌زمان"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:131
+msgid "0 means no limit of its own; the limit for all downloads still applies"
+msgstr "0 یعنی بدون محدودیت ویژهٔ خودش؛ محدودیت همهٔ بارگیری‌ها همچنان برقرار است"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:150
+msgid "When Done"
+msgstr "پس از پایان"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:152
+msgid "Only when no other download is running. Before suspending or shutting down, Ferry waits a minute so you can cancel."
+msgstr "فقط وقتی هیچ بارگیری دیگری در جریان نباشد. پیش از تعلیق یا خاموش کردن، Ferry یک دقیقه صبر می‌کند تا بتوانید لغو کنید."
+
+#: crates/ferry-gtk/src/queue_dialog.rs:158
+msgid "When the Queue Is Done"
+msgstr "وقتی صف تمام شد"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:173
+msgid "_Delete Queue"
+msgstr "_حذف صف"
+
+#. Translators: the placeholder is a queue name
+#: crates/ferry-gtk/src/queue_dialog.rs:188
+#, rust-format
+msgid "Delete “{}”?"
+msgstr "«{}» حذف شود؟"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:189
+msgid "Its downloads move to the main queue."
+msgstr "بارگیری‌هایش به صف اصلی منتقل می‌شوند."
+
+#: crates/ferry-gtk/src/queue_dialog.rs:216
+msgid "Always running"
+msgstr "همیشه در جریان"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:218
+msgid "Started by hand"
+msgstr "آغاز دستی"
+
+#. Translators: a queue's schedule, then what happens when it is done
+#: crates/ferry-gtk/src/queue_dialog.rs:224
+#, rust-format
+msgid "{} · then: {}"
+msgstr "{} · سپس: {}"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:232
+msgid "Schedule"
+msgstr "زمان‌بندی"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:235
+msgid "Start on a Schedule"
+msgstr "آغاز طبق زمان‌بندی"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:236
+msgid "Ferry has to be running, also in the background"
+msgstr "Ferry باید در حال اجرا باشد، حتی در پس‌زمینه"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:240
+#: crates/ferry-gtk/src/queue_dialog.rs:243
+msgid "Days"
+msgstr "روزها"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:255
+msgid "Start At"
+msgstr "آغاز در"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:258
+msgid "Stop at a Set Time"
+msgstr "توقف در زمانی معین"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:259
+msgid "Otherwise the queue runs until it is done"
+msgstr "وگرنه صف تا پایان کارش ادامه می‌یابد"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:262
+msgid "Stop At"
+msgstr "توقف در"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:350
+#, rust-format
+msgid "{}, hours"
+msgstr "{}، ساعت"
+
+#: crates/ferry-gtk/src/queue_dialog.rs:351
+#, rust-format
+msgid "{}, minutes"
+msgstr "{}، دقیقه"
+
+#: crates/ferry-gtk/src/queues.rs:31
+msgid "Do Nothing"
+msgstr "بدون اقدام"
+
+#: crates/ferry-gtk/src/queues.rs:32
+msgid "Quit Ferry"
+msgstr "خروج از Ferry"
+
+#: crates/ferry-gtk/src/queues.rs:33
+msgid "Suspend the Computer"
+msgstr "تعلیق رایانه"
+
+#: crates/ferry-gtk/src/queues.rs:34
+msgid "Shut Down the Computer"
+msgstr "خاموش کردن رایانه"
+
+#: crates/ferry-gtk/src/queues.rs:64
+msgid "Main Queue"
+msgstr "صف اصلی"
+
+#: crates/ferry-gtk/src/queues.rs:144
+msgid "Every day"
+msgstr "هر روز"
+
+#: crates/ferry-gtk/src/queues.rs:145
+msgid "Weekdays"
+msgstr "روزهای کاری"
+
+#: crates/ferry-gtk/src/queues.rs:146
+msgid "Weekends"
+msgstr "آخر هفته‌ها"
+
+#: crates/ferry-gtk/src/queues.rs:153
+msgid "all day"
+msgstr "تمام روز"
+
+#. Translators: a time window, e.g. "23:00–07:00"
+#: crates/ferry-gtk/src/queues.rs:155
+#, rust-format
+msgid "{}–{}"
+msgstr "{}–{}"
+
+#. Translators: days, then times, e.g. "Weekdays, 23:00–07:00"
+#: crates/ferry-gtk/src/queues.rs:160
+#, rust-format
+msgid "{}, {}"
+msgstr "{}، {}"
+
+#: crates/ferry-gtk/src/relink.rs:22
+msgid "New Link"
+msgstr "پیوند تازه"
+
+#: crates/ferry-gtk/src/relink.rs:26
+#, rust-format
+msgid "Paste a fresh link to “{}”, for example copied again from the website. If it leads to the same file, the download continues where it stopped."
+msgstr "پیوند تازه‌ای برای «{}» بچسبانید، برای نمونه دوباره رونوشت‌شده از پایگاه وب. اگر به همان پرونده برسد، بارگیری از همان جایی که مانده بود ادامه می‌یابد."
+
+#: crates/ferry-gtk/src/relink.rs:33
+msgid "_Use Link"
+msgstr "_استفاده از پیوند"
+
+#: crates/ferry-gtk/src/sidebar.rs:71
 msgid "All Downloads"
 msgstr "همهٔ بارگیری‌ها"
 
-#: crates/ferry-gtk/src/sidebar.rs:66
+#: crates/ferry-gtk/src/sidebar.rs:72
 msgctxt "sidebar"
 msgid "Downloading"
 msgstr "در حال بارگیری"
 
-#: crates/ferry-gtk/src/sidebar.rs:67
+#: crates/ferry-gtk/src/sidebar.rs:73
 msgctxt "sidebar"
 msgid "Queued"
 msgstr "در صف"
 
-#: crates/ferry-gtk/src/sidebar.rs:68
+#: crates/ferry-gtk/src/sidebar.rs:74
 msgctxt "sidebar"
 msgid "Paused"
 msgstr "مکث‌شده"
 
-#: crates/ferry-gtk/src/sidebar.rs:69
+#: crates/ferry-gtk/src/sidebar.rs:75
 msgctxt "sidebar"
 msgid "Finished"
 msgstr "تمام‌شده"
 
-#: crates/ferry-gtk/src/sidebar.rs:70
+#: crates/ferry-gtk/src/sidebar.rs:76
 msgctxt "sidebar"
 msgid "Failed"
 msgstr "ناموفق"
 
-#: crates/ferry-gtk/src/sidebar.rs:71
+#: crates/ferry-gtk/src/sidebar.rs:77
 msgctxt "sidebar"
 msgid "Cancelled"
 msgstr "لغوشده"
 
-#: crates/ferry-gtk/src/sidebar.rs:72
-msgid "Videos"
-msgstr "ویدیوها"
+#: crates/ferry-gtk/src/sidebar.rs:78
+msgctxt "sidebar"
+msgid "Unfinished"
+msgstr "نیمه‌کاره"
 
-#: crates/ferry-gtk/src/sidebar.rs:73
+#: crates/ferry-gtk/src/sidebar.rs:82
 msgid "Music"
 msgstr "موسیقی"
 
-#: crates/ferry-gtk/src/sidebar.rs:74
+#: crates/ferry-gtk/src/sidebar.rs:83
 msgid "Documents"
 msgstr "سندها"
 
-#: crates/ferry-gtk/src/sidebar.rs:75
+#: crates/ferry-gtk/src/sidebar.rs:84
 msgid "Archives"
 msgstr "بایگانی‌ها"
 
-#: crates/ferry-gtk/src/sidebar.rs:76
+#: crates/ferry-gtk/src/sidebar.rs:85
 msgid "Programs & Disk Images"
 msgstr "برنامه‌ها و تصویرهای دیسک"
 
-#: crates/ferry-gtk/src/sidebar.rs:77
+#: crates/ferry-gtk/src/sidebar.rs:86
 msgid "Pictures"
 msgstr "تصویرها"
 
-#: crates/ferry-gtk/src/sidebar.rs:78
+#: crates/ferry-gtk/src/sidebar.rs:87
 msgid "Other Files"
 msgstr "پرونده‌های دیگر"
 
-#: crates/ferry-gtk/src/sidebar.rs:104
+#: crates/ferry-gtk/src/sidebar.rs:154
 msgid "Nothing Downloading"
 msgstr "چیزی در حال بارگیری نیست"
 
-#: crates/ferry-gtk/src/sidebar.rs:104
+#: crates/ferry-gtk/src/sidebar.rs:154
 msgid "Running downloads show up here"
 msgstr "بارگیری‌های در جریان اینجا نمایش داده می‌شوند"
 
-#: crates/ferry-gtk/src/sidebar.rs:105
+#: crates/ferry-gtk/src/sidebar.rs:155
 msgid "Nothing Queued"
 msgstr "چیزی در صف نیست"
 
-#: crates/ferry-gtk/src/sidebar.rs:105
+#: crates/ferry-gtk/src/sidebar.rs:155
 msgid "Downloads waiting for a free slot show up here"
 msgstr "بارگیری‌هایی که منتظر جای خالی‌اند اینجا نمایش داده می‌شوند"
 
-#: crates/ferry-gtk/src/sidebar.rs:106
+#: crates/ferry-gtk/src/sidebar.rs:156
 msgid "Nothing Paused"
 msgstr "چیزی مکث نشده"
 
-#: crates/ferry-gtk/src/sidebar.rs:106
+#: crates/ferry-gtk/src/sidebar.rs:156
 msgid "Paused downloads show up here"
 msgstr "بارگیری‌های مکث‌شده اینجا نمایش داده می‌شوند"
 
-#: crates/ferry-gtk/src/sidebar.rs:107
+#: crates/ferry-gtk/src/sidebar.rs:157
 msgid "Nothing Finished Yet"
 msgstr "هنوز چیزی تمام نشده"
 
-#: crates/ferry-gtk/src/sidebar.rs:107
+#: crates/ferry-gtk/src/sidebar.rs:157
 msgid "Finished downloads show up here"
 msgstr "بارگیری‌های تمام‌شده اینجا نمایش داده می‌شوند"
 
-#: crates/ferry-gtk/src/sidebar.rs:109
+#: crates/ferry-gtk/src/sidebar.rs:159
 msgid "No Failed Downloads"
 msgstr "بارگیری ناموفقی نیست"
 
-#: crates/ferry-gtk/src/sidebar.rs:109
+#: crates/ferry-gtk/src/sidebar.rs:159
 msgid "Downloads that could not finish show up here"
 msgstr "بارگیری‌هایی که تمام نشدند اینجا نمایش داده می‌شوند"
 
-#: crates/ferry-gtk/src/sidebar.rs:111
+#: crates/ferry-gtk/src/sidebar.rs:161
 msgid "Nothing Cancelled"
 msgstr "چیزی لغو نشده"
 
-#: crates/ferry-gtk/src/sidebar.rs:111
+#: crates/ferry-gtk/src/sidebar.rs:161
 msgid "Cancelled downloads show up here"
 msgstr "بارگیری‌های لغوشده اینجا نمایش داده می‌شوند"
 
-#: crates/ferry-gtk/src/sidebar.rs:112
+#: crates/ferry-gtk/src/sidebar.rs:163
+msgid "Nothing Unfinished"
+msgstr "چیز نیمه‌کاره‌ای نیست"
+
+#: crates/ferry-gtk/src/sidebar.rs:163
+msgid "Downloads that are not finished yet show up here"
+msgstr "بارگیری‌هایی که هنوز تمام نشده‌اند اینجا نمایش داده می‌شوند"
+
+#: crates/ferry-gtk/src/sidebar.rs:166
+msgid "Nothing in This Queue"
+msgstr "چیزی در این صف نیست"
+
+#: crates/ferry-gtk/src/sidebar.rs:166
+msgid "Downloads you put in this queue show up here"
+msgstr "بارگیری‌هایی که در این صف بگذارید اینجا نمایش داده می‌شوند"
+
+#: crates/ferry-gtk/src/sidebar.rs:168
 msgid "No Downloads of This Type"
 msgstr "بارگیری‌ای از این نوع نیست"
 
-#: crates/ferry-gtk/src/sidebar.rs:112
+#: crates/ferry-gtk/src/sidebar.rs:168
 msgid "Downloads of this file type show up here"
 msgstr "بارگیری‌های این نوع پرونده اینجا نمایش داده می‌شوند"
 
-#: crates/ferry-gtk/src/sidebar.rs:127
+#: crates/ferry-gtk/src/sidebar.rs:217 crates/ferry-gtk/src/window.rs:453
 msgid "Categories"
 msgstr "دسته‌ها"
 
-#: crates/ferry-gtk/src/table.rs:18
-msgid "Name"
-msgstr "نام"
+#: crates/ferry-gtk/src/sidebar.rs:335
+msgid "_Stop Queue"
+msgstr "_توقف صف"
+
+#: crates/ferry-gtk/src/sidebar.rs:337
+msgid "_Start Queue"
+msgstr "_آغاز صف"
+
+#: crates/ferry-gtk/src/sidebar.rs:343 crates/ferry-gtk/src/window.rs:796
+msgid "_Edit Queues…"
+msgstr "_ویرایش صف‌ها…"
+
+#: crates/ferry-gtk/src/sidebar.rs:415
+msgid "Stopped"
+msgstr "متوقف"
+
+#: crates/ferry-gtk/src/site_rules.rs:21 crates/ferry-gtk/src/site_rules.rs:32
+msgid "General Setting"
+msgstr "تنظیم عمومی"
+
+#: crates/ferry-gtk/src/site_rules.rs:34
+msgid "Network Proxy"
+msgstr "پیشکار شبکه"
+
+#: crates/ferry-gtk/src/site_rules.rs:35
+msgid "Other Server"
+msgstr "سرور دیگر"
+
+#. Translators: a site rule summary item, the placeholder is a browser name
+#: crates/ferry-gtk/src/site_rules.rs:103
+#, rust-format
+msgid "as {}"
+msgstr "به‌عنوان {}"
+
+#. Translators: a site rule summary item
+#: crates/ferry-gtk/src/site_rules.rs:108
+#, rust-format
+msgid "{} header"
+msgid_plural "{} headers"
+msgstr[0] "{} سرآیند"
+msgstr[1] "{} سرآیند"
+
+#: crates/ferry-gtk/src/site_rules.rs:113
+#, rust-format
+msgid "{} connection"
+msgid_plural "{} connections"
+msgstr[0] "{} اتصال"
+msgstr[1] "{} اتصال"
+
+#: crates/ferry-gtk/src/site_rules.rs:118
+msgid "no proxy"
+msgstr "بدون پیشکار"
+
+#: crates/ferry-gtk/src/site_rules.rs:119
+msgid "own proxy"
+msgstr "پیشکار ویژه"
+
+#: crates/ferry-gtk/src/site_rules.rs:122
+msgid "Changes nothing yet"
+msgstr "هنوز چیزی را تغییر نمی‌دهد"
+
+#: crates/ferry-gtk/src/site_rules.rs:145
+msgid "Site, for Example example.com"
+msgstr "پایگاه، برای نمونه example.com"
+
+#: crates/ferry-gtk/src/site_rules.rs:149
+msgid "example.com also covers the sites under it, such as cdn.example.com; *.example.com covers only those."
+msgstr "example.com پایگاه‌های زیرمجموعهٔ خود، مانند cdn.example.com، را هم در بر می‌گیرد؛ *.example.com فقط همان‌ها را."
+
+#: crates/ferry-gtk/src/site_rules.rs:165
+msgid "0 keeps the general setting"
+msgstr "0 تنظیم عمومی را نگه می‌دارد"
+
+#: crates/ferry-gtk/src/site_rules.rs:167
+msgid "Requests"
+msgstr "درخواست‌ها"
+
+#: crates/ferry-gtk/src/site_rules.rs:183
+#: crates/ferry-gtk/src/site_rules.rs:190
+msgid "Extra Headers"
+msgstr "سرآیندهای اضافی"
+
+#: crates/ferry-gtk/src/site_rules.rs:192
+msgid "One per line, as Name: value, for example Referer: https://example.com/. They replace headers of the same name, also those from the browser."
+msgstr "هر کدام در یک خط، به شکل نام: مقدار، برای نمونه Referer: https://example.com/. این‌ها جایگزین سرآیندهای هم‌نام، از جمله سرآیندهای مرورگر، می‌شوند."
+
+#: crates/ferry-gtk/src/site_rules.rs:239
+msgid "Site Rule"
+msgstr "قاعدهٔ پایگاه"
+
+#: crates/ferry-gtk/src/site_rules.rs:239
+msgid "New Site Rule"
+msgstr "قاعدهٔ پایگاه تازه"
+
+#: crates/ferry-gtk/src/site_rules.rs:267
+msgid "There is already a rule for this site"
+msgstr "برای این پایگاه از پیش قاعده‌ای هست"
+
+#: crates/ferry-gtk/src/site_rules.rs:275
+msgid "No proxy server is filled in in the network settings yet"
+msgstr "هنوز سرور پیشکاری در تنظیمات شبکه وارد نشده است"
+
+#: crates/ferry-gtk/src/site_rules.rs:276
+msgid "The proxy server filled in in the network settings"
+msgstr "سرور پیشکاری که در تنظیمات شبکه وارد شده"
+
+#: crates/ferry-gtk/src/site_rules.rs:291
+#, rust-format
+msgid "Line {}: Ferry sets {} itself, so a rule cannot change it"
+msgstr "خط {}: Ferry خودش {} را تنظیم می‌کند، پس قاعده نمی‌تواند آن را تغییر دهد"
+
+#: crates/ferry-gtk/src/site_rules.rs:296
+#, rust-format
+msgid "Line {} is not a header Ferry can send (Name: value)"
+msgstr "خط {} سرآیندی نیست که Ferry بتواند بفرستد (نام: مقدار)"
+
+#: crates/ferry-gtk/src/site_rules.rs:380
+msgid "Delete Site Rule?"
+msgstr "قاعدهٔ پایگاه حذف شود؟"
+
+#. Translators: the placeholder is a site such as example.com
+#: crates/ferry-gtk/src/site_rules.rs:382
+#, rust-format
+msgid "Downloads from {} use the general settings again."
+msgstr "بارگیری‌ها از {} دوباره از تنظیمات عمومی استفاده می‌کنند."
+
+#: crates/ferry-gtk/src/site_rules.rs:413
+#: crates/ferry-gtk/src/site_rules.rs:414
+msgid "Add Site Rule"
+msgstr "افزودن قاعدهٔ پایگاه"
+
+#: crates/ferry-gtk/src/site_rules.rs:438
+msgid "No site rules yet"
+msgstr "هنوز قاعدهٔ پایگاهی نیست"
+
+#. Translators: the placeholder is a site such as example.com
+#: crates/ferry-gtk/src/site_rules.rs:452
+#, rust-format
+msgid "Delete the rule for {}"
+msgstr "حذف قاعدهٔ {}"
 
 #: crates/ferry-gtk/src/table.rs:21
 msgid "Progress"
@@ -901,110 +2134,308 @@ msgid "Cancelled"
 msgstr "لغوشده"
 
 #. Translators: the placeholder is a number of downloads
-#: crates/ferry-gtk/src/table.rs:391
+#: crates/ferry-gtk/src/table.rs:419
 #, rust-format
 msgid "{} downloads selected"
 msgstr "{} بارگیری انتخاب شده"
 
-#: crates/ferry-gtk/src/window.rs:43
+#: crates/ferry-gtk/src/tray.rs:93
+msgid "Show Ferry"
+msgstr "نمایش Ferry"
+
+#: crates/ferry-gtk/src/tray.rs:94 crates/ferry-gtk/src/window.rs:212
+msgid "Pause All"
+msgstr "مکث همه"
+
+#: crates/ferry-gtk/src/tray.rs:95
+msgid "Resume All"
+msgstr "ازسرگیری همه"
+
+#: crates/ferry-gtk/src/tray.rs:96
+msgid "Quit"
+msgstr "خروج"
+
+#. Translators: the placeholder is a version number
+#: crates/ferry-gtk/src/video_tools.rs:24
+#, rust-format
+msgid "Version {}, Ferry’s own copy"
+msgstr "نسخهٔ {}، رونوشت خود Ferry"
+
+#. Translators: the placeholders are a version number and a file path
+#: crates/ferry-gtk/src/video_tools.rs:27
+#, rust-format
+msgid "Version {}, from the system ({})"
+msgstr "نسخهٔ {}، از سامانه ({})"
+
+#: crates/ferry-gtk/src/video_tools.rs:40
+msgid "Not set up: needed for videos"
+msgstr "راه‌اندازی نشده: برای ویدیوها لازم است"
+
+#: crates/ferry-gtk/src/video_tools.rs:47
+msgid "Not set up: YouTube may offer fewer formats, often not the best quality"
+msgstr "راه‌اندازی نشده: YouTube شاید قالب‌های کمتری ارائه دهد، اغلب نه با بهترین کیفیت"
+
+#. Translators: the placeholder is a file path
+#: crates/ferry-gtk/src/video_tools.rs:51
+#, rust-format
+msgid "Found ({}): the best video and sound are joined"
+msgstr "پیدا شد ({}): بهترین ویدیو و صدا ترکیب می‌شوند"
+
+#: crates/ferry-gtk/src/video_tools.rs:53
+msgid "Not found: videos come as the best single file the site offers, often up to 720p. Install ffmpeg from your system’s software to get the best quality."
+msgstr "پیدا نشد: ویدیوها به‌صورت بهترین پروندهٔ تکی که پایگاه ارائه می‌دهد می‌آیند، اغلب تا 720p. برای بهترین کیفیت، ffmpeg را از نرم‌افزارهای سامانهٔ خود نصب کنید."
+
+#. Translators: the placeholders are version numbers of yt-dlp and Deno
+#: crates/ferry-gtk/src/video_tools.rs:81
+#, rust-format
+msgid "yt-dlp {} and Deno {} are ready"
+msgstr "yt-dlp {} و Deno {} آماده‌اند"
+
+#. Translators: the placeholders are a version number and a technical error message
+#: crates/ferry-gtk/src/video_tools.rs:86
+#, rust-format
+msgid "yt-dlp {} is ready, but Deno could not be set up: {}"
+msgstr "yt-dlp {} آماده است، اما Deno راه‌اندازی نشد: {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/video_tools.rs:89
+#, rust-format
+msgid "yt-dlp could not be set up: {}"
+msgstr "yt-dlp راه‌اندازی نشد: {}"
+
+#: crates/ferry-gtk/src/video_tools.rs:90
+msgid "yt-dlp could not be set up"
+msgstr "yt-dlp راه‌اندازی نشد"
+
+#: crates/ferry-gtk/src/window.rs:57 crates/ferry-gtk/src/window.rs:210
 msgid "Resume"
 msgstr "ازسرگیری"
 
-#: crates/ferry-gtk/src/window.rs:44
+#: crates/ferry-gtk/src/window.rs:58 crates/ferry-gtk/src/window.rs:211
 msgid "Pause"
 msgstr "مکث"
 
-#: crates/ferry-gtk/src/window.rs:45
+#: crates/ferry-gtk/src/window.rs:59
 msgid "Restart"
 msgstr "شروع دوباره"
 
-#: crates/ferry-gtk/src/window.rs:46
+#: crates/ferry-gtk/src/window.rs:60
 msgid "Cancel"
 msgstr "لغو"
 
-#: crates/ferry-gtk/src/window.rs:47
+#: crates/ferry-gtk/src/window.rs:61 crates/ferry-gtk/src/window.rs:213
 msgid "Remove"
 msgstr "حذف"
 
-#: crates/ferry-gtk/src/window.rs:59
+#: crates/ferry-gtk/src/window.rs:70 crates/ferry-gtk/src/window.rs:156
+msgid "Pre_view"
+msgstr "_پیش‌نمایش"
+
+#: crates/ferry-gtk/src/window.rs:74 crates/ferry-gtk/src/window.rs:170
 msgid "_Resume"
 msgstr "ا_زسرگیری"
 
-#: crates/ferry-gtk/src/window.rs:60
+#: crates/ferry-gtk/src/window.rs:75 crates/ferry-gtk/src/window.rs:171
 msgid "_Pause"
 msgstr "_مکث"
 
-#: crates/ferry-gtk/src/window.rs:61
+#. Translators: ends a live stream (internet radio) and keeps what was recorded as the finished file
+#: crates/ferry-gtk/src/window.rs:77 crates/ferry-gtk/src/window.rs:173
+msgid "Stop and _Keep"
+msgstr "توقف و نگه‌_داشتن"
+
+#: crates/ferry-gtk/src/window.rs:78 crates/ferry-gtk/src/window.rs:174
 msgid "Re_start"
 msgstr "_شروع دوباره"
 
-#: crates/ferry-gtk/src/window.rs:65
+#: crates/ferry-gtk/src/window.rs:80 crates/ferry-gtk/src/window.rs:176
+msgid "Download in _Order"
+msgstr "بارگیری _به‌ترتیب"
+
+#: crates/ferry-gtk/src/window.rs:83 crates/ferry-gtk/src/window.rs:185
+msgid "Move to _Queue"
+msgstr "انتقال به _صف"
+
+#: crates/ferry-gtk/src/window.rs:84 crates/ferry-gtk/src/window.rs:160
 msgid "Copy _Address"
 msgstr "_رونوشت از نشانی"
 
-#: crates/ferry-gtk/src/window.rs:66
+#: crates/ferry-gtk/src/window.rs:85 crates/ferry-gtk/src/window.rs:161
+msgid "New _Link…"
+msgstr "پیوند _تازه…"
+
+#: crates/ferry-gtk/src/window.rs:86 crates/ferry-gtk/src/window.rs:162
+msgid "C_hecksum…"
+msgstr "_جمع‌آزما…"
+
+#: crates/ferry-gtk/src/window.rs:87 crates/ferry-gtk/src/window.rs:163
 msgid "_Properties"
 msgstr "_ویژگی‌ها"
 
-#: crates/ferry-gtk/src/window.rs:67
+#: crates/ferry-gtk/src/window.rs:88 crates/ferry-gtk/src/window.rs:164
 msgid "Remove From _List"
 msgstr "_حذف از فهرست"
 
-#: crates/ferry-gtk/src/window.rs:78
+#: crates/ferry-gtk/src/window.rs:99
 msgid "Columns"
 msgstr "ستون‌ها"
 
-#: crates/ferry-gtk/src/window.rs:85
+#: crates/ferry-gtk/src/window.rs:106 crates/ferry-gtk/src/window.rs:141
+msgid "Add _Many Links…"
+msgstr "افزودن پیوندهای _بسیار…"
+
+#: crates/ferry-gtk/src/window.rs:107
 msgid "_Pause All"
 msgstr "_مکث همه"
 
-#: crates/ferry-gtk/src/window.rs:86
+#: crates/ferry-gtk/src/window.rs:108
 msgid "_Resume All"
 msgstr "ا_زسرگیری همه"
 
-#: crates/ferry-gtk/src/window.rs:87
+#: crates/ferry-gtk/src/window.rs:109
 msgid "_Clear Finished"
 msgstr "_پاک کردن تمام‌شده‌ها"
 
-#: crates/ferry-gtk/src/window.rs:90
+#: crates/ferry-gtk/src/window.rs:110
+msgid "_Queues and Schedules"
+msgstr "_صف‌ها و زمان‌بندی‌ها"
+
+#: crates/ferry-gtk/src/window.rs:113 crates/ferry-gtk/src/window.rs:191
 msgid "Show _Details"
 msgstr "نمایش _جزئیات"
 
-#: crates/ferry-gtk/src/window.rs:93
+#: crates/ferry-gtk/src/window.rs:114
+msgid "_Layout"
+msgstr "_چیدمان"
+
+#: crates/ferry-gtk/src/window.rs:117
 msgid "_Preferences"
 msgstr "_ترجیحات"
 
-#: crates/ferry-gtk/src/window.rs:94
+#: crates/ferry-gtk/src/window.rs:118 crates/ferry-gtk/src/window.rs:200
 msgid "_About Ferry"
 msgstr "_دربارهٔ Ferry"
 
 #: crates/ferry-gtk/src/window.rs:126
+msgid "_Modern"
+msgstr "_مدرن"
+
+#: crates/ferry-gtk/src/window.rs:126
+msgid "_Classic"
+msgstr "_کلاسیک"
+
+#: crates/ferry-gtk/src/window.rs:140
+msgid "_Add Download…"
+msgstr "ا_فزودن بارگیری…"
+
+#: crates/ferry-gtk/src/window.rs:142
+msgid "_Paste Link"
+msgstr "_چسباندن پیوند"
+
+#: crates/ferry-gtk/src/window.rs:146
+msgid "_Options…"
+msgstr "_گزینه‌ها…"
+
+#: crates/ferry-gtk/src/window.rs:149 crates/ferry-gtk/src/window.rs:917
+msgid "_Quit"
+msgstr "_خروج"
+
+#: crates/ferry-gtk/src/window.rs:151
+msgid "_Tasks"
+msgstr "_کارها"
+
+#: crates/ferry-gtk/src/window.rs:166
+msgid "_File"
+msgstr "_پرونده"
+
+#: crates/ferry-gtk/src/window.rs:179
+msgid "Pause _All"
+msgstr "مکث _همه"
+
+#: crates/ferry-gtk/src/window.rs:180
+msgid "Resume A_ll"
+msgstr "_ازسرگیری همه"
+
+#: crates/ferry-gtk/src/window.rs:183
+msgid "Clear _Finished"
+msgstr "پاک کردن _تمام‌شده‌ها"
+
+#: crates/ferry-gtk/src/window.rs:184
+msgid "Clear Ca_ncelled"
+msgstr "_پاک کردن لغوشده‌ها"
+
+#: crates/ferry-gtk/src/window.rs:187
+msgid "_Downloads"
+msgstr "_بارگیری‌ها"
+
+#: crates/ferry-gtk/src/window.rs:192
+msgid "_Columns"
+msgstr "_ستون‌ها"
+
+#: crates/ferry-gtk/src/window.rs:194
+msgid "Layout"
+msgstr "چیدمان"
+
+#: crates/ferry-gtk/src/window.rs:195
+msgid "_View"
+msgstr "_نما"
+
+#: crates/ferry-gtk/src/window.rs:198
+msgid "Project _Website"
+msgstr "_پایگاه وب پروژه"
+
+#: crates/ferry-gtk/src/window.rs:199
+msgid "_Report a Problem"
+msgstr "_گزارش مشکل"
+
+#: crates/ferry-gtk/src/window.rs:201
+msgid "_Help"
+msgstr "_راهنما"
+
+#: crates/ferry-gtk/src/window.rs:208
+msgid "Add"
+msgstr "افزودن"
+
+#: crates/ferry-gtk/src/window.rs:214
+msgid "Clear Finished"
+msgstr "پاک کردن تمام‌شده‌ها"
+
+#: crates/ferry-gtk/src/window.rs:218
+msgid "Options"
+msgstr "گزینه‌ها"
+
+#: crates/ferry-gtk/src/window.rs:251
 msgid "_Add Download"
 msgstr "ا_فزودن بارگیری"
 
-#: crates/ferry-gtk/src/window.rs:135
+#: crates/ferry-gtk/src/window.rs:260
 msgid "No Downloads"
 msgstr "بارگیری‌ای نیست"
 
-#: crates/ferry-gtk/src/window.rs:137
+#: crates/ferry-gtk/src/window.rs:262
 msgid "Add a link with the + button, paste one with Ctrl+V or drop it here. With the browser extension, downloads open in Ferry by themselves."
 msgstr "با دکمهٔ + پیوندی بیفزایید، با Ctrl+V بچسبانید یا آن را اینجا رها کنید. با افزونهٔ مرورگر، بارگیری‌ها خودبه‌خود در Ferry باز می‌شوند."
 
-#: crates/ferry-gtk/src/window.rs:187 crates/ferry-gtk/src/window.rs:188
+#: crates/ferry-gtk/src/window.rs:356 crates/ferry-gtk/src/window.rs:357
+#: crates/ferry-gtk/src/window.rs:425
 msgid "Main Menu"
 msgstr "فهرست اصلی"
 
-#: crates/ferry-gtk/src/window.rs:529
+#. Translators: the status bar, the placeholder is a number
+#: crates/ferry-gtk/src/window.rs:816
+#, rust-format
+msgid "{} download"
+msgid_plural "{} downloads"
+msgstr[0] "{} بارگیری"
+msgstr[1] "{} بارگیری"
+
+#: crates/ferry-gtk/src/window.rs:912
 msgid "Quit Ferry?"
 msgstr "از Ferry خارج می‌شوید؟"
 
-#: crates/ferry-gtk/src/window.rs:530
+#: crates/ferry-gtk/src/window.rs:913
 msgid "Running downloads stop now and continue where they left off the next time you open Ferry."
 msgstr "بارگیری‌های در جریان اکنون متوقف می‌شوند و دفعهٔ بعد که Ferry را باز کنید از همان جایی که مانده بودند ادامه می‌یابند."
-
-#: crates/ferry-gtk/src/window.rs:534
-msgid "_Quit"
-msgstr "_خروج"
 
 #: data/io.github.codesxlab.Ferry.desktop:2
 msgid "Ferry"
@@ -1019,7 +2450,6 @@ msgstr "مدیر بارگیری"
 msgid "Download files faster and continue them any time"
 msgstr "پرونده‌ها را سریع‌تر بارگیری کنید و هر وقت خواستید ادامه دهید"
 
-#. Translators: search terms, separated by semicolons; keep the English ones and add yours
 #: data/io.github.codesxlab.Ferry.desktop:11
 msgid "download;manager;accelerator;resume;segment;"
 msgstr "download;manager;accelerator;resume;segment;بارگیری;دانلود;مدیر;شتاب‌دهنده;ازسرگیری;"
@@ -1045,73 +2475,309 @@ msgid "Continues interrupted downloads, and starts over only when the file on th
 msgstr "بارگیری‌های قطع‌شده را ادامه می‌دهد و فقط وقتی پرونده روی سرور تغییر کرده باشد از نو شروع می‌کند"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Sidebar with download states and file types, a sortable table and a details pane"
-msgstr "نوار کناری با وضعیت‌های بارگیری و نوع‌های پرونده، جدولی مرتب‌شدنی و قاب جزئیات"
+msgid "Modern or classic layout: a sidebar with download states, file types and queues, a sortable table and a details pane"
+msgstr "چیدمان مدرن یا کلاسیک: نوار کناری با وضعیت‌های بارگیری، نوع‌های پرونده و صف‌ها، جدولی مرتب‌شدنی و قاب جزئیات"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
-msgstr "صف، محدودیت سرعت، پیشکار، پایگاه‌های دارای ورود و مرتب‌سازی در پوشه‌ها بر پایهٔ نوع پرونده"
+msgid "Queues with schedules; when one is done, Ferry can suspend or shut down the computer"
+msgstr "صف‌ها با زمان‌بندی؛ وقتی یکی تمام شود، Ferry می‌تواند رایانه را تعلیق یا خاموش کند"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:20
+msgid "Videos from YouTube and many other sites with yt-dlp, in the quality you choose"
+msgstr "ویدیو از YouTube و بسیاری پایگاه‌های دیگر با yt-dlp، با کیفیتی که خودتان برمی‌گزینید"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Add many links at once from any text, and check finished files against a checksum"
+msgstr "افزودن پیوندهای بسیار به‌یک‌باره از هر متنی، و بررسی پرونده‌های تمام‌شده با جمع‌آزما"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:22
+msgid "Speed limits, proxy, site rules, sites with a login and sorting into folders by file type"
+msgstr "محدودیت‌های سرعت، پیشکار، قاعده‌های پایگاه، پایگاه‌های دارای ورود و مرتب‌سازی در پوشه‌ها بر پایهٔ نوع پرونده"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "Keeps working in the background, with an icon in the panel where the desktop has one"
+msgstr "در پس‌زمینه به کار ادامه می‌دهد، با نمادی در پنل اگر میزکار پنل داشته باشد"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:24
 msgid "Works with servers that limit connections"
 msgstr "با سرورهایی که تعداد اتصال را محدود می‌کنند هم کار می‌کند"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "با افزونهٔ مرورگر، بارگیری‌ها را از Chrome، Chromium، Brave، Edge، Vivaldi و Firefox تحویل می‌گیرد"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:25
+#: data/io.github.codesxlab.Ferry.metainfo.xml:29
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:51
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Downloads in progress"
 msgstr "بارگیری‌های در جریان"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:55
-msgid "Adding a download"
-msgstr "افزودن یک بارگیری"
-
 #: data/io.github.codesxlab.Ferry.metainfo.xml:59
+msgid "The classic layout"
+msgstr "چیدمان کلاسیک"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
+msgid "Adding a video"
+msgstr "افزودن ویدیو"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:67
+msgid "Adding many links at once"
+msgstr "افزودن چندین پیوند به‌یک‌باره"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+msgid "A queue with a schedule"
+msgstr "صف با زمان‌بندی"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "ترجیحات"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Queues, videos and many links at once:"
+msgstr "صف‌ها، ویدیوها و پیوندهای بسیار به‌یک‌باره:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Queues with their own limits and schedules; when one is done, Ferry can quit, suspend or shut down the computer"
+msgstr "صف‌ها با محدودیت‌ها و زمان‌بندی‌های خودشان؛ وقتی یکی تمام شود، Ferry می‌تواند خودش را ببندد یا رایانه را تعلیق یا خاموش کند"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "Videos from web pages through yt-dlp, with the quality, sound only, playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask"
+msgstr "ویدیو از صفحه‌های وب با yt-dlp، با انتخاب کیفیت، فقط صدا، فهرست‌های پخش و زیرنویس‌ها؛ Ferry هر وقت بخواهید yt-dlp و Deno را راه‌اندازی می‌کند"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:74
+msgid "Add many links at once from pasted text, and an offer to add download links you copy"
+msgstr "افزودن پیوندهای بسیار به‌یک‌باره از متن چسبانده‌شده، و پیشنهاد افزودن پیوندهای بارگیری که رونوشت می‌کنید"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:75
+msgid "Checksums for downloads, a new link for one that expired, and rules for single sites"
+msgstr "جمع‌آزما برای بارگیری‌ها، پیوند تازه برای بارگیری‌ای که پیوندش منقضی شده، و قاعده برای تک‌تک پایگاه‌ها"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:76
+msgid "Download in order to preview a video before it is complete, and stop a live stream and keep it"
+msgstr "بارگیری به‌ترتیب برای پیش‌نمایش ویدیو پیش از کامل شدن، و متوقف کردن پخش زنده و نگه داشتن آن"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:77
+msgid "A classic layout, an icon in the panel, progress on the dock and a command after each download"
+msgstr "چیدمان کلاسیک، نماد در پنل، نمایش پیشرفت روی داک و فرمان پس از هر بارگیری"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:78
+msgid "Choose the language of the interface in the preferences"
+msgstr "انتخاب زبان رابط کاربری در ترجیحات"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
 msgid "A new main window and many more settings:"
 msgstr "پنجرهٔ اصلی تازه و تنظیمات بسیار بیشتر:"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+#: data/io.github.codesxlab.Ferry.metainfo.xml:86
 msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
 msgstr "نوار کناری با وضعیت‌های بارگیری و نوع‌های پرونده، جدولی مرتب‌شدنی با ستون‌هایی که خودتان برمی‌گزینید، و نوار ابزار"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+#: data/io.github.codesxlab.Ferry.metainfo.xml:87
 msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
 msgstr "قاب جزئیات با نواری از بخش‌های پرونده و اتصال‌های آن؛ تعداد اتصال‌ها را در حین بارگیری تغییر دهید"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+#: data/io.github.codesxlab.Ferry.metainfo.xml:88
 msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
 msgstr "ترجیحات برای پرونده‌های موجود، اعلان‌ها، تلاش‌های دوباره، مهلت‌ها، محدودیت سرعت هر بارگیری، عامل کاربر، پیشکار و پایگاه‌های دارای ورود (گذرواژه‌ها در دسته‌کلید می‌مانند)"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "Your own extensions and folders for each file type"
 msgstr "پسوندها و پوشه‌های خودتان برای هر نوع پرونده"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+#: data/io.github.codesxlab.Ferry.metainfo.xml:90
 msgid "Cancelled downloads stay in the list and can be restarted"
 msgstr "بارگیری‌های لغوشده در فهرست می‌مانند و می‌توان دوباره شروعشان کرد"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+#: data/io.github.codesxlab.Ferry.metainfo.xml:91
 msgid "A new icon"
 msgstr "نمادی تازه"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+#: data/io.github.codesxlab.Ferry.metainfo.xml:97
 msgid "Sharp icons in the AppImage: it now carries the SVG loader."
 msgstr "نمادهای واضح در AppImage: اکنون بارگذار SVG را همراه دارد."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+#: data/io.github.codesxlab.Ferry.metainfo.xml:102
 msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
 msgstr "راه‌های تازه برای نصب Ferry: یک مخزن Flatpak امضاشده با به‌روزرسانی خودکار، یک بستهٔ .deb و یک AppImage برای Ubuntu 24.04، Linux Mint 22، Debian 13 و نسخه‌های تازه‌تر."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:89
+#: data/io.github.codesxlab.Ferry.metainfo.xml:107
 msgid "First release."
 msgstr "نخستین انتشار."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:7
+msgid "Empty means the XDG download folder."
+msgstr "خالی یعنی پوشهٔ بارگیری XDG."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:11
+msgid "Sort finished files into the music, video, picture and document folders"
+msgstr "مرتب‌سازی پرونده‌های تمام‌شده در پوشه‌های موسیقی، ویدیو، تصویر و سند"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:15
+msgid "Notify when a download finishes"
+msgstr "اعلان هنگام پایان بارگیری"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:20
+msgid "Connections per download"
+msgstr "اتصال برای هر بارگیری"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:25
+msgid "Downloads running at the same time"
+msgstr "بارگیری‌های هم‌زمان"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:29
+msgid "Limit the total download speed"
+msgstr "محدود کردن سرعت کل بارگیری"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:34
+msgid "Total speed limit in KiB/s"
+msgstr "محدودیت سرعت کل به KiB/s"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:38
+msgid "Window width"
+msgstr "پهنای پنجره"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:42
+msgid "Window height"
+msgstr "بلندی پنجره"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:46
+msgid "Window maximized"
+msgstr "پنجرهٔ بیشینه‌شده"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:50
+msgid "Show the details pane under the download table"
+msgstr "نمایش قاب جزئیات زیر جدول بارگیری‌ها"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:54
+msgid "Height of the details pane in pixels"
+msgstr "بلندی قاب جزئیات به پیکسل"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:58
+msgid "Columns of the download table that are hidden"
+msgstr "ستون‌های پنهان جدول بارگیری‌ها"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:71
+msgid "What a new download does when its file name is taken"
+msgstr "کاری که بارگیری تازه وقتی نام پرونده‌اش گرفته شده انجام می‌دهد"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:75
+msgid "Notify when a download fails"
+msgstr "اعلان هنگام شکست بارگیری"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:79
+msgid "Show a window with Open and Show in Folder when a download finishes"
+msgstr "نمایش پنجره‌ای با «باز کردن» و «نمایش در پوشه» هنگام پایان بارگیری"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:83
+msgid "Quit Ferry when all downloads are done"
+msgstr "خروج از Ferry وقتی همهٔ بارگیری‌ها تمام شدند"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:84
+msgid "Replaced by the main queue's \"when done\" action; read once to set it up."
+msgstr "با کنش «پس از پایان» صف اصلی جایگزین شده است؛ یک بار برای تنظیم آن خوانده می‌شود."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:92
+msgid "Window layout"
+msgstr "چیدمان پنجره"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:93
+msgid "modern: a sidebar and a compact header; classic: a menu bar, a large toolbar, a category tree and a status bar."
+msgstr "modern: نوار کناری و سرآیند فشرده؛ classic: نوار فهرست، نوار ابزار بزرگ، درخت دسته‌ها و نوار وضعیت."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:97
+msgid "Language of the interface"
+msgstr "زبان رابط کاربری"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:98
+msgid "A code from po/LINGUAS or \"en\"; empty for the system language. Takes effect at the next start."
+msgstr "کدی از po/LINGUAS یا \"en\"؛ خالی برای زبان سامانه. در اجرای بعدی اعمال می‌شود."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:107
+msgid "While downloads run, a queue has a schedule or the panel icon is shown."
+msgstr "وقتی بارگیری‌ها در جریان‌اند، صفی زمان‌بندی دارد یا نماد پنل نمایش داده می‌شود."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:111
+msgid "Show an icon in the panel"
+msgstr "نمایش نماد در پنل"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:112
+msgid "On desktops with panel icons (StatusNotifierItem)."
+msgstr "در میزکارهای دارای نماد پنل (StatusNotifierItem)."
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:120
+msgid "Extensions the user assigned to file types (archive, audio, video, document, image, program, other)"
+msgstr "پسوندهایی که کاربر به نوع‌های پرونده نسبت داده است (archive، audio، video، document، image، program، other)"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:124
+msgid "Folder per file type when sorting by type; missing types use the defaults"
+msgstr "پوشه برای هر نوع پرونده هنگام مرتب‌سازی بر پایهٔ نوع؛ نوع‌های جاافتاده از پیش‌فرض‌ها استفاده می‌کنند"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:128
+msgid "Show the Add Download window for downloads from the browser instead of starting them"
+msgstr "نمایش پنجرهٔ «افزودن بارگیری» برای بارگیری‌های مرورگر به‌جای آغاز آن‌ها"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:133
+msgid "Retries per part without progress before a download fails"
+msgstr "تلاش‌های دوباره برای هر بخش بدون پیشرفت، پیش از ناموفق شدن بارگیری"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:138
+msgid "First retry delay in seconds (doubles each time)"
+msgstr "تأخیر نخستین تلاش دوباره به ثانیه (هر بار دو برابر می‌شود)"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:143
+msgid "Seconds without data before a connection counts as broken"
+msgstr "ثانیه‌های بدون داده پیش از آنکه اتصال قطع‌شده به شمار آید"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:148
+msgid "Speed limit for each new download in KiB/s, 0 for none"
+msgstr "محدودیت سرعت هر بارگیری تازه به KiB/s، 0 برای بدون محدودیت"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:158
+msgid "How Ferry identifies itself to servers"
+msgstr "Ferry چگونه خود را به سرورها معرفی می‌کند"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:162
+msgid "User agent used when user-agent is custom"
+msgstr "عامل کاربری که وقتی user-agent برابر custom است به کار می‌رود"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:171
+msgid "Proxy: none, from the environment, or set here"
+msgstr "پیشکار: هیچ، از محیط، یا تنظیم‌شده در اینجا"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:179
+msgid "Kind of manual proxy"
+msgstr "نوع پیشکار دستی"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:183
+msgid "Manual proxy host"
+msgstr "میزبان پیشکار دستی"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:188
+msgid "Manual proxy port"
+msgstr "درگاه پیشکار دستی"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:192
+msgid "Manual proxy user name; the password is kept in the keyring"
+msgstr "نام کاربری پیشکار دستی؛ گذرواژه در دسته‌کلید نگه داشته می‌شود"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:196
+msgid "Sites with a login (host, user name); passwords are kept in the keyring"
+msgstr "پایگاه‌های دارای ورود (میزبان، نام کاربری)؛ گذرواژه‌ها در دسته‌کلید نگه داشته می‌شوند"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:200
+msgid "Run a command after each finished download"
+msgstr "اجرای فرمان پس از هر بارگیری تمام‌شده"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:204
+msgid "The command run after each finished download; {file}, {folder} and {name} stand for the file"
+msgstr "فرمانی که پس از هر بارگیری تمام‌شده اجرا می‌شود؛ {file}، {folder} و {name} به‌جای پرونده می‌نشینند"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:208
+msgid "Site rules as JSON: browser identity, extra headers, connections and proxy per site"
+msgstr "قاعده‌های پایگاه به‌صورت JSON: هویت مرورگر، سرآیندهای اضافی، اتصال‌ها و پیشکار برای هر پایگاه"
+
+#: data/io.github.codesxlab.Ferry.gschema.xml:217
+msgid "Light or dark style, or follow the system"
+msgstr "سبک روشن یا تیره، یا پیروی از سامانه"

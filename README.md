@@ -32,24 +32,62 @@ aria2 underneath).
   its part, it takes over half of the slowest remaining part, so all connections stay busy until the end.
 - **See every part and connection.** The details pane draws the file as a bar of its parts and lists each
   connection with its range, progress and speed. Add or remove connections while the download runs.
-- **A classic download manager layout.** A sidebar with download states and file types (with counts), a table
-  with sortable columns you can show or hide, a toolbar and a right-click menu. On a narrow window or a phone it
-  folds into a single column.
+- **A download manager layout, in two styles.** A sidebar with download states, file types and queues (with
+  counts), a table with sortable columns you can show or hide, a toolbar and a right-click menu. Choose the modern
+  GNOME style, which folds into a single column on a narrow window or a phone, or the classic style with a menu bar,
+  a large toolbar and a status bar.
 - **Never starts over by accident.** Progress is saved next to the file (`name.part` + `name.ferry`). After a pause,
   a dropped connection, closing the app or a reboot, the download continues where it stopped. It only starts over
   when the server's file really changed (ETag, Last-Modified or size).
 - **Polite with strict servers.** Many mirrors allow two connections per client and answer the rest with
   `429 Too Many Requests`. Ferry lets the extra connections go and reads on with the ones that work, instead of
   hammering the server.
+- **Queues and schedules.** Put downloads in queues, each with its own number of downloads at once. A queue can
+  start at a set time on the days you choose and stop at another; when it is done, Ferry can quit, suspend or shut
+  down the computer (with a minute to cancel).
+- **Videos from web pages.** YouTube and many other sites through [yt-dlp](https://github.com/yt-dlp/yt-dlp): pick
+  the quality (up to 4K) or sound only (MP3), whole playlists and subtitles. Ferry sets up yt-dlp and Deno (which
+  YouTube needs for all of its formats) when you ask, each checked against the SHA-256 its project publishes;
+  ffmpeg joins the best video with the best sound.
+- **Add many links at once.** Paste any text and Ferry finds the links in it; filter them by type or name, pick
+  some and download. A download link you copy is offered too (on Wayland while Ferry's window is in front).
+- **Checksums and expired links.** Give a SHA-256 or SHA-512 when adding or later, and Ferry checks the file when it
+  is done. When a server refuses an old link, give the download a new one: if it leads to the same file, the
+  download continues where it stopped.
+- **Watch while it downloads.** "Download in Order" fetches a file from start to end, so Preview can open a video
+  in your player before it is complete. A live stream with no end can be stopped and kept.
 - **Browser integration.** With the extension for Chrome, Chromium, Brave, Edge, Vivaldi and Firefox, downloads you
   start in the browser open in Ferry, with the cookies and referrer of the page (for downloads behind a login).
-  If Ferry is not reachable, the download simply stays in the browser.
+  If Ferry is not reachable, the download simply stays in the browser. On a page with a video, **Download Video
+  with Ferry** (right-click menu or the extension's button) opens it in Ferry to pick the quality.
 - **Settings for the details:** what to do when a file already exists, notifications and a "finished" window,
   retries and timeouts, total and per-download speed limits, the user agent, a proxy (HTTP or SOCKS5) and sites
-  with a login. Passwords stay in your system keyring. Each file type gets your own extensions and folder.
+  with a login. Passwords stay in your system keyring. Each file type gets your own extensions and folder. Site
+  rules give one site its own browser identity, extra headers, connections and proxy, and a command of your choice
+  can run after each download.
+- **Works in the background.** Downloads and scheduled queues go on after the window is closed, with an icon in the
+  panel where the desktop has one (KDE Plasma, Cinnamon, Ubuntu). Progress shows on the dock icon, and the computer
+  does not go to sleep while downloads run.
 - **22 languages:** English, Arabic, Chinese (Simplified), Czech, Dutch, French, German, Hindi, Hungarian,
   Indonesian, Italian, Japanese, Korean, Persian, Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Turkish,
   Ukrainian and Vietnamese, with right-to-left layout for Arabic and Persian.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/main.png" alt="The modern layout: sidebar with download states, queues and file types; a download running over eight connections"><br><sub>Modern layout with queues</sub></td>
+    <td width="50%"><img src="docs/screenshots/classic.png" alt="The classic layout: menu bar, large toolbar, category tree and status bar"><br><sub>Classic layout</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/video.png" alt="Adding a video page: quality, whole playlist and subtitles"><br><sub>Videos through yt-dlp</sub></td>
+    <td width="50%"><img src="docs/screenshots/links.png" alt="Add Many Links: links found in pasted text, with a filter and check boxes"><br><sub>Many links at once</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/queues.png" alt="A queue that starts at 23:00 and stops at 07:00 every day"><br><sub>Queues with schedules</sub></td>
+    <td width="50%"><img src="docs/screenshots/preferences.png" alt="Preferences: keep running without the window, panel icon, keep the computer awake"><br><sub>Preferences</sub></td>
+  </tr>
+</table>
 
 ## Coming from FlareGet?
 
@@ -65,8 +103,6 @@ and file types on the left, a table, the parts of each download) and is free sof
 | Proxy, sites with a login | yes | yes, passwords in the system keyring |
 | Toolkit, license | Qt, proprietary | GTK 4 / libadwaita, GPL-3.0-or-later |
 | Last release | April 2020 | actively developed |
-
-Still to come in Ferry: a scheduler, clipboard watching and batch import, and video downloads with yt-dlp.
 
 ## Measured
 
@@ -163,6 +199,8 @@ data/, po/          desktop file, AppStream metadata, settings schema, icons, tr
 - Connections are HTTP/1.1 on purpose: HTTP/2 would multiplex them into one TCP connection and lose the speed-up.
 - Credentials from the browser (cookies, authorization) are only sent to the origin they belong to; https → http
   redirects are refused; file names are cleaned of path separators and invisible Unicode control characters.
+- Videos are fetched by yt-dlp as a separate program. The page's link comes last, after `--`, so it can never pass
+  as an option; cookies and a proxy password go to yt-dlp in private files, never on its command line.
 - Inside Flatpak, the browser's native messaging manifest points at the launcher Flatpak exports for the app
   (`…/flatpak/exports/bin/io.github.codesxlab.Ferry`), and the sandbox has no write access to the manifest folders. Cookies from the browser go
   to the app in a private file, never on a command line, and are not stored with the download list.
@@ -183,10 +221,11 @@ The dates are targets, not promises.
 
 | Version | Target | What |
 | ------- | ------ | ---- |
-| 0.3 | Q1 2027 | Scheduler, a command after each download, clipboard watching, adding many links at once, a video grabber (yt-dlp), running in the background |
-| 0.4 | Q2 2027 | Windows preview: 64-bit Windows 10 and 11, signed installer, browser extension |
-| 0.5 | Q3 2027 | macOS preview: Apple silicon and Intel, signed and notarized .dmg, browser extension |
-| 1.0 | Q4 2027 | First stable version on Linux, Windows and macOS |
+| 0.4 | Q1 2027 | Many sources: mirrors of the same file, FTP and FTPS, whole folders, GitHub releases and Hugging Face models, picking files out of a ZIP on a server, unpacking archives, a command line, aria2 RPC (for AriaNg) and an MCP server |
+| 0.5 | Q2 2027 | Torrents (magnet links and .torrent files) and debrid accounts through their official APIs |
+| 0.6 | Q3 2027 | Windows preview: 64-bit Windows 10 and 11, signed installer, browser extension |
+| 0.7 | Q4 2027 | macOS preview: Apple silicon and Intel, signed and notarized .dmg, browser extension |
+| 1.0 | Q1 2028 | First stable version on Linux, Windows and macOS |
 | Later | 2028 | Android, iPhone and iPad: the download engine is shared, phones get their own interface |
 
 Windows 7 and 8.1 are not planned: Rust's standard Windows builds need Windows 10 or newer, and
@@ -222,25 +261,63 @@ da kendisine ait, altında aria2 yok.
   bağlantı, en yavaş kalan parçanın yarısını devralır. Böylece bütün bağlantılar sonuna kadar çalışır.
 - **Her parçayı ve bağlantıyı görürsünüz.** Ayrıntı paneli dosyayı parçalardan oluşan bir şerit olarak çizer ve
   her bağlantının aralığını, ilerlemesini ve hızını listeler. İndirme sürerken bağlantı ekleyip çıkarabilirsiniz.
-- **Klasik indirme yöneticisi düzeni.** Solda indirme durumları ve dosya türleri (sayaçlı), gösterip
-  gizleyebileceğiniz sıralanabilir sütunlu bir tablo, araç çubuğu ve sağ tık menüsü. Dar pencerede ya da telefonda
-  tek sütuna iner.
+- **İki biçimde indirme yöneticisi düzeni.** Solda indirme durumları, dosya türleri ve sıralar (sayaçlı),
+  gösterip gizleyebileceğiniz sıralanabilir sütunlu bir tablo, araç çubuğu ve sağ tık menüsü. Dar pencerede ya da
+  telefonda tek sütuna inen modern GNOME biçimini ya da menü çubuğu, büyük araç çubuğu ve durum çubuğu olan klasik
+  biçimi seçebilirsiniz.
 - **Yanlışlıkla baştan başlamaz.** İlerleme dosyanın yanında saklanır (`ad.part` + `ad.ferry`). Duraklatma, kopan
   bağlantı, uygulamayı kapatma ya da bilgisayarı yeniden başlatmadan sonra indirme kaldığı yerden sürer. Yalnız
   sunucudaki dosya gerçekten değiştiyse (ETag, Last-Modified ya da boyut) baştan başlar.
 - **Katı sunuculara saygılı.** Birçok ayna sunucu istemci başına iki bağlantıya izin verir, fazlasına
   `429 Too Many Requests` döner. Ferry fazla bağlantıları bırakır ve çalışanlarla okumaya devam eder; sunucuyu
   yüklenmez.
+- **Sıralar ve zamanlama.** İndirmeleri sıralara koyarsınız; her sıranın aynı anda kaç indirme yapacağı ayrı
+  ayarlanır. Bir sıra seçtiğiniz günlerde belirli bir saatte başlayıp başka bir saatte durabilir; bitince Ferry
+  kapanabilir, bilgisayarı askıya alabilir ya da kapatabilir (iptal için bir dakika bekler).
+- **Web sayfalarındaki videolar.** YouTube ve birçok başka site [yt-dlp](https://github.com/yt-dlp/yt-dlp) ile:
+  kaliteyi (4K'ya kadar) ya da yalnız sesi (MP3) seçin, oynatma listelerini ve altyazıları da alın. Ferry, yt-dlp'yi
+  ve Deno'yu (YouTube'un tüm biçimleri için gerekli) siz isteyince kurar, ikisini de projelerinin yayımladığı
+  SHA-256 ile denetler; ffmpeg en iyi görüntüyü en iyi sesle birleştirir.
+- **Çok sayıda bağlantıyı bir kerede ekleme.** Herhangi bir metni yapıştırın, Ferry içindeki bağlantıları bulur;
+  türe ya da ada göre süzüp seçtiklerinizi indirin. Kopyaladığınız bir indirme bağlantısı da önerilir (Wayland'de
+  Ferry penceresi öndeyken).
+- **Sağlama toplamı ve süresi dolan bağlantılar.** Eklerken ya da sonra SHA-256 veya SHA-512 verin, Ferry dosyayı
+  bitince denetler. Sunucu eski bağlantıyı reddederse indirmeye yeni bir bağlantı verin: aynı dosyaya gidiyorsa
+  indirme kaldığı yerden sürer.
+- **İnerken izleyin.** "Sırayla İndir" dosyayı baştan sona indirir; böylece Önizle, video bitmeden onu
+  oynatıcınızda açabilir. Sonu olmayan canlı bir yayın durdurulup saklanabilir.
 - **Tarayıcı entegrasyonu.** Chrome, Chromium, Brave, Edge, Vivaldi ve Firefox eklentisiyle tarayıcıda başlattığınız
   indirmeler, sayfanın çerezleri ve referansıyla birlikte Ferry'de açılır (oturum isteyen indirmeler için).
-  Ferry'ye ulaşılamazsa indirme tarayıcıda kalır.
+  Ferry'ye ulaşılamazsa indirme tarayıcıda kalır. Video olan bir sayfada **Videoyu Ferry ile indir** (sağ tık menüsü
+  ya da eklentinin düğmesi) sayfayı Ferry'de açar, kaliteyi siz seçersiniz.
 - **Ayrıntılı ayarlar:** dosya zaten varsa ne yapılacağı, bildirimler ve "indirme bitti" penceresi, yeniden
   deneme ve zaman aşımı, toplam ve indirme başına hız sınırı, kullanıcı aracısı, proxy (HTTP ya da SOCKS5) ve giriş
   gerektiren siteler. Parolalar sistem anahtarlığında durur. Her dosya türüne kendi uzantılarınızı ve klasörünüzü
-  verebilirsiniz.
+  verebilirsiniz. Site kuralları bir siteye kendi tarayıcı kimliğini, ek başlıklarını, bağlantı sayısını ve
+  proxy'sini verir; her indirmeden sonra seçtiğiniz bir komut çalışabilir.
+- **Arka planda çalışır.** İndirmeler ve zamanlanmış sıralar pencere kapandıktan sonra da sürer; masaüstünde panel
+  varsa (KDE Plasma, Cinnamon, Ubuntu) orada bir simge durur. İlerleme dock simgesinde görünür, indirmeler sürerken
+  bilgisayar uykuya geçmez.
 - **22 dil:** İngilizce, Almanca, Arapça, Çekçe, Çince (Basitleştirilmiş), Endonezce, Farsça, Felemenkçe, Fransızca,
   Hintçe, İspanyolca, İtalyanca, Japonca, Korece, Lehçe, Macarca, Portekizce (Brezilya), Romence, Rusça, Türkçe,
   Ukraynaca ve Vietnamca; Arapça ve Farsçada sağdan sola düzen.
+
+### Ekran görüntüleri
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/main.png" alt="Modern görünüm: indirme durumları, sıralar ve dosya türleriyle kenar çubuğu; sekiz bağlantıyla süren bir indirme"><br><sub>Sıralarla modern görünüm</sub></td>
+    <td width="50%"><img src="docs/screenshots/classic.png" alt="Klasik görünüm: menü çubuğu, büyük araç çubuğu, kategori ağacı ve durum çubuğu"><br><sub>Klasik görünüm</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/video.png" alt="Video sayfası ekleme: kalite, oynatma listesinin tamamı ve altyazı"><br><sub>yt-dlp ile video</sub></td>
+    <td width="50%"><img src="docs/screenshots/links.png" alt="Çok Sayıda Bağlantı Ekle: yapıştırılan metindeki bağlantılar, süzgeç ve onay kutuları"><br><sub>Bir kerede çok sayıda bağlantı</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/queues.png" alt="Her gün 23:00'te başlayıp 07:00'de duran bir sıra"><br><sub>Zamanlamalı sıralar</sub></td>
+    <td width="50%"><img src="docs/screenshots/preferences.png" alt="Ayarlar: pencere kapanınca çalışmaya devam, panel simgesi, bilgisayarı uyanık tutma"><br><sub>Ayarlar</sub></td>
+  </tr>
+</table>
 
 ### FlareGet'ten mi geliyorsunuz?
 
@@ -248,8 +325,7 @@ da kendisine ait, altında aria2 yok.
 16 bağlantı ile tarayıcı entegrasyonu için Pro sürümü gerekiyordu. Ferry aynı tür pencereye sahiptir (solda durumlar
 ve dosya türleri, tablo, her indirmenin parçaları) ve her şeyi içinde olan özgür bir yazılımdır: indirme başına 32
 bağlantıya kadar (indirme sürerken değiştirilebilir), ücretsiz tarayıcı entegrasyonu, proxy ve giriş gerektiren
-siteler (parolalar sistem anahtarlığında). Sırada zamanlayıcı, pano izleme ve toplu ekleme, yt-dlp ile video
-indirme var.
+siteler (parolalar sistem anahtarlığında).
 
 ### Ölçümler
 
@@ -328,6 +404,9 @@ başlatamadığı için eklenti yalnız dağıtımın ya da üreticinin paketind
 - Bağlantılar bilerek HTTP/1.1: HTTP/2 hepsini tek TCP bağlantısında toplar ve hızlanma kaybolur.
 - Tarayıcıdan gelen kimlik bilgileri (çerez, yetki) yalnız ait oldukları kökene gönderilir; https'den http'ye
   yönlendirme reddedilir; dosya adlarından yol ayırıcıları ve görünmez Unicode denetim karakterleri temizlenir.
+- Videoları ayrı bir program olarak yt-dlp indirir. Sayfanın bağlantısı en sona, `--` işaretinden sonra konur,
+  böylece asla bir seçenek gibi okunamaz; çerezler ve proxy parolası yt-dlp'ye komut satırında değil, özel
+  dosyalarla verilir.
 - Flatpak içinde tarayıcının yerel mesajlaşma manifesti, Flatpak'ın uygulama için dışa aktardığı başlatıcıyı
   (`…/flatpak/exports/bin/io.github.codesxlab.Ferry`) gösterir; sandbox'ın manifest klasörlerine yazma izni yoktur. Tarayıcıdan gelen
   çerezler uygulamaya özel bir dosyayla iletilir, hiçbir zaman komut satırında görünmez ve indirme listesiyle saklanmaz.
@@ -346,10 +425,11 @@ Ferry aktif olarak geliştiriliyor. Önce Linux; 2027 hedefi Windows ve macOS. T
 
 | Sürüm | Hedef | İçerik |
 | ----- | ----- | ------ |
-| 0.3 | 2027 1. çeyrek | Zamanlayıcı, indirme bitince komut, pano izleme, toplu bağlantı ekleme, video yakalayıcı (yt-dlp), arka planda çalışma |
-| 0.4 | 2027 2. çeyrek | Windows ön sürümü: 64 bit Windows 10 ve 11, imzalı kurulum, tarayıcı eklentisi |
-| 0.5 | 2027 3. çeyrek | macOS ön sürümü: Apple silicon ve Intel, imzalı ve Apple onaylı .dmg, tarayıcı eklentisi |
-| 1.0 | 2027 4. çeyrek | Linux, Windows ve macOS'ta ilk kararlı sürüm |
+| 0.4 | 2027 1. çeyrek | Çok kaynak: aynı dosyanın yansıları, FTP ve FTPS, klasörün tamamı, GitHub sürümleri ve Hugging Face modelleri, sunucudaki bir ZIP'ten dosya seçme, arşiv açma, komut satırı, aria2 RPC (AriaNg için) ve MCP sunucusu |
+| 0.5 | 2027 2. çeyrek | Torrent (magnet bağlantıları ve .torrent dosyaları) ve resmî API'leriyle debrid hesapları |
+| 0.6 | 2027 3. çeyrek | Windows ön sürümü: 64 bit Windows 10 ve 11, imzalı kurulum, tarayıcı eklentisi |
+| 0.7 | 2027 4. çeyrek | macOS ön sürümü: Apple silicon ve Intel, imzalı ve Apple onaylı .dmg, tarayıcı eklentisi |
+| 1.0 | 2028 1. çeyrek | Linux, Windows ve macOS'ta ilk kararlı sürüm |
 | Sonra | 2028 | Android, iPhone ve iPad: indirme motoru ortak, telefonlara kendi arayüzü |
 
 Windows 7 ve 8.1 planlanmıyor: Rust'ın standart Windows derlemeleri Windows 10 ve üstünü istiyor, bu

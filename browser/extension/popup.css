@@ -4,6 +4,8 @@
   --ok: #26a269;
   --bad: #c01c28;
   --accent: #3584e4;
+  /* Darker blue for white button text (4.5:1 or more). */
+  --button: #1c71d8;
   --track: #c0bfbc;
   font: 14px/1.4 system-ui, sans-serif;
   color: var(--fg);
@@ -87,6 +89,34 @@ input[type="checkbox"]:focus-visible {
   input[type="checkbox"]::after {
     transition: none;
   }
+}
+
+button {
+  display: block;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--button);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.08);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .status {

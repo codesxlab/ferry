@@ -141,7 +141,8 @@ fn text_factory(
     factory
 }
 
-fn name_factory(open_menu: Opener) -> gtk::SignalListItemFactory {
+/// The file name with its type: the theme's symbolic icon, or the colour picture of its type in the classic layout.
+fn name_factory(open_menu: Opener, classic: bool) -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
     factory.connect_setup(move |_, obj| {
         let cell = obj.downcast_ref::<gtk::ColumnViewCell>().expect("a column view cell");
@@ -150,11 +151,20 @@ fn name_factory(open_menu: Opener) -> gtk::SignalListItemFactory {
         let row = gtk::Box::builder().spacing(8).build();
         row.append(&icon);
         row.append(&label);
-        item_expression(&["name"], |d| {
-            let (content_type, _) = gio::content_type_guess(Some(d.name().as_str()), None);
-            Some(gio::content_type_get_symbolic_icon(&content_type))
-        })
-        .bind(&icon, "gicon", Some(cell));
+        if classic {
+            icon.set_pixel_size(16);
+            item_expression(&["name"], |d| crate::sidebar::Section::Kind(d.category()).texture()).bind(
+                &icon,
+                "paintable",
+                Some(cell),
+            );
+        } else {
+            item_expression(&["name"], |d| {
+                let (content_type, _) = gio::content_type_guess(Some(d.name().as_str()), None);
+                Some(gio::content_type_get_symbolic_icon(&content_type))
+            })
+            .bind(&icon, "gicon", Some(cell));
+        }
         item_expression(&["name"], |d| d.name()).bind(&label, "label", Some(cell));
         item_expression(&["name", "url"], |d| format!("{}\n{}", d.name(), d.url())).bind(
             &row,
@@ -227,7 +237,13 @@ pub struct Table {
 
 impl Table {
     /// `row_menu` is shown on right click; `header_menu` on the column headers (to show or hide columns).
-    pub fn new(model: &impl IsA<gio::ListModel>, row_menu: &gio::MenuModel, header_menu: &gio::MenuModel) -> Self {
+    /// `classic`: the classic layout's colour file pictures.
+    pub fn new(
+        model: &impl IsA<gio::ListModel>,
+        row_menu: &gio::MenuModel,
+        header_menu: &gio::MenuModel,
+        classic: bool,
+    ) -> Self {
         let sorted = gtk::SortListModel::new(Some(model.clone()), None::<gtk::Sorter>);
         let selection = gtk::MultiSelection::new(Some(sorted.clone()));
         let view = gtk::ColumnView::builder().model(&selection).reorderable(true).build();
@@ -237,6 +253,9 @@ impl Table {
 
         let popover = gtk::PopoverMenu::from_model(Some(row_menu));
         popover.set_parent(&view);
+        // A parented popover is not a regular child: let it go with the view (the window can be replaced).
+        let p = popover.clone();
+        view.connect_destroy(move |_| p.unparent());
         popover.set_has_arrow(false);
         popover.set_halign(gtk::Align::Start);
         let (v, sel) = (view.downgrade(), selection.downgrade());
@@ -268,7 +287,7 @@ impl Table {
         };
         add(
             "name",
-            name_factory(open_menu.clone()),
+            name_factory(open_menu.clone(), classic),
             sorter(|a, b| a.name().to_lowercase().cmp(&b.name().to_lowercase())),
             true,
         );
@@ -359,8 +378,17 @@ impl Table {
         out
     }
 
+    /// Runs `f` when the selection changes, also when selected rows leave the list (removed, or filtered out), which
+    /// the selection itself does not report.
     pub fn connect_selection_changed(&self, f: impl Fn() + 'static) {
-        self.selection.connect_selection_changed(move |_, _, _| f());
+        let f = std::rc::Rc::new(f);
+        let g = f.clone();
+        self.selection.connect_selection_changed(move |_, _, _| g());
+        self.selection.connect_items_changed(move |_, _, removed, _| {
+            if removed > 0 {
+                f();
+            }
+        });
     }
 
     /// Double click or Enter on a row.

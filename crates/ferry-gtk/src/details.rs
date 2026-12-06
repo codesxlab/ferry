@@ -38,7 +38,7 @@ struct Parts {
 #[derive(Clone)]
 pub struct Details(Rc<Parts>);
 
-fn info_keys() -> [(&'static str, String); 8] {
+fn info_keys() -> [(&'static str, String); 9] {
     [
         ("url", gettext("Address")),
         ("path", gettext("Saved To")),
@@ -46,6 +46,7 @@ fn info_keys() -> [(&'static str, String); 8] {
         ("status", gettext("Status")),
         ("host", gettext("Server")),
         ("resumable", gettext("Can Resume")),
+        ("checksum", gettext("Checksum")),
         ("added", gettext("Added")),
         // Translators: the time a download finished
         ("finished", pgettext("time", "Finished")),
@@ -325,6 +326,7 @@ impl Details {
                         gettext("No: the server sends the file in one piece")
                     }
                 }
+                "checksum" => checksum_text(d),
                 "added" => full_time(d.added()),
                 "finished" => full_time(d.finished()),
                 _ => String::new(),
@@ -337,6 +339,19 @@ impl Details {
     pub fn show_info(&self) {
         self.0.tabs.set_visible_child_name("info");
     }
+}
+
+/// The checksum and what is known about it: matched, not checked, or checked when the download finishes.
+fn checksum_text(d: &DownloadObject) -> String {
+    let Some(c) = ferry_core::Checksum::parse(&d.checksum()) else { return String::new() };
+    let state = match d.state() {
+        _ if d.verified() => gettext("the file matches"),
+        DownloadState::Completed => gettext("not checked"),
+        DownloadState::Cancelled => String::new(),
+        _ => gettext("checked when the download finishes"),
+    };
+    let head = if state.is_empty() { c.algo.name().to_string() } else { format!("{} · {state}", c.algo.name()) };
+    format!("{head}\n{}", c.hex)
 }
 
 fn full_time(unix: i64) -> String {

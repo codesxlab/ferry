@@ -2,17 +2,29 @@ mod add_dialog;
 mod application;
 mod browser;
 mod categories;
+mod checksum_dialog;
+mod classic;
 mod config;
 mod details;
+mod dock;
 mod download_object;
 mod format;
+mod language;
+mod link_grabber;
 mod native_host;
 mod preferences;
+mod queue_dialog;
+mod queues;
+mod relink;
+mod renderer;
 mod secrets;
 mod segment_bar;
 mod sidebar;
+mod site_rules;
 mod store;
 mod table;
+mod tray;
+mod video_tools;
 mod window;
 
 use gettextrs::{LocaleCategory, bind_textdomain_codeset, bindtextdomain, setlocale, textdomain};
@@ -25,6 +37,8 @@ fn main() -> glib::ExitCode {
         return native_host::run();
     }
 
+    language::apply_saved();
+    renderer::choose();
     // SAFETY: called once at start-up, before any other thread exists.
     unsafe {
         setlocale(LocaleCategory::LcAll, "");
@@ -34,5 +48,9 @@ fn main() -> glib::ExitCode {
     let _ = textdomain(config::GETTEXT_PACKAGE);
     glib::set_application_name("Ferry");
 
-    application::run()
+    let code = application::run();
+    if application::restart_requested() {
+        application::start_again();
+    }
+    code
 }

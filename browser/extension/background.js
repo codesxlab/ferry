@@ -2,10 +2,14 @@
 //
 // A new download is paused first, then offered to Ferry. Only when Ferry confirms is the browser's copy cancelled;
 // if Ferry is not reachable the browser simply continues, so nothing is ever lost.
+//
+// "Download Video with Ferry" (page menu and popup) hands Ferry the page itself: Ferry fetches the video on it with
+// yt-dlp after the user picks the quality.
 
 const api = globalThis.browser ?? globalThis.chrome;
 const HOST = "io.github.codesxlab.ferry";
 const MENU_ID = "ferry-download-link";
+const VIDEO_MENU_ID = "ferry-download-video";
 
 async function isEnabled() {
   const { enabled = true } = await api.storage.local.get("enabled");
@@ -32,9 +36,9 @@ function baseName(path) {
   return name || null;
 }
 
-async function sendToFerry({ url, referrer, filename }) {
+async function sendToFerry({ url, referrer, filename, type = "download" }) {
   const message = {
-    type: "download",
+    type,
     url,
     referrer: referrer || null,
     filename: filename || null,
@@ -70,15 +74,33 @@ api.downloads.onCreated.addListener(async (item) => {
   }
 });
 
-api.runtime.onInstalled.addListener(() => {
+api.runtime.onInstalled.addListener(async () => {
+  // An update keeps the old menu items: start from none, so no id is created twice.
+  await api.contextMenus.removeAll();
   api.contextMenus.create({
     id: MENU_ID,
     title: api.i18n.getMessage("menuDownloadWithFerry"),
     contexts: ["link", "video", "audio", "image"],
   });
+  api.contextMenus.create({
+    id: VIDEO_MENU_ID,
+    title: api.i18n.getMessage("menuDownloadVideoWithFerry"),
+    contexts: ["page", "video"],
+    documentUrlPatterns: ["http://*/*", "https://*/*"],
+  });
 });
 
+/** The page itself goes to Ferry, which finds the video on it. */
+function sendVideoPage(pageUrl) {
+  if (!isHttp(pageUrl)) return Promise.reject(new Error("not a web page"));
+  return sendToFerry({ url: pageUrl, type: "video" });
+}
+
 api.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId === VIDEO_MENU_ID) {
+    sendVideoPage(info.pageUrl || tab?.url).catch((error) => console.warn("Ferry is not reachable:", error));
+    return;
+  }
   if (info.menuItemId !== MENU_ID) return;
   const url = info.linkUrl || info.srcUrl;
   if (!isHttp(url)) return;
@@ -89,8 +111,14 @@ api.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
-// The popup asks whether Ferry answers.
+// The popup asks whether Ferry answers, or sends the page of the current tab.
 api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "video") {
+    sendVideoPage(message.url)
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => sendResponse({ ok: false, error: String(error) }));
+    return true;
+  }
   if (message?.type !== "status") return false;
   api.runtime
     .sendNativeMessage(HOST, { type: "ping" })

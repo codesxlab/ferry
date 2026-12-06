@@ -1,19 +1,20 @@
-//! The main window: a sidebar with states and file types, a toolbar, the download table and a details pane with the
-//! parts and connections of the selected download.
+//! The main window: categories, a toolbar, the download table and a details pane with the parts and connections of
+//! the selected download. Two layouts share everything but the frame around the table: the modern one (a sidebar
+//! and a compact header) and the classic one (a menu bar, a large toolbar, a category tree and a status bar).
 
 use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gettextrs::gettext;
+use gettextrs::{gettext, ngettext};
 use gtk::{gdk, gio, glib};
 
-use crate::add_dialog;
 use crate::application::Ferry;
 use crate::config::APP_ID;
 use crate::details::Details;
 use crate::download_object::{DownloadObject, DownloadState};
-use crate::sidebar::{Section, Sidebar};
+use crate::format::fill;
+use crate::sidebar::{QueueEntry, Section, Sidebar};
 use crate::table::{self, Table};
 
 #[derive(Clone)]
@@ -22,8 +23,7 @@ pub struct FerryWindow(Rc<Parts>);
 struct Parts {
     window: adw::ApplicationWindow,
     toasts: adw::ToastOverlay,
-    split: adw::NavigationSplitView,
-    content_page: adw::NavigationPage,
+    layout: Layout,
     stack: gtk::Stack,
     filtered_empty: adw::StatusPage,
     filter: gtk::CustomFilter,
@@ -34,7 +34,21 @@ struct Parts {
     table: Table,
     details: Details,
     paned: gtk::Paned,
+    /// "Move to Queue" in the row menu: one item per queue, rebuilt when the queues change.
+    queue_menu: gio::Menu,
     ferry: Ferry,
+}
+
+enum Layout {
+    Modern {
+        split: adw::NavigationSplitView,
+        content_page: adw::NavigationPage,
+    },
+    /// The status bar: how many downloads, and what is running.
+    Classic {
+        status_left: gtk::Label,
+        status_right: gtk::Label,
+    },
 }
 
 /// Actions on the selected downloads, in toolbar order: (action, icon, label).
@@ -49,20 +63,27 @@ fn toolbar_actions() -> [(&'static str, &'static str, String); 6] {
     ]
 }
 
-fn row_menu() -> gio::Menu {
+fn row_menu(queue_menu: &gio::Menu) -> gio::Menu {
     let menu = gio::Menu::new();
     let open = gio::Menu::new();
     open.append(Some(&gettext("_Open")), Some("win.open"));
+    open.append(Some(&gettext("Pre_view")), Some("win.preview"));
     open.append(Some(&gettext("Show in _Folder")), Some("win.open-folder"));
     menu.append_section(None, &open);
     let control = gio::Menu::new();
     control.append(Some(&gettext("_Resume")), Some("win.resume"));
     control.append(Some(&gettext("_Pause")), Some("win.pause"));
+    // Translators: ends a live stream (internet radio) and keeps what was recorded as the finished file
+    control.append(Some(&gettext("Stop and _Keep")), Some("win.keep"));
     control.append(Some(&gettext("Re_start")), Some("win.restart"));
     control.append(Some(&gettext("_Cancel Download")), Some("win.cancel"));
+    control.append(Some(&gettext("Download in _Order")), Some("win.in-order"));
     menu.append_section(None, &control);
     let more = gio::Menu::new();
+    more.append_submenu(Some(&gettext("Move to _Queue")), queue_menu);
     more.append(Some(&gettext("Copy _Address")), Some("win.copy-url"));
+    more.append(Some(&gettext("New _Link…")), Some("win.new-link"));
+    more.append(Some(&gettext("C_hecksum…")), Some("win.checksum"));
     more.append(Some(&gettext("_Properties")), Some("win.properties"));
     more.append(Some(&gettext("Remove From _List")), Some("win.remove"));
     menu.append_section(None, &more);
@@ -82,12 +103,15 @@ fn header_menu() -> gio::Menu {
 fn main_menu() -> gio::Menu {
     let menu = gio::Menu::new();
     let downloads = gio::Menu::new();
+    downloads.append(Some(&gettext("Add _Many Links…")), Some("app.grab-links"));
     downloads.append(Some(&gettext("_Pause All")), Some("app.pause-all"));
     downloads.append(Some(&gettext("_Resume All")), Some("app.resume-all"));
     downloads.append(Some(&gettext("_Clear Finished")), Some("app.clear-finished"));
+    downloads.append(Some(&gettext("_Queues and Schedules")), Some("app.queues"));
     menu.append_section(None, &downloads);
     let view = gio::Menu::new();
     view.append(Some(&gettext("Show _Details")), Some("win.show-details"));
+    view.append_submenu(Some(&gettext("_Layout")), &layout_menu());
     menu.append_section(None, &view);
     let app_section = gio::Menu::new();
     app_section.append(Some(&gettext("_Preferences")), Some("app.preferences"));
@@ -96,8 +120,108 @@ fn main_menu() -> gio::Menu {
     menu
 }
 
+/// The two window layouts, as radio items.
+fn layout_menu() -> gio::Menu {
+    let menu = gio::Menu::new();
+    for (value, label) in [("modern", gettext("_Modern")), ("classic", gettext("_Classic"))] {
+        let item = gio::MenuItem::new(Some(&label), None);
+        item.set_action_and_target_value(Some("app.interface-style"), Some(&value.to_variant()));
+        menu.append_item(&item);
+    }
+    menu
+}
+
+/// The classic menu bar.
+fn menu_bar(queue_menu: &gio::Menu) -> gio::Menu {
+    let bar = gio::Menu::new();
+
+    let tasks = gio::Menu::new();
+    let add = gio::Menu::new();
+    add.append(Some(&gettext("_Add Download…")), Some("app.add"));
+    add.append(Some(&gettext("Add _Many Links…")), Some("app.grab-links"));
+    add.append(Some(&gettext("_Paste Link")), Some("app.paste"));
+    tasks.append_section(None, &add);
+    let manage = gio::Menu::new();
+    manage.append(Some(&gettext("_Queues and Schedules…")), Some("app.queues"));
+    manage.append(Some(&gettext("_Options…")), Some("app.preferences"));
+    tasks.append_section(None, &manage);
+    let quit = gio::Menu::new();
+    quit.append(Some(&gettext("_Quit")), Some("app.quit"));
+    tasks.append_section(None, &quit);
+    bar.append_submenu(Some(&gettext("_Tasks")), &tasks);
+
+    let file = gio::Menu::new();
+    let open = gio::Menu::new();
+    open.append(Some(&gettext("_Open")), Some("win.open"));
+    open.append(Some(&gettext("Pre_view")), Some("win.preview"));
+    open.append(Some(&gettext("Show in _Folder")), Some("win.open-folder"));
+    file.append_section(None, &open);
+    let more = gio::Menu::new();
+    more.append(Some(&gettext("Copy _Address")), Some("win.copy-url"));
+    more.append(Some(&gettext("New _Link…")), Some("win.new-link"));
+    more.append(Some(&gettext("C_hecksum…")), Some("win.checksum"));
+    more.append(Some(&gettext("_Properties")), Some("win.properties"));
+    more.append(Some(&gettext("Remove From _List")), Some("win.remove"));
+    file.append_section(None, &more);
+    bar.append_submenu(Some(&gettext("_File")), &file);
+
+    let downloads = gio::Menu::new();
+    let control = gio::Menu::new();
+    control.append(Some(&gettext("_Resume")), Some("win.resume"));
+    control.append(Some(&gettext("_Pause")), Some("win.pause"));
+    // Translators: ends a live stream (internet radio) and keeps what was recorded as the finished file
+    control.append(Some(&gettext("Stop and _Keep")), Some("win.keep"));
+    control.append(Some(&gettext("Re_start")), Some("win.restart"));
+    control.append(Some(&gettext("_Cancel Download")), Some("win.cancel"));
+    control.append(Some(&gettext("Download in _Order")), Some("win.in-order"));
+    downloads.append_section(None, &control);
+    let all = gio::Menu::new();
+    all.append(Some(&gettext("Pause _All")), Some("app.pause-all"));
+    all.append(Some(&gettext("Resume A_ll")), Some("app.resume-all"));
+    downloads.append_section(None, &all);
+    let tidy = gio::Menu::new();
+    tidy.append(Some(&gettext("Clear _Finished")), Some("app.clear-finished"));
+    tidy.append(Some(&gettext("Clear Ca_ncelled")), Some("app.clear-cancelled"));
+    tidy.append_submenu(Some(&gettext("Move to _Queue")), queue_menu);
+    downloads.append_section(None, &tidy);
+    bar.append_submenu(Some(&gettext("_Downloads")), &downloads);
+
+    let view = gio::Menu::new();
+    let panes = gio::Menu::new();
+    panes.append(Some(&gettext("Show _Details")), Some("win.show-details"));
+    panes.append_submenu(Some(&gettext("_Columns")), &header_menu());
+    view.append_section(None, &panes);
+    view.append_section(Some(&gettext("Layout")), &layout_menu());
+    bar.append_submenu(Some(&gettext("_View")), &view);
+
+    let help = gio::Menu::new();
+    help.append(Some(&gettext("Project _Website")), Some("app.website"));
+    help.append(Some(&gettext("_Report a Problem")), Some("app.report-problem"));
+    help.append(Some(&gettext("_About Ferry")), Some("app.about"));
+    bar.append_submenu(Some(&gettext("_Help")), &help);
+    bar
+}
+
+/// The classic toolbar: (action, picture, label). `None` is a separator.
+fn classic_toolbar_actions() -> Vec<Option<(&'static str, &'static [u8], String)>> {
+    vec![
+        Some(("app.add", include_bytes!("icons/toolbar/add.png"), gettext("Add"))),
+        None,
+        Some(("win.resume", include_bytes!("icons/toolbar/resume.png"), gettext("Resume"))),
+        Some(("win.pause", include_bytes!("icons/toolbar/pause.png"), gettext("Pause"))),
+        Some(("app.pause-all", include_bytes!("icons/toolbar/pause-all.png"), gettext("Pause All"))),
+        Some(("win.remove", include_bytes!("icons/toolbar/remove.png"), gettext("Remove"))),
+        Some(("app.clear-finished", include_bytes!("icons/toolbar/clear-finished.png"), gettext("Clear Finished"))),
+        Some(("win.open-folder", include_bytes!("icons/toolbar/show-in-folder.png"), gettext("Show in Folder"))),
+        None,
+        Some(("app.queues", include_bytes!("icons/toolbar/queues.png"), gettext("Queues"))),
+        Some(("app.preferences", include_bytes!("icons/toolbar/options.png"), gettext("Options"))),
+    ]
+}
+
 impl FerryWindow {
     pub fn new(ferry: &Ferry) -> Self {
+        let classic = ferry.settings().string("interface-style") == "classic";
         let settings = ferry.settings();
         let window = adw::ApplicationWindow::builder()
             .application(ferry.app())
@@ -118,7 +242,8 @@ impl FerryWindow {
             item.downcast_ref::<DownloadObject>().is_some_and(|d| s.get().matches(d))
         });
         let filtered = gtk::FilterListModel::new(Some(model.clone()), Some(filter.clone()));
-        let table = Table::new(&filtered, &row_menu().upcast(), &header_menu().upcast());
+        let queue_menu = gio::Menu::new();
+        let table = Table::new(&filtered, &row_menu(&queue_menu).upcast(), &header_menu().upcast(), classic);
         let scrolled = gtk::ScrolledWindow::builder().vexpand(true).child(table.widget()).build();
 
         // ---- empty states ----
@@ -161,6 +286,50 @@ impl FerryWindow {
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&paned));
 
+        let sidebar = Sidebar::new(classic);
+        if classic {
+            table.widget().set_show_column_separators(true);
+            table.widget().set_show_row_separators(true);
+        }
+        let layout = if classic {
+            Self::build_classic(&window, &sidebar, &toasts, &queue_menu, &table, &details)
+        } else {
+            Self::build_modern(&window, &sidebar, &toasts, &table, &details)
+        };
+
+        let this = FerryWindow(Rc::new(Parts {
+            window,
+            toasts,
+            layout,
+            stack,
+            filtered_empty,
+            filter,
+            filtered,
+            model,
+            section,
+            sidebar,
+            table,
+            details,
+            paned,
+            queue_menu,
+            ferry: ferry.clone(),
+        }));
+        this.setup_actions();
+        this.setup_signals();
+        this.setup_drop();
+        this.setup_close();
+        this.queues_changed();
+        this
+    }
+
+    /// The modern layout: a sidebar beside the list, a header bar with the add button and the main menu.
+    fn build_modern(
+        window: &adw::ApplicationWindow,
+        sidebar: &Sidebar,
+        toasts: &adw::ToastOverlay,
+        table: &Table,
+        details: &Details,
+    ) -> Layout {
         // ---- toolbar under the header bar ----
         let toolbar = gtk::Box::builder().spacing(4).build();
         toolbar.add_css_class("toolbar");
@@ -193,10 +362,9 @@ impl FerryWindow {
         let content_view = adw::ToolbarView::new();
         content_view.add_top_bar(&header);
         content_view.add_top_bar(&toolbar);
-        content_view.set_content(Some(&toasts));
+        content_view.set_content(Some(toasts));
         let content_page = adw::NavigationPage::builder().title(Section::All.title()).child(&content_view).build();
 
-        let sidebar = Sidebar::new();
         let sidebar_scroll = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vexpand(true)
@@ -240,29 +408,112 @@ impl FerryWindow {
         narrow.add_setter(details.widget(), "visible", Some(&false.to_value()));
         window.add_breakpoint(narrow);
 
-        let this = FerryWindow(Rc::new(Parts {
-            window,
-            toasts,
-            split,
-            content_page,
-            stack,
-            filtered_empty,
-            filter,
-            filtered,
-            model,
-            section,
-            sidebar,
-            table,
-            details,
-            paned,
-            ferry: ferry.clone(),
-        }));
-        this.setup_actions();
-        this.setup_signals();
-        this.setup_drop();
-        this.setup_close();
-        this.refilter();
-        this
+        Layout::Modern { split, content_page }
+    }
+
+    /// The classic layout: a menu bar, a toolbar with large buttons, the category tree beside the list and a
+    /// status bar.
+    fn build_classic(
+        window: &adw::ApplicationWindow,
+        sidebar: &Sidebar,
+        toasts: &adw::ToastOverlay,
+        queue_menu: &gio::Menu,
+        table: &Table,
+        details: &Details,
+    ) -> Layout {
+        let menubar = gtk::PopoverMenuBar::from_model(Some(&menu_bar(queue_menu)));
+        menubar.update_property(&[gtk::accessible::Property::Label(&gettext("Main Menu"))]);
+
+        let toolbar = gtk::Box::builder().spacing(2).build();
+        toolbar.add_css_class("classic-toolbar");
+        let mut labels = Vec::new();
+        for item in classic_toolbar_actions() {
+            let Some((action, picture, label)) = item else {
+                toolbar.append(&gtk::Separator::new(gtk::Orientation::Vertical));
+                continue;
+            };
+            // 64 px pictures shown at 32: sharp on high-density screens too.
+            let image = gtk::Image::builder().pixel_size(32).build();
+            if let Ok(texture) = gdk::Texture::from_bytes(&glib::Bytes::from_static(picture)) {
+                image.set_paintable(Some(&texture));
+            }
+            let text = gtk::Label::new(Some(&label));
+            text.add_css_class("caption");
+            let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).build();
+            content.append(&image);
+            content.append(&text);
+            let button = gtk::Button::builder().child(&content).action_name(action).build();
+            button.add_css_class("flat");
+            button.set_tooltip_text(Some(&label));
+            button.update_property(&[gtk::accessible::Property::Label(&label)]);
+            toolbar.append(&button);
+            labels.push(text);
+        }
+
+        let tree_title = gtk::Label::builder().label(gettext("Categories")).xalign(0.0).build();
+        tree_title.add_css_class("heading");
+        tree_title.set_margin_start(8);
+        tree_title.set_margin_top(6);
+        tree_title.set_margin_bottom(4);
+        let tree_scroll = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .vexpand(true)
+            .child(sidebar.widget())
+            .build();
+        let tree_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+        tree_box.append(&tree_title);
+        tree_box.append(&tree_scroll);
+        let tree = gtk::Frame::builder().child(&tree_box).width_request(180).build();
+        tree.add_css_class("classic-pane");
+        let list_frame = gtk::Frame::builder().child(toasts).build();
+        list_frame.add_css_class("classic-pane");
+        let panes = gtk::Paned::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .start_child(&tree)
+            .end_child(&list_frame)
+            .resize_start_child(false)
+            .shrink_start_child(false)
+            .position(210)
+            .margin_start(6)
+            .margin_end(6)
+            .margin_top(4)
+            .margin_bottom(2)
+            .build();
+
+        let status_left = gtk::Label::builder().xalign(0.0).hexpand(true).build();
+        let status_right = gtk::Label::builder().xalign(1.0).build();
+        for l in [&status_left, &status_right] {
+            l.add_css_class("caption");
+            l.add_css_class("numeric");
+        }
+        let status = gtk::Box::builder().spacing(12).build();
+        status.add_css_class("classic-statusbar");
+        status.update_property(&[gtk::accessible::Property::Label(&gettext("Status"))]);
+        status.append(&status_left);
+        status.append(&status_right);
+
+        let view = adw::ToolbarView::new();
+        view.add_top_bar(&adw::HeaderBar::new());
+        view.add_top_bar(&menubar);
+        view.add_top_bar(&toolbar);
+        view.set_content(Some(&panes));
+        view.add_bottom_bar(&status);
+        window.set_content(Some(&view));
+
+        // Narrow windows: no tree, toolbar icons without text, fewer columns, no details.
+        let narrow = adw::Breakpoint::new(adw::BreakpointCondition::parse("max-width: 640sp").expect("a condition"));
+        narrow.add_setter(&tree, "visible", Some(&false.to_value()));
+        for l in &labels {
+            narrow.add_setter(l, "visible", Some(&false.to_value()));
+        }
+        for id in ["size", "eta", "connections", "added"] {
+            if let Some(c) = table.column(id) {
+                narrow.add_setter(&c, "visible", Some(&false.to_value()));
+            }
+        }
+        narrow.add_setter(details.widget(), "visible", Some(&false.to_value()));
+        window.add_breakpoint(narrow);
+        Layout::Classic { status_left, status_right }
     }
 
     fn setup_signals(&self) {
@@ -271,13 +522,16 @@ impl FerryWindow {
         p.sidebar.connect_changed(move |section| {
             let Some(p) = weak.upgrade() else { return };
             p.section.set(section);
-            p.content_page.set_title(&section.title());
-            FerryWindow(p).refilter();
+            let w = FerryWindow(p);
+            w.show_section_title();
+            w.refilter();
         });
         let weak = Rc::downgrade(&self.0);
         p.sidebar.connect_activated(move || {
-            if let Some(p) = weak.upgrade() {
-                p.split.set_show_content(true);
+            if let Some(p) = weak.upgrade()
+                && let Layout::Modern { split, .. } = &p.layout
+            {
+                split.set_show_content(true);
             }
         });
         let weak = Rc::downgrade(&self.0);
@@ -305,6 +559,14 @@ impl FerryWindow {
             });
         }
 
+        // Coming to the front: a link copied meanwhile can be offered (Wayland only allows reading it now).
+        let ferry = p.ferry.clone();
+        p.window.connect_is_active_notify(move |w| {
+            if w.is_active() {
+                ferry.check_clipboard();
+            }
+        });
+
         // Hidden columns and the details pane follow the settings.
         let settings = p.ferry.settings().clone();
         p.table.set_hidden(&settings.strv("hidden-columns").iter().map(|s| s.to_string()).collect::<Vec<_>>());
@@ -321,6 +583,7 @@ impl FerryWindow {
         let weak = Rc::downgrade(&self.0);
         glib::timeout_add_seconds_local(1, move || {
             let Some(p) = weak.upgrade() else { return glib::ControlFlow::Break };
+            FerryWindow(p.clone()).update_status();
             let mut title = "Ferry".to_string();
             if p.ferry.settings().boolean("speed-in-title") {
                 let total: u64 = (0..p.model.n_items())
@@ -366,6 +629,7 @@ impl FerryWindow {
         };
         selection_action("resume", |f, s| f.resume_all_of(s));
         selection_action("pause", |f, s| f.pause_all_of(s));
+        selection_action("keep", |f, s| f.keep_all_of(s));
         selection_action("restart", |f, s| f.restart_all_of(s));
         selection_action("cancel", |f, s| f.cancel_all_of(s));
         selection_action("remove", |f, s| f.remove_all_of(s));
@@ -379,12 +643,44 @@ impl FerryWindow {
                 f.launch(d.id(), true);
             }
         });
+        selection_action("checksum", |f, s| {
+            if let [d] = s {
+                crate::checksum_dialog::show(f, d);
+            }
+        });
+        selection_action("preview", |f, s| {
+            if let [d] = s {
+                f.preview(d);
+            }
+        });
+        let action = gio::SimpleAction::new_stateful("in-order", None, &false.to_variant());
+        let weak = Rc::downgrade(&self.0);
+        action.connect_change_state(move |action, value| {
+            let (Some(p), Some(on)) = (weak.upgrade(), value.and_then(|v| v.get::<bool>())) else { return };
+            action.set_state(&on.to_variant());
+            p.ferry.set_sequential(&p.table.selected(), on);
+        });
+        window.add_action(&action);
+        selection_action("new-link", |f, s| {
+            if let [d] = s {
+                crate::relink::ask(f, d);
+            }
+        });
         selection_action("copy-url", |_, s| {
             let urls: Vec<String> = s.iter().map(|d| d.url()).collect();
             if let Some(display) = gdk::Display::default() {
                 display.clipboard().set_text(&urls.join("\n"));
             }
         });
+        let action = gio::SimpleAction::new("move-to-queue", Some(glib::VariantTy::UINT32));
+        let weak = Rc::downgrade(&self.0);
+        action.connect_activate(move |_, param| {
+            if let (Some(p), Some(queue)) = (weak.upgrade(), param.and_then(|v| v.get::<u32>())) {
+                p.ferry.move_to_queue(&p.table.selected(), queue);
+            }
+        });
+        window.add_action(&action);
+
         let action = gio::SimpleAction::new("properties", None);
         let weak = Rc::downgrade(&self.0);
         action.connect_activate(move |_, _| {
@@ -431,18 +727,29 @@ impl FerryWindow {
         let enabled = [
             ("resume", any(|s| matches!(s, DownloadState::Paused | DownloadState::Failed))),
             ("pause", any(DownloadState::is_active)),
+            ("keep", selected.iter().any(Ferry::can_keep)),
             ("restart", !selected.is_empty()),
             ("cancel", any(|s| !s.is_over())),
             ("remove", !selected.is_empty()),
             ("open", single_done),
             ("open-folder", selected.first().is_some_and(|d| !d.path().is_empty())),
             ("copy-url", !selected.is_empty()),
+            ("new-link", matches!(selected.as_slice(), [d] if crate::relink::can_relink(d))),
+            ("preview", matches!(selected.as_slice(), [d] if Ferry::can_preview(d))),
+            ("checksum", matches!(selected.as_slice(), [d] if crate::checksum_dialog::applies(d))),
+            // A stream has no end to fetch towards: it always arrives in order.
+            ("in-order", selected.iter().any(|d| d.video().is_empty() && !d.state().is_over() && !Ferry::can_keep(d))),
+            ("move-to-queue", selected.iter().any(|d| !d.state().is_over())),
             ("properties", selected.len() == 1),
         ];
         for (name, on) in enabled {
             if let Some(action) = self.0.window.lookup_action(name).and_downcast::<gio::SimpleAction>() {
                 action.set_enabled(on);
             }
+        }
+        // The check mark follows the first selected download.
+        if let Some(action) = self.0.window.lookup_action("in-order").and_downcast::<gio::SimpleAction>() {
+            action.set_state(&selected.first().is_some_and(|d| d.sequential()).to_variant());
         }
     }
 
@@ -451,7 +758,77 @@ impl FerryWindow {
     }
 
     pub fn toast(&self, text: &str) {
-        self.0.toasts.add_toast(adw::Toast::new(text));
+        // Plain text: file names and links must never be read as markup.
+        self.0.toasts.add_toast(adw::Toast::builder().title(text).use_markup(false).build());
+    }
+
+    /// A toast with a button that runs `action`.
+    pub fn toast_action(&self, text: &str, button: &str, action: &str) {
+        let toast = adw::Toast::builder()
+            .title(text)
+            .use_markup(false)
+            .button_label(button)
+            .action_name(action)
+            .timeout(8)
+            .build();
+        self.0.toasts.add_toast(toast);
+    }
+
+    /// The queues were added, renamed, started or stopped: the sidebar and the "Move to Queue" menu follow.
+    pub fn queues_changed(&self) {
+        let p = &self.0;
+        let ferry = &p.ferry;
+        let queues = ferry.queues();
+        let entries: Vec<QueueEntry> = queues
+            .iter()
+            .map(|q| QueueEntry { id: q.id, title: q.title(), running: ferry.queue_running(q.id), main: q.is_main() })
+            .collect();
+        p.sidebar.set_queues(&entries);
+        p.queue_menu.remove_all();
+        let items = gio::Menu::new();
+        for q in &queues {
+            let item = gio::MenuItem::new(Some(&q.title()), None);
+            item.set_action_and_target_value(Some("win.move-to-queue"), Some(&q.id.to_variant()));
+            items.append_item(&item);
+        }
+        p.queue_menu.append_section(None, &items);
+        let manage = gio::Menu::new();
+        manage.append(Some(&gettext("_Edit Queues…")), Some("app.queues"));
+        p.queue_menu.append_section(None, &manage);
+        self.show_section_title();
+        self.refilter();
+    }
+
+    /// The modern layout names the selected category above the list.
+    fn show_section_title(&self) {
+        if let Layout::Modern { content_page, .. } = &self.0.layout {
+            content_page.set_title(&self.0.sidebar.title(self.0.section.get()));
+        }
+    }
+
+    /// The classic status bar: the number of downloads, and how many run at what speed.
+    fn update_status(&self) {
+        let Layout::Classic { status_left, status_right } = &self.0.layout else { return };
+        let all: Vec<DownloadObject> =
+            (0..self.0.model.n_items()).filter_map(|i| self.0.model.item(i).and_downcast()).collect();
+        let n = all.len() as u32;
+        // Translators: the status bar, the placeholder is a number
+        status_left.set_label(&fill(&ngettext("{} download", "{} downloads", n), &[&n.to_string()]));
+        let running: Vec<&DownloadObject> = all.iter().filter(|d| d.state() == DownloadState::Downloading).collect();
+        let text = if running.is_empty() {
+            String::new()
+        } else {
+            let speed: u64 = running.iter().map(|d| d.speed()).sum();
+            let count = running.len() as u32;
+            // Translators: the status bar, a number of downloads and the total speed, e.g. "2 downloading, 3 MB/s"
+            fill(
+                &ngettext("{} downloading, {}", "{} downloading, {}", count),
+                &[&count.to_string(), &crate::format::speed(speed)],
+            )
+        };
+        if status_right.label() != text {
+            status_right.set_label(&text);
+        }
     }
 
     /// Re-evaluates the filter, the counts and the actions after a state change.
@@ -482,15 +859,16 @@ impl FerryWindow {
         let ferry = self.0.ferry.clone();
         drop.connect_drop(move |_, value, _, _| {
             let Ok(text) = value.get::<String>() else { return false };
-            match text.lines().find_map(add_dialog::download_url) {
-                Some(url) => {
-                    add_dialog::show(&ferry, Some(url));
-                    true
-                }
-                None => false,
+            let links = ferry_core::links::extract(&text);
+            if links.is_empty() {
+                return false;
             }
+            ferry.offer_links(&links);
+            true
         });
-        self.0.split.add_controller(drop);
+        if let Some(content) = self.0.window.content() {
+            content.add_controller(drop);
+        }
     }
 
     fn setup_close(&self) {
@@ -509,6 +887,11 @@ impl FerryWindow {
                 if height >= 150 {
                     let _ = s.set_int("details-height", height);
                 }
+            }
+            // Downloads, scheduled queues or the panel icon keep Ferry running without its window.
+            if parts.ferry.close_to_background() {
+                w.set_visible(false);
+                return glib::Propagation::Stop;
             }
             if parts.ferry.has_active_downloads() && s.boolean("confirm-quit") {
                 FerryWindow(parts).request_quit();

@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "打开 Ferry › 首选项 › 浏览器，然后点击“设置”。在此之前，下载仍会在浏览器中进行。"
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "使用 Ferry 下载视频"
+  },
+  "popupDownloadVideo": {
+    "message": "下载此页面上的视频"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry 无法接收该视频"
   }
 }

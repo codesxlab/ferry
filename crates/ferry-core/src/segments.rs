@@ -3,6 +3,9 @@
 //! A file is split into byte ranges that are fetched in parallel. When a connection finishes its range it does not
 //! sit idle: it takes over the second half of the largest range that is still being fetched. The connection that owns
 //! that range notices its range got shorter and stops at the new end.
+//!
+//! In order (for watching a video while it downloads) the file is instead fetched in chunks from the front: each
+//! connection takes the first chunk nobody has, so the start of the file is complete as early as possible.
 
 use serde::{Deserialize, Serialize};
 
@@ -149,6 +152,68 @@ impl SegmentMap {
         true
     }
 
+    /// For downloading in order: claims the idle range that starts first, cut to at most `chunk` bytes (the rest
+    /// stays idle as a range of its own).
+    pub fn claim_front(&mut self, chunk: u64) -> Option<usize> {
+        let index = (0..self.segments.len())
+            .filter(|&i| !self.busy[i] && !self.segments[i].is_done())
+            .min_by_key(|&i| self.segments[i].pos)?;
+        self.cut(index, chunk);
+        self.busy[index] = true;
+        Some(index)
+    }
+
+    /// Ends segment `index` `chunk` bytes after its position; the cut-off rest becomes an idle segment.
+    fn cut(&mut self, index: usize, chunk: u64) {
+        let s = self.segments[index];
+        let chunk = chunk.max(1);
+        if s.end != u64::MAX && s.remaining() > chunk {
+            let at = s.pos + chunk;
+            self.segments[index].end = at;
+            self.segments.push(Segment::new(at, s.end));
+            self.busy.push(false);
+        }
+    }
+
+    /// Switches a download to fetching in order while it runs: every unfinished range longer than `chunk` is cut
+    /// after its first chunk, so connections far ahead finish soon and come back to the front.
+    pub fn make_sequential(&mut self, chunk: u64) {
+        for index in 0..self.segments.len() {
+            self.cut(index, chunk);
+        }
+    }
+
+    /// Like [`Self::extend_into_next`], for in order: takes at most `chunk` bytes of the next range, and only when
+    /// that range is the front (the first one nobody has); otherwise the connection should go back to the front.
+    pub fn extend_into_next_chunk(&mut self, index: usize, chunk: u64) -> bool {
+        let end = self.segments[index].end;
+        let front = (0..self.segments.len())
+            .filter(|&j| j != index && !self.busy[j] && !self.segments[j].is_done())
+            .min_by_key(|&j| self.segments[j].pos);
+        let Some(j) = front else { return false };
+        let s = self.segments[j];
+        if s.start != end || s.pos != s.start {
+            return false;
+        }
+        self.cut(j, chunk);
+        self.extend_into_next(index)
+    }
+
+    /// The segments for the resume file: sorted, with finished ranges folded into the range after them (which keeps
+    /// growing in order). Only for saving: indexes of the live map stay as they are.
+    pub fn compacted(&self) -> Vec<Segment> {
+        let mut sorted: Vec<Segment> = self.segments.iter().copied().filter(|s| s.end > s.start).collect();
+        sorted.sort_by_key(|s| s.start);
+        let mut out: Vec<Segment> = Vec::with_capacity(sorted.len());
+        for s in sorted {
+            match out.last_mut() {
+                Some(prev) if prev.is_done() && prev.end == s.start => *prev = Segment { start: prev.start, ..s },
+                _ => out.push(s),
+            }
+        }
+        out
+    }
+
     /// Marks a segment as no longer worked on.
     pub fn release(&mut self, index: usize) {
         self.busy[index] = false;
@@ -179,6 +244,73 @@ impl SegmentMap {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn in_order_each_connection_takes_the_next_chunk_from_the_front() {
+        let mut map = SegmentMap::split(100, 1, 1);
+        let a = map.claim_front(10).unwrap();
+        let b = map.claim_front(10).unwrap();
+        let c = map.claim_front(10).unwrap();
+        let starts: Vec<u64> = [a, b, c].iter().map(|&i| map.get(i).start).collect();
+        assert_eq!(starts, vec![0, 10, 20]);
+        assert!([a, b, c].iter().all(|&i| map.get(i).end - map.get(i).start == 10));
+        // The chunk after the first is taken: its connection goes back to the front instead.
+        map.advance(a, 10);
+        assert!(!map.extend_into_next_chunk(a, 10));
+        map.release(a);
+        let d = map_claim(&mut map);
+        assert_eq!(map.get(d).start, 30);
+
+        // Alone at the front: it goes on with the next chunk only, not the whole rest of the file.
+        let mut map = SegmentMap::split(100, 1, 1);
+        let a = map.claim_front(10).unwrap();
+        map.advance(a, 10);
+        assert!(map.extend_into_next_chunk(a, 10));
+        assert_eq!((map.get(a).start, map.get(a).end), (0, 20));
+        let b = map_claim(&mut map);
+        assert_eq!((map.get(b).start, map.get(b).end), (20, 30));
+    }
+
+    impl SegmentMap {
+        fn claim_specific_for_test(&mut self, index: usize) {
+            self.busy[index] = true;
+        }
+    }
+
+    fn map_claim(map: &mut SegmentMap) -> usize {
+        map.claim_front(10).unwrap()
+    }
+
+    #[test]
+    fn switching_to_in_order_cuts_long_ranges_after_one_chunk() {
+        let mut map = SegmentMap::split(1000, 4, 1);
+        let first = map.claim_idle().unwrap();
+        map.advance(first, 5);
+        map.make_sequential(50);
+        assert_eq!(map.get(first).end, 55);
+        let covered: u64 = map.segments().iter().map(|s| s.end - s.start).sum();
+        assert_eq!(covered, 1000);
+        // The next claim is the front, right after the busy first chunk, and one chunk long.
+        let next = map.claim_front(50).unwrap();
+        assert_eq!((map.get(next).start, map.get(next).end), (55, 105));
+        // A connection far ahead finishes its chunk and does not go on there: the front is elsewhere.
+        let far = (0..map.segments().len()).find(|&i| map.get(i).start == 250).unwrap();
+        map.claim_specific_for_test(far);
+        map.advance(far, 50);
+        assert!(!map.extend_into_next_chunk(far, 50));
+    }
+
+    #[test]
+    fn the_resume_file_folds_finished_chunks_into_the_next() {
+        let mut map = SegmentMap::split(100, 1, 1);
+        let a = map.claim_front(30).unwrap();
+        let b = map.claim_front(30).unwrap();
+        map.advance(a, 30);
+        map.advance(b, 12);
+        let saved = map.compacted();
+        assert_eq!(saved, vec![Segment { start: 0, end: 60, pos: 42 }, Segment { start: 60, end: 100, pos: 60 }]);
+        assert_eq!(SegmentMap::from_segments(saved).downloaded(), 42);
+    }
 
     #[test]
     fn split_covers_the_file_without_gaps() {

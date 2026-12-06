@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Proszę otworzyć Ferry › Preferencje › Przeglądarka i kliknąć „Skonfiguruj”. Do tego czasu pliki są pobierane w przeglądarce."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Pobierz wideo za pomocą programu Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "Pobierz wideo z tej strony"
+  },
+  "popupVideoFailed": {
+    "message": "Program Ferry nie mógł przyjąć wideo"
   }
 }

@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
@@ -15,17 +15,34 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
 use crate::category::DestDirs;
+use crate::checksum::Checksum;
 use crate::download::{self, JobContext, JobNote, Outcome};
 use crate::error::{Error, ErrorKind, Result};
+use crate::health::HostLimits;
 use crate::http;
 use crate::limiter::RateLimiter;
+use crate::rules::{self, SiteRule};
 use crate::segments::SegmentView;
 use crate::state;
+use crate::video::VideoRequest;
 
 pub type DownloadId = u64;
 
+/// A queue of downloads. The main queue always exists and always runs; others start and stop on the user's word or
+/// on their schedule ([`crate::schedule`]).
+pub type QueueId = u32;
+pub const MAIN_QUEUE: QueueId = 0;
+
+/// How many downloads of one queue may run at once.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct QueueConfig {
+    pub id: QueueId,
+    /// 0: only the overall limit ([`Settings::max_active`]) applies.
+    pub max_active: usize,
+}
+
 /// How the engine reaches the internet.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Proxy {
     /// Direct connections, even when the environment names a proxy.
     None,
@@ -41,7 +58,7 @@ pub enum Proxy {
     },
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum ProxyKind {
     #[default]
     Http,
@@ -80,7 +97,22 @@ pub struct Settings {
     pub connect_timeout: Duration,
     /// Longest wait for the next bytes of a response before the connection counts as broken.
     pub read_timeout: Duration,
+    /// A connection of a resumable download that sends nothing for this long is opened again where it stopped,
+    /// without waiting for `read_timeout`.
+    pub stall_timeout: Duration,
+    /// How often the speeds of a download's connections are compared; one far slower than the others is replaced.
+    pub slow_window: Duration,
     pub on_exists: ExistsPolicy,
+    /// yt-dlp for videos; `None` looks for `yt-dlp` on the PATH.
+    pub ytdlp: Option<PathBuf>,
+    /// ffmpeg, which yt-dlp needs to join video and sound and to convert to MP3. Without it, videos come as the
+    /// best single file the site offers.
+    pub ffmpeg: Option<PathBuf>,
+    /// Deno, the JavaScript runtime yt-dlp needs for all of YouTube's formats. Without it, YouTube may offer fewer
+    /// formats (often not the highest quality).
+    pub deno: Option<PathBuf>,
+    /// Per-site browser identity, headers, connections and proxy ([`crate::rules`]).
+    pub site_rules: Vec<SiteRule>,
 }
 
 impl Default for Settings {
@@ -97,7 +129,13 @@ impl Default for Settings {
             proxy: Proxy::System,
             connect_timeout: Duration::from_secs(20),
             read_timeout: Duration::from_secs(30),
+            stall_timeout: Duration::from_secs(8),
+            slow_window: Duration::from_secs(5),
             on_exists: ExistsPolicy::Rename,
+            ytdlp: None,
+            ffmpeg: None,
+            deno: None,
+            site_rules: Vec::new(),
         }
     }
 }
@@ -117,6 +155,14 @@ pub struct DownloadSpec {
     pub headers: Vec<(String, String)>,
     /// The target path chosen in an earlier session; continues from its `.part`/`.ferry` files when they still match.
     pub resume_path: Option<PathBuf>,
+    /// The finished file must match this, or the download fails as [`ErrorKind::Corrupt`].
+    pub checksum: Option<Checksum>,
+    /// The queue it waits in; unknown queues count as the main one.
+    pub queue: QueueId,
+    /// A video page to fetch with yt-dlp instead of a file to download directly.
+    pub video: Option<VideoRequest>,
+    /// Fetch the file from the front in order, so it can be watched or listened to while it downloads.
+    pub sequential: bool,
 }
 
 #[derive(Debug)]
@@ -132,6 +178,9 @@ pub enum Command {
     Resume(DownloadId),
     /// Stops the download and deletes its partial files. A finished file is never deleted.
     Cancel(DownloadId),
+    /// Ends a running download whose size the server does not tell (a live stream such as internet radio) and keeps
+    /// what arrived as the finished file. Ignored for downloads of a known size, videos and while nothing has arrived.
+    Keep(DownloadId),
     SetRate {
         id: DownloadId,
         rate: u64,
@@ -145,8 +194,46 @@ pub enum Command {
         id: DownloadId,
         connections: usize,
     },
+    /// Gives a download a new link to the same file, for one whose link expired. A stopped or failed download is
+    /// queued again; a running one restarts its connections on the new link. The next run continues the partial
+    /// file only if the new link serves the same file (same size, and the same ETag or Last-Modified when the server
+    /// sends them); otherwise it fails as [`ErrorKind::LinkMismatch`] and keeps what was downloaded (resuming keeps
+    /// failing that way; only [`Command::Restart`] starts the new file over). Ignored for
+    /// finished downloads, video pages and links that are not http(s).
+    SetUrl {
+        id: DownloadId,
+        url: String,
+    },
+    /// Sets or clears the checksum an unfinished download is checked against when it finishes. A running download
+    /// uses it too, as long as it has not reached the check yet.
+    SetChecksum {
+        id: DownloadId,
+        checksum: Option<Checksum>,
+    },
+    /// Fetches a download in order from the front (or back to the fastest order), also while it runs.
+    SetSequential {
+        id: DownloadId,
+        on: bool,
+    },
     /// Starts a download over from the first byte. A completed file is kept; the new copy gets a free name.
     Restart(DownloadId),
+    /// Replaces the queues other than the main one (the main queue's limit may be set too). Downloads in a queue that
+    /// is gone move to the main queue.
+    SetQueues(Vec<QueueConfig>),
+    /// Starts or stops a queue. A stopped queue's running downloads go back to waiting, keeping their progress.
+    SetQueueRunning {
+        queue: QueueId,
+        running: bool,
+    },
+    MoveToQueue {
+        id: DownloadId,
+        queue: QueueId,
+    },
+    /// Moves a download in the waiting order: before `before`, or to the end.
+    Reorder {
+        id: DownloadId,
+        before: Option<DownloadId>,
+    },
     /// Replaces all settings; the HTTP client is rebuilt for proxy and timeout changes.
     UpdateSettings(Box<Settings>),
     Shutdown,
@@ -156,13 +243,20 @@ pub enum Command {
 pub enum Status {
     Queued,
     Downloading,
+    /// All data is in; the file is being checked against its checksum.
+    Verifying,
     Paused,
     Completed {
         path: PathBuf,
         size: u64,
+        /// The checksum the file was checked against and matched; `None` when it was not checked.
+        verified: Option<Checksum>,
     },
     Failed {
         kind: ErrorKind,
+        /// The HTTP status, when the server's answer is why it failed.
+        code: Option<u16>,
+        /// Technical detail, in English.
         message: String,
     },
     Cancelled,
@@ -194,6 +288,10 @@ pub enum Event {
     Status {
         id: DownloadId,
         status: Status,
+    },
+    /// A running queue has nothing left to wait for or to download. Sent once each time it empties.
+    QueueDone {
+        queue: QueueId,
     },
 }
 
@@ -267,6 +365,10 @@ enum StopReason {
     Cancel,
     Restart,
     Shutdown,
+    /// Its queue stopped: back to waiting.
+    QueueStop,
+    /// It got a new link: back to waiting, to start again on it.
+    Relink,
 }
 
 struct Entry {
@@ -278,11 +380,37 @@ struct Entry {
     path: Option<PathBuf>,
     /// Connections the running job should have; shared with it.
     target: Arc<AtomicUsize>,
+    /// The link was replaced: the next run may only continue the same file, never silently start over.
+    relinked: bool,
+    /// Download in order; shared with the running job.
+    sequential: Arc<AtomicBool>,
+    /// The user asked to end the running job and keep what arrived; a new one for each run.
+    keep: Arc<AtomicBool>,
+    /// What the finished file is checked against; shared with the running job, so it can still change.
+    checksum: Arc<std::sync::Mutex<Option<Checksum>>>,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct QueueState {
+    max_active: usize,
+    running: bool,
+    /// Started something since it last emptied, so emptying is worth an event.
+    had_work: bool,
+}
+
+impl QueueState {
+    fn new(max_active: usize, running: bool) -> Self {
+        Self { max_active, running, had_work: false }
+    }
 }
 
 struct Actor {
     settings: Settings,
+    queues: HashMap<QueueId, QueueState>,
     client: Client,
+    /// Clients for the proxies site rules name, made when first needed.
+    rule_clients: HashMap<Proxy, Client>,
+    host_limits: Arc<HostLimits>,
     global: Arc<RateLimiter>,
     entries: HashMap<DownloadId, Entry>,
     order: Vec<DownloadId>,
@@ -303,7 +431,10 @@ impl Actor {
         Self {
             global: Arc::new(RateLimiter::new(settings.global_rate)),
             settings,
+            queues: HashMap::from([(MAIN_QUEUE, QueueState::new(0, true))]),
             client,
+            rule_clients: HashMap::new(),
+            host_limits: Arc::new(HostLimits::default()),
             entries: HashMap::new(),
             order: Vec::new(),
             commands,
@@ -338,15 +469,19 @@ impl Actor {
                     return;
                 }
                 let phase = if paused { Phase::Paused } else { Phase::Queued };
-                let connections = spec.connections.unwrap_or(self.settings.connections).clamp(1, 32);
+                let connections = spec.connections.unwrap_or_else(|| self.default_connections(&spec.url)).clamp(1, 32);
                 let entry = Entry {
                     target: Arc::new(AtomicUsize::new(connections)),
                     limiter: Arc::new(RateLimiter::new(spec.rate)),
                     path: spec.resume_path.clone(),
+                    sequential: Arc::new(AtomicBool::new(spec.sequential)),
+                    keep: Arc::new(AtomicBool::new(false)),
+                    checksum: Arc::new(std::sync::Mutex::new(spec.checksum.clone())),
                     spec,
                     phase,
                     cancel: None,
                     stop_reason: None,
+                    relinked: false,
                 };
                 self.entries.insert(id, entry);
                 self.order.push(id);
@@ -366,6 +501,11 @@ impl Actor {
                 }
             }
             Command::Cancel(id) => self.stop_or(id, StopReason::Cancel, |a, id| a.finish_cancel(id)),
+            Command::Keep(id) => {
+                if let Some(e) = self.entries.get(&id).filter(|e| e.phase == Phase::Running && e.spec.video.is_none()) {
+                    e.keep.store(true, Ordering::SeqCst);
+                }
+            }
             Command::SetRate { id, rate } => {
                 if let Some(e) = self.entries.get_mut(&id) {
                     e.spec.rate = rate;
@@ -385,7 +525,40 @@ impl Actor {
                     e.target.store(n, Ordering::SeqCst);
                 }
             }
+            Command::SetUrl { id, url } => self.set_url(id, url),
+            Command::SetChecksum { id, checksum } => {
+                // Videos come through yt-dlp and are never checked.
+                if let Some(e) = self.entries.get_mut(&id).filter(|e| e.phase != Phase::Done && e.spec.video.is_none())
+                {
+                    *e.checksum.lock().unwrap() = checksum.clone();
+                    e.spec.checksum = checksum;
+                }
+            }
+            Command::SetSequential { id, on } => {
+                if let Some(e) = self.entries.get_mut(&id) {
+                    e.spec.sequential = on;
+                    e.sequential.store(on, Ordering::SeqCst);
+                }
+            }
             Command::Restart(id) => self.stop_or(id, StopReason::Restart, |a, id| a.restart(id)),
+            Command::SetQueues(configs) => self.set_queues(configs),
+            Command::SetQueueRunning { queue, running } => self.set_queue_running(queue, running),
+            Command::MoveToQueue { id, queue } => {
+                let queue = if self.queues.contains_key(&queue) { queue } else { MAIN_QUEUE };
+                let Some(e) = self.entries.get_mut(&id) else { return };
+                e.spec.queue = queue;
+                if e.phase == Phase::Running && !self.queues[&queue].running {
+                    self.stop_or(id, StopReason::QueueStop, |_, _| {});
+                }
+            }
+            Command::Reorder { id, before } => {
+                if before == Some(id) || !self.entries.contains_key(&id) {
+                    return;
+                }
+                self.order.retain(|&x| x != id);
+                let at = before.and_then(|b| self.order.iter().position(|&x| x == b)).unwrap_or(self.order.len());
+                self.order.insert(at, id);
+            }
             Command::UpdateSettings(settings) => self.update_settings(*settings),
             Command::Shutdown => {}
         }
@@ -405,16 +578,80 @@ impl Actor {
         }
     }
 
-    /// Downloads without their own connection count follow the default.
-    fn set_default_connections(&mut self, n: usize) {
-        let n = n.clamp(1, 32);
-        self.settings.connections = n;
-        for e in self.entries.values().filter(|e| e.spec.connections.is_none()) {
-            e.target.store(n, Ordering::SeqCst);
+    /// The queue a download counts in: its own, or the main queue when that one is gone.
+    fn queue_of(&self, e: &Entry) -> QueueId {
+        if self.queues.contains_key(&e.spec.queue) { e.spec.queue } else { MAIN_QUEUE }
+    }
+
+    fn set_queues(&mut self, configs: Vec<QueueConfig>) {
+        let mut queues = HashMap::new();
+        let main = self.queues[&MAIN_QUEUE];
+        queues.insert(MAIN_QUEUE, main);
+        for c in configs {
+            let old = self.queues.get(&c.id).copied();
+            let state = old.unwrap_or(QueueState::new(c.max_active, false));
+            queues.insert(c.id, QueueState { max_active: c.max_active, ..state });
+        }
+        self.queues = queues;
+        // The main queue always runs; downloads of a removed queue are now in it.
+        if let Some(q) = self.queues.get_mut(&MAIN_QUEUE) {
+            q.running = true;
         }
     }
 
+    fn set_queue_running(&mut self, queue: QueueId, running: bool) {
+        let Some(q) = self.queues.get_mut(&queue) else { return };
+        if queue == MAIN_QUEUE && !running {
+            return;
+        }
+        q.running = running;
+        if running {
+            return;
+        }
+        let stopping: Vec<DownloadId> = self
+            .entries
+            .iter()
+            .filter(|(_, e)| e.phase == Phase::Running && self.queue_of(e) == queue)
+            .map(|(&id, _)| id)
+            .collect();
+        for id in stopping {
+            self.stop_or(id, StopReason::QueueStop, |_, _| {});
+        }
+    }
+
+    /// Connections for a download without a count of its own: its site rule's, else the general setting.
+    fn default_connections(&self, url: &str) -> usize {
+        rules::find_for_url(&self.settings.site_rules, url)
+            .and_then(|r| r.connections)
+            .unwrap_or(self.settings.connections)
+            .clamp(1, 32)
+    }
+
+    /// Downloads without their own connection count follow the default (or their site rule).
+    fn set_default_connections(&mut self, n: usize) {
+        self.settings.connections = n.clamp(1, 32);
+        for e in self.entries.values().filter(|e| e.spec.connections.is_none()) {
+            e.target.store(self.default_connections(&e.spec.url), Ordering::SeqCst);
+        }
+    }
+
+    /// The client and settings for a download under `rule`: its own proxy when it names one. An unusable proxy is
+    /// an error, so the download never reaches the site another way.
+    fn client_for(&mut self, rule: Option<&SiteRule>) -> Result<(Client, Settings)> {
+        let Some(proxy) = rule.and_then(|r| r.proxy.clone()).filter(|p| *p != self.settings.proxy) else {
+            return Ok((self.client.clone(), self.settings.clone()));
+        };
+        let settings = Settings { proxy: proxy.clone(), ..self.settings.clone() };
+        if let Some(client) = self.rule_clients.get(&proxy) {
+            return Ok((client.clone(), settings));
+        }
+        let client = http::client(&settings)?;
+        self.rule_clients.insert(proxy, client.clone());
+        Ok((client, settings))
+    }
+
     fn update_settings(&mut self, settings: Settings) {
+        self.rule_clients.clear();
         match http::client(&settings) {
             Ok(client) => self.client = client,
             // Keep the old client: a bad proxy setting should not stop the engine.
@@ -424,6 +661,26 @@ impl Actor {
         let connections = settings.connections;
         self.settings = Settings { max_active: settings.max_active.max(1), ..settings };
         self.set_default_connections(connections);
+    }
+
+    fn set_url(&mut self, id: DownloadId, url: String) {
+        let Some(link) = crate::http::parse_link(&url) else { return };
+        let Some(e) = self.entries.get_mut(&id) else { return };
+        if e.phase == Phase::Done || e.spec.video.is_some() {
+            return;
+        }
+        // Browser cookies and logins belong to the old link's site: never hand them to another one.
+        crate::http::keep_credentials_for(&e.spec.url, &link.url, &mut e.spec.headers);
+        e.spec.url = link.url;
+        e.relinked = true;
+        match e.phase {
+            Phase::Running => self.stop_or(id, StopReason::Relink, |_, _| {}),
+            Phase::Paused | Phase::Failed => {
+                e.phase = Phase::Queued;
+                self.emit(id, Status::Queued);
+            }
+            Phase::Queued | Phase::Done => {}
+        }
     }
 
     /// Throws away the partial data of a download that is not running and queues it again.
@@ -436,6 +693,7 @@ impl Actor {
             let _ = std::fs::remove_file(state::state_path(&path));
         }
         e.spec.resume_path = None;
+        e.relinked = false;
         e.phase = Phase::Queued;
         self.emit(id, Status::Queued);
     }
@@ -453,12 +711,51 @@ impl Actor {
     }
 
     fn schedule(&mut self) {
-        let running = self.entries.values().filter(|e| e.phase == Phase::Running).count();
-        let free = self.settings.max_active.saturating_sub(running);
-        let queued: Vec<DownloadId> =
-            self.order.iter().copied().filter(|id| self.entries[id].phase == Phase::Queued).take(free).collect();
-        for id in queued {
+        let mut running = 0;
+        let mut per_queue: HashMap<QueueId, usize> = HashMap::new();
+        for e in self.entries.values().filter(|e| e.phase == Phase::Running) {
+            running += 1;
+            *per_queue.entry(self.queue_of(e)).or_default() += 1;
+        }
+        let mut start = Vec::new();
+        for &id in &self.order {
+            if running >= self.settings.max_active {
+                break;
+            }
+            let e = &self.entries[&id];
+            if e.phase != Phase::Queued {
+                continue;
+            }
+            let queue = self.queue_of(e);
+            let q = self.queues[&queue];
+            let busy = per_queue.entry(queue).or_default();
+            if !q.running || (q.max_active > 0 && *busy >= q.max_active) {
+                continue;
+            }
+            *busy += 1;
+            running += 1;
+            start.push((id, queue));
+        }
+        for (id, queue) in start {
+            if let Some(q) = self.queues.get_mut(&queue) {
+                q.had_work = true;
+            }
             self.start_job(id);
+        }
+        self.report_empty_queues();
+    }
+
+    /// Tells the app about running queues that just ran out of downloads (for "when done: shut down" and the like).
+    fn report_empty_queues(&mut self) {
+        let mut busy: Vec<QueueId> = Vec::new();
+        for e in self.entries.values().filter(|e| matches!(e.phase, Phase::Queued | Phase::Running)) {
+            busy.push(self.queue_of(e));
+        }
+        for (&id, q) in self.queues.iter_mut() {
+            if q.running && q.had_work && !busy.contains(&id) {
+                q.had_work = false;
+                let _ = self.events.try_send(Event::QueueDone { queue: id });
+            }
         }
     }
 
@@ -468,23 +765,51 @@ impl Actor {
         entry.phase = Phase::Running;
         entry.cancel = Some(token.clone());
         entry.stop_reason = None;
+        let same_file = std::mem::take(&mut entry.relinked);
+        entry.keep = Arc::new(AtomicBool::new(false));
+        let keep = entry.keep.clone();
         let mut spec = entry.spec.clone();
         spec.resume_path = entry.path.clone();
+        let (target, limiter, sequential) = (entry.target.clone(), entry.limiter.clone(), entry.sequential.clone());
+        let checksum = entry.checksum.clone();
+        let rule = rules::find_for_url(&self.settings.site_rules, &spec.url).cloned();
+        let own_headers = spec.headers.clone();
+        if let Some(rule) = &rule {
+            spec.headers = rules::merge_headers(rule, &spec.headers);
+        }
+        let (client, settings) = match self.client_for(rule.as_ref()) {
+            Ok(pair) => pair,
+            Err(e) => {
+                self.emit(id, Status::Downloading);
+                let _ = self.notes_tx.send((id, JobNote::Finished(Outcome::Failed(e))));
+                return;
+            }
+        };
         let ctx = JobContext {
             id,
             spec,
-            settings: self.settings.clone(),
-            client: self.client.clone(),
+            settings,
+            client,
             global: self.global.clone(),
-            local: entry.limiter.clone(),
-            target: entry.target.clone(),
+            local: limiter,
+            target,
             events: self.events.clone(),
             notes: self.notes_tx.clone(),
             cancel: token,
+            same_file,
+            general_proxy: self.settings.proxy.clone(),
+            host_limits: self.host_limits.clone(),
+            sequential,
+            checksum,
+            keep,
+            own_headers,
         };
         let notes = self.notes_tx.clone();
         tokio::spawn(async move {
-            let outcome = download::run(ctx).await;
+            let outcome = match ctx.spec.video.clone() {
+                Some(request) => crate::video::run(ctx, request).await,
+                None => download::run(ctx).await,
+            };
             let _ = notes.send((id, JobNote::Finished(outcome)));
         });
         self.emit(id, Status::Downloading);
@@ -506,10 +831,10 @@ impl Actor {
         entry.cancel = None;
         let reason = entry.stop_reason.take();
         match (reason, outcome) {
-            (_, Outcome::Completed { path, size }) => {
+            (_, Outcome::Completed { path, size, verified }) => {
                 entry.phase = Phase::Done;
                 entry.path = Some(path.clone());
-                self.emit(id, Status::Completed { path, size });
+                self.emit(id, Status::Completed { path, size, verified });
             }
             (_, Outcome::Skipped { path }) => {
                 entry.phase = Phase::Done;
@@ -524,6 +849,15 @@ impl Actor {
                 entry.phase = Phase::Paused;
                 self.restart(id);
             }
+            (Some(StopReason::Relink), Outcome::Stopped | Outcome::Failed(_)) => {
+                entry.phase = Phase::Queued;
+                entry.relinked = true;
+                self.emit(id, Status::Queued);
+            }
+            (Some(StopReason::QueueStop), Outcome::Stopped | Outcome::Failed(_)) => {
+                entry.phase = Phase::Queued;
+                self.emit(id, Status::Queued);
+            }
             (Some(StopReason::Pause | StopReason::Shutdown) | None, Outcome::Stopped) => {
                 entry.phase = Phase::Paused;
                 self.emit(id, Status::Paused);
@@ -534,7 +868,12 @@ impl Actor {
             }
             (None, Outcome::Failed(error)) => {
                 entry.phase = Phase::Failed;
-                self.emit(id, Status::Failed { kind: error.kind(), message: error.to_string() });
+                // Resuming stays protected: only Restart throws the kept part away.
+                entry.relinked = error.kind() == ErrorKind::LinkMismatch;
+                self.emit(
+                    id,
+                    Status::Failed { kind: error.kind(), code: error.status_code(), message: error.to_string() },
+                );
             }
         }
     }

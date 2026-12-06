@@ -6,7 +6,10 @@ use std::time::{Duration, Instant};
 
 use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
 use ferry_core::segments::SegmentView;
-use ferry_core::{Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, Settings, Status, state};
+use ferry_core::{
+    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, QueueConfig, Settings, SiteRule, Status,
+    VideoRequest, state,
+};
 use sha2::{Digest, Sha256};
 use support::{Options, Server, data, temp_dir};
 
@@ -61,6 +64,7 @@ async fn watch(engine: &EngineHandle, seen: &mut Seen, done: impl Fn(&Seen) -> b
                 seen.segments = segments;
             }
             Event::Status { status, .. } => seen.status = Some(status),
+            Event::QueueDone { .. } => {}
         }
     }
 }
@@ -135,6 +139,40 @@ async fn unknown_size_is_streamed_to_the_end() {
 }
 
 #[tokio::test]
+async fn an_endless_stream_is_stopped_and_kept() {
+    let body = data(100_000, 6);
+    let server = Server::start(body.clone(), Options::default()).await;
+    let dir = temp_dir("live");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 3, spec: spec(server.url("/endless/radio.mp3"), &dir, 8), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 250_000).await;
+    engine.send(Command::Keep(3));
+    watch(&engine, &mut seen, finished).await;
+    let kept = std::fs::read(completed_path(&seen)).unwrap();
+    // What arrived, whole and in order: the source repeated, cut where the user stopped.
+    assert!(kept.len() > 250_000);
+    assert!(matches!(seen.status, Some(Status::Completed { size, verified: None, .. }) if size == kept.len() as u64));
+    assert!(kept.iter().enumerate().all(|(i, b)| *b == body[i % body.len()]));
+    assert!(!state::part_path(&completed_path(&seen)).exists());
+}
+
+#[tokio::test]
+async fn keep_is_ignored_for_a_download_of_known_size() {
+    let body = data(2 * MIB, 7);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("keep-known");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 4, spec: spec(server.url("/file.bin"), &dir, 2), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 200_000).await;
+    engine.send(Command::Keep(4));
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+#[tokio::test]
 async fn pause_and_resume_continues_where_it_stopped() {
     let body = data(4 * MIB, 5);
     let server =
@@ -153,6 +191,89 @@ async fn pause_and_resume_continues_where_it_stopped() {
     assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
     let served = server.state.bytes_served.load(Ordering::SeqCst);
     assert!(served < (body.len() as u64) * 5 / 4, "resume refetched too much: {served}");
+}
+
+/// Downloads part of `/signed/big.bin`, pauses, lets the link expire and resumes: the download fails as expired.
+async fn expire_midway(server: &Server, dir: &Path) -> (EngineHandle, Seen) {
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 3, spec: spec(server.url("/signed/big.bin?token=old"), dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > MIB as u64).await;
+    engine.send(Command::Pause(3));
+    watch(&engine, &mut seen, |s| s.status == Some(Status::Paused)).await;
+    server.state.expired.store(true, Ordering::SeqCst);
+    engine.send(Command::Resume(3));
+    watch(&engine, &mut seen, finished).await;
+    assert!(
+        matches!(seen.status, Some(Status::Failed { kind: ErrorKind::LinkExpired, code: Some(403), .. })),
+        "{:?}",
+        seen.status
+    );
+    (engine, seen)
+}
+
+#[tokio::test]
+async fn a_new_link_continues_an_expired_download() {
+    let body = data(4 * MIB, 15);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("relink");
+    let (engine, mut seen) = expire_midway(&server, &dir).await;
+    let path = seen.path.clone().unwrap();
+    engine.send(Command::SetUrl { id: 3, url: server.url("/fresh/big.bin?token=new") });
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(completed_path(&seen), path, "the new link must finish the same file");
+    assert_eq!(sha(&std::fs::read(&path).unwrap()), sha(&body));
+    let served = server.state.bytes_served.load(Ordering::SeqCst);
+    assert!(served < (body.len() as u64) * 5 / 4, "the new link refetched too much: {served}");
+}
+
+#[tokio::test]
+async fn a_link_to_another_file_keeps_the_downloaded_part() {
+    let body = data(4 * MIB, 16);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("relink-other");
+    let (engine, mut seen) = expire_midway(&server, &dir).await;
+    let path = seen.path.clone().unwrap();
+    let kept = std::fs::read(state::state_path(&path)).unwrap();
+    server.replace(data(3 * MIB, 17), "\"other\"");
+    engine.send(Command::SetUrl { id: 3, url: server.url("/fresh/other.bin") });
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert!(matches!(seen.status, Some(Status::Failed { kind: ErrorKind::LinkMismatch, .. })), "{:?}", seen.status);
+    assert!(state::part_path(&path).exists(), "the downloaded part was deleted");
+    assert_eq!(std::fs::read(state::state_path(&path)).unwrap(), kept, "the resume state changed");
+    // Resuming does not throw the part away either; only Restart takes the new file from the start.
+    engine.send(Command::Resume(3));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert!(matches!(seen.status, Some(Status::Failed { kind: ErrorKind::LinkMismatch, .. })), "{:?}", seen.status);
+    assert!(state::part_path(&path).exists());
+    engine.send(Command::Restart(3));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(std::fs::read(completed_path(&seen)).unwrap().len(), 3 * MIB);
+}
+
+#[tokio::test]
+async fn new_links_are_ignored_for_finished_downloads_and_bad_urls() {
+    let body = data(64 * 1024, 18);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("relink-done");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 4, spec: spec(server.url("/small.bin"), &dir, 1), paused: true });
+    engine.send(Command::SetUrl { id: 4, url: "ftp://elsewhere.example/small.bin".into() });
+    engine.send(Command::Resume(4));
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    let path = completed_path(&seen);
+    let requests = server.state.requests.load(Ordering::SeqCst);
+    engine.send(Command::SetUrl { id: 4, url: server.url("/small.bin?again") });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(server.state.requests.load(Ordering::SeqCst), requests, "a finished download started again");
+    assert_eq!(std::fs::read(path).unwrap(), body);
 }
 
 #[tokio::test]
@@ -243,8 +364,9 @@ async fn missing_file_fails_with_an_http_error() {
     let dir = temp_dir("missing");
     let seen = download(&server, "/missing", &dir, 4).await;
     match seen.status {
-        Some(Status::Failed { kind, message }) => {
+        Some(Status::Failed { kind, code, message }) => {
             assert_eq!(kind, ErrorKind::Http);
+            assert_eq!(code, Some(404));
             assert!(message.contains("404"), "{message}");
         }
         other => panic!("expected failure, got {other:?}"),
@@ -478,4 +600,539 @@ async fn two_overwriting_downloads_of_one_name_do_not_share_a_part_file() {
     assert_eq!(sha(&std::fs::read(dir.join("twice.bin")).unwrap()), sha(&body));
     let leftovers: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
     assert_eq!(leftovers.len(), 1, "left behind: {leftovers:?}");
+}
+
+fn hex(bytes: &[u8]) -> String {
+    sha(bytes).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+async fn download_with_checksum(server: &Server, dir: &Path, checksum: &str) -> Seen {
+    let engine = EngineHandle::start(settings()).unwrap();
+    let spec = DownloadSpec { checksum: Checksum::parse(checksum), ..spec(server.url("/sum.bin"), dir, 4) };
+    engine.send(Command::Add { id: 1, spec, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    seen
+}
+
+#[tokio::test]
+async fn matching_checksum_completes() {
+    let body = data(2 * MIB, 30);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("checksum-ok");
+    let seen = download_with_checksum(&server, &dir, &format!("sha256:{}", hex(&body))).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    // The engine says which checksum it checked.
+    assert!(
+        matches!(&seen.status, Some(Status::Completed { verified: Some(c), .. }) if c.hex == hex(&body)),
+        "{:?}",
+        seen.status
+    );
+}
+
+#[tokio::test]
+async fn an_unchecked_download_is_not_reported_as_verified() {
+    let body = data(MIB, 32);
+    let server = Server::start(body, Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("checksum-none");
+    let seen = download(&server, "/plain.bin", &dir, 2).await;
+    assert!(matches!(seen.status, Some(Status::Completed { verified: None, .. })), "{:?}", seen.status);
+}
+
+#[tokio::test]
+async fn videos_take_no_checksum() {
+    let dir = temp_dir("video-checksum");
+    let engine = EngineHandle::start(Settings { ytdlp: Some(fake_ytdlp(&dir, false)), ..settings() }).unwrap();
+    let spec = DownloadSpec {
+        url: "https://video.example/watch?v=abc".into(),
+        dirs: DestDirs::new(dir.to_path_buf()),
+        video: Some(VideoRequest::default()),
+        ..Default::default()
+    };
+    engine.send(Command::Add { id: 1, spec, paused: true });
+    engine.send(Command::SetChecksum { id: 1, checksum: Checksum::parse(&"0".repeat(64)) });
+    engine.send(Command::Resume(1));
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert!(matches!(seen.status, Some(Status::Completed { verified: None, .. })), "{:?}", seen.status);
+}
+
+#[tokio::test]
+async fn wrong_checksum_fails_as_corrupt() {
+    let body = data(MIB, 31);
+    let server = Server::start(body, Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("checksum-bad");
+    let seen = download_with_checksum(&server, &dir, &"0".repeat(64)).await;
+    match seen.status {
+        Some(Status::Failed { kind, .. }) => assert_eq!(kind, ErrorKind::Corrupt),
+        other => panic!("expected a corrupt file, got {other:?}"),
+    }
+    // No file under the final name: only the partial data stays, for a restart.
+    assert!(!dir.join("sum.bin").exists());
+}
+
+/// Collects status changes and finished queues until `done` says stop (or 20 s pass).
+async fn statuses(
+    engine: &EngineHandle,
+    done: impl Fn(&[(u64, Status)], &[u32]) -> bool,
+) -> (Vec<(u64, Status)>, Vec<u32>) {
+    let events = engine.events();
+    let (mut seen, mut queues) = (Vec::new(), Vec::new());
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !done(&seen, &queues) {
+        let left = deadline.saturating_duration_since(Instant::now());
+        match tokio::time::timeout(left, events.recv()).await.expect("timed out").expect("engine gone") {
+            Event::Status { id, status: Status::Failed { message, .. } } => panic!("{id} failed: {message}"),
+            Event::Status { id, status } => seen.push((id, status)),
+            Event::QueueDone { queue } => queues.push(queue),
+            _ => {}
+        }
+    }
+    (seen, queues)
+}
+
+fn completed(seen: &[(u64, Status)]) -> usize {
+    seen.iter().filter(|(_, s)| matches!(s, Status::Completed { .. })).count()
+}
+
+#[tokio::test]
+async fn a_stopped_queue_waits_and_runs_in_its_own_order_when_started() {
+    let server = Server::start(data(256 * 1024, 40), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("queue-start");
+    let engine = EngineHandle::start(Settings { max_active: 3, ..settings() }).unwrap();
+    engine.send(Command::SetQueues(vec![QueueConfig { id: 7, max_active: 1 }]));
+    for id in 1..=3 {
+        let spec = DownloadSpec { queue: 7, ..spec(server.url(&format!("/n{id}.bin")), &dir, 1) };
+        engine.send(Command::Add { id, spec, paused: false });
+    }
+    engine.send(Command::Reorder { id: 3, before: Some(1) });
+    // Nothing runs while the queue is stopped.
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(server.state.requests.load(Ordering::SeqCst), 0);
+
+    engine.send(Command::SetQueueRunning { queue: 7, running: true });
+    let (seen, queues) = statuses(&engine, |seen, queues| completed(seen) == 3 && !queues.is_empty()).await;
+    let started: Vec<u64> = seen.iter().filter(|(_, s)| *s == Status::Downloading).map(|(id, _)| *id).collect();
+    assert_eq!(started, vec![3, 1, 2], "the queue's order and its limit of one");
+    assert_eq!(queues, vec![7]);
+}
+
+#[tokio::test]
+async fn stopping_a_queue_sends_its_downloads_back_to_waiting() {
+    let body = data(2 * MIB, 41);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("queue-stop");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::SetQueues(vec![QueueConfig { id: 2, max_active: 0 }]));
+    engine.send(Command::SetQueueRunning { queue: 2, running: true });
+    let spec = DownloadSpec { queue: 2, ..spec(server.url("/night.bin"), &dir, 2) };
+    engine.send(Command::Add { id: 1, spec, paused: false });
+    statuses(&engine, |seen, _| seen.iter().any(|(_, s)| *s == Status::Downloading)).await;
+    tokio::time::sleep(Duration::from_millis(400)).await;
+
+    engine.send(Command::SetQueueRunning { queue: 2, running: false });
+    let (seen, _) = statuses(&engine, |seen, _| seen.iter().any(|(_, s)| *s == Status::Queued)).await;
+    assert!(!seen.iter().any(|(_, s)| *s == Status::Paused));
+
+    // Started again, it continues and the file is whole.
+    engine.send(Command::SetQueueRunning { queue: 2, running: true });
+    let (seen, _) = statuses(&engine, |seen, _| completed(seen) == 1).await;
+    let path = seen
+        .iter()
+        .find_map(|(_, s)| match s {
+            Status::Completed { path, .. } => Some(path.clone()),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(sha(&std::fs::read(path).unwrap()), sha(&body));
+}
+
+/// A stand-in for yt-dlp: prints the lines Ferry asks for and writes a small file, or fails like yt-dlp does.
+fn fake_ytdlp(dir: &Path, fail: bool) -> PathBuf {
+    let script = dir.join("fake-yt-dlp");
+    let body = if fail {
+        "#!/bin/sh\necho 'ERROR: [site] abc: Video unavailable' >&2\nexit 1\n".to_string()
+    } else {
+        r#"#!/bin/sh
+out=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) out="$2"; shift ;;
+    --) shift; break ;;
+  esac
+  shift
+done
+file=$(printf '%s' "$out" | sed 's/%(title).150B \[%(id)s\].%(ext)s/Clip [abc].mp4/')
+echo "FERRY-NAME $file"
+echo "FERRY-PROGRESS 500 1000 NA 250.0"
+printf 'video-bytes' > "$file"
+echo "FERRY-PROGRESS 1000 1000 NA 250.0"
+echo "FERRY-DONE $file"
+"#
+        .to_string()
+    };
+    std::fs::write(&script, body).unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+    script
+}
+
+async fn video_download(ytdlp: PathBuf, dir: &Path) -> Seen {
+    let engine = EngineHandle::start(Settings { ytdlp: Some(ytdlp), ..settings() }).unwrap();
+    let spec = DownloadSpec {
+        url: "https://video.example/watch?v=abc".into(),
+        dirs: DestDirs::new(dir.to_path_buf()),
+        video: Some(VideoRequest::default()),
+        ..Default::default()
+    };
+    engine.send(Command::Add { id: 1, spec, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    seen
+}
+
+#[tokio::test]
+async fn a_video_comes_through_ytdlp() {
+    let dir = temp_dir("video-ok");
+    let seen = video_download(fake_ytdlp(&dir, false), &dir).await;
+    let path = completed_path(&seen);
+    assert_eq!(path, dir.join("Clip [abc].mp4"));
+    assert_eq!(std::fs::read(&path).unwrap(), b"video-bytes");
+    assert_eq!(seen.host.as_deref(), Some("video.example"));
+}
+
+#[tokio::test]
+async fn a_ytdlp_error_is_reported() {
+    let dir = temp_dir("video-error");
+    let seen = video_download(fake_ytdlp(&dir, true), &dir).await;
+    match seen.status {
+        Some(Status::Failed { kind, message, .. }) => {
+            assert_eq!(kind, ErrorKind::Other);
+            assert!(message.contains("Video unavailable"), "{message}");
+        }
+        other => panic!("expected a failure, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn a_missing_ytdlp_is_named() {
+    let dir = temp_dir("video-missing");
+    let seen = video_download(dir.join("no-such-program"), &dir).await;
+    match seen.status {
+        Some(Status::Failed { kind, .. }) => assert_eq!(kind, ErrorKind::ToolMissing),
+        other => panic!("expected a failure, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn a_site_rule_sets_the_browser_identity_headers_and_connections() {
+    let body = data(2 * MIB, 40);
+    let server = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("rule-headers");
+    let rule = SiteRule {
+        pattern: "127.0.0.1".into(),
+        user_agent: Some("RuleAgent/1.0".into()),
+        headers: vec![("X-Site".into(), "yes".into()), ("Referer".into(), "https://rule.example/".into())],
+        connections: Some(1),
+        proxy: None,
+    };
+    let engine = EngineHandle::start(Settings { site_rules: vec![rule], ..settings() }).unwrap();
+    let mut s = spec(server.url("/ruled.bin"), &dir, 1);
+    s.connections = None;
+    s.headers = vec![("Referer".into(), "https://browser.example/".into())];
+    engine.send(Command::Add { id: 1, spec: s, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let heads = server.state.heads.lock().unwrap().clone();
+    assert!(!heads.is_empty());
+    for head in &heads {
+        let lower = head.to_ascii_lowercase();
+        assert!(lower.contains("user-agent: ruleagent/1.0"), "{head}");
+        assert!(lower.contains("x-site: yes"), "{head}");
+        assert!(lower.contains("referer: https://rule.example/") && !lower.contains("browser.example"), "{head}");
+    }
+    assert_eq!(server.state.max_active.load(Ordering::SeqCst), 1, "the rule's one connection was not used");
+}
+
+#[tokio::test]
+async fn a_site_rule_proxy_applies_to_its_site_only() {
+    let body = data(MIB, 41);
+    let proxy = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let direct = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("rule-proxy");
+    let rule = SiteRule {
+        pattern: "ferry-rule-test.invalid".into(),
+        proxy: Some(Proxy::Manual {
+            kind: ProxyKind::Http,
+            host: "127.0.0.1".into(),
+            port: proxy.addr.port(),
+            username: None,
+            password: None,
+        }),
+        ..Default::default()
+    };
+    let engine = EngineHandle::start(Settings { proxy: Proxy::None, site_rules: vec![rule], ..settings() }).unwrap();
+    // This host does not resolve: it only works through the rule's proxy.
+    engine.send(Command::Add {
+        id: 1,
+        spec: spec("http://cdn.ferry-rule-test.invalid/a.bin".into(), &dir, 2),
+        paused: false,
+    });
+    engine.send(Command::Add { id: 2, spec: spec(direct.url("/b.bin"), &dir, 2), paused: false });
+    let (seen, _) = statuses(&engine, |s, _| completed(s) == 2).await;
+    assert_eq!(completed(&seen), 2, "{seen:?}");
+    assert!(proxy.state.proxied.load(Ordering::SeqCst) >= 1);
+    assert_eq!(direct.state.proxied.load(Ordering::SeqCst), 0, "the other site went through a proxy");
+}
+
+#[tokio::test]
+async fn an_unusable_rule_proxy_fails_instead_of_going_direct() {
+    let body = data(64 * 1024, 42);
+    let server = Server::start(body, Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("rule-bad-proxy");
+    let rule = SiteRule {
+        pattern: "127.0.0.1".into(),
+        proxy: Some(Proxy::Manual {
+            kind: ProxyKind::Http,
+            host: "bad host".into(),
+            port: 8080,
+            username: None,
+            password: None,
+        }),
+        ..Default::default()
+    };
+    let engine = EngineHandle::start(Settings { proxy: Proxy::None, site_rules: vec![rule], ..settings() }).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/x.bin"), &dir, 1), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert!(matches!(seen.status, Some(Status::Failed { .. })), "{:?}", seen.status);
+    assert_eq!(server.state.requests.load(Ordering::SeqCst), 0, "the site was reached without the proxy");
+}
+
+#[tokio::test]
+async fn rule_headers_stay_on_their_site_after_a_redirect() {
+    let body = data(MIB, 43);
+    let start = Server::start(Vec::new(), Options::default()).await;
+    let file = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("rule-redirect-headers");
+    let rule =
+        SiteRule { pattern: "localhost".into(), headers: vec![("X-Secret".into(), "s1".into())], ..Default::default() };
+    let engine = EngineHandle::start(Settings { site_rules: vec![rule], ..settings() }).unwrap();
+    let target = file.url("/moved.bin");
+    let url = format!("http://localhost:{}/go?to={target}", start.addr.port());
+    let mut s = spec(url, &dir, 2);
+    s.headers = vec![("Cookie".into(), "session=1".into())];
+    engine.send(Command::Add { id: 1, spec: s, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let first = start.state.heads.lock().unwrap().clone();
+    assert!(first.iter().all(|h| h.to_ascii_lowercase().contains("x-secret: s1")));
+    for head in file.state.heads.lock().unwrap().iter() {
+        let lower = head.to_ascii_lowercase();
+        assert!(!lower.contains("x-secret"), "the rule's header reached another site: {head}");
+        assert!(!lower.contains("session=1"), "the cookie reached another site: {head}");
+    }
+}
+
+#[tokio::test]
+async fn a_redirect_out_of_a_rule_uses_the_general_proxy_again() {
+    let body = data(MIB, 44);
+    let proxy = Server::start(body.clone(), Options { ranges: true, ..Default::default() }).await;
+    let start = Server::start(Vec::new(), Options::default()).await;
+    let dir = temp_dir("rule-redirect-proxy");
+    let general = Proxy::Manual {
+        kind: ProxyKind::Http,
+        host: "127.0.0.1".into(),
+        port: proxy.addr.port(),
+        username: None,
+        password: None,
+    };
+    let rule = SiteRule { pattern: "localhost".into(), proxy: Some(Proxy::None), ..Default::default() };
+    let engine = EngineHandle::start(Settings { proxy: general, site_rules: vec![rule], ..settings() }).unwrap();
+    // The rule sends localhost direct; the file's host does not resolve, so it only works through the general proxy.
+    let url = format!("http://localhost:{}/go?to=http://ferry-redirect-test.invalid/far.bin", start.addr.port());
+    engine.send(Command::Add { id: 1, spec: spec(url, &dir, 2), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(start.state.proxied.load(Ordering::SeqCst), 0, "the rule's site went through the proxy");
+    assert!(start.state.requests.load(Ordering::SeqCst) >= 1);
+    assert!(proxy.state.proxied.load(Ordering::SeqCst) >= 2, "the redirect target skipped the general proxy");
+}
+
+#[tokio::test]
+async fn a_quiet_connection_is_opened_again_without_waiting_for_the_timeout() {
+    let body = data(2 * MIB, 50);
+    let opts = Options { ranges: true, stall_count: 2, stall_after: 100 * 1024, ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("stall");
+    // The read timeout alone would hang this test for 30 s.
+    let settings = Settings { stall_timeout: Duration::from_millis(400), ..settings() };
+    let engine = EngineHandle::start(settings).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/quiet.bin"), &dir, 4), paused: false });
+    let started = Instant::now();
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert!(started.elapsed() < Duration::from_secs(10), "took {:?}", started.elapsed());
+}
+
+#[tokio::test]
+async fn a_connection_far_behind_the_others_is_replaced() {
+    let body = data(4 * MIB, 51);
+    let opts =
+        Options { ranges: true, throttle: Some(2 * MIB as u64), slow_first: Some(8 * 1024), ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("slow");
+    let settings = Settings { slow_window: Duration::from_millis(300), ..settings() };
+    let engine = EngineHandle::start(settings).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/uneven.bin"), &dir, 4), paused: false });
+    let started = Instant::now();
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    // Kept to the end, the 8 KiB/s connection alone would need many seconds for its last piece.
+    assert!(started.elapsed() < Duration::from_secs(5), "took {:?}", started.elapsed());
+}
+
+#[tokio::test]
+async fn a_learned_connection_limit_applies_to_the_next_download_from_that_server() {
+    let body = data(2 * MIB, 52);
+    let opts = Options { ranges: true, throttle: Some(2 * MIB as u64), max_connections: Some(2), ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("host-limit");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/first.bin"), &dir, 8), paused: false });
+    let (seen, _) = statuses(&engine, |s, _| completed(s) == 1).await;
+    assert_eq!(completed(&seen), 1);
+    let first = server.state.refused.swap(0, Ordering::SeqCst);
+    assert!(first >= 3, "the server refused only {first} connections");
+    server.state.max_active.store(0, Ordering::SeqCst);
+    engine.send(Command::Add { id: 2, spec: spec(server.url("/second.bin"), &dir, 8), paused: false });
+    let (seen, _) = statuses(&engine, |s, _| completed(s) == 1).await;
+    assert_eq!(completed(&seen), 1);
+    let second = server.state.refused.load(Ordering::SeqCst);
+    assert_eq!(second, 0, "the second download asked for too many again (first: {first} refused)");
+    // Two connections, plus a moment of overlap while a finished answer is still being counted out.
+    assert!(server.state.max_active.load(Ordering::SeqCst) <= 3);
+}
+
+/// Bytes complete from the start of the file without a gap.
+fn front(segments: &[SegmentView]) -> u64 {
+    let mut sorted: Vec<&SegmentView> = segments.iter().filter(|s| s.end > s.start).collect();
+    sorted.sort_by_key(|s| s.start);
+    let mut done = 0;
+    for s in sorted {
+        if s.start > done {
+            break;
+        }
+        done = done.max(s.pos);
+        if s.pos < s.end {
+            break;
+        }
+    }
+    done
+}
+
+/// Downloads until `at` bytes are in and returns the complete front at that moment.
+async fn front_at(engine: &EngineHandle, seen: &mut Seen, at: u64) -> u64 {
+    watch(engine, seen, |s| s.downloaded >= at).await;
+    front(&seen.segments)
+}
+
+#[tokio::test]
+async fn in_order_the_start_of_the_file_is_complete_first() {
+    let body = data(4 * MIB, 60);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("in-order");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let s = DownloadSpec { sequential: true, ..spec(server.url("/movie.mkv"), &dir, 4) };
+    engine.send(Command::Add { id: 1, spec: s, paused: false });
+    let mut seen = Seen::default();
+    let at = 2 * MIB as u64;
+    let complete = front_at(&engine, &mut seen, at).await;
+    // Four connections each hold at most one 256 KiB chunk ahead of the front.
+    assert!(complete + MIB as u64 >= seen.downloaded, "front {complete} of {} downloaded", seen.downloaded);
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+#[tokio::test]
+async fn switching_to_in_order_while_running_moves_the_connections_to_the_front() {
+    let body = data(4 * MIB, 61);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("in-order-switch");
+    // 32 KiB splits: in-order chunks of 128 KiB.
+    let engine = EngineHandle::start(Settings { min_split: 32 * 1024, ..settings() }).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/switch.mkv"), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    let before = front_at(&engine, &mut seen, MIB as u64 / 2).await;
+    // Spread out over four quarters: the front is a fraction of what came in.
+    assert!(before * 2 < seen.downloaded, "front {before} of {}", seen.downloaded);
+    engine.send(Command::SetSequential { id: 1, on: true });
+    // Kept in quarters, the front would be under 1 MiB here.
+    let after = front_at(&engine, &mut seen, 7 * MIB as u64 / 2).await;
+    assert!(after >= 2 * MIB as u64, "front {after} of {} after switching", seen.downloaded);
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+#[tokio::test]
+async fn an_in_order_download_resumes_from_its_compact_state() {
+    let body = data(4 * MIB, 62);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("in-order-resume");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let s = DownloadSpec { sequential: true, ..spec(server.url("/series.mkv"), &dir, 4) };
+    engine.send(Command::Add { id: 1, spec: s, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 2 * MIB as u64).await;
+    engine.send(Command::Pause(1));
+    watch(&engine, &mut seen, |s| s.status == Some(Status::Paused)).await;
+    let path = seen.path.clone().unwrap();
+    let saved = state::load(&state::state_path(&path)).unwrap();
+    assert!(saved.segments.len() <= 6, "the resume file kept {} segments", saved.segments.len());
+    engine.send(Command::Resume(1));
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let served = server.state.bytes_served.load(Ordering::SeqCst);
+    assert!(served < (body.len() as u64) * 5 / 4, "resume refetched too much: {served}");
+}
+
+#[tokio::test]
+async fn a_checksum_given_while_downloading_is_checked_at_the_end() {
+    let body = data(2 * MIB, 70);
+    let right = Sha256::digest(&body).iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("late-checksum");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/wrong.iso"), &dir, 2), paused: false });
+    engine.send(Command::Add { id: 2, spec: spec(server.url("/right.iso"), &dir, 2), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 0).await;
+    engine.send(Command::SetChecksum { id: 1, checksum: Checksum::parse(&"0".repeat(64)) });
+    engine.send(Command::SetChecksum { id: 2, checksum: Checksum::parse(&right) });
+    let events = engine.events();
+    let (mut one, mut two) = (None, None);
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while one.is_none() || two.is_none() {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if let Event::Status { id, status } = tokio::time::timeout(left, events.recv()).await.unwrap().unwrap() {
+            let done = matches!(status, Status::Completed { .. } | Status::Failed { .. });
+            match id {
+                1 if done => one = Some(status),
+                2 if done => two = Some(status),
+                _ => {}
+            }
+        }
+    }
+    assert!(matches!(one, Some(Status::Failed { kind: ErrorKind::Corrupt, .. })), "{one:?}");
+    assert!(matches!(two, Some(Status::Completed { .. })), "{two:?}");
 }

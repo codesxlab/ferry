@@ -64,12 +64,61 @@ pub fn page(ferry: &Ferry, dialog: &adw::PreferencesDialog) -> adw::PreferencesP
     ));
     queue.add(&switch_row(
         &s,
+        "watch-clipboard",
+        &gettext("Offer Copied Links"),
+        Some(&gettext("A copied download link can be added with one click. On Wayland, Ferry notices it when its window is in front")),
+    ));
+    queue.add(&switch_row(
+        &s,
         "browser-confirm",
         &gettext("Ask Before Downloading From the Browser"),
         Some(&gettext("Shows the Add Download window instead of starting at once")),
     ));
     page.add(&queue);
+    page.add(&video_group(ferry, dialog));
     page
+}
+
+/// Videos: yt-dlp and Deno (with a button that sets up or updates both) and ffmpeg.
+fn video_group(ferry: &Ferry, dialog: &adw::PreferencesDialog) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder()
+        .title(gettext("Videos"))
+        .description(gettext(
+            "Videos on web pages are fetched with yt-dlp, which needs Deno for all of YouTube’s formats; ffmpeg joins the best video and sound. Setting up downloads yt-dlp and Deno, about 80 MB.",
+        ))
+        .build();
+    let ytdlp = adw::ActionRow::builder().use_markup(false).title("yt-dlp").build();
+    let button =
+        gtk::Button::builder().label(gettext("_Set Up")).use_underline(true).valign(gtk::Align::Center).build();
+    ytdlp.add_suffix(&button);
+    let deno = adw::ActionRow::builder().use_markup(false).title("Deno").build();
+    let ffmpeg = adw::ActionRow::builder().use_markup(false).title("ffmpeg").build();
+    group.add(&ytdlp);
+    group.add(&deno);
+    group.add(&ffmpeg);
+    let refresh = {
+        let (ytdlp, deno, ffmpeg, button) = (ytdlp.clone(), deno.clone(), ffmpeg.clone(), button.clone());
+        std::rc::Rc::new(move || {
+            let (ytdlp, deno, ffmpeg, button) = (ytdlp.clone(), deno.clone(), ffmpeg.clone(), button.clone());
+            gtk::glib::spawn_future_local(async move {
+                let status = crate::video_tools::status().await;
+                ytdlp.set_subtitle(&status.ytdlp);
+                deno.set_subtitle(&status.deno);
+                ffmpeg.set_subtitle(&status.ffmpeg);
+                button.set_label(&if status.ytdlp_ready { gettext("_Update") } else { gettext("_Set Up") });
+            });
+        })
+    };
+    refresh();
+    let (f, d) = (ferry.clone(), dialog.clone());
+    button.connect_clicked(move |b| {
+        let (d, refresh) = (d.clone(), refresh.clone());
+        crate::video_tools::install(&f, b, move |text| {
+            d.add_toast(adw::Toast::builder().title(text).use_markup(false).build());
+            refresh();
+        });
+    });
+    group
 }
 
 fn pick_folder(dialog: &adw::PreferencesDialog, title: &str, done: impl Fn(std::path::PathBuf) + 'static) {

@@ -7,7 +7,7 @@
   "default_locale": "en",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAn99tIZY+gyguCAwQ/zrkoyMNvhq6JDHyjTrcHZ8ftrCaaFBuWQL8pCgEk9Bos53K1iaQtvWvFhoZ+t/fe3q8d78hF4cxdz/DrIpzyJf7g5RBAgZZYdz6CSmqsfopud+XNjfBwtotB0570nhgeFmoF9eN2zkVOpv76970lC5ANEZ9G5bu19I5fIBAnnlQuEu6H5WgsSoHTuajiipAiQMEcCyeRoLkCtwy2ZmHULz/IbnkWom3Q/0CT2eX39qNP2GUb5L6ugrU79pYyWmmUBrCe0WDy9g4ikLyTs7ZMMAuAHahHBT98u9BMXm5SRvK2QS36TaesZ4DReJ8IkMctWpcTQIDAQAB",
   "minimum_chrome_version": "116",
-  "permissions": ["downloads", "nativeMessaging", "contextMenus", "storage", "cookies"],
+  "permissions": ["downloads", "nativeMessaging", "contextMenus", "storage", "cookies", "activeTab"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": { "default_popup": "popup.html", "default_title": "Ferry" },

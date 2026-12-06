@@ -4,13 +4,14 @@ use std::sync::Once;
 
 use reqwest::header::{
     ACCEPT_RANGES, CONTENT_DISPOSITION, CONTENT_RANGE, CONTENT_TYPE, ETAG, HeaderMap, HeaderName, HeaderValue,
-    LAST_MODIFIED, RANGE, RETRY_AFTER,
+    LAST_MODIFIED, LOCATION, RANGE, RETRY_AFTER,
 };
 use reqwest::{Client, StatusCode, Url};
 
 use crate::engine::{Proxy, ProxyKind, Settings};
 use crate::error::{Error, Result};
 use crate::naming;
+use crate::rules::{self, SiteRule};
 
 static CRYPTO: Once = Once::new();
 
@@ -25,7 +26,7 @@ pub(crate) fn client(settings: &Settings) -> Result<Client> {
         .http1_only()
         .connect_timeout(settings.connect_timeout)
         .read_timeout(settings.read_timeout)
-        .redirect(redirect_policy());
+        .redirect(redirect_policy(settings.site_rules.clone()));
     builder = match &settings.proxy {
         Proxy::None => builder.no_proxy(),
         // reqwest reads the environment by default.
@@ -84,18 +85,30 @@ pub fn parse_link(text: &str) -> Option<Link> {
     Some(Link { url: url.as_str().to_string(), host, https })
 }
 
-/// Follows up to 10 redirects but never from https down to http.
-fn redirect_policy() -> reqwest::redirect::Policy {
-    reqwest::redirect::Policy::custom(|attempt| {
+/// Follows up to 10 redirects but never from https down to http. A redirect to a host under another site rule (or
+/// out of a rule's hosts) is not followed: the answer comes back as it is, so the download can take that step itself
+/// with the other rule's proxy and headers ([`Probed::Moved`]); a rule's headers never travel to hosts it does not
+/// cover.
+fn redirect_policy(site_rules: Vec<SiteRule>) -> reqwest::redirect::Policy {
+    reqwest::redirect::Policy::custom(move |attempt| {
         let downgrade = attempt.url().scheme() == "http" && attempt.previous().iter().any(|u| u.scheme() == "https");
+        let other_rule = attempt.previous().first().is_some_and(|first| !same_rule(&site_rules, first, attempt.url()));
         if downgrade {
             attempt.error("refusing a redirect from https to http")
         } else if attempt.previous().len() > 10 {
             attempt.error("too many redirects")
+        } else if other_rule {
+            attempt.stop()
         } else {
             attempt.follow()
         }
     })
+}
+
+/// Whether the same site rule (or none) covers both links.
+pub(crate) fn same_rule(site_rules: &[SiteRule], a: &Url, b: &Url) -> bool {
+    let rule_of = |u: &Url| u.host_str().and_then(|h| rules::find(site_rules, h)).map(|r| r.pattern.clone());
+    site_rules.is_empty() || rule_of(a) == rule_of(b)
 }
 
 /// Headers that identify the user. Kept only while the file stays on the origin they were given for.
@@ -113,6 +126,14 @@ pub(crate) fn headers_for(original: &Url, target: &Url, headers: &HeaderMap) -> 
     cleaned
 }
 
+/// Drops the credential headers from `headers` unless `new` is on the origin of `old` (both are links).
+pub(crate) fn keep_credentials_for(old: &str, new: &str, headers: &mut Vec<(String, String)>) {
+    let same = matches!((Url::parse(old), Url::parse(new)), (Ok(a), Ok(b)) if a.origin() == b.origin());
+    if !same {
+        headers.retain(|(name, _)| !CREDENTIAL_HEADERS.iter().any(|c| name.trim().eq_ignore_ascii_case(c)));
+    }
+}
+
 /// What the server told us about the file.
 #[derive(Clone, Debug)]
 pub struct ProbeInfo {
@@ -127,14 +148,28 @@ pub struct ProbeInfo {
     pub content_type: Option<String>,
 }
 
+/// What the first request found.
+#[derive(Clone, Debug)]
+pub(crate) enum Probed {
+    File(ProbeInfo),
+    /// A redirect the client did not follow because the next host falls under another site rule.
+    Moved(Url),
+}
+
 /// Asks for the first byte only. A 206 answer proves range support and carries the full size in `Content-Range`.
-pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Result<ProbeInfo> {
+pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Result<Probed> {
     let mut resp = client.get(url.clone()).headers(headers.clone()).header(RANGE, "bytes=0-0").send().await?;
     if matches!(resp.status(), StatusCode::RANGE_NOT_SATISFIABLE | StatusCode::NOT_IMPLEMENTED) {
         // Some servers refuse ranges outright (or the file is empty): ask for the whole thing.
         resp = client.get(url).headers(headers.clone()).send().await?;
     }
     let status = resp.status();
+    if status.is_redirection()
+        && let Some(next) =
+            resp.headers().get(LOCATION).and_then(|v| v.to_str().ok()).and_then(|l| resp.url().join(l).ok())
+    {
+        return Ok(Probed::Moved(next));
+    }
     if status == StatusCode::TOO_MANY_REQUESTS {
         return Err(Error::RateLimited(retry_after(resp.headers())));
     }
@@ -155,12 +190,50 @@ pub(crate) async fn probe(client: &Client, url: Url, headers: &HeaderMap) -> Res
         content_type: text(CONTENT_TYPE),
     };
     // Dropping the response closes the connection without reading the body.
-    Ok(info)
+    Ok(Probed::File(info))
 }
 
-/// `Retry-After` in seconds (the HTTP-date form is ignored).
+/// `Retry-After` in seconds from now: either a number of seconds or an HTTP date (a date in the past is 0).
 pub(crate) fn retry_after(h: &HeaderMap) -> Option<u64> {
-    h.get(RETRY_AFTER)?.to_str().ok()?.trim().parse().ok()
+    let value = h.get(RETRY_AFTER)?.to_str().ok()?.trim();
+    if let Ok(seconds) = value.parse() {
+        return Some(seconds);
+    }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+    Some(http_date(value)?.saturating_sub(now))
+}
+
+/// Seconds since the Unix epoch for an HTTP date in its preferred form, `Sun, 06 Nov 1994 08:49:37 GMT` (also
+/// without the weekday, and with a two-digit year or dashes as in the obsolete RFC 850 form).
+pub(crate) fn http_date(text: &str) -> Option<u64> {
+    let text = text.split_once(',').map_or(text, |(_, rest)| rest).trim();
+    let mut parts = text.split([' ', '-']).filter(|p| !p.is_empty());
+    let day: u64 = parts.next()?.parse().ok()?;
+    let month = parts.next()?;
+    let month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+        .iter()
+        .position(|m| month.len() >= 3 && month[..3].eq_ignore_ascii_case(m))? as u64
+        + 1;
+    let mut year: u64 = parts.next()?.parse().ok()?;
+    if year < 100 {
+        year += if year < 70 { 2000 } else { 1900 };
+    }
+    let mut clock = parts.next()?.split(':').map(|n| n.parse::<u64>().ok());
+    let (hour, minute, second) = (clock.next()??, clock.next()??, clock.next()??);
+    if !(1..=31).contains(&day) || hour > 23 || minute > 59 || second > 60 || year < 1970 {
+        return None;
+    }
+    if !parts.next().is_some_and(|zone| zone.eq_ignore_ascii_case("GMT") || zone.eq_ignore_ascii_case("UTC")) {
+        return None;
+    }
+    // Days from the civil date (Howard Hinnant's algorithm), March-based years.
+    let (y, m) = if month <= 2 { (year - 1, month + 9) } else { (year, month - 3) };
+    let era = y / 400;
+    let yoe = y - era * 400;
+    let doy = (153 * m + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + doe - 719_468;
+    Some(days * 86_400 + hour * 3600 + minute * 60 + second)
 }
 
 /// `Content-Range: bytes 0-0/12345` -> 12345; `*` (unknown) -> None.
@@ -234,6 +307,37 @@ mod tests {
         let moved = headers_for(&a, &other, &h);
         assert!(!moved.contains_key("cookie"));
         assert!(moved.contains_key("referer"));
+    }
+
+    #[test]
+    fn reads_http_dates() {
+        assert_eq!(http_date("Sun, 06 Nov 1994 08:49:37 GMT"), Some(784_111_777));
+        assert_eq!(http_date("Sunday, 06-Nov-94 08:49:37 GMT"), Some(784_111_777));
+        assert_eq!(http_date("Thu, 01 Jan 1970 00:00:00 GMT"), Some(0));
+        assert_eq!(http_date("Tue, 29 Feb 2028 23:59:59 GMT"), Some(1_835_481_599));
+        assert_eq!(http_date("Sun, 06 Nov 1994 08:49:37 PST"), None);
+        assert_eq!(http_date("soon"), None);
+        let mut h = HeaderMap::new();
+        h.insert(RETRY_AFTER, HeaderValue::from_static("120"));
+        assert_eq!(retry_after(&h), Some(120));
+        h.insert(RETRY_AFTER, HeaderValue::from_static("Thu, 01 Jan 1970 00:00:00 GMT"));
+        assert_eq!(retry_after(&h), Some(0));
+        h.insert(RETRY_AFTER, HeaderValue::from_static("Fri, 31 Dec 9999 23:59:59 GMT"));
+        assert!(retry_after(&h).unwrap() > 1_000_000_000);
+    }
+
+    #[test]
+    fn credentials_stay_with_their_origin_when_the_link_changes() {
+        let pairs = || vec![("Cookie".to_string(), "s=1".to_string()), ("Referer".to_string(), "x".to_string())];
+        let mut same = pairs();
+        keep_credentials_for("https://a.example/old?t=1", "https://a.example/new?t=2", &mut same);
+        assert_eq!(same, pairs());
+        let mut moved = pairs();
+        keep_credentials_for("https://a.example/old", "https://cdn.other.example/new", &mut moved);
+        assert_eq!(moved, vec![("Referer".to_string(), "x".to_string())]);
+        let mut scheme = pairs();
+        keep_credentials_for("https://a.example/old", "http://a.example/old", &mut scheme);
+        assert_eq!(scheme.len(), 1);
     }
 
     #[test]

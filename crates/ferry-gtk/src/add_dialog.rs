@@ -1,4 +1,5 @@
-//! "Add Download": a link (filled from the clipboard), the folder and the number of connections.
+//! "Add Download": a link (filled from the clipboard), the folder, the number of connections, the queue, and for
+//! video pages the quality to fetch with yt-dlp.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -15,6 +16,44 @@ use crate::application::{Ferry, NewDownload};
 pub fn download_url(text: &str) -> Option<String> {
     let candidate = text.trim().lines().next()?.trim();
     ferry_core::parse_link(candidate).map(|link| link.url)
+}
+
+/// Sites whose links are pages with a video, not files: the video options open by themselves for them.
+const VIDEO_SITES: [&str; 16] = [
+    "youtube.com",
+    "youtu.be",
+    "vimeo.com",
+    "dailymotion.com",
+    "twitch.tv",
+    "tiktok.com",
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "twitter.com",
+    "reddit.com",
+    "soundcloud.com",
+    "bilibili.com",
+    "rumble.com",
+    "streamable.com",
+    "bandcamp.com",
+];
+
+pub fn is_video_site(url: &str) -> bool {
+    ferry_core::parse_link(url)
+        .is_some_and(|l| VIDEO_SITES.iter().any(|site| l.host == *site || l.host.ends_with(&format!(".{site}"))))
+}
+
+/// The quality choices: (label, request).
+fn qualities() -> Vec<(String, ferry_core::VideoQuality)> {
+    use ferry_core::VideoQuality as Q;
+    vec![
+        (gettext("Best Available"), Q::Best),
+        (gettext("Up to 2160p (4K)"), Q::MaxHeight(2160)),
+        (gettext("Up to 1080p"), Q::MaxHeight(1080)),
+        (gettext("Up to 720p"), Q::MaxHeight(720)),
+        (gettext("Up to 480p"), Q::MaxHeight(480)),
+        (gettext("Sound Only"), Q::Audio),
+    ]
 }
 
 pub fn show(ferry: &Ferry, url: Option<String>) {
@@ -47,10 +86,70 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     connections.set_subtitle(&gettext("Used when the server allows it"));
     connections.set_value(ferry.settings().int("connections") as f64);
 
+    let checksum_row = adw::EntryRow::builder()
+        .use_markup(false)
+        .title(gettext("Checksum, SHA-256 or SHA-512 (Optional)"))
+        .activates_default(true)
+        .build();
+    if let Some(c) = &template.checksum {
+        checksum_row.set_text(&c.to_string());
+    }
+
+    // The queue, when there is more than the main one.
+    let queues = ferry.queues();
+    let titles: Vec<String> = queues.iter().map(|q| q.title()).collect();
+    let queue_row = adw::ComboRow::builder()
+        .use_markup(false)
+        .title(gettext("Queue"))
+        .model(&gtk::StringList::new(&titles.iter().map(String::as_str).collect::<Vec<_>>()))
+        .visible(queues.len() > 1)
+        .build();
+    queue_row.set_selected(template.queue.and_then(|id| queues.iter().position(|q| q.id == id)).unwrap_or(0) as u32);
+
+    // ---- video page ----
+    let video_row = adw::ExpanderRow::builder()
+        .use_markup(false)
+        .title(gettext("Video Page"))
+        .subtitle(gettext("Fetch the video on this page with yt-dlp (YouTube and many other sites)"))
+        .show_enable_switch(true)
+        .enable_expansion(template.video.is_some())
+        .expanded(template.video.is_some())
+        .build();
+    let quality_labels: Vec<String> = qualities().into_iter().map(|(l, _)| l).collect();
+    let quality = adw::ComboRow::builder()
+        .use_markup(false)
+        .title(gettext("Quality"))
+        .model(&gtk::StringList::new(&quality_labels.iter().map(String::as_str).collect::<Vec<_>>()))
+        .build();
+    if ferry_core::tools::find_ffmpeg(&crate::application::data_dir()).is_none() {
+        quality.set_subtitle(&gettext("Without ffmpeg, the best single file the site offers"));
+    }
+    let playlist = adw::SwitchRow::builder()
+        .use_markup(false)
+        .title(gettext("Whole Playlist"))
+        .subtitle(gettext("When the link belongs to a playlist"))
+        .build();
+    let subtitles =
+        adw::EntryRow::builder().use_markup(false).title(gettext("Subtitles, for Example en,tr (Optional)")).build();
+    video_row.add_row(&quality);
+    video_row.add_row(&playlist);
+    video_row.add_row(&subtitles);
+    // Known video sites switch the options on by themselves, until the user decides.
+    let touched = std::rc::Rc::new(std::cell::Cell::new(template.video.is_some()));
+    {
+        let t = touched.clone();
+        video_row.connect_enable_expansion_notify(move |_| t.set(true));
+    }
+
     let group = adw::PreferencesGroup::new();
     group.add(&url_row);
     group.add(&folder_row);
     group.add(&connections);
+    group.add(&checksum_row);
+    // Videos come through yt-dlp and are not checked against a checksum.
+    video_row.bind_property("enable-expansion", &checksum_row, "visible").invert_boolean().sync_create().build();
+    group.add(&queue_row);
+    group.add(&video_row);
 
     let cancel = gtk::Button::builder().label(gettext("_Cancel")).use_underline(true).build();
     let start = gtk::Button::builder().label(gettext("_Download")).use_underline(true).sensitive(false).build();
@@ -79,8 +178,40 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         .focus_widget(&url_row)
         .build();
 
-    let s = start.clone();
-    url_row.connect_changed(move |row| s.set_sensitive(download_url(&row.text()).is_some()));
+    // Start needs a link, and a checksum field that is empty or holds a checksum.
+    let can_start = {
+        let (start, url_row, checksum_row, video_row) =
+            (start.clone(), url_row.clone(), checksum_row.clone(), video_row.clone());
+        Rc::new(move || {
+            // A video ignores the (hidden) checksum field.
+            let sum_ok = video_row.enables_expansion() || crate::checksum_dialog::read(&checksum_row.text()).is_ok();
+            if sum_ok {
+                checksum_row.remove_css_class("error");
+            } else {
+                checksum_row.add_css_class("error");
+            }
+            start.set_sensitive(download_url(&url_row.text()).is_some() && sum_ok);
+        })
+    };
+    {
+        let c = can_start.clone();
+        checksum_row.connect_changed(move |_| c());
+        let c = can_start.clone();
+        video_row.connect_enable_expansion_notify(move |_| c());
+    }
+    let s = can_start.clone();
+    let (v, t) = (video_row.clone(), touched.clone());
+    url_row.connect_changed(move |row| {
+        let url = download_url(&row.text());
+        s();
+        if !t.get() {
+            let video = url.as_deref().is_some_and(is_video_site);
+            v.set_enable_expansion(video);
+            v.set_expanded(video);
+            // Set by the program, not the user.
+            t.set(false);
+        }
+    });
     if template.url.is_empty() {
         fill_from_clipboard(&url_row);
     } else {
@@ -114,6 +245,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     let d = dialog.clone();
     start.connect_clicked(move |_| {
         let Some(url) = download_url(&url_row.text()) else { return };
+        let Ok(checksum) = crate::checksum_dialog::read(&checksum_row.text()) else { return };
         // The browser's cookies only belong to the link they came with.
         let same_link = url == template.url;
         f.add(NewDownload {
@@ -122,6 +254,14 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
             headers: if same_link { template.headers.clone() } else { Vec::new() },
             dir: chosen.borrow().clone(),
             connections: Some(connections.value() as usize),
+            queue: queues.get(queue_row.selected() as usize).map(|q| q.id),
+            paused: false,
+            video: video_row.enables_expansion().then(|| ferry_core::VideoRequest {
+                quality: qualities().get(quality.selected() as usize).map_or_else(Default::default, |(_, q)| *q),
+                playlist: playlist.is_active(),
+                subtitles: Some(subtitles.text().trim().to_string()).filter(|s| !s.is_empty()),
+            }),
+            checksum: checksum.filter(|_| !video_row.enables_expansion()),
         });
         d.close();
     });

@@ -81,6 +81,21 @@ mod imp {
         /// Connections chosen for this download, 0 = the default from the settings.
         #[property(get, set)]
         pub wanted_connections: Cell<u32>,
+        /// The queue it waits in (0 = the main queue).
+        #[property(get, set)]
+        pub queue: Cell<u32>,
+        /// A video page fetched with yt-dlp: its request as JSON, empty for an ordinary download.
+        #[property(get, set)]
+        pub video: RefCell<String>,
+        /// What the finished file is checked against, as `sha256:<hex>`; empty for none.
+        #[property(get, set)]
+        pub checksum: RefCell<String>,
+        /// The finished file was found to match `checksum`.
+        #[property(get, set)]
+        pub verified: Cell<bool>,
+        /// Fetched in order from the front, so it can be watched while it downloads.
+        #[property(get, set)]
+        pub sequential: Cell<bool>,
         /// Bumped whenever `segments` changes, so views can follow it.
         #[property(get, set)]
         pub segments_serial: Cell<u64>,

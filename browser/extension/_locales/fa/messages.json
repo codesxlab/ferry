@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Ferry › ترجیحات › مرورگر را باز کنید و روی «راه‌اندازی» بزنید. تا آن موقع بارگیری‌ها در مرورگر می‌مانند."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "بارگیری ویدیو با Ferry"
+  },
+  "popupDownloadVideo": {
+    "message": "بارگیری ویدیوی این صفحه"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry نتوانست ویدیو را دریافت کند"
   }
 }

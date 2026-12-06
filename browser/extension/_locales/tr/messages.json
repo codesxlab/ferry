@@ -28,5 +28,14 @@
   },
   "popupSetupHelp": {
     "message": "Ferry › Tercihler › Tarayıcı bölümünde Kur'a tıklayın. O zamana kadar indirmeler tarayıcıda kalır."
+  },
+  "menuDownloadVideoWithFerry": {
+    "message": "Videoyu Ferry ile indir"
+  },
+  "popupDownloadVideo": {
+    "message": "Bu sayfadaki videoyu indir"
+  },
+  "popupVideoFailed": {
+    "message": "Ferry videoyu alamadı"
   }
 }

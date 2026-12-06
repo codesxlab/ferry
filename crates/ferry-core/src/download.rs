@@ -3,23 +3,26 @@
 use std::fs::{File, OpenOptions};
 use std::os::unix::fs::FileExt;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use futures_util::StreamExt;
-use reqwest::header::{HeaderMap, RANGE};
-use reqwest::{Client, StatusCode, Url};
+use reqwest::header::HeaderMap;
+use reqwest::{Client, Url};
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
 
-use crate::engine::{DownloadId, DownloadSpec, Event, ExistsPolicy, Settings};
+use crate::engine::{DownloadId, DownloadSpec, Event, ExistsPolicy, Proxy, Settings};
 use crate::error::{Error, Result};
-use crate::http::{self, ProbeInfo};
+use crate::health::{HostLimits, SlowWatch};
+use crate::http::{self, ProbeInfo, Probed};
 use crate::limiter::RateLimiter;
 use crate::naming;
+use crate::rules;
 use crate::segments::{SegmentMap, SegmentView};
+use crate::source::Source;
 use crate::state::{self, ResumeState};
 
 const STATE_SAVE_EVERY: Duration = Duration::from_secs(2);
@@ -39,6 +42,30 @@ pub(crate) struct JobContext {
     pub events: async_channel::Sender<Event>,
     pub notes: UnboundedSender<(DownloadId, JobNote)>,
     pub cancel: CancellationToken,
+    /// The link was just replaced: continue the partial file or fail, never start it over.
+    pub same_file: bool,
+    /// The download's own headers (from the browser), before any rule.
+    pub own_headers: Vec<(String, String)>,
+    /// The proxy of the general settings, for hosts without a rule of their own.
+    pub general_proxy: Proxy,
+    pub host_limits: Arc<HostLimits>,
+    /// Fetch in order from the front; the UI can switch it while the download runs.
+    pub sequential: Arc<AtomicBool>,
+    /// What the finished file must match; the UI can set it while the download runs.
+    pub checksum: Arc<Mutex<Option<crate::checksum::Checksum>>>,
+    /// End now and keep what arrived (only for a download of unknown size, such as a live stream).
+    pub keep: Arc<AtomicBool>,
+}
+
+impl JobContext {
+    fn in_order(&self) -> bool {
+        self.sequential.load(Ordering::Relaxed)
+    }
+
+    /// The size of the chunks an in-order download is fetched in.
+    fn chunk(&self) -> u64 {
+        self.settings.min_split.max(1).saturating_mul(4)
+    }
 }
 
 pub(crate) enum JobNote {
@@ -47,7 +74,7 @@ pub(crate) enum JobNote {
 }
 
 pub(crate) enum Outcome {
-    Completed { path: PathBuf, size: u64 },
+    Completed { path: PathBuf, size: u64, verified: Option<crate::checksum::Checksum> },
     Skipped { path: PathBuf },
     Stopped,
     Failed(Error),
@@ -64,9 +91,47 @@ struct Shared {
     /// Connections the server accepts: lowered when one retires on 429/503 or after failing, so the ticker does not
     /// start it again. Reset when the user asks for a different count.
     cap: AtomicUsize,
-    url: Url,
-    headers: HeaderMap,
+    source: Source,
     ranged: bool,
+    /// The server the data comes from, for the shared connection limits.
+    host: String,
+    /// Bytes fetched by each running connection, by connection number.
+    meters: Mutex<std::collections::HashMap<u64, u64>>,
+    next_connection: std::sync::atomic::AtomicU64,
+    /// Connections to open again (they fell far behind the others).
+    reconnect: Mutex<std::collections::HashSet<u64>>,
+}
+
+/// One connection's entry in `Shared::meters`, from its start until it leaves the download.
+struct ConnectionMeter<'a> {
+    shared: &'a Shared,
+    id: u64,
+}
+
+impl<'a> ConnectionMeter<'a> {
+    fn open(shared: &'a Shared) -> Self {
+        let id = shared.next_connection.fetch_add(1, Ordering::Relaxed);
+        shared.meters.lock().unwrap().insert(id, 0);
+        Self { shared, id }
+    }
+
+    fn add(&self, bytes: u64) {
+        if let Some(n) = self.shared.meters.lock().unwrap().get_mut(&self.id) {
+            *n += bytes;
+        }
+    }
+
+    /// Whether this connection was found far behind; asking clears it.
+    fn should_reconnect(&self) -> bool {
+        self.shared.reconnect.lock().unwrap().remove(&self.id)
+    }
+}
+
+impl Drop for ConnectionMeter<'_> {
+    fn drop(&mut self) {
+        self.shared.meters.lock().unwrap().remove(&self.id);
+        self.shared.reconnect.lock().unwrap().remove(&self.id);
+    }
 }
 
 pub(crate) async fn run(ctx: JobContext) -> Outcome {
@@ -83,13 +148,14 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     if !matches!(url.scheme(), "http" | "https") {
         return Err(Error::InvalidUrl(format!("unsupported scheme: {}", url.scheme())));
     }
-    let headers = http::header_map(&ctx.spec.headers);
-    let info = probe_with_retries(ctx, &url, &headers).await?;
+    let (info, client, url, headers) = find_file(ctx, url).await?;
     // Segments go straight to the redirect target: do not hand it cookies meant for another origin.
     let headers = http::headers_for(&url, &info.final_url, &headers);
     let resumable = info.ranges && info.size.is_some_and(|s| s > 0);
-    let connections = ctx.target.load(Ordering::SeqCst).clamp(1, 32);
     let host = info.final_url.host_str().unwrap_or_default().to_string();
+    // A server that refused extra connections lately gets no more than it accepted, from the start.
+    let learned = ctx.host_limits.get(&host);
+    let connections = ctx.target.load(Ordering::SeqCst).clamp(1, 32).min(learned.unwrap_or(usize::MAX));
 
     // Where the file goes, and whether an earlier partial download can be continued.
     let (target, dest, map, resumed) = match prepare_target(ctx, &info, resumable, connections)? {
@@ -106,7 +172,13 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         }
     };
     let _ = ctx.notes.send((ctx.id, JobNote::Resolved(target.clone())));
-    let _ = ctx.events.try_send(Event::Resolved { id: ctx.id, path: target.clone(), size: info.size, resumable, host });
+    let _ = ctx.events.try_send(Event::Resolved {
+        id: ctx.id,
+        path: target.clone(),
+        size: info.size,
+        resumable,
+        host: host.clone(),
+    });
 
     let part = state::part_path(&target);
     let file = OpenOptions::new().create(true).write(true).truncate(!resumed).open(&part)?;
@@ -119,16 +191,19 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         file,
         active: AtomicUsize::new(0),
         alive: AtomicUsize::new(0),
-        cap: AtomicUsize::new(usize::MAX),
-        url: info.final_url.clone(),
-        headers,
+        cap: AtomicUsize::new(learned.unwrap_or(usize::MAX)),
+        source: Source::Http { client, url: info.final_url.clone(), headers },
         ranged: info.ranges,
+        host: host.clone(),
+        meters: Mutex::new(std::collections::HashMap::new()),
+        next_connection: std::sync::atomic::AtomicU64::new(0),
+        reconnect: Mutex::new(std::collections::HashSet::new()),
     });
     let save = |shared: &Shared| -> Result<()> {
         if !resumable {
             return Ok(());
         }
-        let segments = shared.map.lock().unwrap().segments().to_vec();
+        let segments = shared.map.lock().unwrap().compacted();
         // Data before state: never record bytes that are not on disk yet.
         shared.file.sync_data()?;
         let st = ResumeState::new(
@@ -153,8 +228,11 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     let mut ticker = tokio::time::interval(ctx.settings.progress_interval);
     ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let mut meter = SpeedMeter::new(&shared.map.lock().unwrap());
+    let mut slow_watch = SlowWatch::new(ctx.settings.slow_window);
+    let mut was_in_order = ctx.in_order();
     let mut last_save = Instant::now();
     let mut last_target = ctx.target.load(Ordering::SeqCst);
+    let mut kept = false;
     let result: Result<()> = loop {
         tokio::select! {
             joined = set.join_next() => match joined {
@@ -164,11 +242,33 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
                 Some(Err(e)) => break Err(Error::Other(format!("connection task failed: {e}"))),
             },
             _ = ticker.tick() => {
+                // "Stop and keep": a stream without a size ends here, with what arrived as the file. Anything else
+                // (a size became known, nothing arrived yet) forgets the request.
+                if ctx.keep.swap(false, Ordering::SeqCst)
+                    && info.size.is_none()
+                    && shared.map.lock().unwrap().downloaded() > 0
+                {
+                    kept = true;
+                    break Ok(());
+                }
                 // The user changed the count: the server gets another chance at the new number.
                 let wanted = ctx.target.load(Ordering::SeqCst).clamp(1, 32);
                 if wanted != last_target {
                     last_target = wanted;
                     shared.cap.store(usize::MAX, Ordering::SeqCst);
+                    ctx.host_limits.forget(&shared.host);
+                }
+                // Switched to in order: connections far ahead finish their chunk and come back to the front.
+                let in_order = ctx.in_order();
+                if in_order && !was_in_order && resumable {
+                    shared.map.lock().unwrap().make_sequential(ctx.chunk());
+                }
+                was_in_order = in_order;
+                // A connection far behind the others is replaced (not while a speed limit evens them out).
+                let running: Vec<(u64, u64)> = shared.meters.lock().unwrap().iter().map(|(&i, &b)| (i, b)).collect();
+                let slow = slow_watch.check(&running);
+                if let Some(stream) = slow.filter(|_| resumable && ctx.local.rate() == 0 && ctx.global.rate() == 0) {
+                    shared.reconnect.lock().unwrap().insert(stream);
                 }
                 // More connections were asked for: start them while there is work to share.
                 while resumable
@@ -197,7 +297,10 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         return Err(if ctx.cancel.is_cancelled() { Error::Stopped } else { e });
     }
     let (complete, size) = {
-        let map = shared.map.lock().unwrap();
+        let mut map = shared.map.lock().unwrap();
+        if kept {
+            map.close_open_end(0);
+        }
         (map.is_complete(), map.downloaded())
     };
     if !complete {
@@ -205,8 +308,18 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         return Err(Error::Incomplete);
     }
 
+    if info.size.is_none() {
+        // Without a size the file grew as data came; an earlier attempt that got further left bytes past the end.
+        shared.file.set_len(size)?;
+    }
     shared.file.sync_all()?;
     drop(shared);
+    // A kept stream ends wherever the user stopped it: no checksum can be about it.
+    let expected = if kept { None } else { ctx.checksum.lock().unwrap().clone() };
+    if let Some(expected) = &expected {
+        let _ = ctx.events.try_send(Event::Status { id: ctx.id, status: crate::engine::Status::Verifying });
+        crate::checksum::verify(&part, expected, &ctx.cancel).await?;
+    }
     // Overwrite: the existing file is replaced only now. Otherwise the name may have been taken while we downloaded.
     let final_path = if ctx.settings.on_exists == ExistsPolicy::Overwrite {
         dest
@@ -217,16 +330,64 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     };
     std::fs::rename(&part, &final_path)?;
     let _ = std::fs::remove_file(state::state_path(&target));
-    Ok(Outcome::Completed { path: final_path, size })
+    Ok(Outcome::Completed { path: final_path, size, verified: expected })
+}
+
+/// Whether `target` has a continuable partial download with some data in it.
+fn has_progress(target: &std::path::Path) -> bool {
+    state::part_path(target).exists()
+        && state::load(&state::state_path(target)).is_some_and(|s| s.segments.iter().any(|g| g.pos > g.start))
+}
+
+/// Probes the link, following redirects into hosts under another site rule by hand: each such step gets that rule's
+/// proxy and headers (or the general ones), and the download's own credentials only on their own origin. Returns
+/// what was found, the client for it, the link of the last step and its headers.
+async fn find_file(ctx: &JobContext, mut url: Url) -> Result<(ProbeInfo, reqwest::Client, Url, HeaderMap)> {
+    let mut client = ctx.client.clone();
+    let mut proxy = ctx.settings.proxy.clone();
+    let mut headers = http::header_map(&ctx.spec.headers);
+    let first = url.clone();
+    for _ in 0..=10 {
+        let next = match probe_with_retries(ctx, &client, &url, &headers).await? {
+            Probed::File(info) => return Ok((info, client, url, headers)),
+            Probed::Moved(next) => next,
+        };
+        if next.scheme() == "http" && url.scheme() == "https" {
+            return Err(Error::Network("refusing a redirect from https to http".into()));
+        }
+        if !matches!(next.scheme(), "http" | "https") {
+            return Err(Error::InvalidUrl(format!("redirected to an unsupported scheme: {}", next.scheme())));
+        }
+        let rule = next.host_str().and_then(|h| rules::find(&ctx.settings.site_rules, h));
+        let mut own = ctx.own_headers.clone();
+        http::keep_credentials_for(first.as_str(), next.as_str(), &mut own);
+        let pairs = match rule {
+            Some(rule) => rules::merge_headers(rule, &own),
+            None => own,
+        };
+        headers = http::header_map(&pairs);
+        let wanted = rule.and_then(|r| r.proxy.clone()).unwrap_or_else(|| ctx.general_proxy.clone());
+        if wanted != proxy {
+            client = http::client(&Settings { proxy: wanted.clone(), ..ctx.settings.clone() })?;
+            proxy = wanted;
+        }
+        url = next;
+    }
+    Err(Error::Network("too many redirects".into()))
 }
 
 /// The first request, retried like a segment: a network blip or a rate limit at the start should not fail it.
-async fn probe_with_retries(ctx: &JobContext, url: &Url, headers: &HeaderMap) -> Result<ProbeInfo> {
+async fn probe_with_retries(
+    ctx: &JobContext,
+    client: &reqwest::Client,
+    url: &Url,
+    headers: &HeaderMap,
+) -> Result<Probed> {
     let mut attempt = 0u32;
     loop {
         let err = tokio::select! {
             _ = ctx.cancel.cancelled() => return Err(Error::Stopped),
-            r = http::probe(&ctx.client, url.clone(), headers) => match r {
+            r = http::probe(client, url.clone(), headers) => match r {
                 Ok(info) => return Ok(info),
                 Err(e) => e,
             },
@@ -257,7 +418,10 @@ enum Prepared {
 /// Picks the target path and the segment map: a valid earlier state is continued, anything else starts fresh.
 fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connections: usize) -> Result<Prepared> {
     let fresh = || {
-        if resumable {
+        if resumable && ctx.in_order() {
+            // One range from the front; connections cut their chunks off it.
+            SegmentMap::split(info.size.unwrap_or(0), 1, 1)
+        } else if resumable {
             SegmentMap::split(info.size.unwrap_or(0), connections, ctx.settings.min_split)
         } else {
             SegmentMap::single(info.size)
@@ -281,8 +445,19 @@ fn prepare_target(ctx: &JobContext, info: &ProbeInfo, resumable: bool, connectio
             .filter(|s| s.matches(info.size, info.etag.as_deref(), info.last_modified.as_deref()))
             .filter(|_| state::part_path(&target).exists());
         if let Some(saved) = saved {
-            let map = SegmentMap::from_segments(saved.segments);
+            let mut map = SegmentMap::from_segments(saved.segments);
+            if ctx.in_order() {
+                map.make_sequential(ctx.chunk());
+            }
             return Ok(Prepared::Ready { target, dest, map, resumed: true });
+        }
+        // A replacement link must not cost the user what was already downloaded.
+        if ctx.same_file && has_progress(&target) {
+            return Err(if resumable {
+                Error::LinkMismatch("leads to a different file")
+            } else {
+                Error::LinkMismatch("does not allow continuing the download")
+            });
         }
         // The remote file changed or nothing usable was kept: start over under the same name.
         let _ = std::fs::remove_file(state::state_path(&target));
@@ -316,11 +491,12 @@ fn reserve(dir: &std::path::Path, name: &str) -> Result<PathBuf> {
 
 /// One connection: works on a free segment, then keeps stealing halves of the largest remaining one.
 async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationToken) -> Result<()> {
+    let meter = ConnectionMeter::open(&shared);
     loop {
         let index = {
             let mut map = shared.map.lock().unwrap();
-            let next =
-                map.claim_idle().or_else(|| if shared.ranged { map.steal(ctx.settings.min_split) } else { None });
+            let first = if ctx.in_order() { map.claim_front(ctx.chunk()) } else { map.claim_idle() };
+            let next = first.or_else(|| if shared.ranged { map.steal(ctx.settings.min_split) } else { None });
             match next {
                 Some(i) => i,
                 None => {
@@ -330,7 +506,7 @@ async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationTok
             }
         };
         shared.active.fetch_add(1, Ordering::Relaxed);
-        let result = fetch_segment(&ctx, &shared, index, &stop).await;
+        let result = fetch_segment(&ctx, &shared, index, &stop, &meter).await;
         shared.active.fetch_sub(1, Ordering::Relaxed);
         shared.map.lock().unwrap().release(index);
         match result? {
@@ -342,9 +518,12 @@ async fn worker(ctx: Arc<JobContext>, shared: Arc<Shared>, stop: CancellationTok
     }
 }
 
-/// Remembers that the server does not want more connections than are running now.
-fn limit_to_alive(shared: &Shared) {
-    shared.cap.fetch_min(shared.alive.load(Ordering::SeqCst).max(1), Ordering::SeqCst);
+/// Remembers that the server does not want more connections than are running now, for this download and for the
+/// next ones from the same server.
+fn limit_to_alive(ctx: &JobContext, shared: &Shared) {
+    let alive = shared.alive.load(Ordering::SeqCst).max(1);
+    shared.cap.fetch_min(alive, Ordering::SeqCst);
+    ctx.host_limits.learn(&shared.host, alive);
 }
 
 /// Leaves the download when it has more connections than asked for (the count was lowered while it ran).
@@ -368,13 +547,21 @@ fn try_retire(shared: &Shared) -> bool {
 ///
 /// Servers that limit connections per client answer the extra ones with 429 or 503: such a connection retires at
 /// once instead of waiting, and when retries run out a connection retires too, as long as another one is running.
-async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &CancellationToken) -> Result<Fetch> {
+async fn fetch_segment(
+    ctx: &JobContext,
+    shared: &Shared,
+    index: usize,
+    stop: &CancellationToken,
+    meter: &ConnectionMeter<'_>,
+) -> Result<Fetch> {
     let mut attempt = 0u32;
     let mut rate_limit_waits = 0u32;
     loop {
         let before = shared.map.lock().unwrap().get(index).pos;
-        let err = match fetch_once(ctx, shared, index, stop).await {
+        let err = match fetch_once(ctx, shared, index, stop, meter).await {
             Ok(Read::Done) => return Ok(Fetch::Done),
+            // A fresh connection, at once: it may reach a faster server or path.
+            Ok(Read::Reconnect) => continue,
             // Already counted out by `try_leave`.
             Ok(Read::Left) => return Ok(Fetch::Retired),
             Err(e) => e,
@@ -383,7 +570,7 @@ async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &C
             return Err(err);
         }
         if matches!(err, Error::RateLimited(_) | Error::Status(503)) && try_retire(shared) {
-            limit_to_alive(shared);
+            limit_to_alive(ctx, shared);
             return Ok(Fetch::Retired);
         }
         if let Error::RateLimited(after) = err {
@@ -407,7 +594,7 @@ async fn fetch_segment(ctx: &JobContext, shared: &Shared, index: usize, stop: &C
         }
         if attempt >= ctx.settings.max_retries {
             return if try_retire(shared) {
-                limit_to_alive(shared);
+                limit_to_alive(ctx, shared);
                 Ok(Fetch::Retired)
             } else {
                 Err(err)
@@ -430,41 +617,37 @@ enum Read {
     Done,
     /// Stopped early because the download has more connections than asked for.
     Left,
+    /// Stopped to open a new connection: this one fell far behind the others.
+    Reconnect,
 }
 
-async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &CancellationToken) -> Result<Read> {
+async fn fetch_once(
+    ctx: &JobContext,
+    shared: &Shared,
+    index: usize,
+    stop: &CancellationToken,
+    meter: &ConnectionMeter<'_>,
+) -> Result<Read> {
     let seg = shared.map.lock().unwrap().get(index);
     if seg.is_done() {
         return Ok(Read::Done);
     }
-    let mut req = ctx.client.get(shared.url.clone()).headers(shared.headers.clone());
-    if shared.ranged {
-        // Open-ended on purpose: when this segment is done, the connection can read on into an idle neighbour.
-        req = req.header(RANGE, format!("bytes={}-", seg.pos));
-    }
-    let resp = tokio::select! {
+    let mut stream = tokio::select! {
         _ = stop.cancelled() => return Err(Error::Stopped),
-        r = req.send() => r?,
+        r = shared.source.open(seg.pos, shared.ranged) => r?,
     };
-    let status = resp.status();
-    if status == StatusCode::TOO_MANY_REQUESTS {
-        return Err(Error::RateLimited(http::retry_after(resp.headers())));
-    }
-    if !status.is_success() {
-        return Err(Error::Status(status.as_u16()));
-    }
-    if shared.ranged
-        && (status != StatusCode::PARTIAL_CONTENT || http::content_range_start(resp.headers()) != Some(seg.pos))
-    {
-        return Err(Error::RangeIgnored);
-    }
-
-    let mut stream = resp.bytes_stream();
+    // A mark set while this connection waited for its answer is about the old one.
+    meter.should_reconnect();
+    // Only a resumable download can pick up where a quiet connection stopped; others keep waiting for it.
+    let stall = if shared.ranged { ctx.settings.stall_timeout } else { ctx.settings.read_timeout };
     loop {
         let next = tokio::select! {
             biased;
             _ = stop.cancelled() => return Err(Error::Stopped),
-            n = stream.next() => n,
+            n = tokio::time::timeout(stall, stream.next()) => match n {
+                Ok(n) => n,
+                Err(_) => return Err(Error::Network(format!("no data for {} s", stall.as_secs()))),
+            },
         };
         let Some(chunk) = next else { break };
         let chunk = chunk?;
@@ -484,13 +667,19 @@ async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &Canc
                 if allowed > 0 {
                     shared.file.write_all_at(&data[..allowed], s.pos)?;
                     map.advance(index, allowed as u64);
+                    meter.add(allowed as u64);
                     data = &data[allowed..];
                 }
                 if !map.get(index).is_done() {
                     break false;
                 }
                 // The rest of the stream is the next segment's data: keep it if nobody works on that one.
-                if !map.extend_into_next(index) {
+                let extended = if ctx.in_order() {
+                    map.extend_into_next_chunk(index, ctx.chunk())
+                } else {
+                    map.extend_into_next(index)
+                };
+                if !extended {
                     break true;
                 }
                 if data.is_empty() {
@@ -503,6 +692,9 @@ async fn fetch_once(ctx: &JobContext, shared: &Shared, index: usize, stop: &Canc
         }
         if try_leave(ctx, shared) {
             return Ok(Read::Left);
+        }
+        if meter.should_reconnect() {
+            return Ok(Read::Reconnect);
         }
     }
     let mut map = shared.map.lock().unwrap();

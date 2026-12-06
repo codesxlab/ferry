@@ -7,10 +7,19 @@ pub enum ErrorKind {
     InvalidUrl,
     /// The server answered with an HTTP error status.
     Http,
+    /// The server refused the link (HTTP 401, 403 or 410): signed links from file hosts and browsers expire, and a fresh
+    /// link to the same file lets the download go on where it stopped.
+    LinkExpired,
+    /// A replacement link leads to a different file than the one partly downloaded; the downloaded part is kept.
+    LinkMismatch,
     Network,
     /// The server misbehaved: ignored a byte range, ended a response early.
     Server,
     Disk,
+    /// The finished file does not match the checksum it was given.
+    Corrupt,
+    /// A helper program (yt-dlp) is not installed or cannot be started.
+    ToolMissing,
     Other,
 }
 
@@ -29,6 +38,15 @@ pub enum Error {
     Incomplete,
     #[error("the server did not honour the byte range")]
     RangeIgnored,
+    #[error("the file's {algo} is {actual}, expected {expected}")]
+    ChecksumMismatch { algo: &'static str, expected: String, actual: String },
+    /// A replacement link does not lead to the file partly downloaded, or that file cannot be continued from it.
+    #[error("the new link {0}")]
+    LinkMismatch(&'static str),
+    #[error("{0} is not installed")]
+    ToolMissing(&'static str),
+    #[error("{0}")]
+    Tool(String),
     #[error("file error: {0}")]
     Io(#[from] std::io::Error),
     #[error("{0}")]
@@ -41,11 +59,25 @@ impl Error {
     pub fn kind(&self) -> ErrorKind {
         match self {
             Error::InvalidUrl(_) => ErrorKind::InvalidUrl,
+            Error::Status(401 | 403 | 410) => ErrorKind::LinkExpired,
             Error::Status(_) | Error::RateLimited(_) => ErrorKind::Http,
             Error::Network(_) => ErrorKind::Network,
             Error::Incomplete | Error::RangeIgnored => ErrorKind::Server,
+            Error::LinkMismatch(_) => ErrorKind::LinkMismatch,
             Error::Io(_) => ErrorKind::Disk,
+            Error::ChecksumMismatch { .. } => ErrorKind::Corrupt,
+            Error::ToolMissing(_) => ErrorKind::ToolMissing,
+            Error::Tool(_) => ErrorKind::Other,
             Error::Other(_) | Error::Stopped => ErrorKind::Other,
+        }
+    }
+
+    /// The HTTP status the server answered with, if that is why it failed.
+    pub fn status_code(&self) -> Option<u16> {
+        match self {
+            Error::Status(code) => Some(*code),
+            Error::RateLimited(_) => Some(429),
+            _ => None,
         }
     }
 

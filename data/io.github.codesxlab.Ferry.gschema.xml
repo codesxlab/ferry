@@ -81,6 +81,39 @@
     <key name="quit-when-done" type="b">
       <default>false</default>
       <summary>Quit Ferry when all downloads are done</summary>
+      <description>Replaced by the main queue's "when done" action; read once to set it up.</description>
+    </key>
+    <key name="interface-style" type="s">
+      <choices>
+        <choice value="modern"/>
+        <choice value="classic"/>
+      </choices>
+      <default>'modern'</default>
+      <summary>Window layout</summary>
+      <description>modern: a sidebar and a compact header; classic: a menu bar, a large toolbar, a category tree and a status bar.</description>
+    </key>
+    <key name="language" type="s">
+      <default>''</default>
+      <summary>Language of the interface</summary>
+      <description>A code from po/LINGUAS or "en"; empty for the system language. Takes effect at the next start.</description>
+    </key>
+    <key name="watch-clipboard" type="b">
+      <default>false</default>
+      <summary>Offer download links copied to the clipboard</summary>
+    </key>
+    <key name="run-in-background" type="b">
+      <default>true</default>
+      <summary>Keep running when the window is closed</summary>
+      <description>While downloads run, a queue has a schedule or the panel icon is shown.</description>
+    </key>
+    <key name="show-tray-icon" type="b">
+      <default>true</default>
+      <summary>Show an icon in the panel</summary>
+      <description>On desktops with panel icons (StatusNotifierItem).</description>
+    </key>
+    <key name="prevent-sleep" type="b">
+      <default>true</default>
+      <summary>Keep the computer awake while downloads run</summary>
     </key>
     <key name="category-extensions" type="a{sas}">
       <default>{}</default>
@@ -161,6 +194,18 @@
     <key name="site-logins" type="a(ss)">
       <default>[]</default>
       <summary>Sites with a login (host, user name); passwords are kept in the keyring</summary>
+    </key>
+    <key name="finish-command-enabled" type="b">
+      <default>false</default>
+      <summary>Run a command after each finished download</summary>
+    </key>
+    <key name="finish-command" type="s">
+      <default>''</default>
+      <summary>The command run after each finished download; {file}, {folder} and {name} stand for the file</summary>
+    </key>
+    <key name="site-rules" type="s">
+      <default>'[]'</default>
+      <summary>Site rules as JSON: browser identity, extra headers, connections and proxy per site</summary>
     </key>
     <key name="color-scheme" type="s">
       <choices>
