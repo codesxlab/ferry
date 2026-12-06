@@ -2546,6 +2546,18 @@ msgstr "Una coda con pianificazione"
 msgid "Preferences"
 msgstr "Preferenze"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "Trasmissioni in diretta che non si perdono e avanzamento su Linux Mint:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "Se la connessione di una trasmissione in diretta si interrompe, la registrazione prosegue invece di ricominciare; se non è più raggiungibile, ciò che è stato registrato viene conservato"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Avanzamento dei download nell’elenco delle finestre di Cinnamon (Linux Mint)"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "Code, video e molti collegamenti in una volta:"

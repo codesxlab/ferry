@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1 – unreleased
+## 0.3.1 – 2026-12-07
 
 - **Live streams survive a broken connection:** when the connection to internet radio or another live sound or video
   stream breaks, Ferry connects again and records on after what it has, instead of starting the file over. When the

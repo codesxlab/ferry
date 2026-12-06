@@ -2560,6 +2560,18 @@ msgstr "Kolejka z harmonogramem"
 msgid "Preferences"
 msgstr "Preferencje"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "Transmisje na żywo, które się nie urywają, i postęp w Linux Mint:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "Gdy połączenie z transmisją na żywo zostanie zerwane, nagrywanie trwa dalej zamiast zaczynać się od nowa; jeśli transmisja nie jest już dostępna, nagrany fragment zostaje zachowany"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Postęp pobierania na liście okien Cinnamon (Linux Mint)"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "Kolejki, filmy i wiele odnośników naraz:"

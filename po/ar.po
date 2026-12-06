@@ -2602,6 +2602,18 @@ msgstr "قائمة انتظار بجدول زمني"
 msgid "Preferences"
 msgstr "التفضيلات"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "بث مباشر يستمر، وتقدّم التنزيل في Linux Mint:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "يتابع البث المباشر الذي ينقطع اتصاله التسجيل بدلًا من البدء من جديد؛ وإذا تعذّر الوصول إليه مرة أخرى يُحتفظ بما سُجّل"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "تقدّم التنزيل في قائمة النوافذ في Cinnamon ‏(Linux Mint)"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "قوائم الانتظار ومقاطع الفيديو وروابط كثيرة دفعة واحدة:"

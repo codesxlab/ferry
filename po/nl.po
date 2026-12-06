@@ -2546,6 +2546,18 @@ msgstr "Een wachtrij met schema"
 msgid "Preferences"
 msgstr "Voorkeuren"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "Livestreams die doorgaan en voortgang in Linux Mint:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "Als de verbinding van een livestream wegvalt, neemt Ferry verder op in plaats van opnieuw te beginnen; is de stream niet meer bereikbaar, dan blijft wat is opgenomen bewaard"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Downloadvoortgang in de vensterlijst van Cinnamon (Linux Mint)"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "Wachtrijen, video’s en veel links tegelijk:"

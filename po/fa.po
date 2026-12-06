@@ -2546,6 +2546,18 @@ msgstr "صف با زمان‌بندی"
 msgid "Preferences"
 msgstr "ترجیحات"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "پخش زنده‌ای که ادامه پیدا می‌کند، و نمایش پیشرفت در Linux Mint:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "اگر اتصال پخش زنده قطع شود، ضبط به‌جای شروع دوباره ادامه پیدا می‌کند؛ اگر دیگر در دسترس نباشد، آنچه ضبط شده نگه داشته می‌شود"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "پیشرفت بارگیری در فهرست پنجره‌های Cinnamon ‏(Linux Mint)"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "صف‌ها، ویدیوها و پیوندهای بسیار به‌یک‌باره:"

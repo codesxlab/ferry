@@ -2560,6 +2560,18 @@ msgstr "Fronta s plánem"
 msgid "Preferences"
 msgstr "Předvolby"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "Živé vysílání, které vydrží, a průběh v Linux Mintu:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "Živé vysílání, kterému se přeruší spojení, pokračuje v nahrávání, místo aby začínalo znovu; když už není dostupné, nahraná část zůstane uložena"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Průběh stahování v seznamu oken prostředí Cinnamon (Linux Mint)"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "Fronty, videa a mnoho odkazů najednou:"

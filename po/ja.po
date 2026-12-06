@@ -2532,6 +2532,18 @@ msgstr "スケジュール付きのキュー"
 msgid "Preferences"
 msgstr "設定"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "途切れにくいライブ配信と Linux Mint での進行状況表示:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "ライブ配信の接続が切れても最初からやり直さずに録音を続けます。再び接続できない場合は、そこまでの録音を保存します"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Cinnamon(Linux Mint)のウィンドウ一覧にダウンロードの進行状況を表示"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "キュー、動画、多数のリンクの一括追加:"

@@ -2546,6 +2546,18 @@ msgstr "Une file d’attente programmée"
 msgid "Preferences"
 msgstr "Préférences"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "Des diffusions en direct qui tiennent, et la progression sous Linux Mint :"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "Quand la connexion d’une diffusion en direct se coupe, l’enregistrement continue au lieu de recommencer ; si elle n’est plus joignable, ce qui a été enregistré est conservé"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "La progression des téléchargements dans la liste des fenêtres de Cinnamon (Linux Mint)"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "Files d’attente, vidéos et nombreux liens d’un coup :"

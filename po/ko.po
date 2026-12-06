@@ -2532,6 +2532,18 @@ msgstr "일정이 있는 대기열"
 msgid "Preferences"
 msgstr "기본 설정"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "끊겨도 이어지는 라이브 스트림과 Linux Mint의 진행 표시:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "라이브 스트림의 연결이 끊기면 처음부터 다시 시작하지 않고 이어서 녹음합니다. 다시 연결할 수 없으면 녹음된 부분을 보관합니다"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Cinnamon(Linux Mint) 창 목록에 다운로드 진행 상황 표시"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "대기열, 동영상, 여러 링크 한 번에 추가:"

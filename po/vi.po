@@ -2532,6 +2532,18 @@ msgstr "Hàng đợi có lịch"
 msgid "Preferences"
 msgstr "Tùy chỉnh"
 
+#: data/io.github.codesxlab.Ferry.metainfo.xml:82
+msgid "Live streams that keep going, and progress on Linux Mint:"
+msgstr "Phát trực tiếp không bị mất và tiến trình trên Linux Mint:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+msgid "A live stream whose connection breaks records on instead of starting over; when it cannot be reached again, what was recorded is kept"
+msgstr "Khi kết nối của luồng phát trực tiếp bị ngắt, việc ghi tiếp tục thay vì bắt đầu lại; nếu không thể kết nối lại, phần đã ghi được vẫn được giữ lại"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:85
+msgid "Download progress in the window list of Cinnamon (Linux Mint)"
+msgstr "Tiến trình tải xuống trong danh sách cửa sổ của Cinnamon (Linux Mint)"
+
 #: data/io.github.codesxlab.Ferry.metainfo.xml:70
 msgid "Queues, videos and many links at once:"
 msgstr "Hàng đợi, video và nhiều liên kết cùng lúc:"
