@@ -174,6 +174,9 @@ pub enum Command {
     Resume(DownloadId),
     /// Stops the download and deletes its partial files. A finished file is never deleted.
     Cancel(DownloadId),
+    /// Ends a running download whose size the server does not tell (a live stream such as internet radio) and keeps
+    /// what arrived as the finished file. Ignored for downloads of a known size, videos and while nothing has arrived.
+    Keep(DownloadId),
     SetRate {
         id: DownloadId,
         rate: u64,
@@ -377,6 +380,8 @@ struct Entry {
     relinked: bool,
     /// Download in order; shared with the running job.
     sequential: Arc<AtomicBool>,
+    /// The user asked to end the running job and keep what arrived; a new one for each run.
+    keep: Arc<AtomicBool>,
     /// What the finished file is checked against; shared with the running job, so it can still change.
     checksum: Arc<std::sync::Mutex<Option<Checksum>>>,
 }
@@ -466,6 +471,7 @@ impl Actor {
                     limiter: Arc::new(RateLimiter::new(spec.rate)),
                     path: spec.resume_path.clone(),
                     sequential: Arc::new(AtomicBool::new(spec.sequential)),
+                    keep: Arc::new(AtomicBool::new(false)),
                     checksum: Arc::new(std::sync::Mutex::new(spec.checksum.clone())),
                     spec,
                     phase,
@@ -491,6 +497,11 @@ impl Actor {
                 }
             }
             Command::Cancel(id) => self.stop_or(id, StopReason::Cancel, |a, id| a.finish_cancel(id)),
+            Command::Keep(id) => {
+                if let Some(e) = self.entries.get(&id).filter(|e| e.phase == Phase::Running && e.spec.video.is_none()) {
+                    e.keep.store(true, Ordering::SeqCst);
+                }
+            }
             Command::SetRate { id, rate } => {
                 if let Some(e) = self.entries.get_mut(&id) {
                     e.spec.rate = rate;
@@ -751,6 +762,8 @@ impl Actor {
         entry.cancel = Some(token.clone());
         entry.stop_reason = None;
         let same_file = std::mem::take(&mut entry.relinked);
+        entry.keep = Arc::new(AtomicBool::new(false));
+        let keep = entry.keep.clone();
         let mut spec = entry.spec.clone();
         spec.resume_path = entry.path.clone();
         let (target, limiter, sequential) = (entry.target.clone(), entry.limiter.clone(), entry.sequential.clone());
@@ -784,6 +797,7 @@ impl Actor {
             host_limits: self.host_limits.clone(),
             sequential,
             checksum,
+            keep,
             own_headers,
         };
         let notes = self.notes_tx.clone();

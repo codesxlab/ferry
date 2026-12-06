@@ -73,6 +73,8 @@ fn row_menu(queue_menu: &gio::Menu) -> gio::Menu {
     let control = gio::Menu::new();
     control.append(Some(&gettext("_Resume")), Some("win.resume"));
     control.append(Some(&gettext("_Pause")), Some("win.pause"));
+    // Translators: ends a live stream (internet radio) and keeps what was recorded as the finished file
+    control.append(Some(&gettext("Stop and _Keep")), Some("win.keep"));
     control.append(Some(&gettext("Re_start")), Some("win.restart"));
     control.append(Some(&gettext("_Cancel Download")), Some("win.cancel"));
     control.append(Some(&gettext("Download in _Order")), Some("win.in-order"));
@@ -167,6 +169,8 @@ fn menu_bar(queue_menu: &gio::Menu) -> gio::Menu {
     let control = gio::Menu::new();
     control.append(Some(&gettext("_Resume")), Some("win.resume"));
     control.append(Some(&gettext("_Pause")), Some("win.pause"));
+    // Translators: ends a live stream (internet radio) and keeps what was recorded as the finished file
+    control.append(Some(&gettext("Stop and _Keep")), Some("win.keep"));
     control.append(Some(&gettext("Re_start")), Some("win.restart"));
     control.append(Some(&gettext("_Cancel Download")), Some("win.cancel"));
     control.append(Some(&gettext("Download in _Order")), Some("win.in-order"));
@@ -625,6 +629,7 @@ impl FerryWindow {
         };
         selection_action("resume", |f, s| f.resume_all_of(s));
         selection_action("pause", |f, s| f.pause_all_of(s));
+        selection_action("keep", |f, s| f.keep_all_of(s));
         selection_action("restart", |f, s| f.restart_all_of(s));
         selection_action("cancel", |f, s| f.cancel_all_of(s));
         selection_action("remove", |f, s| f.remove_all_of(s));
@@ -722,6 +727,7 @@ impl FerryWindow {
         let enabled = [
             ("resume", any(|s| matches!(s, DownloadState::Paused | DownloadState::Failed))),
             ("pause", any(DownloadState::is_active)),
+            ("keep", selected.iter().any(Ferry::can_keep)),
             ("restart", !selected.is_empty()),
             ("cancel", any(|s| !s.is_over())),
             ("remove", !selected.is_empty()),
@@ -731,7 +737,8 @@ impl FerryWindow {
             ("new-link", matches!(selected.as_slice(), [d] if crate::relink::can_relink(d))),
             ("preview", matches!(selected.as_slice(), [d] if Ferry::can_preview(d))),
             ("checksum", matches!(selected.as_slice(), [d] if crate::checksum_dialog::applies(d))),
-            ("in-order", selected.iter().any(|d| d.video().is_empty() && !d.state().is_over())),
+            // A stream has no end to fetch towards: it always arrives in order.
+            ("in-order", selected.iter().any(|d| d.video().is_empty() && !d.state().is_over() && !Ferry::can_keep(d))),
             ("move-to-queue", selected.iter().any(|d| !d.state().is_over())),
             ("properties", selected.len() == 1),
         ];

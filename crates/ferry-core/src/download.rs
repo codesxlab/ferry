@@ -53,6 +53,8 @@ pub(crate) struct JobContext {
     pub sequential: Arc<AtomicBool>,
     /// What the finished file must match; the UI can set it while the download runs.
     pub checksum: Arc<Mutex<Option<crate::checksum::Checksum>>>,
+    /// End now and keep what arrived (only for a download of unknown size, such as a live stream).
+    pub keep: Arc<AtomicBool>,
 }
 
 impl JobContext {
@@ -230,6 +232,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     let mut was_in_order = ctx.in_order();
     let mut last_save = Instant::now();
     let mut last_target = ctx.target.load(Ordering::SeqCst);
+    let mut kept = false;
     let result: Result<()> = loop {
         tokio::select! {
             joined = set.join_next() => match joined {
@@ -239,6 +242,15 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
                 Some(Err(e)) => break Err(Error::Other(format!("connection task failed: {e}"))),
             },
             _ = ticker.tick() => {
+                // "Stop and keep": a stream without a size ends here, with what arrived as the file. Anything else
+                // (a size became known, nothing arrived yet) forgets the request.
+                if ctx.keep.swap(false, Ordering::SeqCst)
+                    && info.size.is_none()
+                    && shared.map.lock().unwrap().downloaded() > 0
+                {
+                    kept = true;
+                    break Ok(());
+                }
                 // The user changed the count: the server gets another chance at the new number.
                 let wanted = ctx.target.load(Ordering::SeqCst).clamp(1, 32);
                 if wanted != last_target {
@@ -285,7 +297,10 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         return Err(if ctx.cancel.is_cancelled() { Error::Stopped } else { e });
     }
     let (complete, size) = {
-        let map = shared.map.lock().unwrap();
+        let mut map = shared.map.lock().unwrap();
+        if kept {
+            map.close_open_end(0);
+        }
         (map.is_complete(), map.downloaded())
     };
     if !complete {
@@ -293,9 +308,14 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         return Err(Error::Incomplete);
     }
 
+    if info.size.is_none() {
+        // Without a size the file grew as data came; an earlier attempt that got further left bytes past the end.
+        shared.file.set_len(size)?;
+    }
     shared.file.sync_all()?;
     drop(shared);
-    let expected = ctx.checksum.lock().unwrap().clone();
+    // A kept stream ends wherever the user stopped it: no checksum can be about it.
+    let expected = if kept { None } else { ctx.checksum.lock().unwrap().clone() };
     if let Some(expected) = &expected {
         let _ = ctx.events.try_send(Event::Status { id: ctx.id, status: crate::engine::Status::Verifying });
         crate::checksum::verify(&part, expected, &ctx.cancel).await?;

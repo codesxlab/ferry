@@ -1309,6 +1309,18 @@ impl Ferry {
         }
     }
 
+    /// Whether `d` is a running stream with no end (no size, such as internet radio) that can be ended and kept.
+    pub fn can_keep(d: &DownloadObject) -> bool {
+        d.state() == DownloadState::Downloading && d.video().is_empty() && d.size() == 0 && !d.path().is_empty()
+    }
+
+    /// "Stop and Keep": ends the selected streams and keeps what arrived as finished files.
+    pub fn keep_all_of(&self, list: &[DownloadObject]) {
+        for d in list.iter().filter(|d| Self::can_keep(d)) {
+            self.send(Command::Keep(d.id()));
+        }
+    }
+
     /// In Flatpak, finds out once whether the user allowed Ferry to start programs on the system
     /// (`flatpak override --talk-name=org.freedesktop.Flatpak`); the finish command then runs there.
     fn probe_host_spawn(&self) {

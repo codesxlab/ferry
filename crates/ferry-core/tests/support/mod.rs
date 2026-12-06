@@ -1,5 +1,5 @@
 //! A tiny HTTP/1.1 file server for the engine tests: byte ranges on or off, per-connection throttling, dropped
-//! connections, a changeable ETag, and counters for what the client did.
+//! connections, a changeable ETag, an endless stream, and counters for what the client did.
 
 #![allow(dead_code)]
 
@@ -144,6 +144,22 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
     if let Some(target) = path.strip_prefix("/go?to=") {
         let msg = format!("HTTP/1.1 302 Found\r\nLocation: {target}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
         stream.write_all(msg.as_bytes()).await?;
+        return Ok(());
+    }
+
+    // "/endless/" never ends, like internet radio: the file's bytes over and over, with no length and no ranges.
+    if path.starts_with("/endless/") {
+        stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n").await?;
+        if method == "HEAD" {
+            return Ok(());
+        }
+        let data = state.data.lock().unwrap().clone();
+        let rate = state.opts.throttle.unwrap_or(1024 * 1024);
+        for chunk in data.chunks(16 * 1024).cycle() {
+            stream.write_all(chunk).await?;
+            state.bytes_served.fetch_add(chunk.len() as u64, Ordering::SeqCst);
+            tokio::time::sleep(Duration::from_secs_f64(chunk.len() as f64 / rate as f64)).await;
+        }
         return Ok(());
     }
 

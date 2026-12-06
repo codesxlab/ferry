@@ -139,6 +139,40 @@ async fn unknown_size_is_streamed_to_the_end() {
 }
 
 #[tokio::test]
+async fn an_endless_stream_is_stopped_and_kept() {
+    let body = data(100_000, 6);
+    let server = Server::start(body.clone(), Options::default()).await;
+    let dir = temp_dir("live");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 3, spec: spec(server.url("/endless/radio.mp3"), &dir, 8), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 250_000).await;
+    engine.send(Command::Keep(3));
+    watch(&engine, &mut seen, finished).await;
+    let kept = std::fs::read(completed_path(&seen)).unwrap();
+    // What arrived, whole and in order: the source repeated, cut where the user stopped.
+    assert!(kept.len() > 250_000);
+    assert!(matches!(seen.status, Some(Status::Completed { size, verified: None, .. }) if size == kept.len() as u64));
+    assert!(kept.iter().enumerate().all(|(i, b)| *b == body[i % body.len()]));
+    assert!(!state::part_path(&completed_path(&seen)).exists());
+}
+
+#[tokio::test]
+async fn keep_is_ignored_for_a_download_of_known_size() {
+    let body = data(2 * MIB, 7);
+    let server =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let dir = temp_dir("keep-known");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 4, spec: spec(server.url("/file.bin"), &dir, 2), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > 200_000).await;
+    engine.send(Command::Keep(4));
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+#[tokio::test]
 async fn pause_and_resume_continues_where_it_stopped() {
     let body = data(4 * MIB, 5);
     let server =
