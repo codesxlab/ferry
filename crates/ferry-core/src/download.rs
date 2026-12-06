@@ -303,11 +303,12 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     while set.join_next().await.is_some() {}
     emit_progress(ctx, &shared, &info, &mut meter);
 
-    // A broadcast that broke off for good keeps what was recorded, like "Stop and keep".
+    // A broadcast that broke off for good keeps what was recorded, like "Stop and keep". Never one with a checksum:
+    // the file it promises is a whole one, so a cut one must fail, not pass unchecked.
     let mut cut_short = false;
     let result = match result {
         Err(e)
-            if info.live
+            if is_live(ctx, &shared)
                 && !ctx.cancel.is_cancelled()
                 && (e.is_retryable() || matches!(e, Error::Status(_)))
                 && shared.map.lock().unwrap().downloaded() > 0 =>
@@ -357,6 +358,12 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     std::fs::rename(&part, &final_path)?;
     let _ = std::fs::remove_file(state::state_path(&target));
     Ok(Outcome::Completed { path: final_path, size, verified: expected, cut_short })
+}
+
+/// Whether the download is a live broadcast now: the server said so, and the user gave no checksum (which would mean
+/// a file of fixed content, to be fetched again from its start and checked).
+fn is_live(ctx: &JobContext, shared: &Shared) -> bool {
+    shared.live && ctx.checksum.lock().unwrap().is_none()
 }
 
 /// Whether `target` has a continuable partial download with some data in it.
@@ -632,7 +639,7 @@ async fn fetch_segment(
             _ = stop.cancelled() => return Err(Error::Stopped),
             _ = tokio::time::sleep(delay) => {}
         }
-        if !shared.ranged && !shared.live {
+        if !shared.ranged && !is_live(ctx, shared) {
             // Without ranges the server can only start over. A broadcast goes on instead: the new connection's data
             // is what is on air now, recorded after what arrived before.
             shared.map.lock().unwrap().rewind(index);

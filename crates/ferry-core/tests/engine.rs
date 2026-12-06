@@ -199,6 +199,22 @@ async fn a_live_stream_that_goes_off_the_air_keeps_what_was_recorded() {
 }
 
 #[tokio::test]
+async fn a_live_stream_with_a_checksum_is_never_kept_unchecked() {
+    // A checksum means a whole file: when it breaks off for good, the download fails instead of passing cut short.
+    let body = data(100_000, 11);
+    let opts = Options { stall_count: 1, stall_after: 60_000, endless_streams: Some(1), ..Default::default() };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = temp_dir("live-checksum");
+    let engine = EngineHandle::start(live_settings()).unwrap();
+    let checksum = Checksum::parse(&"ab".repeat(32));
+    let spec = DownloadSpec { checksum, ..spec(server.url("/endless/radio.mp3"), &dir, 8) };
+    engine.send(Command::Add { id: 8, spec, paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert!(matches!(seen.status, Some(Status::Failed { .. })), "{:?}", seen.status);
+}
+
+#[tokio::test]
 async fn a_file_without_a_size_still_starts_over_when_its_connection_breaks() {
     // Not sound or video: a new connection sends the file from its start again, so nothing is appended.
     let body = data(300_000, 10);
