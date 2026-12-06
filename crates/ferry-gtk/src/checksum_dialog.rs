@@ -60,7 +60,8 @@ pub fn show(ferry: &Ferry, d: &DownloadObject) {
         .selectable(true)
         .visible(false)
         .build();
-    let spinner = adw::Spinner::builder().visible(false).halign(gtk::Align::Start).build();
+    // gtk::Spinner, not adw::Spinner: the .deb and the AppImage are built against libadwaita 1.5, which lacks it.
+    let spinner = gtk::Spinner::builder().spinning(true).visible(false).halign(gtk::Align::Start).build();
 
     let body = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -144,7 +145,7 @@ fn check_file(
     d: &DownloadObject,
     expected: Option<Checksum>,
     button: &gtk::Button,
-    spinner: &adw::Spinner,
+    spinner: &gtk::Spinner,
     result: &gtk::Label,
 ) {
     let path = PathBuf::from(d.path());
