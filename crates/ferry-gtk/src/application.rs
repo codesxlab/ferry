@@ -96,6 +96,8 @@ pub struct Inner {
     /// Clipboard watching: the text last looked at, and the links offered from it.
     clipboard_seen: RefCell<String>,
     clipboard_links: RefCell<Vec<String>>,
+    /// In Flatpak: whether Ferry may start programs on the system (the user allowed it), found out at start-up.
+    host_spawn: Cell<bool>,
 }
 
 pub fn run() -> glib::ExitCode {
@@ -122,6 +124,7 @@ pub fn run() -> glib::ExitCode {
         background_told: Cell::new(false),
         clipboard_seen: RefCell::new(String::new()),
         clipboard_links: RefCell::new(Vec::new()),
+        host_spawn: Cell::new(false),
         app: app.clone(),
     }));
     let f = ferry.clone();
@@ -185,6 +188,7 @@ impl Ferry {
         self.load_queues();
         self.restore();
         self.load_secrets();
+        self.probe_host_spawn();
         self.update_tray();
         self.watch_clipboard();
         let weak = self.weak();
@@ -744,6 +748,7 @@ impl Ferry {
                 d.set_downloaded(size);
                 d.set_finished(glib::DateTime::now_utc().map(|t| t.to_unix()).unwrap_or_default());
                 d.set_segments(Vec::new());
+                self.run_finish_command(&d, &path);
                 // Only what the engine actually checked counts, and that is the checksum to show.
                 if let Some(c) = &verified {
                     d.set_checksum(c.to_string());
@@ -1290,6 +1295,80 @@ impl Ferry {
         }
     }
 
+    /// In Flatpak, finds out once whether the user allowed Ferry to start programs on the system
+    /// (`flatpak override --talk-name=org.freedesktop.Flatpak`); the finish command then runs there.
+    fn probe_host_spawn(&self) {
+        if !in_flatpak() {
+            return;
+        }
+        let Ok(probe) = gio::Subprocess::newv(
+            &["flatpak-spawn".as_ref(), "--host".as_ref(), "true".as_ref()],
+            gio::SubprocessFlags::STDOUT_SILENCE | gio::SubprocessFlags::STDERR_SILENCE,
+        ) else {
+            return;
+        };
+        let weak = self.weak();
+        glib::spawn_future_local(async move {
+            let allowed = probe.wait_check_future().await.is_ok();
+            if let Some(inner) = weak.upgrade() {
+                inner.host_spawn.set(allowed);
+            }
+        });
+    }
+
+    /// Runs the user's command for a finished download (never through a shell; see [`ferry_core::post`]) and says
+    /// when it fails.
+    fn run_finish_command(&self, d: &DownloadObject, file: &Path) {
+        let s = &self.0.settings;
+        if !s.boolean("finish-command-enabled") {
+            return;
+        }
+        let Ok(mut argv) = ferry_core::post::argv(&s.string("finish-command"), file) else { return };
+        let folder = file.parent().map(Path::to_path_buf).unwrap_or_else(glib::home_dir);
+        if in_flatpak() && self.0.host_spawn.get() {
+            let mut host =
+                vec!["flatpak-spawn".to_string(), "--host".into(), format!("--directory={}", folder.display())];
+            host.append(&mut argv);
+            argv = host;
+        }
+        let launcher =
+            gio::SubprocessLauncher::new(gio::SubprocessFlags::STDOUT_SILENCE | gio::SubprocessFlags::STDERR_PIPE);
+        launcher.set_cwd(&folder);
+        let args: Vec<&std::ffi::OsStr> = argv.iter().map(|a| a.as_ref()).collect();
+        let name = d.name();
+        let weak = self.weak();
+        let report = move |detail: String| {
+            if let Some(inner) = weak.upgrade() {
+                let f = Ferry(inner);
+                // Translators: the placeholders are a file name and a technical error message
+                let text = fill(&gettext("The command after “{}” failed: {}"), &[&name, &detail]);
+                match f.window() {
+                    Some(w) if w.window().is_active() => w.toast(&text),
+                    _ => {
+                        let n = gio::Notification::new(&gettext("Command Failed"));
+                        n.set_body(Some(&text));
+                        f.0.app.send_notification(None, &n);
+                    }
+                }
+            }
+        };
+        let child = match launcher.spawn(&args) {
+            Ok(child) => child,
+            Err(e) => return report(e.message().to_string()),
+        };
+        glib::spawn_future_local(async move {
+            let (_, err) = child.communicate_utf8_future(None).await.unwrap_or_default();
+            if child.is_successful() {
+                return;
+            }
+            let first = err.as_deref().and_then(|e| e.lines().find(|l| !l.trim().is_empty())).unwrap_or_default();
+            let first: String = first.chars().take(200).collect();
+            // Translators: the placeholder is a process exit code
+            let code = fill(&gettext("exit code {}"), &[&child.exit_status().to_string()]);
+            report(if first.is_empty() { code } else { format!("{code} ({first})") });
+        });
+    }
+
     /// Sets or clears the checksum an unfinished download is checked against when it finishes.
     pub fn set_checksum(&self, d: &DownloadObject, checksum: Option<ferry_core::Checksum>) {
         if d.state().is_over() {
@@ -1355,9 +1434,7 @@ impl Ferry {
         };
         // The partial file's name ends in .part: pick the app by the real name. In a sandbox the portal chooses.
         let (content_type, _) = gio::content_type_guess(Some(d.name().as_str()), None);
-        let app = (!Path::new("/.flatpak-info").exists())
-            .then(|| gio::AppInfo::default_for_type(&content_type, false))
-            .flatten();
+        let app = (!in_flatpak()).then(|| gio::AppInfo::default_for_type(&content_type, false)).flatten();
         match app {
             Some(app) => {
                 let context = gdk::Display::default().map(|d| d.app_launch_context());
@@ -1709,6 +1786,41 @@ fn url_name(path: &str) -> Option<String> {
     let last = path.rsplit('/').find(|s| !s.is_empty())?;
     let decoded = glib::Uri::unescape_string(last, None::<&str>).map(|s| s.to_string()).unwrap_or_else(|| last.into());
     (!decoded.is_empty()).then_some(decoded)
+}
+
+/// What the finish command's field explains: the placeholders, no shell, and where it runs in Flatpak.
+pub fn finish_command_hint() -> String {
+    let mut text = gettext(
+        "{file} stands for the downloaded file, {folder} for its folder and {name} for its name, each as an argument of its own; without one the file is added at the end. No shell runs the command: for a script, write sh -c 'your script \"$1\"' sh {file}.",
+    );
+    if in_flatpak() {
+        text.push(' ');
+        text.push_str(&gettext(
+            "In the Flatpak version the command runs inside Ferry’s sandbox, unless you allow Ferry to start programs on the system: flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.codesxlab.Ferry",
+        ));
+    }
+    text
+}
+
+/// Why a finish command cannot be used, in the user's language; `None` when it can (or is empty).
+pub fn finish_command_problem(line: &str) -> Option<String> {
+    use ferry_core::post::CommandError;
+    match ferry_core::post::check(line) {
+        Ok(()) | Err(CommandError::Empty) => None,
+        Err(CommandError::Unclosed) => Some(gettext("A quote is not closed.")),
+        // Translators: the placeholder is one word of the command, such as --out={file}
+        Err(CommandError::Embedded(word)) => Some(fill(
+            &gettext(
+                "{file}, {folder} and {name} must stand alone, not inside “{}”: the file name must never become part of a script.",
+            ),
+            &[&word],
+        )),
+    }
+}
+
+/// Running as a Flatpak.
+pub fn in_flatpak() -> bool {
+    Path::new("/.flatpak-info").exists()
 }
 
 /// Where the preview link of the download saved as `target` goes: a hidden file next to it that keeps its

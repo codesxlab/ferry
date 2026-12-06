@@ -17,6 +17,7 @@ mod http;
 pub mod limiter;
 pub mod links;
 pub mod naming;
+pub mod post;
 pub mod rules;
 pub mod schedule;
 pub mod segments;

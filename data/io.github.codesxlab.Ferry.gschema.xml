@@ -195,6 +195,14 @@
       <default>[]</default>
       <summary>Sites with a login (host, user name); passwords are kept in the keyring</summary>
     </key>
+    <key name="finish-command-enabled" type="b">
+      <default>false</default>
+      <summary>Run a command after each finished download</summary>
+    </key>
+    <key name="finish-command" type="s">
+      <default>''</default>
+      <summary>The command run after each finished download; {file}, {folder} and {name} stand for the file</summary>
+    </key>
     <key name="site-rules" type="s">
       <default>'[]'</default>
       <summary>Site rules as JSON: browser identity, extra headers, connections and proxy per site</summary>

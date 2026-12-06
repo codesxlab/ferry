@@ -374,6 +374,7 @@ fn general_page(p: &Rc<Parts>) -> gtk::Widget {
                     check(s, "finished-dialog", &gettext("Show a window with Open and Show in Folder")).upcast(),
                 ],
             ),
+            frame(&gettext("Command After Each Download"), &finish_command(s)),
             frame(
                 &gettext("When the File Already Exists"),
                 &[form(&[(
@@ -393,6 +394,35 @@ fn general_page(p: &Rc<Parts>) -> gtk::Widget {
             ),
         ],
     )
+}
+
+/// The finish command: a check box, the command (marked while it cannot be used) and what it may contain.
+fn finish_command(s: &gio::Settings) -> Vec<gtk::Widget> {
+    let enabled = check(s, "finish-command-enabled", &gettext("Run this command after each finished download:"));
+    let line = gtk::Entry::builder().hexpand(true).placeholder_text("clamscan {file}").build();
+    line.set_text(&s.string("finish-command"));
+    line.update_property(&[gtk::accessible::Property::Label(&gettext("Command"))]);
+    s.bind("finish-command-enabled", &line, "sensitive").get().build();
+    let problem = gtk::Label::builder().xalign(0.0).wrap(true).visible(false).build();
+    problem.add_css_class("error");
+    problem.add_css_class("caption");
+    let (st, p) = (s.clone(), problem.clone());
+    line.connect_changed(move |e| {
+        let text = e.text();
+        match crate::application::finish_command_problem(&text) {
+            Some(why) => {
+                e.add_css_class("error");
+                p.set_label(&why);
+                p.set_visible(true);
+            }
+            None => {
+                e.remove_css_class("error");
+                p.set_visible(false);
+                let _ = st.set_string("finish-command", text.trim());
+            }
+        }
+    });
+    vec![enabled.upcast(), line.upcast(), problem.upcast(), hint(&crate::application::finish_command_hint())]
 }
 
 fn types_page(p: &Rc<Parts>) -> gtk::Widget {
