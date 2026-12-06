@@ -50,7 +50,8 @@ gtk4-update-icon-cache -q -t -f "$dir/share/icons/hicolor" || true
 gtk4-update-icon-cache -q -t -f "$dir/share/icons/Adwaita" || true
 
 # Translations: Ferry's, and GTK's, libadwaita's and GLib's for the same languages.
-for lang in $(cat po/LINGUAS); do
+# Windows checkouts may end lines with CR LF.
+for lang in $(tr -d '\r' < po/LINGUAS); do
   install -d "$dir/share/locale/$lang/LC_MESSAGES"
   msgfmt -o "$dir/share/locale/$lang/LC_MESSAGES/ferry.mo" "po/$lang.po"
   for domain in gtk40 libadwaita glib20; do
