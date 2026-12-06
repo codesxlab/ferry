@@ -25,7 +25,9 @@ pub fn find_ytdlp(data_dir: &Path) -> Option<PathBuf> {
     if is_executable(&own) { Some(own) } else { on_path("yt-dlp") }
 }
 
-/// Ferry's own ffmpeg, else one on the PATH.
+/// Ferry's own ffmpeg, else one on the PATH. The Flatpak finds the GNOME runtime's `/usr/bin/ffmpeg` there; its
+/// codecs come from `org.freedesktop.Platform.codecs-extra`, installed with the runtime. The .deb recommends the
+/// system's package.
 pub fn find_ffmpeg(data_dir: &Path) -> Option<PathBuf> {
     let own = tools_dir(data_dir).join("ffmpeg");
     if is_executable(&own) { Some(own) } else { on_path("ffmpeg") }
