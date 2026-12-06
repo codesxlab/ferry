@@ -100,6 +100,7 @@ pub struct Inner {
     /// In Flatpak: whether Ferry may start programs on the system (the user allowed it), found out at start-up.
     host_spawn: Cell<bool>,
     dock: crate::dock::Dock,
+    xapp: crate::xapp::XAppProgress,
 }
 
 pub fn run() -> glib::ExitCode {
@@ -128,6 +129,7 @@ pub fn run() -> glib::ExitCode {
         clipboard_links: RefCell::new(Vec::new()),
         host_spawn: Cell::new(false),
         dock: crate::dock::Dock::default(),
+        xapp: crate::xapp::XAppProgress::default(),
         app: app.clone(),
     }));
     let f = ferry.clone();
@@ -211,6 +213,8 @@ impl Ferry {
                     .into_iter(),
             );
             f.0.dock.update(f.0.app.upcast_ref(), state);
+            let window = f.window().map(|w| w.window().clone().upcast::<gtk::Window>());
+            f.0.xapp.update(window.as_ref(), state);
             glib::ControlFlow::Continue
         });
     }

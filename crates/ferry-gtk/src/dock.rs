@@ -1,6 +1,6 @@
 //! Progress on the dock icon, for docks and task bars that show it (Ubuntu Dock, Dash to Dock, Plasma's task
 //! manager, Plank): the com.canonical.Unity.LauncherEntry signal on the session bus, naming Ferry's desktop file.
-//! Other desktops ignore it.
+//! Other desktops ignore it; Cinnamon gets the same progress through window hints ([`crate::xapp`]).
 
 use std::cell::Cell;
 

@@ -26,6 +26,7 @@ mod table;
 mod tray;
 mod video_tools;
 mod window;
+mod xapp;
 
 use gettextrs::{LocaleCategory, bind_textdomain_codeset, bindtextdomain, setlocale, textdomain};
 use gtk::glib;
