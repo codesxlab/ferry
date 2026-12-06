@@ -72,7 +72,7 @@ pub(crate) enum JobNote {
 }
 
 pub(crate) enum Outcome {
-    Completed { path: PathBuf, size: u64 },
+    Completed { path: PathBuf, size: u64, verified: Option<crate::checksum::Checksum> },
     Skipped { path: PathBuf },
     Stopped,
     Failed(Error),
@@ -310,7 +310,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     };
     std::fs::rename(&part, &final_path)?;
     let _ = std::fs::remove_file(state::state_path(&target));
-    Ok(Outcome::Completed { path: final_path, size })
+    Ok(Outcome::Completed { path: final_path, size, verified: expected })
 }
 
 /// Whether `target` has a continuable partial download with some data in it.

@@ -242,6 +242,8 @@ pub enum Status {
     Completed {
         path: PathBuf,
         size: u64,
+        /// The checksum the file was checked against and matched; `None` when it was not checked.
+        verified: Option<Checksum>,
     },
     Failed {
         kind: ErrorKind,
@@ -510,7 +512,9 @@ impl Actor {
             }
             Command::SetUrl { id, url } => self.set_url(id, url),
             Command::SetChecksum { id, checksum } => {
-                if let Some(e) = self.entries.get_mut(&id).filter(|e| e.phase != Phase::Done) {
+                // Videos come through yt-dlp and are never checked.
+                if let Some(e) = self.entries.get_mut(&id).filter(|e| e.phase != Phase::Done && e.spec.video.is_none())
+                {
                     *e.checksum.lock().unwrap() = checksum.clone();
                     e.spec.checksum = checksum;
                 }
@@ -809,10 +813,10 @@ impl Actor {
         entry.cancel = None;
         let reason = entry.stop_reason.take();
         match (reason, outcome) {
-            (_, Outcome::Completed { path, size }) => {
+            (_, Outcome::Completed { path, size, verified }) => {
                 entry.phase = Phase::Done;
                 entry.path = Some(path.clone());
-                self.emit(id, Status::Completed { path, size });
+                self.emit(id, Status::Completed { path, size, verified });
             }
             (_, Outcome::Skipped { path }) => {
                 entry.phase = Phase::Done;

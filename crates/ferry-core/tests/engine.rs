@@ -588,6 +588,39 @@ async fn matching_checksum_completes() {
     let dir = temp_dir("checksum-ok");
     let seen = download_with_checksum(&server, &dir, &format!("sha256:{}", hex(&body))).await;
     assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    // The engine says which checksum it checked.
+    assert!(
+        matches!(&seen.status, Some(Status::Completed { verified: Some(c), .. }) if c.hex == hex(&body)),
+        "{:?}",
+        seen.status
+    );
+}
+
+#[tokio::test]
+async fn an_unchecked_download_is_not_reported_as_verified() {
+    let body = data(MIB, 32);
+    let server = Server::start(body, Options { ranges: true, ..Default::default() }).await;
+    let dir = temp_dir("checksum-none");
+    let seen = download(&server, "/plain.bin", &dir, 2).await;
+    assert!(matches!(seen.status, Some(Status::Completed { verified: None, .. })), "{:?}", seen.status);
+}
+
+#[tokio::test]
+async fn videos_take_no_checksum() {
+    let dir = temp_dir("video-checksum");
+    let engine = EngineHandle::start(Settings { ytdlp: Some(fake_ytdlp(&dir, false)), ..settings() }).unwrap();
+    let spec = DownloadSpec {
+        url: "https://video.example/watch?v=abc".into(),
+        dirs: DestDirs::new(dir.to_path_buf()),
+        video: Some(VideoRequest::default()),
+        ..Default::default()
+    };
+    engine.send(Command::Add { id: 1, spec, paused: true });
+    engine.send(Command::SetChecksum { id: 1, checksum: Checksum::parse(&"0".repeat(64)) });
+    engine.send(Command::Resume(1));
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert!(matches!(seen.status, Some(Status::Completed { verified: None, .. })), "{:?}", seen.status);
 }
 
 #[tokio::test]

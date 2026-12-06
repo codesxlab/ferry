@@ -605,7 +605,9 @@ impl Ferry {
         }
         let queue = new.queue.filter(|q| self.0.queues.borrow().iter().any(|x| x.id == *q)).unwrap_or(MAIN_QUEUE);
         object.set_queue(queue);
-        if let Some(c) = &new.checksum {
+        // Videos come through yt-dlp and are never checked: no checksum for them.
+        let checksum = new.checksum.filter(|_| new.video.is_none());
+        if let Some(c) = &checksum {
             object.set_checksum(c.to_string());
         }
         let spec = DownloadSpec {
@@ -617,7 +619,7 @@ impl Ferry {
             headers,
             queue,
             video: new.video,
-            checksum: new.checksum,
+            checksum,
             ..Default::default()
         };
         self.send(Command::Add { id, spec, paused: new.paused });
@@ -734,7 +736,7 @@ impl Ferry {
             Status::Queued => DownloadState::Queued,
             Status::Downloading | Status::Verifying => DownloadState::Downloading,
             Status::Paused => DownloadState::Paused,
-            Status::Completed { path, size } => {
+            Status::Completed { path, size, verified } => {
                 drop_preview(&d.path());
                 d.set_path(path.to_string_lossy().into_owned());
                 d.set_name(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
@@ -742,8 +744,11 @@ impl Ferry {
                 d.set_downloaded(size);
                 d.set_finished(glib::DateTime::now_utc().map(|t| t.to_unix()).unwrap_or_default());
                 d.set_segments(Vec::new());
-                // The engine only finishes a download with a checksum when the file matched it.
-                d.set_verified(!d.checksum().is_empty());
+                // Only what the engine actually checked counts, and that is the checksum to show.
+                if let Some(c) = &verified {
+                    d.set_checksum(c.to_string());
+                }
+                d.set_verified(verified.is_some());
                 self.notify_finished(&d);
                 DownloadState::Completed
             }

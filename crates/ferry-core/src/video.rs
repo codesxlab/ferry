@@ -268,7 +268,7 @@ async fn run_inner(ctx: &JobContext, request: &VideoRequest) -> Result<Outcome> 
         _ => dir,
     };
     let size = std::fs::metadata(&path).map(|m| if m.is_file() { m.len() } else { 0 }).unwrap_or(0);
-    Ok(Outcome::Completed { path, size })
+    Ok(Outcome::Completed { path, size, verified: None })
 }
 
 /// Files only this user can read, for what must not appear on yt-dlp's command line: the manual proxy (with its

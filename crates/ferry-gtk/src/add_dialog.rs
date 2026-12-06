@@ -146,6 +146,8 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     group.add(&folder_row);
     group.add(&connections);
     group.add(&checksum_row);
+    // Videos come through yt-dlp and are not checked against a checksum.
+    video_row.bind_property("enable-expansion", &checksum_row, "visible").invert_boolean().sync_create().build();
     group.add(&queue_row);
     group.add(&video_row);
 
@@ -178,9 +180,11 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
 
     // Start needs a link, and a checksum field that is empty or holds a checksum.
     let can_start = {
-        let (start, url_row, checksum_row) = (start.clone(), url_row.clone(), checksum_row.clone());
+        let (start, url_row, checksum_row, video_row) =
+            (start.clone(), url_row.clone(), checksum_row.clone(), video_row.clone());
         Rc::new(move || {
-            let sum_ok = crate::checksum_dialog::read(&checksum_row.text()).is_ok();
+            // A video ignores the (hidden) checksum field.
+            let sum_ok = video_row.enables_expansion() || crate::checksum_dialog::read(&checksum_row.text()).is_ok();
             if sum_ok {
                 checksum_row.remove_css_class("error");
             } else {
@@ -192,6 +196,8 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     {
         let c = can_start.clone();
         checksum_row.connect_changed(move |_| c());
+        let c = can_start.clone();
+        video_row.connect_enable_expansion_notify(move |_| c());
     }
     let s = can_start.clone();
     let (v, t) = (video_row.clone(), touched.clone());
@@ -255,7 +261,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
                 playlist: playlist.is_active(),
                 subtitles: Some(subtitles.text().trim().to_string()).filter(|s| !s.is_empty()),
             }),
-            checksum,
+            checksum: checksum.filter(|_| !video_row.enables_expansion()),
         });
         d.close();
     });
