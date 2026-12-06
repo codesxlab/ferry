@@ -792,6 +792,12 @@ impl Ferry {
                 DownloadState::Completed
             }
             Status::Failed { kind, code, message } => {
+                // The engine no longer uses that mirror; nor do later runs.
+                if kind == ErrorKind::MirrorMismatch {
+                    let left: Vec<String> = d.mirror_list().into_iter().filter(|m| *m != message).collect();
+                    d.set_mirrors(left.join("\n"));
+                    self.schedule_save();
+                }
                 d.set_error(error_text(kind, code, &message));
                 self.notify_failed(&d, kind == ErrorKind::LinkExpired && code != Some(410));
                 DownloadState::Failed
@@ -1926,6 +1932,13 @@ fn error_text(kind: ErrorKind, code: Option<u16>, message: &str) -> String {
             None => gettext("The server answered with an error"),
         },
         ErrorKind::Corrupt => gettext("The file is damaged: it does not match its checksum. Restart the download"),
+        // Translators: the placeholder is a server name
+        ErrorKind::MirrorMismatch => fill(
+            &gettext(
+                "The mirror {} sent different data than the main link and was removed. Resume to fetch its parts again",
+            ),
+            &[&ferry_core::parse_link(message).map_or_else(|| message.to_string(), |l| l.host)],
+        ),
         ErrorKind::ToolMissing => gettext("yt-dlp is needed for videos; set it up in the preferences"),
         ErrorKind::Network => gettext("The connection failed; check your internet connection"),
         ErrorKind::Server => gettext("The server sent incomplete data; try again"),

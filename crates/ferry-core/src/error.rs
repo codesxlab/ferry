@@ -18,6 +18,9 @@ pub enum ErrorKind {
     Disk,
     /// The finished file does not match the checksum it was given.
     Corrupt,
+    /// A mirror sent other bytes than the main link where they were compared at the end. The mirror's parts are to be
+    /// fetched again from the main link; the message is the mirror as the user gave it.
+    MirrorMismatch,
     /// A helper program (yt-dlp) is not installed or cannot be started.
     ToolMissing,
     Other,
@@ -43,6 +46,9 @@ pub enum Error {
     /// A replacement link does not lead to the file partly downloaded, or that file cannot be continued from it.
     #[error("the new link {0}")]
     LinkMismatch(&'static str),
+    /// The message is the mirror as the user gave it.
+    #[error("{0}")]
+    MirrorMismatch(String),
     #[error("{0} is not installed")]
     ToolMissing(&'static str),
     #[error("{0}")]
@@ -66,6 +72,7 @@ impl Error {
             Error::LinkMismatch(_) => ErrorKind::LinkMismatch,
             Error::Io(_) => ErrorKind::Disk,
             Error::ChecksumMismatch { .. } => ErrorKind::Corrupt,
+            Error::MirrorMismatch(_) => ErrorKind::MirrorMismatch,
             Error::ToolMissing(_) => ErrorKind::ToolMissing,
             Error::Tool(_) => ErrorKind::Other,
             Error::Other(_) | Error::Stopped => ErrorKind::Other,

@@ -32,6 +32,9 @@ const MAX_RATE_LIMIT_WAITS: u32 = 120;
 const MAX_MIRRORS: usize = 8;
 /// Bytes compared between the main link and a mirror, from the middle of the file, before the mirror is used.
 const SAMPLE_BYTES: u64 = 32 << 10;
+/// Spots of mirror data compared with the main link when a download without a checksum is complete, and their size.
+const SPOT_CHECKS: usize = 8;
+const SPOT_BYTES: u64 = 4 << 10;
 /// Failures in a row after which a mirror is dropped. An answer that it cannot serve the file drops it at once.
 const MIRROR_FAILURES: u32 = 3;
 
@@ -110,6 +113,8 @@ struct Shared {
     dropped: Mutex<Vec<(String, MirrorIssue)>>,
     /// The source each busy segment is read from, by segment index.
     reading: Mutex<std::collections::HashMap<usize, usize>>,
+    /// The bytes mirrors wrote this session: (start, end, source).
+    from_mirrors: Mutex<Vec<(u64, u64, usize)>>,
     ranged: bool,
     /// A live broadcast: a broken connection is opened again and records on after what arrived.
     live: bool,
@@ -278,6 +283,7 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         sources,
         dropped: Mutex::new(dropped),
         reading: Mutex::new(std::collections::HashMap::new()),
+        from_mirrors: Mutex::new(Vec::new()),
         ranged: info.ranges,
         live: info.live,
         host: host.clone(),
@@ -415,9 +421,22 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
         shared.file.set_len(size)?;
     }
     shared.file.sync_all()?;
-    drop(shared);
     // A kept stream ends wherever the user stopped it: no checksum can be about it.
     let expected = if kept { None } else { ctx.checksum.lock().unwrap().clone() };
+    // Without a checksum, spots of what mirrors sent are compared with the main link. On a difference, all their parts
+    // are marked to be fetched again, so resuming gets them from the main link.
+    if expected.is_none() && !kept {
+        let spans = shared.from_mirrors.lock().unwrap().clone();
+        if let Err(e) = spot_check(ctx, &shared, &part, &spans).await {
+            if matches!(e, Error::MirrorMismatch(_)) {
+                let size = info.size.unwrap_or(0);
+                *shared.map.lock().unwrap() = SegmentMap::from_segments(refetch(size, &spans));
+                save(&shared)?;
+            }
+            return Err(e);
+        }
+    }
+    drop(shared);
     if let Some(expected) = &expected {
         let _ = ctx.events.try_send(Event::Status { id: ctx.id, status: crate::engine::Status::Verifying });
         crate::checksum::verify(&part, expected, &ctx.cancel).await?;
@@ -433,6 +452,81 @@ async fn run_inner(ctx: &Arc<JobContext>) -> Result<Outcome> {
     std::fs::rename(&part, &final_path)?;
     let _ = std::fs::remove_file(state::state_path(&target));
     Ok(Outcome::Completed { path: final_path, size, verified: expected, cut_short })
+}
+
+/// Compares up to [`SPOT_CHECKS`] spots of [`SPOT_BYTES`], at random among the bytes mirrors wrote, with the main
+/// link. A mirror that passed the checks at the start could still send other bytes elsewhere.
+async fn spot_check(
+    ctx: &JobContext,
+    shared: &Shared,
+    part: &std::path::Path,
+    spans: &[(u64, u64, usize)],
+) -> Result<()> {
+    use std::io::{Read, Seek, SeekFrom};
+    let total: u64 = spans.iter().map(|(a, b, _)| b - a).sum();
+    if total == 0 {
+        return Ok(());
+    }
+    let mut file = File::open(part)?;
+    for _ in 0..SPOT_CHECKS {
+        let mut at = random() % total;
+        let Some(&(start, end, slot)) = spans.iter().find(|(a, b, _)| {
+            let len = b - a;
+            if at < len {
+                true
+            } else {
+                at -= len;
+                false
+            }
+        }) else {
+            break;
+        };
+        let pos = start + at;
+        let len = SPOT_BYTES.min(end - pos);
+        let mut theirs = vec![0u8; len as usize];
+        file.seek(SeekFrom::Start(pos))?;
+        file.read_exact(&mut theirs)?;
+        let ours = read_sample(ctx, &shared.sources[0].source, pos, len, true).await?;
+        if ours != theirs {
+            return Err(Error::MirrorMismatch(shared.sources[slot].link.clone()));
+        }
+    }
+    Ok(())
+}
+
+/// The segments of a complete file of `size` bytes with the mirrors' spans to be fetched again.
+fn refetch(size: u64, spans: &[(u64, u64, usize)]) -> Vec<crate::segments::Segment> {
+    let mut bad: Vec<(u64, u64)> = spans.iter().map(|&(a, b, _)| (a, b)).collect();
+    bad.sort_unstable();
+    let mut out: Vec<crate::segments::Segment> = Vec::new();
+    let mut at = 0;
+    for (a, b) in bad {
+        let a = a.max(at);
+        if b <= a {
+            continue;
+        }
+        if a > at {
+            out.push(crate::segments::Segment { start: at, end: a, pos: a });
+        }
+        match out.last_mut() {
+            // Joins an overlapping or touching span that is to be fetched again too.
+            Some(last) if last.pos == last.start && last.end == a => last.end = b,
+            _ => out.push(crate::segments::Segment::new(a, b)),
+        }
+        at = b;
+    }
+    if size > at {
+        out.push(crate::segments::Segment { start: at, end: size, pos: size });
+    }
+    out
+}
+
+/// A number no server can guess (the standard library's random hash keys), for picking what to compare.
+fn random() -> u64 {
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+    h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos()));
+    h.finish()
 }
 
 /// Whether the download is a live broadcast now: the server said so, and the user gave no checksum (which would mean
@@ -506,14 +600,26 @@ async fn find_mirrors(
     main: &Source,
     info: &ProbeInfo,
 ) -> Result<(Vec<Slot>, Vec<(String, MirrorIssue)>)> {
+    // Two places no mirror can know in advance, read the way segments are read.
     let size = info.size.unwrap_or(0);
-    let offset = size / 2;
-    let len = SAMPLE_BYTES.min(size - offset);
-    let expected = match read_sample(ctx, main, offset, len).await {
-        Ok(bytes) => bytes,
-        Err(Error::Stopped) => return Err(Error::Stopped),
+    let len = SAMPLE_BYTES.min(size);
+    let offsets = [random() % (size - len + 1), random() % (size - len + 1)];
+    let mut expected = Vec::new();
+    let mut failed = None;
+    for &offset in &offsets {
+        match read_sample(ctx, main, offset, len, false).await {
+            Ok(bytes) => expected.push((offset, bytes)),
+            Err(e) => {
+                failed = Some(e);
+                break;
+            }
+        }
+    }
+    let expected = match failed {
+        None => expected,
+        Some(Error::Stopped) => return Err(Error::Stopped),
         // Nothing to compare with: no mirror can be trusted for this download.
-        Err(e) => {
+        Some(e) => {
             let issue = MirrorIssue::Unreachable(e.to_string());
             return Ok((
                 Vec::new(),
@@ -531,7 +637,7 @@ async fn find_mirrors(
         .filter(|m| !m.is_empty() && seen.insert(m.clone()))
         .take(MAX_MIRRORS)
         .collect();
-    let checks = links.iter().map(|link| check_mirror(ctx, &first, link, info, offset, &expected));
+    let checks = links.iter().map(|link| check_mirror(ctx, &first, link, info, &expected));
     let results = futures_util::future::join_all(checks).await;
     let (mut good, mut bad) = (Vec::new(), Vec::new());
     for (link, result) in links.into_iter().zip(results) {
@@ -550,8 +656,7 @@ async fn check_mirror(
     first: &Url,
     link: &str,
     info: &ProbeInfo,
-    offset: u64,
-    expected: &[u8],
+    expected: &[(u64, Vec<u8>)],
 ) -> std::result::Result<Source, Option<MirrorIssue>> {
     let unreachable =
         |e: Error| if matches!(e, Error::Stopped) { None } else { Some(MirrorIssue::Unreachable(e.to_string())) };
@@ -567,17 +672,22 @@ async fn check_mirror(
     }
     let headers = http::headers_for(&url, &found.final_url, &headers);
     let source = Source::Http { client, url: found.final_url, headers };
-    let sample = read_sample(ctx, &source, offset, expected.len() as u64).await.map_err(unreachable)?;
-    if sample != expected {
-        return Err(Some(MirrorIssue::OtherContent));
+    for (offset, bytes) in expected {
+        let sample = read_sample(ctx, &source, *offset, bytes.len() as u64, false).await.map_err(unreachable)?;
+        if sample != *bytes {
+            return Err(Some(MirrorIssue::OtherContent));
+        }
     }
     Ok(source)
 }
 
-/// `len` bytes of the file from `offset`, by a byte-range request.
-async fn read_sample(ctx: &JobContext, source: &Source, offset: u64, len: u64) -> Result<Vec<u8>> {
+/// `len` bytes of the file from `offset`, read from an open-ended byte range like a segment's (a mirror cannot tell
+/// the check from a real read).
+///
+/// `closed`: ask for exactly those bytes instead (the main link, which is trusted, sends no more than needed).
+async fn read_sample(ctx: &JobContext, source: &Source, offset: u64, len: u64, closed: bool) -> Result<Vec<u8>> {
     let read = async {
-        let mut stream = source.open_span(offset, len).await?;
+        let mut stream = if closed { source.open_span(offset, len).await? } else { source.open(offset, true).await? };
         let mut bytes = Vec::with_capacity(len as usize);
         while (bytes.len() as u64) < len {
             let chunk = tokio::time::timeout(ctx.settings.read_timeout, stream.next())
@@ -856,7 +966,7 @@ async fn fetch_once(
     shared.reading.lock().unwrap().insert(index, picked);
     let result = {
         let _reading = Reading::start(slot);
-        read_from(ctx, shared, index, stop, meter, &slot.source).await
+        read_from(ctx, shared, index, stop, meter, picked).await
     };
     shared.reading.lock().unwrap().remove(&index);
     if picked == 0 {
@@ -890,6 +1000,16 @@ async fn fetch_once(
     }
 }
 
+/// Remembers that `slot` wrote `start..end`, joined to its last span when it goes on from there.
+fn note_mirror_bytes(shared: &Shared, start: u64, end: u64, slot: usize) {
+    let mut spans = shared.from_mirrors.lock().unwrap();
+    if let Some(last) = spans.iter_mut().rev().find(|(_, b, s)| *s == slot && *b == start) {
+        last.1 = end;
+    } else {
+        spans.push((start, end, slot));
+    }
+}
+
 /// The source with the fewest connections reading from it, the main link when tied; dropped mirrors never.
 fn pick_source(shared: &Shared) -> usize {
     shared
@@ -907,8 +1027,9 @@ async fn read_from(
     index: usize,
     stop: &CancellationToken,
     meter: &ConnectionMeter<'_>,
-    source: &Source,
+    slot: usize,
 ) -> Result<Read> {
+    let source = &shared.sources[slot].source;
     let seg = shared.map.lock().unwrap().get(index);
     if seg.is_done() {
         return Ok(Read::Done);
@@ -947,6 +1068,9 @@ async fn read_from(
                 let allowed = (data.len() as u64).min(s.remaining()) as usize;
                 if allowed > 0 {
                     crate::fsx::write_all_at(&shared.file, &data[..allowed], s.pos)?;
+                    if slot > 0 {
+                        note_mirror_bytes(shared, s.pos, s.pos + allowed as u64, slot);
+                    }
                     map.advance(index, allowed as u64);
                     meter.add(allowed as u64);
                     data = &data[allowed..];
@@ -1066,5 +1190,22 @@ impl SpeedMeter {
             .collect();
         self.segment_pos = map.segments().iter().map(|s| s.pos).collect();
         views
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::segments::Segment;
+
+    #[test]
+    fn mirror_spans_are_fetched_again() {
+        let done = |a, b| Segment { start: a, end: b, pos: b };
+        assert_eq!(refetch(100, &[]), [done(0, 100)]);
+        assert_eq!(
+            refetch(100, &[(60, 80, 1), (10, 20, 2), (20, 30, 1), (25, 40, 2)]),
+            [done(0, 10), Segment::new(10, 40), done(40, 60), Segment::new(60, 80), done(80, 100)]
+        );
+        assert_eq!(refetch(50, &[(0, 50, 1)]), [Segment::new(0, 50)]);
     }
 }

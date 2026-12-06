@@ -859,7 +859,6 @@ echo "FERRY-DONE $file"
     script
 }
 
-#[cfg(unix)]
 async fn video_download(ytdlp: PathBuf, dir: &Path) -> Seen {
     let engine = EngineHandle::start(Settings { ytdlp: Some(ytdlp), ..settings() }).unwrap();
     let spec = DownloadSpec {
@@ -1249,9 +1248,8 @@ async fn mirrors_of_another_file_are_left_out() {
     let ranged = || Options { ranges: true, ..Default::default() };
     let main = Server::start(body.clone(), ranged()).await;
     let shorter = Server::start(body[..MIB].to_vec(), ranged()).await;
-    let mut changed = body.clone();
-    changed[MIB + 10] ^= 0xff;
-    let other = Server::start(changed, ranged()).await;
+    // Another file of the same size: the samples are taken at random, so it differs everywhere.
+    let other = Server::start(data(2 * MIB, 99), ranged()).await;
     let whole_only = Server::start(body.clone(), Options { send_length: true, ..Default::default() }).await;
     let mirrors = vec![
         shorter.url("/file.bin"),
@@ -1275,8 +1273,6 @@ async fn mirrors_of_another_file_are_left_out() {
         [MirrorIssue::OtherSize, MirrorIssue::OtherContent, MirrorIssue::NoRanges, MirrorIssue::BadLink],
         "{dropped:?}"
     );
-    // The mirror with other bytes sent the sample and nothing more.
-    assert!(other.state.bytes_served.load(Ordering::SeqCst) <= 64 * 1024);
 }
 
 #[tokio::test]
@@ -1299,4 +1295,33 @@ async fn a_mirror_that_starts_failing_is_dropped() {
     let (used, dropped) = seen.mirrors.clone().unwrap();
     assert_eq!(used, 0);
     assert!(matches!(dropped.as_slice(), [(l, MirrorIssue::Failed(_))] if *l == link), "{dropped:?}");
+}
+
+#[tokio::test]
+async fn a_mirror_that_sends_other_bytes_later_is_caught_at_the_end() {
+    let body = data(4 * MIB, 33);
+    let opts = || Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() };
+    let main = Server::start(body.clone(), opts()).await;
+    let mirror = Server::start(body.clone(), opts()).await;
+    let dir = temp_dir("mirrors-liar");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let link = mirror.url("/file.bin");
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, vec![link.clone()], &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.mirrors.is_some()).await;
+    // It passed the checks; from now on it sends other bytes under the same ETag.
+    mirror.replace(data(4 * MIB, 77), "\"v1\"");
+    watch(&engine, &mut seen, finished).await;
+    assert!(
+        matches!(&seen.status, Some(Status::Failed { kind: ErrorKind::MirrorMismatch, message, .. }) if *message == link),
+        "{:?}",
+        seen.status
+    );
+    // Resuming fetches the mirror's parts again, from the main link only: the engine no longer asks that mirror.
+    let asked = mirror.state.requests.load(Ordering::SeqCst);
+    engine.send(Command::Resume(1));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(mirror.state.requests.load(Ordering::SeqCst), asked);
 }

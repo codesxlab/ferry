@@ -864,6 +864,10 @@ impl Actor {
         let Some(entry) = self.entries.get_mut(&id) else { return };
         entry.cancel = None;
         let reason = entry.stop_reason.take();
+        // A mirror caught sending other bytes is not asked again: its parts come from the other sources.
+        if let Outcome::Failed(Error::MirrorMismatch(link)) = &outcome {
+            entry.spec.mirrors.retain(|m| m != link);
+        }
         match (reason, outcome) {
             (_, Outcome::Completed { path, size, verified, cut_short }) => {
                 entry.phase = Phase::Done;
