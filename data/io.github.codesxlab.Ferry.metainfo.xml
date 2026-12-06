@@ -15,8 +15,12 @@
       <li>Splits each download into parts and moves idle connections to the slowest part</li>
       <li>Shows every part and connection of a download, and lets you add or remove connections while it runs</li>
       <li>Continues interrupted downloads, and starts over only when the file on the server changed</li>
-      <li>Sidebar with download states and file types, a sortable table and a details pane</li>
-      <li>Queue, speed limits, proxy, sites with a login and sorting into folders by file type</li>
+      <li>Modern or classic layout: a sidebar with download states, file types and queues, a sortable table and a details pane</li>
+      <li>Queues with schedules; when one is done, Ferry can suspend or shut down the computer</li>
+      <li>Videos from YouTube and many other sites with yt-dlp, in the quality you choose</li>
+      <li>Add many links at once from any text, and check finished files against a checksum</li>
+      <li>Speed limits, proxy, site rules, sites with a login and sorting into folders by file type</li>
+      <li>Keeps working in the background, with an icon in the panel where the desktop has one</li>
       <li>Works with servers that limit connections</li>
       <li>Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension</li>
     </ul>
@@ -61,6 +65,20 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.0" date="2026-12-06">
+      <description>
+        <p>Queues, videos and many links at once:</p>
+        <ul>
+          <li>Queues with their own limits and schedules; when one is done, Ferry can quit, suspend or shut down the computer</li>
+          <li>Videos from web pages through yt-dlp, with the quality, sound only, playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask</li>
+          <li>Add many links at once from pasted text, and an offer to add download links you copy</li>
+          <li>Checksums for downloads, a new link for one that expired, and rules for single sites</li>
+          <li>Download in order to preview a video before it is complete, and stop a live stream and keep it</li>
+          <li>A classic layout, an icon in the panel, progress on the dock and a command after each download</li>
+          <li>Choose the language of the interface in the preferences</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-05">
       <description>
         <p>A new main window and many more settings:</p>

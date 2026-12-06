@@ -4,7 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:21+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: nl\nLanguage: nl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:44+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: nl\nLanguage: nl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: crates/ferry-gtk/src/add_dialog.rs:50
 msgid "Best Available"
@@ -2475,74 +2475,122 @@ msgid "Continues interrupted downloads, and starts over only when the file on th
 msgstr "Hervat onderbroken downloads en begint alleen opnieuw als het bestand op de server is gewijzigd"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Sidebar with download states and file types, a sortable table and a details pane"
-msgstr "Zijbalk met downloadstatussen en bestandstypen, een sorteerbare tabel en een detailpaneel"
+msgid "Modern or classic layout: a sidebar with download states, file types and queues, a sortable table and a details pane"
+msgstr "Moderne of klassieke indeling: een zijbalk met downloadstatussen, bestandstypen en wachtrijen, een sorteerbare tabel en een detailpaneel"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
-msgstr "Wachtrij, snelheidslimieten, proxy, sites met aanmelding en sorteren in mappen per bestandstype"
+msgid "Queues with schedules; when one is done, Ferry can suspend or shut down the computer"
+msgstr "Wachtrijen met een schema; als er een klaar is, kan Ferry de computer in de pauzestand zetten of uitschakelen"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:20
+msgid "Videos from YouTube and many other sites with yt-dlp, in the quality you choose"
+msgstr "Video’s van YouTube en veel andere sites met yt-dlp, in de kwaliteit die je kiest"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Add many links at once from any text, and check finished files against a checksum"
+msgstr "Veel links tegelijk toevoegen uit elke tekst, en voltooide bestanden controleren met een controlesom"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:22
+msgid "Speed limits, proxy, site rules, sites with a login and sorting into folders by file type"
+msgstr "Snelheidslimieten, proxy, siteregels, sites met aanmelding en sorteren in mappen per bestandstype"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "Keeps working in the background, with an icon in the panel where the desktop has one"
+msgstr "Blijft op de achtergrond werken, met een pictogram in het paneel als de desktop er een heeft"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:24
 msgid "Works with servers that limit connections"
 msgstr "Werkt met servers die het aantal verbindingen beperken"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "Neemt met de browserextensie downloads over van Chrome, Chromium, Brave, Edge, Vivaldi en Firefox"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:25
+#: data/io.github.codesxlab.Ferry.metainfo.xml:29
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:51
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Downloads in progress"
 msgstr "Lopende downloads"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:55
+#: data/io.github.codesxlab.Ferry.metainfo.xml:59
 msgid "Adding a download"
 msgstr "Een download toevoegen"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:59
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "Voorkeuren"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Queues, videos and many links at once:"
+msgstr "Wachtrijen, video’s en veel links tegelijk:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Queues with their own limits and schedules; when one is done, Ferry can quit, suspend or shut down the computer"
+msgstr "Wachtrijen met eigen limieten en schema’s; als er een klaar is, kan Ferry afsluiten of de computer in de pauzestand zetten of uitschakelen"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "Videos from web pages through yt-dlp, with the quality, sound only, playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask"
+msgstr "Video’s van webpagina’s via yt-dlp, met keuze van kwaliteit, alleen geluid, afspeellijsten en ondertitels; Ferry installeert yt-dlp en Deno als je dat vraagt"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:74
+msgid "Add many links at once from pasted text, and an offer to add download links you copy"
+msgstr "Veel links tegelijk toevoegen uit geplakte tekst, en een aanbod om downloadlinks toe te voegen die je kopieert"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:75
+msgid "Checksums for downloads, a new link for one that expired, and rules for single sites"
+msgstr "Controlesommen voor downloads, een nieuwe link voor een verlopen download en regels voor afzonderlijke sites"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:76
+msgid "Download in order to preview a video before it is complete, and stop a live stream and keep it"
+msgstr "Op volgorde downloaden om een video al te bekijken voordat hij klaar is, en een livestream stoppen en bewaren"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:77
+msgid "A classic layout, an icon in the panel, progress on the dock and a command after each download"
+msgstr "Een klassieke indeling, een pictogram in het paneel, voortgang in het dock en een opdracht na elke download"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:78
+msgid "Choose the language of the interface in the preferences"
+msgstr "Kies de taal van de interface in de voorkeuren"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
 msgid "A new main window and many more settings:"
 msgstr "Een nieuw hoofdvenster en veel meer instellingen:"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+#: data/io.github.codesxlab.Ferry.metainfo.xml:86
 msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
 msgstr "Zijbalk met downloadstatussen en bestandstypen, een sorteerbare tabel met kolommen naar keuze en een werkbalk"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+#: data/io.github.codesxlab.Ferry.metainfo.xml:87
 msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
 msgstr "Detailpaneel met een balk van de delen van het bestand en de verbindingen; wijzig het aantal verbindingen terwijl een download loopt"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+#: data/io.github.codesxlab.Ferry.metainfo.xml:88
 msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
 msgstr "Voorkeuren voor bestaande bestanden, meldingen, nieuwe pogingen, time-outs, snelheidslimieten per download, de user-agent, een proxy en sites met aanmelding (wachtwoorden blijven in de sleutelbos)"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "Your own extensions and folders for each file type"
 msgstr "Eigen extensies en mappen voor elk bestandstype"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+#: data/io.github.codesxlab.Ferry.metainfo.xml:90
 msgid "Cancelled downloads stay in the list and can be restarted"
 msgstr "Geannuleerde downloads blijven in de lijst en kunnen opnieuw worden gestart"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+#: data/io.github.codesxlab.Ferry.metainfo.xml:91
 msgid "A new icon"
 msgstr "Een nieuw pictogram"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+#: data/io.github.codesxlab.Ferry.metainfo.xml:97
 msgid "Sharp icons in the AppImage: it now carries the SVG loader."
 msgstr "Scherpe pictogrammen in de AppImage: die bevat nu de SVG-lader."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+#: data/io.github.codesxlab.Ferry.metainfo.xml:102
 msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
 msgstr "Nieuwe manieren om Ferry te installeren: een ondertekende Flatpak-repository met automatische updates, een .deb-pakket en een AppImage voor Ubuntu 24.04, Linux Mint 22, Debian 13 en nieuwer."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:89
+#: data/io.github.codesxlab.Ferry.metainfo.xml:107
 msgid "First release."
 msgstr "Eerste uitgave."
 

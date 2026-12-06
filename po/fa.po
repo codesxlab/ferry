@@ -4,7 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:21+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: fa\nLanguage: fa\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:44+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: fa\nLanguage: fa\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: crates/ferry-gtk/src/add_dialog.rs:50
 msgid "Best Available"
@@ -2475,74 +2475,122 @@ msgid "Continues interrupted downloads, and starts over only when the file on th
 msgstr "بارگیری‌های قطع‌شده را ادامه می‌دهد و فقط وقتی پرونده روی سرور تغییر کرده باشد از نو شروع می‌کند"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Sidebar with download states and file types, a sortable table and a details pane"
-msgstr "نوار کناری با وضعیت‌های بارگیری و نوع‌های پرونده، جدولی مرتب‌شدنی و قاب جزئیات"
+msgid "Modern or classic layout: a sidebar with download states, file types and queues, a sortable table and a details pane"
+msgstr "چیدمان مدرن یا کلاسیک: نوار کناری با وضعیت‌های بارگیری، نوع‌های پرونده و صف‌ها، جدولی مرتب‌شدنی و قاب جزئیات"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
-msgstr "صف، محدودیت سرعت، پیشکار، پایگاه‌های دارای ورود و مرتب‌سازی در پوشه‌ها بر پایهٔ نوع پرونده"
+msgid "Queues with schedules; when one is done, Ferry can suspend or shut down the computer"
+msgstr "صف‌ها با زمان‌بندی؛ وقتی یکی تمام شود، Ferry می‌تواند رایانه را تعلیق یا خاموش کند"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:20
+msgid "Videos from YouTube and many other sites with yt-dlp, in the quality you choose"
+msgstr "ویدیو از YouTube و بسیاری پایگاه‌های دیگر با yt-dlp، با کیفیتی که خودتان برمی‌گزینید"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Add many links at once from any text, and check finished files against a checksum"
+msgstr "افزودن پیوندهای بسیار به‌یک‌باره از هر متنی، و بررسی پرونده‌های تمام‌شده با جمع‌آزما"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:22
+msgid "Speed limits, proxy, site rules, sites with a login and sorting into folders by file type"
+msgstr "محدودیت‌های سرعت، پیشکار، قاعده‌های پایگاه، پایگاه‌های دارای ورود و مرتب‌سازی در پوشه‌ها بر پایهٔ نوع پرونده"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "Keeps working in the background, with an icon in the panel where the desktop has one"
+msgstr "در پس‌زمینه به کار ادامه می‌دهد، با نمادی در پنل اگر میزکار پنل داشته باشد"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:24
 msgid "Works with servers that limit connections"
 msgstr "با سرورهایی که تعداد اتصال را محدود می‌کنند هم کار می‌کند"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "با افزونهٔ مرورگر، بارگیری‌ها را از Chrome، Chromium، Brave، Edge، Vivaldi و Firefox تحویل می‌گیرد"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:25
+#: data/io.github.codesxlab.Ferry.metainfo.xml:29
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:51
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Downloads in progress"
 msgstr "بارگیری‌های در جریان"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:55
+#: data/io.github.codesxlab.Ferry.metainfo.xml:59
 msgid "Adding a download"
 msgstr "افزودن یک بارگیری"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:59
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "ترجیحات"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Queues, videos and many links at once:"
+msgstr "صف‌ها، ویدیوها و پیوندهای بسیار به‌یک‌باره:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Queues with their own limits and schedules; when one is done, Ferry can quit, suspend or shut down the computer"
+msgstr "صف‌ها با محدودیت‌ها و زمان‌بندی‌های خودشان؛ وقتی یکی تمام شود، Ferry می‌تواند خودش را ببندد یا رایانه را تعلیق یا خاموش کند"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "Videos from web pages through yt-dlp, with the quality, sound only, playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask"
+msgstr "ویدیو از صفحه‌های وب با yt-dlp، با انتخاب کیفیت، فقط صدا، فهرست‌های پخش و زیرنویس‌ها؛ Ferry هر وقت بخواهید yt-dlp و Deno را راه‌اندازی می‌کند"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:74
+msgid "Add many links at once from pasted text, and an offer to add download links you copy"
+msgstr "افزودن پیوندهای بسیار به‌یک‌باره از متن چسبانده‌شده، و پیشنهاد افزودن پیوندهای بارگیری که رونوشت می‌کنید"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:75
+msgid "Checksums for downloads, a new link for one that expired, and rules for single sites"
+msgstr "جمع‌آزما برای بارگیری‌ها، پیوند تازه برای بارگیری‌ای که پیوندش منقضی شده، و قاعده برای تک‌تک پایگاه‌ها"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:76
+msgid "Download in order to preview a video before it is complete, and stop a live stream and keep it"
+msgstr "بارگیری به‌ترتیب برای پیش‌نمایش ویدیو پیش از کامل شدن، و متوقف کردن پخش زنده و نگه داشتن آن"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:77
+msgid "A classic layout, an icon in the panel, progress on the dock and a command after each download"
+msgstr "چیدمان کلاسیک، نماد در پنل، نمایش پیشرفت روی داک و فرمان پس از هر بارگیری"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:78
+msgid "Choose the language of the interface in the preferences"
+msgstr "انتخاب زبان رابط کاربری در ترجیحات"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
 msgid "A new main window and many more settings:"
 msgstr "پنجرهٔ اصلی تازه و تنظیمات بسیار بیشتر:"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+#: data/io.github.codesxlab.Ferry.metainfo.xml:86
 msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
 msgstr "نوار کناری با وضعیت‌های بارگیری و نوع‌های پرونده، جدولی مرتب‌شدنی با ستون‌هایی که خودتان برمی‌گزینید، و نوار ابزار"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+#: data/io.github.codesxlab.Ferry.metainfo.xml:87
 msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
 msgstr "قاب جزئیات با نواری از بخش‌های پرونده و اتصال‌های آن؛ تعداد اتصال‌ها را در حین بارگیری تغییر دهید"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+#: data/io.github.codesxlab.Ferry.metainfo.xml:88
 msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
 msgstr "ترجیحات برای پرونده‌های موجود، اعلان‌ها، تلاش‌های دوباره، مهلت‌ها، محدودیت سرعت هر بارگیری، عامل کاربر، پیشکار و پایگاه‌های دارای ورود (گذرواژه‌ها در دسته‌کلید می‌مانند)"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "Your own extensions and folders for each file type"
 msgstr "پسوندها و پوشه‌های خودتان برای هر نوع پرونده"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+#: data/io.github.codesxlab.Ferry.metainfo.xml:90
 msgid "Cancelled downloads stay in the list and can be restarted"
 msgstr "بارگیری‌های لغوشده در فهرست می‌مانند و می‌توان دوباره شروعشان کرد"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+#: data/io.github.codesxlab.Ferry.metainfo.xml:91
 msgid "A new icon"
 msgstr "نمادی تازه"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+#: data/io.github.codesxlab.Ferry.metainfo.xml:97
 msgid "Sharp icons in the AppImage: it now carries the SVG loader."
 msgstr "نمادهای واضح در AppImage: اکنون بارگذار SVG را همراه دارد."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+#: data/io.github.codesxlab.Ferry.metainfo.xml:102
 msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
 msgstr "راه‌های تازه برای نصب Ferry: یک مخزن Flatpak امضاشده با به‌روزرسانی خودکار، یک بستهٔ .deb و یک AppImage برای Ubuntu 24.04، Linux Mint 22، Debian 13 و نسخه‌های تازه‌تر."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:89
+#: data/io.github.codesxlab.Ferry.metainfo.xml:107
 msgid "First release."
 msgstr "نخستین انتشار."
 

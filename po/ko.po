@@ -4,7 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:21+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: ko\nLanguage: ko\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:44+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: ko\nLanguage: ko\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: crates/ferry-gtk/src/add_dialog.rs:50
 msgid "Best Available"
@@ -2461,74 +2461,122 @@ msgid "Continues interrupted downloads, and starts over only when the file on th
 msgstr "중단된 다운로드를 이어서 받으며, 서버의 파일이 바뀐 경우에만 처음부터 다시 받습니다"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Sidebar with download states and file types, a sortable table and a details pane"
-msgstr "다운로드 상태와 파일 형식이 있는 사이드바, 정렬 가능한 표, 세부 정보 창"
+msgid "Modern or classic layout: a sidebar with download states, file types and queues, a sortable table and a details pane"
+msgstr "모던 또는 클래식 배치: 다운로드 상태, 파일 형식, 대기열이 있는 사이드바, 정렬 가능한 표, 세부 정보 창"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
-msgstr "대기열, 속도 제한, 프록시, 로그인이 필요한 사이트, 파일 형식별 폴더 분류"
+msgid "Queues with schedules; when one is done, Ferry can suspend or shut down the computer"
+msgstr "예약 가능한 대기열. 대기열이 끝나면 Ferry가 컴퓨터를 대기 모드로 전환하거나 끌 수 있습니다"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:20
+msgid "Videos from YouTube and many other sites with yt-dlp, in the quality you choose"
+msgstr "yt-dlp로 YouTube 및 다른 여러 사이트의 동영상을 원하는 화질로 다운로드"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Add many links at once from any text, and check finished files against a checksum"
+msgstr "아무 텍스트에서나 여러 링크를 한 번에 추가하고, 완료된 파일을 체크섬으로 검사"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:22
+msgid "Speed limits, proxy, site rules, sites with a login and sorting into folders by file type"
+msgstr "속도 제한, 프록시, 사이트 규칙, 로그인이 필요한 사이트, 파일 형식별 폴더 분류"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "Keeps working in the background, with an icon in the panel where the desktop has one"
+msgstr "백그라운드에서 계속 작동하며, 데스크톱에 패널이 있으면 패널에 아이콘 표시"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:24
 msgid "Works with servers that limit connections"
 msgstr "연결 수를 제한하는 서버에서도 작동합니다"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "브라우저 확장 프로그램으로 Chrome, Chromium, Brave, Edge, Vivaldi, Firefox의 다운로드를 넘겨받습니다"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:25
+#: data/io.github.codesxlab.Ferry.metainfo.xml:29
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:51
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Downloads in progress"
 msgstr "진행 중인 다운로드"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:55
+#: data/io.github.codesxlab.Ferry.metainfo.xml:59
 msgid "Adding a download"
 msgstr "다운로드 추가"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:59
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "기본 설정"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Queues, videos and many links at once:"
+msgstr "대기열, 동영상, 여러 링크 한 번에 추가:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Queues with their own limits and schedules; when one is done, Ferry can quit, suspend or shut down the computer"
+msgstr "자체 제한과 예약이 있는 대기열. 대기열이 끝나면 Ferry가 종료하거나 컴퓨터를 대기 모드로 전환하거나 끌 수 있습니다"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "Videos from web pages through yt-dlp, with the quality, sound only, playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask"
+msgstr "yt-dlp를 통한 웹 페이지 동영상 다운로드. 화질 선택, 소리만, 재생 목록, 자막을 지원하며, 요청하면 Ferry가 yt-dlp와 Deno를 설치합니다"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:74
+msgid "Add many links at once from pasted text, and an offer to add download links you copy"
+msgstr "붙여 넣은 텍스트에서 여러 링크를 한 번에 추가하고, 복사한 다운로드 링크 추가를 제안"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:75
+msgid "Checksums for downloads, a new link for one that expired, and rules for single sites"
+msgstr "다운로드 체크섬, 만료된 다운로드의 새 링크, 개별 사이트 규칙"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:76
+msgid "Download in order to preview a video before it is complete, and stop a live stream and keep it"
+msgstr "순서대로 다운로드해 완료 전에 동영상 미리 보기, 라이브 스트림을 중지하고 그대로 보관"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:77
+msgid "A classic layout, an icon in the panel, progress on the dock and a command after each download"
+msgstr "클래식 배치, 패널 아이콘, 독의 진행률 표시, 다운로드마다 실행할 명령"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:78
+msgid "Choose the language of the interface in the preferences"
+msgstr "기본 설정에서 인터페이스 언어 선택"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
 msgid "A new main window and many more settings:"
 msgstr "새로운 주 창과 더 많은 설정:"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+#: data/io.github.codesxlab.Ferry.metainfo.xml:86
 msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
 msgstr "다운로드 상태와 파일 형식이 있는 사이드바, 열을 고를 수 있는 정렬 가능한 표, 도구 모음"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+#: data/io.github.codesxlab.Ferry.metainfo.xml:87
 msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
 msgstr "파일 조각 막대와 연결을 보여 주는 세부 정보 창. 다운로드 중에 연결 수를 바꿀 수 있습니다"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+#: data/io.github.codesxlab.Ferry.metainfo.xml:88
 msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
 msgstr "기존 파일, 알림, 재시도, 시간 제한, 다운로드별 속도 제한, 사용자 에이전트, 프록시, 로그인이 필요한 사이트에 대한 설정(암호는 키 모음에 보관)"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "Your own extensions and folders for each file type"
 msgstr "파일 형식마다 직접 정하는 확장자와 폴더"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+#: data/io.github.codesxlab.Ferry.metainfo.xml:90
 msgid "Cancelled downloads stay in the list and can be restarted"
 msgstr "취소된 다운로드는 목록에 남아 있으며 다시 시작할 수 있습니다"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+#: data/io.github.codesxlab.Ferry.metainfo.xml:91
 msgid "A new icon"
 msgstr "새 아이콘"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+#: data/io.github.codesxlab.Ferry.metainfo.xml:97
 msgid "Sharp icons in the AppImage: it now carries the SVG loader."
 msgstr "AppImage의 아이콘이 선명해졌습니다. 이제 SVG 로더를 포함합니다."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+#: data/io.github.codesxlab.Ferry.metainfo.xml:102
 msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
 msgstr "Ferry를 설치하는 새로운 방법: 자동 업데이트를 지원하는 서명된 Flatpak 저장소, Ubuntu 24.04, Linux Mint 22, Debian 13 이상용 .deb 패키지와 AppImage."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:89
+#: data/io.github.codesxlab.Ferry.metainfo.xml:107
 msgid "First release."
 msgstr "첫 릴리스입니다."
 

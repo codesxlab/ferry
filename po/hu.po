@@ -4,7 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:21+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: hu\nLanguage: hu\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:44+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: hu\nLanguage: hu\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: crates/ferry-gtk/src/add_dialog.rs:50
 msgid "Best Available"
@@ -2475,74 +2475,122 @@ msgid "Continues interrupted downloads, and starts over only when the file on th
 msgstr "Folytatja a megszakadt letöltéseket, és csak akkor kezdi elölről, ha a fájl megváltozott a kiszolgálón"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Sidebar with download states and file types, a sortable table and a details pane"
-msgstr "Oldalsáv a letöltési állapotokkal és fájltípusokkal, rendezhető táblázat és részletek panel"
+msgid "Modern or classic layout: a sidebar with download states, file types and queues, a sortable table and a details pane"
+msgstr "Modern vagy klasszikus elrendezés: oldalsáv a letöltési állapotokkal, fájltípusokkal és várakozási sorokkal, rendezhető táblázat és részletek panel"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
-msgstr "Várakozási sor, sebességkorlátok, proxy, bejelentkezést igénylő oldalak és fájltípus szerinti mappákba rendezés"
+msgid "Queues with schedules; when one is done, Ferry can suspend or shut down the computer"
+msgstr "Ütemezhető várakozási sorok; ha egy sor végzett, a Ferry felfüggesztheti vagy kikapcsolhatja a számítógépet"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:20
+msgid "Videos from YouTube and many other sites with yt-dlp, in the quality you choose"
+msgstr "Videók a YouTube-ról és sok más oldalról a yt-dlp segítségével, a választott minőségben"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Add many links at once from any text, and check finished files against a checksum"
+msgstr "Sok hivatkozás hozzáadása egyszerre bármilyen szövegből, és a kész fájlok ellenőrzése ellenőrzőösszeggel"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:22
+msgid "Speed limits, proxy, site rules, sites with a login and sorting into folders by file type"
+msgstr "Sebességkorlátok, proxy, oldalszabályok, bejelentkezést igénylő oldalak és fájltípus szerinti mappákba rendezés"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "Keeps working in the background, with an icon in the panel where the desktop has one"
+msgstr "A háttérben is tovább dolgozik, és ikont jelenít meg a panelen, ahol a munkakörnyezetben van ilyen"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:24
 msgid "Works with servers that limit connections"
 msgstr "Működik a kapcsolatokat korlátozó kiszolgálókkal is"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "A böngészőkiegészítővel átveszi a letöltéseket a Chrome, Chromium, Brave, Edge, Vivaldi és Firefox böngészőből"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:25
+#: data/io.github.codesxlab.Ferry.metainfo.xml:29
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:51
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Downloads in progress"
 msgstr "Folyamatban lévő letöltések"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:55
+#: data/io.github.codesxlab.Ferry.metainfo.xml:59
 msgid "Adding a download"
 msgstr "Letöltés hozzáadása"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:59
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "Beállítások"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Queues, videos and many links at once:"
+msgstr "Várakozási sorok, videók és sok hivatkozás egyszerre:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Queues with their own limits and schedules; when one is done, Ferry can quit, suspend or shut down the computer"
+msgstr "Várakozási sorok saját korlátokkal és ütemezéssel; ha egy sor végzett, a Ferry kiléphet, illetve felfüggesztheti vagy kikapcsolhatja a számítógépet"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "Videos from web pages through yt-dlp, with the quality, sound only, playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask"
+msgstr "Videók weboldalakról a yt-dlp segítségével, választható minőséggel, csak hanggal, lejátszási listákkal és feliratokkal; kérésre a Ferry telepíti a yt-dlp és a Deno programot"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:74
+msgid "Add many links at once from pasted text, and an offer to add download links you copy"
+msgstr "Sok hivatkozás hozzáadása egyszerre beillesztett szövegből, és ajánlat a kimásolt letöltési hivatkozások hozzáadására"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:75
+msgid "Checksums for downloads, a new link for one that expired, and rules for single sites"
+msgstr "Ellenőrzőösszegek a letöltésekhez, új hivatkozás a lejárt helyett és szabályok egyes oldalakhoz"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:76
+msgid "Download in order to preview a video before it is complete, and stop a live stream and keep it"
+msgstr "Letöltés sorrendben, hogy a videó már a befejezés előtt megnézhető legyen, valamint élő adás leállítása és megtartása"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:77
+msgid "A classic layout, an icon in the panel, progress on the dock and a command after each download"
+msgstr "Klasszikus elrendezés, ikon a panelen, folyamatjelzés a dokkon és parancs minden letöltés után"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:78
+msgid "Choose the language of the interface in the preferences"
+msgstr "A felület nyelve választható a beállításokban"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
 msgid "A new main window and many more settings:"
 msgstr "Új főablak és sok új beállítás:"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+#: data/io.github.codesxlab.Ferry.metainfo.xml:86
 msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
 msgstr "Oldalsáv a letöltési állapotokkal és fájltípusokkal, rendezhető táblázat választható oszlopokkal és eszköztár"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+#: data/io.github.codesxlab.Ferry.metainfo.xml:87
 msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
 msgstr "Részletek panel a fájl részeit mutató sávval és a kapcsolatokkal; a kapcsolatok száma letöltés közben is módosítható"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+#: data/io.github.codesxlab.Ferry.metainfo.xml:88
 msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
 msgstr "Beállítások a meglévő fájlokhoz, értesítésekhez, újrapróbálkozásokhoz, időtúllépésekhez, letöltésenkénti sebességkorláthoz, a User-Agenthez, proxyhoz és bejelentkezést igénylő oldalakhoz (a jelszavak a kulcstartóban maradnak)"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "Your own extensions and folders for each file type"
 msgstr "Saját kiterjesztések és mappák minden fájltípushoz"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+#: data/io.github.codesxlab.Ferry.metainfo.xml:90
 msgid "Cancelled downloads stay in the list and can be restarted"
 msgstr "A megszakított letöltések a listában maradnak, és újraindíthatók"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+#: data/io.github.codesxlab.Ferry.metainfo.xml:91
 msgid "A new icon"
 msgstr "Új ikon"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+#: data/io.github.codesxlab.Ferry.metainfo.xml:97
 msgid "Sharp icons in the AppImage: it now carries the SVG loader."
 msgstr "Éles ikonok az AppImage-ben: mostantól tartalmazza az SVG-betöltőt."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+#: data/io.github.codesxlab.Ferry.metainfo.xml:102
 msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
 msgstr "Új telepítési módok a Ferryhez: aláírt Flatpak-tároló automatikus frissítésekkel, .deb csomag és AppImage az Ubuntu 24.04, Linux Mint 22, Debian 13 és újabb rendszerekhez."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:89
+#: data/io.github.codesxlab.Ferry.metainfo.xml:107
 msgid "First release."
 msgstr "Első kiadás."
 

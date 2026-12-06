@@ -4,7 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:21+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: vi\nLanguage: vi\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Project-Id-Version: ferry 0.1.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-06 12:44+0300\nPO-Revision-Date: 2026-12-04 19:00+0300\nLast-Translator: CodesXlab\nLanguage-Team: vi\nLanguage: vi\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: crates/ferry-gtk/src/add_dialog.rs:50
 msgid "Best Available"
@@ -2461,74 +2461,122 @@ msgid "Continues interrupted downloads, and starts over only when the file on th
 msgstr "Tiếp tục các tải xuống bị gián đoạn, chỉ tải lại từ đầu khi tệp trên máy chủ đã thay đổi"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:18
-msgid "Sidebar with download states and file types, a sortable table and a details pane"
-msgstr "Thanh bên với trạng thái tải xuống và kiểu tệp, bảng có thể sắp xếp và khung chi tiết"
+msgid "Modern or classic layout: a sidebar with download states, file types and queues, a sortable table and a details pane"
+msgstr "Bố cục hiện đại hoặc cổ điển: thanh bên với trạng thái tải xuống, kiểu tệp và hàng đợi, bảng có thể sắp xếp và khung chi tiết"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:19
-msgid "Queue, speed limits, proxy, sites with a login and sorting into folders by file type"
-msgstr "Hàng đợi, giới hạn tốc độ, proxy, trang web cần đăng nhập và phân loại vào thư mục theo kiểu tệp"
+msgid "Queues with schedules; when one is done, Ferry can suspend or shut down the computer"
+msgstr "Hàng đợi theo lịch; khi một hàng đợi xong, Ferry có thể tạm ngưng hoặc tắt máy tính"
 
 #: data/io.github.codesxlab.Ferry.metainfo.xml:20
+msgid "Videos from YouTube and many other sites with yt-dlp, in the quality you choose"
+msgstr "Video từ YouTube và nhiều trang khác bằng yt-dlp, với chất lượng bạn chọn"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+msgid "Add many links at once from any text, and check finished files against a checksum"
+msgstr "Thêm nhiều liên kết cùng lúc từ bất kỳ văn bản nào, và kiểm tra tệp đã tải xong bằng mã kiểm tra"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:22
+msgid "Speed limits, proxy, site rules, sites with a login and sorting into folders by file type"
+msgstr "Giới hạn tốc độ, proxy, quy tắc trang web, trang web cần đăng nhập và phân loại vào thư mục theo kiểu tệp"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:23
+msgid "Keeps working in the background, with an icon in the panel where the desktop has one"
+msgstr "Vẫn chạy nền, với biểu tượng ở khay hệ thống nếu môi trường máy tính có khay"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:24
 msgid "Works with servers that limit connections"
 msgstr "Hoạt động với máy chủ giới hạn số kết nối"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:21
+#: data/io.github.codesxlab.Ferry.metainfo.xml:25
 msgid "Takes over downloads from Chrome, Chromium, Brave, Edge, Vivaldi and Firefox with the browser extension"
 msgstr "Tiếp nhận tải xuống từ Chrome, Chromium, Brave, Edge, Vivaldi và Firefox nhờ tiện ích mở rộng trình duyệt"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:25
+#: data/io.github.codesxlab.Ferry.metainfo.xml:29
 msgid "CodesXlab"
 msgstr "CodesXlab"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:51
+#: data/io.github.codesxlab.Ferry.metainfo.xml:55
 msgid "Downloads in progress"
 msgstr "Tải xuống đang thực hiện"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:55
+#: data/io.github.codesxlab.Ferry.metainfo.xml:59
 msgid "Adding a download"
 msgstr "Thêm tải xuống"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:59
+#: data/io.github.codesxlab.Ferry.metainfo.xml:63
 msgid "Preferences"
 msgstr "Tùy chỉnh"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:66
+#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+msgid "Queues, videos and many links at once:"
+msgstr "Hàng đợi, video và nhiều liên kết cùng lúc:"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+msgid "Queues with their own limits and schedules; when one is done, Ferry can quit, suspend or shut down the computer"
+msgstr "Hàng đợi với giới hạn và lịch riêng; khi một hàng đợi xong, Ferry có thể tự thoát, tạm ngưng hoặc tắt máy tính"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+msgid "Videos from web pages through yt-dlp, with the quality, sound only, playlists and subtitles; Ferry sets up yt-dlp and Deno when you ask"
+msgstr "Video từ trang web qua yt-dlp, với tùy chọn chất lượng, chỉ âm thanh, danh sách phát và phụ đề; Ferry cài đặt yt-dlp và Deno khi bạn yêu cầu"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:74
+msgid "Add many links at once from pasted text, and an offer to add download links you copy"
+msgstr "Thêm nhiều liên kết cùng lúc từ văn bản đã dán, và đề xuất thêm các liên kết tải xuống bạn sao chép"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:75
+msgid "Checksums for downloads, a new link for one that expired, and rules for single sites"
+msgstr "Mã kiểm tra cho tải xuống, liên kết mới cho tải xuống đã hết hạn và quy tắc cho từng trang web"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:76
+msgid "Download in order to preview a video before it is complete, and stop a live stream and keep it"
+msgstr "Tải theo thứ tự để xem trước video khi chưa tải xong, và dừng một buổi phát trực tiếp mà vẫn giữ lại"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:77
+msgid "A classic layout, an icon in the panel, progress on the dock and a command after each download"
+msgstr "Bố cục cổ điển, biểu tượng ở khay hệ thống, tiến độ trên dock và một lệnh sau mỗi tải xuống"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:78
+msgid "Choose the language of the interface in the preferences"
+msgstr "Chọn ngôn ngữ giao diện trong phần Tùy chỉnh"
+
+#: data/io.github.codesxlab.Ferry.metainfo.xml:84
 msgid "A new main window and many more settings:"
 msgstr "Cửa sổ chính mới và nhiều thiết lập hơn:"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:68
+#: data/io.github.codesxlab.Ferry.metainfo.xml:86
 msgid "Sidebar with download states and file types, a sortable table with columns you can choose, and a toolbar"
 msgstr "Thanh bên với trạng thái tải xuống và kiểu tệp, bảng có thể sắp xếp với các cột tùy chọn, và thanh công cụ"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:69
+#: data/io.github.codesxlab.Ferry.metainfo.xml:87
 msgid "Details pane with a bar of the file’s parts and its connections; change the number of connections while a download runs"
 msgstr "Khung chi tiết với thanh các phần của tệp và các kết nối; thay đổi số kết nối khi đang tải xuống"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:70
+#: data/io.github.codesxlab.Ferry.metainfo.xml:88
 msgid "Preferences for existing files, notifications, retries, timeouts, per-download speed limits, the user agent, a proxy and sites with a login (passwords stay in the keyring)"
 msgstr "Tùy chỉnh cho tệp đã có, thông báo, thử lại, thời gian chờ, giới hạn tốc độ mỗi tải xuống, user agent, proxy và trang web cần đăng nhập (mật khẩu nằm trong chùm chìa khóa)"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:71
+#: data/io.github.codesxlab.Ferry.metainfo.xml:89
 msgid "Your own extensions and folders for each file type"
 msgstr "Phần mở rộng và thư mục riêng cho từng kiểu tệp"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:72
+#: data/io.github.codesxlab.Ferry.metainfo.xml:90
 msgid "Cancelled downloads stay in the list and can be restarted"
 msgstr "Các tải xuống đã hủy vẫn nằm trong danh sách và có thể bắt đầu lại"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:73
+#: data/io.github.codesxlab.Ferry.metainfo.xml:91
 msgid "A new icon"
 msgstr "Biểu tượng mới"
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:79
+#: data/io.github.codesxlab.Ferry.metainfo.xml:97
 msgid "Sharp icons in the AppImage: it now carries the SVG loader."
 msgstr "Biểu tượng sắc nét trong AppImage: giờ đã kèm trình nạp SVG."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:84
+#: data/io.github.codesxlab.Ferry.metainfo.xml:102
 msgid "New ways to install Ferry: a signed Flatpak repository with automatic updates, a .deb package and an AppImage for Ubuntu 24.04, Linux Mint 22, Debian 13 and newer."
 msgstr "Các cách mới để cài đặt Ferry: kho Flatpak có chữ ký với cập nhật tự động, gói .deb và AppImage cho Ubuntu 24.04, Linux Mint 22, Debian 13 trở lên."
 
-#: data/io.github.codesxlab.Ferry.metainfo.xml:89
+#: data/io.github.codesxlab.Ferry.metainfo.xml:107
 msgid "First release."
 msgstr "Bản phát hành đầu tiên."
 
