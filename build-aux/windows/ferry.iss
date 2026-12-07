@@ -13,9 +13,16 @@ AppUpdatesURL=https://github.com/codesxlab/ferry/releases
 DefaultDirName={autopf}\Ferry
 DefaultGroupName=Ferry
 DisableProgramGroupPage=yes
-; Per-user install without admin rights is offered too.
+; One click: installs for the current user without admin rights, asks nothing (no language, licence, folder or
+; ready pages: GPL needs no acceptance, the licence text is installed with the program) and starts Ferry when done.
+; An install for all users is still possible from the command line: /ALLUSERS.
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+PrivilegesRequiredOverridesAllowed=commandline
+ShowLanguageDialog=no
+DisableWelcomePage=yes
+DisableDirPage=yes
+DisableReadyPage=yes
+DisableFinishedPage=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutputDir}
@@ -23,11 +30,11 @@ OutputBaseFilename=Ferry-Setup-{#AppVersion}
 SetupIconFile={#Bundle}\ferry.ico
 UninstallDisplayIcon={app}\bin\ferry.exe
 UninstallDisplayName=Ferry
-LicenseFile={#Bundle}\LICENSE.txt
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=yes
+; A running Ferry is ended in PrepareToInstall below, so no "close these programs" page appears either.
+CloseApplications=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -46,23 +53,34 @@ Name: "czech"; MessagesFile: "compiler:Languages\Czech.isl"
 Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 
-[Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-
 [Files]
 Source: "{#Bundle}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\Ferry"; Filename: "{app}\bin\ferry.exe"; IconFilename: "{app}\ferry.ico"
-Name: "{autodesktop}\Ferry"; Filename: "{app}\bin\ferry.exe"; IconFilename: "{app}\ferry.ico"; Tasks: desktopicon
+Name: "{autodesktop}\Ferry"; Filename: "{app}\bin\ferry.exe"; IconFilename: "{app}\ferry.ico"
 
 [Run]
 ; Lets the Ferry browser extension hand over downloads (registry keys under HKEY_CURRENT_USER).
 Filename: "{app}\bin\ferry.exe"; Parameters: "--register-browsers"; Flags: runhidden waituntilterminated
-Filename: "{app}\bin\ferry.exe"; Description: "{cm:LaunchProgram,Ferry}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\bin\ferry.exe"; Flags: nowait skipifsilent
 
 [UninstallRun]
 Filename: "{app}\bin\ferry.exe"; Parameters: "--unregister-browsers"; Flags: runhidden waituntilterminated; RunOnceId: "UnregisterBrowsers"
 ; Ferry (it may run in the background) and GLib's session bus, which outlives it, must end before their files can go;
 ; only ours, not other programs' gdbus.exe.
 Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -Command ""Get-Process ferry,gdbus -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like '{app}\bin\*' } | Stop-Process -Force"""; Flags: runhidden waituntilterminated; RunOnceId: "StopSessionBus"
+
+[Code]
+// An update replaces files that a running Ferry and its session bus hold: end them first (only ours, by path).
+// Downloads continue where they stopped the next time Ferry starts.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+    '-NoProfile -NonInteractive -Command "Get-Process ferry,gdbus -ErrorAction SilentlyContinue | Where-Object { $_.Path -like ''' +
+    ExpandConstant('{app}') + '\bin\*'' } | Stop-Process -Force"',
+    '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Result := '';
+end;
