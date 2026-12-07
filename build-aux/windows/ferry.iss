@@ -57,4 +57,12 @@ Name: "{autoprograms}\Ferry"; Filename: "{app}\bin\ferry.exe"; IconFilename: "{a
 Name: "{autodesktop}\Ferry"; Filename: "{app}\bin\ferry.exe"; IconFilename: "{app}\ferry.ico"; Tasks: desktopicon
 
 [Run]
+; Lets the Ferry browser extension hand over downloads (registry keys under HKEY_CURRENT_USER).
+Filename: "{app}\bin\ferry.exe"; Parameters: "--register-browsers"; Flags: runhidden waituntilterminated
 Filename: "{app}\bin\ferry.exe"; Description: "{cm:LaunchProgram,Ferry}"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "{app}\bin\ferry.exe"; Parameters: "--unregister-browsers"; Flags: runhidden waituntilterminated; RunOnceId: "UnregisterBrowsers"
+; Ferry (it may run in the background) and GLib's session bus, which outlives it, must end before their files can go;
+; only ours, not other programs' gdbus.exe.
+Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -Command ""Get-Process ferry,gdbus -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like '{app}\bin\*' } | Stop-Process -Force"""; Flags: runhidden waituntilterminated; RunOnceId: "StopSessionBus"

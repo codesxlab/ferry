@@ -26,8 +26,14 @@ mod sidebar;
 mod site_rules;
 mod store;
 mod table;
+#[cfg(not(windows))]
+mod tray;
+#[cfg(windows)]
+#[path = "tray_windows.rs"]
 mod tray;
 mod video_tools;
+#[cfg(windows)]
+mod win32;
 mod window;
 mod xapp;
 
@@ -39,6 +45,19 @@ fn main() -> glib::ExitCode {
     let args: Vec<String> = std::env::args().collect();
     if native_host::is_native_host_call(&args) {
         return native_host::run();
+    }
+    // The Windows installer and uninstaller (no window, the exit code tells).
+    match args.get(1).map(String::as_str) {
+        Some("--register-browsers") => return exit_code(browser::install().map(|_| ())),
+        Some("--unregister-browsers") => return exit_code(browser::uninstall()),
+        _ => {}
+    }
+    // A restart on Windows: the instance being replaced must be gone before this one can be the only one.
+    #[cfg(windows)]
+    if let Some(pid) = std::env::var("FERRY_REPLACES").ok().and_then(|p| p.parse().ok()) {
+        // SAFETY: still single-threaded here.
+        unsafe { std::env::remove_var("FERRY_REPLACES") };
+        win32::wait_for_process(pid, 10_000);
     }
 
     language::apply_saved();
@@ -57,4 +76,14 @@ fn main() -> glib::ExitCode {
         application::start_again();
     }
     code
+}
+
+fn exit_code(result: std::io::Result<()>) -> glib::ExitCode {
+    match result {
+        Ok(()) => glib::ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            glib::ExitCode::FAILURE
+        }
+    }
 }

@@ -13,12 +13,20 @@ version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/Cargo.toml" | head -n1)
 prefix=/ucrt64
 cd "$root"
 
-cargo build --release --locked -p ferry-gtk
-
 dir=$out/Ferry
 rm -rf "$dir"
 install -d "$dir/bin" "$dir/lib" "$dir/share/glib-2.0/schemas" "$dir/share/icons" "$dir/share/locale"
+
+# The program icon, for ferry.exe itself (build.rs), shortcuts, the notification area and the installer.
+rsvg-convert -w 256 -h 256 "data/icons/hicolor/scalable/apps/$app.svg" -o "$out/ferry-256.png"
+magick "$out/ferry-256.png" -define icon:auto-resize=256,64,48,32,24,20,16 "$dir/ferry.ico"
+rm "$out/ferry-256.png"
+
+FERRY_ICO=$(cygpath -m "$dir/ferry.ico") cargo build --release --locked -p ferry-gtk
 install -m755 target/*/release/ferry.exe "$dir/bin/" 2>/dev/null || install -m755 target/release/ferry.exe "$dir/bin/"
+# GLib's own session bus for Windows, started on demand: it keeps Ferry to one instance (a second start hands its
+# links to the first) and lets the browser host reach the running app.
+install -m755 "$prefix/bin/gdbus.exe" "$dir/bin/"
 
 # The DLLs a file needs from MSYS2, copied next to the program.
 copy_dlls() {
@@ -30,7 +38,7 @@ copy_dlls() {
 # Image loaders (the app icon and all symbolic icons are SVG).
 cp -r "$prefix/lib/gdk-pixbuf-2.0" "$dir/lib/"
 find "$dir/lib/gdk-pixbuf-2.0" -name '*.a' -delete
-copy_dlls "$dir/bin/ferry.exe" "$dir"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.dll
+copy_dlls "$dir/bin/ferry.exe" "$dir/bin/gdbus.exe" "$dir"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.dll
 # Twice: the DLLs found the first time have dependencies of their own.
 copy_dlls "$dir"/bin/*.dll
 # The loaders cache names them relative to the install folder.
@@ -42,8 +50,11 @@ cp "$prefix"/share/glib-2.0/schemas/org.gtk.gtk4.*.xml "$dir/share/glib-2.0/sche
 cp "data/$app.gschema.xml" "$dir/share/glib-2.0/schemas/"
 glib-compile-schemas "$dir/share/glib-2.0/schemas"
 
-# Icons: Adwaita (symbolic icons), hicolor, and Ferry's own.
-cp -r "$prefix/share/icons/Adwaita" "$prefix/share/icons/hicolor" "$dir/share/icons/"
+# Icons: Adwaita's symbolic icons (Ferry uses no others; Windows draws its own cursors), hicolor, and Ferry's own.
+install -d "$dir/share/icons/Adwaita"
+cp "$prefix/share/icons/Adwaita/index.theme" "$dir/share/icons/Adwaita/"
+cp -r "$prefix/share/icons/Adwaita/symbolic" "$dir/share/icons/Adwaita/"
+cp -r "$prefix/share/icons/hicolor" "$dir/share/icons/"
 install -Dm644 "data/icons/hicolor/scalable/apps/$app.svg" -t "$dir/share/icons/hicolor/scalable/apps"
 install -Dm644 "data/icons/hicolor/symbolic/apps/$app-symbolic.svg" -t "$dir/share/icons/hicolor/symbolic/apps"
 gtk4-update-icon-cache -q -t -f "$dir/share/icons/hicolor" || true
@@ -60,13 +71,10 @@ for lang in $(tr -d '\r' < po/LINGUAS); do
   done
 done
 
-# The program icon for shortcuts and the installer.
-rsvg-convert -w 256 -h 256 "data/icons/hicolor/scalable/apps/$app.svg" -o "$out/ferry-256.png"
-magick "$out/ferry-256.png" -define icon:auto-resize=256,64,48,32,16 "$dir/ferry.ico"
-rm "$out/ferry-256.png"
 cp LICENSE "$dir/LICENSE.txt"
 
-echo "Ferry $version laid out in $dir ($(du -sh "$dir" | cut -f1))"
+echo "Ferry $version laid out in $dir ($(du -sh "$dir" | cut -f1)):"
+du -sh "$dir"/bin "$dir"/lib "$dir"/share/* | sort -h
 
 if [ -n "$iscc" ]; then
   "$iscc" -Q "-DAppVersion=$version" "-DBundle=$(cygpath -w "$dir")" "-DOutputDir=$(cygpath -w "$out")" \

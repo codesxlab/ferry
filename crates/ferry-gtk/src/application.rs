@@ -62,9 +62,12 @@ pub fn start_again() {
         .arg(program)
         .stdin(std::process::Stdio::null())
         .spawn();
-    // Windows has no single-instance name to give up: start the new one right away.
+    // The new one waits for this process to end, then takes its place as the only instance.
     #[cfg(not(unix))]
-    let _ = std::process::Command::new(program).stdin(std::process::Stdio::null()).spawn();
+    let _ = std::process::Command::new(program)
+        .env("FERRY_REPLACES", std::process::id().to_string())
+        .stdin(std::process::Stdio::null())
+        .spawn();
 }
 
 #[derive(Clone)]
