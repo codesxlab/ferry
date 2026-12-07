@@ -2823,3 +2823,46 @@ msgstr "yt-dlp {}, Deno {} ve ffmpeg {} hazır"
 #: crates/ferry-gtk/src/video_tools.rs
 msgid "yt-dlp {} and Deno {} are ready, but ffmpeg could not be set up: {}"
 msgstr "yt-dlp {} ve Deno {} hazır, ancak ffmpeg kurulamadı: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Download a Folder"
+msgstr "Klasör İndir"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Listing the folder…"
+msgstr "Klasör listeleniyor…"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "The folder could not be listed: {}"
+msgstr "Klasör listelenemedi: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "No files in this folder"
+msgstr "Bu klasörde dosya yok"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid ""
+"The folder holds more than Ferry lists at once: only part of it is shown"
+msgstr ""
+"Klasörde Ferry’nin bir seferde listelediğinden fazlası var: yalnızca bir "
+"kısmı gösteriliyor"
+
+#. Translators: the placeholder is a folder name
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Files in “{}” and its subfolders"
+msgstr "“{}” ve alt klasörlerindeki dosyalar"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Folder"
+msgstr "Bir Klasör"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files and subfolders, and you choose what to download"
+msgstr ""
+"Ferry dosyalarını ve alt klasörlerini listeler, neyi indireceğinizi siz "
+"seçersiniz"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "_List Files…"
+msgstr "Dosyaları _Listele…"

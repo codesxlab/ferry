@@ -468,7 +468,7 @@ impl Ferry {
     }
 
     /// The engine settings from the preferences.
-    fn engine_settings(&self) -> Settings {
+    pub fn engine_settings(&self) -> Settings {
         let s = &self.0.settings;
         let timeout = std::time::Duration::from_secs(s.int("timeout").clamp(5, 300) as u64);
         Settings {

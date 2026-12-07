@@ -12,6 +12,7 @@ pub mod checksum;
 mod download;
 pub mod engine;
 pub mod error;
+pub mod folder;
 mod fsx;
 mod ftp;
 mod health;

@@ -174,17 +174,48 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         video_row.connect_enable_expansion_notify(move |_| t.set(true));
     }
 
+    // A link to a folder (ending in "/") is listed first; its files are chosen in the next window.
+    let whole_folder = adw::ActionRow::builder()
+        .use_markup(false)
+        .title(gettext("A Folder"))
+        .subtitle(gettext("Ferry lists its files and subfolders, and you choose what to download"))
+        .visible(false)
+        .build();
+    whole_folder.add_prefix(&gtk::Image::from_icon_name("folder-symbolic"));
+
     let group = adw::PreferencesGroup::new();
     group.add(&url_row);
+    group.add(&whole_folder);
     group.add(&folder_row);
     group.add(&connections);
     group.add(&checksum_row);
     group.add(&mirrors_row);
-    // Videos come through yt-dlp: no checksum and no mirrors for them.
-    video_row.bind_property("enable-expansion", &checksum_row, "visible").invert_boolean().sync_create().build();
-    video_row.bind_property("enable-expansion", &mirrors_row, "visible").invert_boolean().sync_create().build();
     group.add(&queue_row);
     group.add(&video_row);
+    // Videos come through yt-dlp: no checksum and no mirrors for them; a folder has none either, and no video.
+    let fit_rows = {
+        let (url_row, video_row, checksum_row, mirrors_row, connections, whole_folder) = (
+            url_row.clone(),
+            video_row.clone(),
+            checksum_row.clone(),
+            mirrors_row.clone(),
+            connections.clone(),
+            whole_folder.clone(),
+        );
+        Rc::new(move || {
+            let folder = download_url(&url_row.text()).is_some_and(|u| ferry_core::folder::is_folder_link(&u));
+            let video = video_row.enables_expansion();
+            whole_folder.set_visible(folder);
+            video_row.set_visible(!folder);
+            connections.set_visible(!folder);
+            checksum_row.set_visible(!folder && !video);
+            mirrors_row.set_visible(!folder && !video);
+        })
+    };
+    {
+        let f = fit_rows.clone();
+        video_row.connect_enable_expansion_notify(move |_| f());
+    }
 
     let cancel = gtk::Button::builder().label(gettext("_Cancel")).use_underline(true).build();
     let start = gtk::Button::builder().label(gettext("_Download")).use_underline(true).sensitive(false).build();
@@ -252,9 +283,12 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         video_row.connect_enable_expansion_notify(move |_| c());
     }
     let s = can_start.clone();
-    let (v, t) = (video_row.clone(), touched.clone());
+    let (v, t, fit, st) = (video_row.clone(), touched.clone(), fit_rows.clone(), start.clone());
     url_row.connect_changed(move |row| {
         let url = download_url(&row.text());
+        let folder = url.as_deref().is_some_and(ferry_core::folder::is_folder_link);
+        st.set_label(&if folder { gettext("_List Files…") } else { gettext("_Download") });
+        fit();
         s();
         if !t.get() {
             let video = url.as_deref().is_some_and(is_video_site);
@@ -301,6 +335,19 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         let Ok(mirrors) = read_mirrors(&buffer_text(&mirrors_view)) else { return };
         // The browser's cookies only belong to the link they came with.
         let same_link = url == template.url;
+        if ferry_core::folder::is_folder_link(&url) {
+            crate::link_grabber::show_folder(
+                &f,
+                crate::link_grabber::FolderRequest {
+                    url,
+                    headers: if same_link { template.headers.clone() } else { Vec::new() },
+                    dir: chosen.borrow().clone(),
+                    queue: queues.get(queue_row.selected() as usize).map(|q| q.id),
+                },
+            );
+            d.close();
+            return;
+        }
         f.add(NewDownload {
             url,
             filename: if same_link { template.filename.clone() } else { None },

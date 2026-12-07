@@ -1,5 +1,8 @@
 //! "Add Many Links": paste any text (a list, a message, a page's source), tick the links to download, filter them by
 //! file type or name, and add them at once to a folder and a queue.
+//!
+//! The same window downloads a whole folder (an FTP folder or a web server's index page): the engine lists its files
+//! and subfolders ([`ferry_core::folder`]), and the ticked files keep their place under a folder of the same name.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -23,6 +26,22 @@ struct Item {
     category: Category,
     row: gtk::ListBoxRow,
     check: gtk::CheckButton,
+    /// From a folder: the folders on the way and the file name, both clean.
+    place: Option<(Vec<String>, String)>,
+}
+
+/// A folder to list and download, from the add dialog.
+pub struct FolderRequest {
+    pub url: String,
+    /// Cookies and referrer from the browser, for the listing and the downloads.
+    pub headers: Vec<(String, String)>,
+    pub dir: Option<PathBuf>,
+    pub queue: Option<ferry_core::QueueId>,
+}
+
+enum Mode {
+    Text(String),
+    Folder(FolderRequest),
 }
 
 struct Parts {
@@ -33,6 +52,8 @@ struct Parts {
     kind: gtk::DropDown,
     start: gtk::Button,
     found: gtk::Label,
+    /// The listed folder's own name: files go into a folder of that name.
+    folder_name: RefCell<Option<String>>,
 }
 
 /// The file types offered in the filter, after "All Types".
@@ -48,6 +69,15 @@ const KINDS: [Category; 7] = [
 
 /// Opens the window with `text` already in it (links from the clipboard or a drop), or empty.
 pub fn show(ferry: &Ferry, text: &str) {
+    build(ferry, Mode::Text(text.to_string()));
+}
+
+/// Opens the window for a folder: lists it, then offers its files.
+pub fn show_folder(ferry: &Ferry, request: FolderRequest) {
+    build(ferry, Mode::Folder(request));
+}
+
+fn build(ferry: &Ferry, mode: Mode) {
     let input = gtk::TextView::builder()
         .wrap_mode(gtk::WrapMode::WordChar)
         .top_margin(8)
@@ -96,10 +126,22 @@ pub fn show(ferry: &Ferry, text: &str) {
     found.add_css_class("dimmed");
     found.add_css_class("caption");
 
+    // While a folder is listed, and what came of it.
+    let spinner = gtk::Spinner::builder().spinning(true).build();
+    let status = gtk::Label::builder().xalign(0.0).wrap(true).hexpand(true).build();
+    let status_box = gtk::Box::builder().spacing(8).build();
+    status_box.append(&spinner);
+    status_box.append(&status);
+
     // ---- where and when ----
-    let chosen: Rc<RefCell<Option<PathBuf>>> = Rc::new(RefCell::new(None));
+    let folder_mode = matches!(mode, Mode::Folder(_));
+    let initial_dir = match &mode {
+        Mode::Folder(r) => r.dir.clone(),
+        Mode::Text(_) => None,
+    };
+    let chosen: Rc<RefCell<Option<PathBuf>>> = Rc::new(RefCell::new(initial_dir));
     let folder = gtk::Label::builder()
-        .label(display_path(&ferry.dest_dirs().default))
+        .label(display_path(&chosen.borrow().clone().unwrap_or_else(|| ferry.dest_dirs().default)))
         .xalign(0.0)
         .hexpand(true)
         .ellipsize(pango::EllipsizeMode::Middle)
@@ -111,6 +153,11 @@ pub fn show(ferry: &Ferry, text: &str) {
     let queue = gtk::DropDown::builder()
         .model(&gtk::StringList::new(&titles.iter().map(String::as_str).collect::<Vec<_>>()))
         .build();
+    if let Mode::Folder(r) = &mode
+        && let Some(i) = queues.iter().position(|q| Some(q.id) == r.queue)
+    {
+        queue.set_selected(i as u32);
+    }
     let queue_label = gtk::Label::builder().label(gettext("Queue:")).xalign(0.0).mnemonic_widget(&queue).build();
     queue.set_visible(queues.len() > 1);
     queue_label.set_visible(queues.len() > 1);
@@ -138,8 +185,12 @@ pub fn show(ferry: &Ferry, text: &str) {
         .margin_start(16)
         .margin_end(16)
         .build();
-    body.append(&input_label);
-    body.append(&input_scroll);
+    if folder_mode {
+        body.append(&status_box);
+    } else {
+        body.append(&input_label);
+        body.append(&input_scroll);
+    }
     body.append(&filters);
     body.append(&list_scroll);
     body.append(&found);
@@ -148,12 +199,13 @@ pub fn show(ferry: &Ferry, text: &str) {
     let view = adw::ToolbarView::new();
     view.add_top_bar(&header);
     view.set_content(Some(&body));
+    let focus: gtk::Widget = if folder_mode { search.clone().upcast() } else { input.clone().upcast() };
     let dialog = adw::Dialog::builder()
-        .title(gettext("Add Many Links"))
+        .title(if folder_mode { gettext("Download a Folder") } else { gettext("Add Many Links") })
         .content_width(720)
         .content_height(640)
         .child(&view)
-        .focus_widget(&input)
+        .focus_widget(&focus)
         .build();
 
     let p = Rc::new(Parts {
@@ -164,6 +216,7 @@ pub fn show(ferry: &Ferry, text: &str) {
         kind: kind.clone(),
         start: start.clone(),
         found,
+        folder_name: RefCell::new(None),
     });
 
     // Re-read the text a moment after the last change.
@@ -183,10 +236,19 @@ pub fn show(ferry: &Ferry, text: &str) {
             *pending.borrow_mut() = Some(source);
         });
     }
-    if !text.is_empty() {
-        input.buffer().set_text(text);
-        fill_list(&p, text);
-    }
+    let folder_headers = match mode {
+        Mode::Text(text) => {
+            if !text.is_empty() {
+                input.buffer().set_text(&text);
+                fill_list(&p, &text);
+            }
+            Vec::new()
+        }
+        Mode::Folder(request) => {
+            list_folder(&p, &request, &spinner, &status, &folder, &chosen);
+            request.headers
+        }
+    };
     {
         let p = p.clone();
         search.connect_search_changed(move |_| apply_filter(&p));
@@ -232,12 +294,23 @@ pub fn show(ferry: &Ferry, text: &str) {
         let (p, d) = (p.clone(), dialog.clone());
         start.connect_clicked(move |_| {
             let queue_id = queues.get(queue.selected() as usize).map(|q| q.id);
-            let picked: Vec<String> =
-                p.items.borrow().iter().filter(|i| i.check.is_active()).map(|i| i.url.clone()).collect();
-            for url in picked {
+            let base = chosen.borrow().clone();
+            let folder_name = p.folder_name.borrow().clone();
+            for item in p.items.borrow().iter().filter(|i| i.check.is_active()) {
+                let (dir, filename) = match (&item.place, &folder_name) {
+                    // Under a folder of the listed folder's name, with the same subfolders.
+                    (Some((folders, file)), Some(top)) => {
+                        let mut dir = base.clone().unwrap_or_else(|| p.ferry.dest_dirs().default).join(top);
+                        dir.extend(folders);
+                        (Some(dir), Some(file.clone()))
+                    }
+                    _ => (base.clone(), None),
+                };
                 p.ferry.add(NewDownload {
-                    url,
-                    dir: chosen.borrow().clone(),
+                    url: item.url.clone(),
+                    filename,
+                    dir,
+                    headers: folder_headers.clone(),
                     queue: queue_id,
                     paused: !start_now.is_active(),
                     ..Default::default()
@@ -260,8 +333,79 @@ fn fill_list(p: &Rc<Parts>, text: &str) {
     for url in urls {
         let name = crate::application::url_name_of(&url).unwrap_or_else(|| url.clone());
         let host = ferry_core::parse_link(&url).map(|l| l.host).unwrap_or_default();
-        let category = categories::category_for(&name);
         let ticked = old.iter().find(|(u, _)| *u == url).is_none_or(|(_, on)| *on);
+        items.push(new_item(p, url, name, host.clone(), host, ticked, None));
+    }
+    *p.items.borrow_mut() = items;
+    apply_filter(p);
+}
+
+/// Lists the folder off the UI thread, then fills the list with its files (shown with their subfolders).
+fn list_folder(
+    p: &Rc<Parts>,
+    request: &FolderRequest,
+    spinner: &gtk::Spinner,
+    status: &gtk::Label,
+    folder: &gtk::Label,
+    chosen: &Rc<RefCell<Option<PathBuf>>>,
+) {
+    status.set_label(&gettext("Listing the folder…"));
+    let settings = p.ferry.engine_settings();
+    let (url, headers) = (request.url.clone(), request.headers.clone());
+    let (p, spinner, status, folder, chosen) =
+        (p.clone(), spinner.clone(), status.clone(), folder.clone(), chosen.clone());
+    glib::spawn_future_local(async move {
+        let result = gio::spawn_blocking(move || {
+            ferry_core::folder::list_blocking(&url, &settings, &headers, &ferry_core::folder::Limits::default())
+        })
+        .await;
+        spinner.set_spinning(false);
+        spinner.set_visible(false);
+        let listing = match result {
+            Ok(Ok(listing)) => listing,
+            Ok(Err(e)) => {
+                // Translators: the placeholder is a technical error message
+                status.set_label(&fill(&gettext("The folder could not be listed: {}"), &[&e.to_string()]));
+                status.add_css_class("error");
+                return;
+            }
+            Err(_) => return,
+        };
+        let base = chosen.borrow().clone().unwrap_or_else(|| p.ferry.dest_dirs().default);
+        folder.set_label(&display_path(&base.join(&listing.name)));
+        status.set_label(&if listing.items.is_empty() {
+            gettext("No files in this folder")
+        } else if listing.truncated {
+            gettext("The folder holds more than Ferry lists at once: only part of it is shown")
+        } else {
+            // Translators: the placeholder is a folder name
+            fill(&gettext("Files in “{}” and its subfolders"), &[&listing.name])
+        });
+        let mut items = Vec::new();
+        for f in listing.items {
+            let shown = [f.folders.clone(), vec![f.name.clone()]].concat().join("/");
+            let host = ferry_core::parse_link(&f.url).map(|l| l.host).unwrap_or_default();
+            let sub = f.size.map(crate::format::size).unwrap_or_else(|| host.clone());
+            items.push(new_item(&p, f.url, shown, host, sub, true, Some((f.folders, f.name))));
+        }
+        *p.items.borrow_mut() = items;
+        *p.folder_name.borrow_mut() = Some(listing.name);
+        apply_filter(&p);
+    });
+}
+
+/// A row for one link: its check box, a type icon, the name and a second line (`sub`: the host or the size).
+fn new_item(
+    p: &Rc<Parts>,
+    url: String,
+    name: String,
+    host: String,
+    sub: String,
+    ticked: bool,
+    place: Option<(Vec<String>, String)>,
+) -> Item {
+    {
+        let category = categories::category_for(&name);
         let check = gtk::CheckButton::builder().active(ticked).valign(gtk::Align::Center).build();
         let icon = gtk::Image::from_icon_name(match category {
             Category::Video => "video-x-generic-symbolic",
@@ -273,12 +417,12 @@ fn fill_list(p: &Rc<Parts>, text: &str) {
             Category::Other => "text-x-generic-symbolic",
         });
         let title = gtk::Label::builder().label(&name).xalign(0.0).ellipsize(pango::EllipsizeMode::Middle).build();
-        let sub = gtk::Label::builder().label(&host).xalign(0.0).ellipsize(pango::EllipsizeMode::End).build();
-        sub.add_css_class("dimmed");
-        sub.add_css_class("caption");
+        let second = gtk::Label::builder().label(&sub).xalign(0.0).ellipsize(pango::EllipsizeMode::End).build();
+        second.add_css_class("dimmed");
+        second.add_css_class("caption");
         let texts = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
         texts.append(&title);
-        texts.append(&sub);
+        texts.append(&second);
         let line =
             gtk::Box::builder().spacing(10).margin_top(6).margin_bottom(6).margin_start(10).margin_end(10).build();
         line.append(&check);
@@ -287,16 +431,14 @@ fn fill_list(p: &Rc<Parts>, text: &str) {
         let row = gtk::ListBoxRow::builder().child(&line).activatable(true).build();
         row.set_tooltip_text(Some(&url));
         // The check box carries the name for screen readers; the row toggles it.
-        check.update_property(&[gtk::accessible::Property::Label(&format!("{name}, {host}"))]);
+        check.update_property(&[gtk::accessible::Property::Label(&format!("{name}, {sub}"))]);
         let c = check.clone();
         row.connect_activate(move |_| c.set_active(!c.is_active()));
         let p2 = p.clone();
         check.connect_toggled(move |_| update_count(&p2));
         p.list.append(&row);
-        items.push(Item { url, name, host, category, row, check });
+        Item { url, name, host, category, row, check, place }
     }
-    *p.items.borrow_mut() = items;
-    apply_filter(p);
 }
 
 fn apply_filter(p: &Rc<Parts>) {

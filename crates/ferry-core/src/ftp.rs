@@ -42,6 +42,15 @@ impl std::fmt::Debug for FtpTarget {
 
 impl FtpTarget {
     pub(crate) fn new(url: &Url, connect_timeout: Duration) -> Result<Self> {
+        Self::parse(url, connect_timeout, false)
+    }
+
+    /// A folder (its path ends with `/`), to list.
+    pub(crate) fn folder(url: &Url, connect_timeout: Duration) -> Result<Self> {
+        Self::parse(url, connect_timeout, true)
+    }
+
+    fn parse(url: &Url, connect_timeout: Duration, folder: bool) -> Result<Self> {
         let secure = match url.scheme() {
             "ftp" => false,
             "ftps" => true,
@@ -52,7 +61,10 @@ impl FtpTarget {
         let host = host.trim_start_matches('[').trim_end_matches(']').to_string();
         let decode = |s: &str| percent_decode_str(s).decode_utf8_lossy().into_owned();
         let path = decode(url.path());
-        if path.is_empty() || path.ends_with('/') {
+        if folder && !path.ends_with('/') {
+            return Err(Error::InvalidUrl(format!("{url} names a file, not a folder")));
+        }
+        if !folder && (path.is_empty() || path.ends_with('/')) {
             return Err(Error::InvalidUrl(format!("{url} names a folder, not a file")));
         }
         // Control characters would end the FTP command early and start another one.
@@ -122,6 +134,63 @@ impl FtpTarget {
         })
     }
 
+    /// Every file under the folder, with the folders on its way (from the folder itself) and its size, in listing
+    /// order, over one control connection: `MLSD`, or `LIST` where the server lacks it. Links (symlinks) are left out,
+    /// as they may lead in circles; so are names a command could not carry. Stops at the limits, saying so.
+    pub(crate) async fn list_tree(&self, limits: &crate::folder::Limits) -> Result<(Vec<FtpFound>, bool)> {
+        let mut ftp = self.connect().await?;
+        let mut found = Vec::new();
+        let mut truncated = false;
+        let mut folders_seen = 0usize;
+        // (path on the server, folders from the top, depth)
+        let mut pending = std::collections::VecDeque::from([(self.path.clone(), Vec::<String>::new(), 0usize)]);
+        let mut mlsd = true;
+        while let Some((path, folders, depth)) = pending.pop_front() {
+            let lines = if mlsd {
+                match ftp.mlsd(Some(&path)).await {
+                    Ok(lines) => lines,
+                    // 500/501/502: no MLSD here; the plain listing has the same facts in another form.
+                    Err(FtpError::UnexpectedResponse(r)) if matches!(r.status.code(), 500..=502) => {
+                        mlsd = false;
+                        ftp.list(Some(&path)).await.map_err(from_ftp)?
+                    }
+                    Err(e) => return Err(from_ftp(e)),
+                }
+            } else {
+                ftp.list(Some(&path)).await.map_err(from_ftp)?
+            };
+            for line in &lines {
+                let Ok(entry) = suppaftp::list::File::try_from(line.as_str()) else { continue };
+                let name = entry.name();
+                if matches!(name, "" | "." | "..") || name.contains('/') || name.chars().any(char::is_control) {
+                    continue;
+                }
+                if entry.is_directory() {
+                    if depth + 1 > limits.depth || folders_seen >= limits.folders {
+                        truncated = true;
+                        continue;
+                    }
+                    folders_seen += 1;
+                    let mut inner = folders.clone();
+                    inner.push(name.to_string());
+                    pending.push_back((format!("{path}{name}/"), inner, depth + 1));
+                } else if entry.is_file() {
+                    if found.len() >= limits.files {
+                        truncated = true;
+                        break;
+                    }
+                    found.push(FtpFound {
+                        folders: folders.clone(),
+                        name: name.to_string(),
+                        size: entry.size() as u64,
+                    });
+                }
+            }
+        }
+        let _ = ftp.quit().await;
+        Ok((found, truncated))
+    }
+
     /// The file's data from `offset` on (from the start when the server does not continue transfers).
     pub(crate) async fn open(&self, offset: u64, ranged: bool) -> Result<ByteStream> {
         let mut ftp = self.connect().await?;
@@ -142,6 +211,13 @@ impl FtpTarget {
         });
         Ok(stream.boxed())
     }
+}
+
+/// A file found by [`FtpTarget::list_tree`].
+pub(crate) struct FtpFound {
+    pub folders: Vec<String>,
+    pub name: String,
+    pub size: u64,
 }
 
 /// Whether the environment names a proxy for FTP to `host` (`ftp_proxy` or `all_proxy`, unless `no_proxy` exempts

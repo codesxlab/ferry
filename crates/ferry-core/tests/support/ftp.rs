@@ -19,6 +19,8 @@ pub struct FtpOptions {
     pub max_connections: Option<usize>,
     /// The login the server wants; None = any (anonymous).
     pub login: Option<(String, String)>,
+    /// Answer 502 to MLSD, so the client must read LIST.
+    pub no_mlsd: bool,
 }
 
 pub struct FtpServer {
@@ -38,6 +40,8 @@ pub struct FtpState {
     pub refused: AtomicUsize,
     /// Every command, as received.
     pub commands: Mutex<Vec<String>>,
+    /// Folders by path (ending in `/`): names, with a size for files and None for folders.
+    pub folders: Mutex<std::collections::HashMap<String, Vec<(String, Option<u64>)>>>,
     controls: AtomicUsize,
 }
 
@@ -55,6 +59,7 @@ impl FtpServer {
             max_active: AtomicUsize::new(0),
             refused: AtomicUsize::new(0),
             commands: Mutex::new(Vec::new()),
+            folders: Mutex::new(std::collections::HashMap::new()),
             controls: AtomicUsize::new(0),
         });
         let s = state.clone();
@@ -70,6 +75,12 @@ impl FtpServer {
             }
         });
         Self { addr, state }
+    }
+
+    /// A folder at `path` (ending in `/`): names with a size are files, the others folders.
+    pub fn folder(&self, path: &str, entries: &[(&str, Option<u64>)]) {
+        let entries = entries.iter().map(|(n, s)| (n.to_string(), *s)).collect();
+        self.state.folders.lock().unwrap().insert(path.to_string(), entries);
     }
 
     /// `ftp://127.0.0.1:<port><path>`, with `login` (`user:password`) when given.
@@ -152,6 +163,37 @@ async fn control(stream: TcpStream, state: &FtpState) -> std::io::Result<()> {
                 let (data_conn, _) = listener.accept().await?;
                 state.retrs.fetch_add(1, Ordering::SeqCst);
                 send(data_conn, state, std::mem::take(&mut offset)).await;
+                "226 Done".to_string()
+            }
+            "MLSD" if state.opts.no_mlsd => "502 Command not implemented".to_string(),
+            "MLSD" | "LIST" => {
+                let entries = state.folders.lock().unwrap().get(arg).cloned();
+                let Some(entries) = entries else {
+                    write.write_all(b"550 No such folder\r\n").await?;
+                    continue;
+                };
+                let Some(listener) = passive.take() else {
+                    write.write_all(b"425 Use PASV first\r\n").await?;
+                    continue;
+                };
+                write.write_all(b"150 Listing\r\n").await?;
+                let (mut data_conn, _) = listener.accept().await?;
+                let mut text = String::new();
+                if cmd == "MLSD" {
+                    text.push_str("type=cdir;modify=20261207000000; .\r\ntype=pdir;modify=20261207000000; ..\r\n");
+                }
+                for (name, size) in entries {
+                    let line = match (cmd.as_str(), size) {
+                        ("MLSD", Some(size)) => format!("type=file;size={size};modify=20261207000000; {name}"),
+                        ("MLSD", None) => format!("type=dir;modify=20261207000000; {name}"),
+                        (_, Some(size)) => format!("-rw-r--r-- 1 ftp ftp {size} Dec 07 00:00 {name}"),
+                        (_, None) => format!("drwxr-xr-x 2 ftp ftp 4096 Dec 07 00:00 {name}"),
+                    };
+                    text.push_str(&line);
+                    text.push_str("\r\n");
+                }
+                data_conn.write_all(text.as_bytes()).await?;
+                let _ = data_conn.shutdown().await;
                 "226 Done".to_string()
             }
             "ABOR" => "226 Aborted".to_string(),
