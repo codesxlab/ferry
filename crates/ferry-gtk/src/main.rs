@@ -65,6 +65,12 @@ fn main() -> glib::ExitCode {
         unsafe { std::env::remove_var("FERRY_REPLACES") };
         win32::wait_for_process(pid, 10_000);
     }
+    // Windows draws the title bar of a plain window itself (the classic layout); GTK only lets it when asked.
+    #[cfg(windows)]
+    if std::env::var_os("GTK_CSD").is_none() {
+        // SAFETY: still single-threaded here.
+        unsafe { std::env::set_var("GTK_CSD", "0") };
+    }
 
     language::apply_saved();
     renderer::choose();
