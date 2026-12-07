@@ -69,7 +69,7 @@ pub fn show(ferry: &Ferry, url: Option<String>) {
 /// taken from the clipboard.
 pub fn show_new(ferry: &Ferry, template: NewDownload) {
     let dirs = ferry.dest_dirs();
-    let chosen: Rc<RefCell<Option<PathBuf>>> = Rc::new(RefCell::new(None));
+    let chosen: Rc<RefCell<Option<PathBuf>>> = Rc::new(RefCell::new(template.dir.clone()));
 
     let url_row = adw::EntryRow::builder()
         .use_markup(false)
@@ -80,7 +80,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     let folder_row = adw::ActionRow::builder()
         .use_markup(false)
         .title(gettext("Save To"))
-        .subtitle(display_path(&dirs.default))
+        .subtitle(display_path(template.dir.as_ref().unwrap_or(&dirs.default)))
         .build();
     let change =
         gtk::Button::builder().label(gettext("_Change…")).use_underline(true).valign(gtk::Align::Center).build();

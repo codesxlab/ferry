@@ -3,9 +3,13 @@
 //! own object path, on the session bus (on Windows GLib's own session bus).
 //!
 //! It offers what the window offers and no more: removing takes a download off the list (an unfinished one is
-//! cancelled) and never deletes a finished file.
+//! cancelled) and never deletes a finished file. A download is added without asking only into the download folder
+//! (or a folder inside it); for any other folder the add dialog opens, filled in, for the user to confirm, so a
+//! program (or an AI assistant talked into it) cannot put a file where it would run, such as an autostart folder.
+//! `Add` then answers 0.
 
 use std::collections::HashMap;
+use std::path::{Component, Path, PathBuf};
 
 use gtk::gio;
 use gtk::glib::Variant;
@@ -69,6 +73,35 @@ pub fn register(ferry: &Ferry) {
         .build();
 }
 
+/// Whether `dir` is the download folder, a per-type folder or a folder inside one, links followed.
+fn inside_download_folders(ferry: &Ferry, dir: &Path) -> bool {
+    let dirs = ferry.dest_dirs();
+    let Some(target) = resolve(dir) else { return false };
+    std::iter::once(&dirs.default)
+        .chain(dirs.by_category.values())
+        .filter_map(|root| resolve(root))
+        .any(|root| target.starts_with(root))
+}
+
+/// `path` with links resolved: its longest existing part made canonical, then the rest, which must be plain names.
+fn resolve(path: &Path) -> Option<PathBuf> {
+    let mut existing = path;
+    let mut rest = Vec::new();
+    while !existing.exists() {
+        rest.push(existing.file_name()?);
+        existing = existing.parent()?;
+    }
+    let mut resolved = existing.canonicalize().ok()?;
+    for name in rest.into_iter().rev() {
+        if !matches!(Path::new(name).components().next(), Some(Component::Normal(_))) {
+            return None;
+        }
+        resolved.push(name);
+    }
+    // `..` and `.` in the part that does not exist yet would leave the folder.
+    path.components().all(|c| !matches!(c, Component::ParentDir)).then_some(resolved)
+}
+
 fn call(ferry: &Ferry, method: &str, params: &Variant) -> Result<Option<Variant>, String> {
     match method {
         "List" => {
@@ -99,16 +132,33 @@ fn call(ferry: &Ferry, method: &str, params: &Variant) -> Result<Option<Variant>
                 Some(c) => Some(ferry_core::Checksum::parse(&c).ok_or("not a SHA-256 or SHA-512 checksum")?),
                 None => None,
             };
+            let dir = text("folder").map(PathBuf::from);
+            if let Some(dir) = &dir
+                && !dir.is_absolute()
+            {
+                return Err("the folder must be an absolute path".into());
+            }
+            ferry_core::parse_link(&url).ok_or("not an http, https, ftp or ftps link")?;
             let new = NewDownload {
                 url,
                 filename: text("filename"),
-                dir: text("folder").map(std::path::PathBuf::from),
                 paused: options.get("paused").and_then(|v| v.get::<bool>()).unwrap_or(false),
                 checksum,
                 ..Default::default()
             };
-            let id = ferry.add(new).ok_or("not an http, https, ftp or ftps link")?;
-            Ok(Some((id,).to_variant()))
+            match dir {
+                Some(dir) if !inside_download_folders(ferry, &dir) => {
+                    // Elsewhere only with the user's yes: the dialog, filled in, showing where links really lead.
+                    ferry.app().activate_action("show-window", None);
+                    let shown = resolve(&dir).unwrap_or(dir);
+                    crate::add_dialog::show_new(ferry, NewDownload { dir: Some(shown), ..new });
+                    Ok(Some((0u64,).to_variant()))
+                }
+                dir => {
+                    let id = ferry.add(NewDownload { dir, ..new }).ok_or("not an http, https, ftp or ftps link")?;
+                    Ok(Some((id,).to_variant()))
+                }
+            }
         }
         "Pause" | "Resume" | "Remove" => {
             let (id,) = params.get::<(u64,)>().ok_or("bad arguments")?;
@@ -123,5 +173,28 @@ fn call(ferry: &Ferry, method: &str, params: &Variant) -> Result<Option<Variant>
             Ok(None)
         }
         _ => Err(format!("unknown method {method}")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_links_and_refuses_climbing_out() {
+        let base = std::env::temp_dir().join(format!("ferry-resolve-{}", std::process::id()));
+        let downloads = base.join("Downloads");
+        std::fs::create_dir_all(&downloads).unwrap();
+        let root = resolve(&downloads).unwrap();
+        assert!(resolve(&downloads.join("new/deeper")).unwrap().starts_with(&root));
+        assert!(resolve(&downloads.join("../outside")).is_none());
+        #[cfg(unix)]
+        {
+            let outside = base.join("autostart");
+            std::fs::create_dir_all(&outside).unwrap();
+            std::os::unix::fs::symlink(&outside, downloads.join("sneaky")).unwrap();
+            assert!(!resolve(&downloads.join("sneaky")).unwrap().starts_with(&root));
+        }
+        std::fs::remove_dir_all(&base).unwrap();
     }
 }

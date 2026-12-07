@@ -128,7 +128,7 @@ fn tools() -> Value {
                 "type": "object",
                 "properties": {
                     "url": { "type": "string", "description": "The link to the file" },
-                    "folder": { "type": "string", "description": "Absolute path of the folder to save it in; the user's download folder if left out" },
+                    "folder": { "type": "string", "description": "Absolute path of the folder to save it in; the user's download folder if left out. Outside the download folder the user has to confirm in Ferry's window." },
                     "filename": { "type": "string", "description": "The file name to save it under" },
                     "checksum": { "type": "string", "description": "SHA-256 or SHA-512 the finished file must match" },
                     "paused": { "type": "boolean", "description": "Add it paused instead of starting it" },
@@ -194,7 +194,11 @@ fn call_tool(name: &str, args: &Value) -> Result<String, ToolError> {
             }
             let reply = cli::call("Add", Some(&(url, options).to_variant()), true)?;
             let (id,) = reply.get::<(u64,)>().ok_or_else(|| "unexpected answer".to_string())?;
-            Ok(format!("Added as download {id}."))
+            Ok(if id == 0 {
+                "The folder is outside the user's download folder, so Ferry asks the user to confirm this download in its window.".to_string()
+            } else {
+                format!("Added as download {id}.")
+            })
         }
         "pause_download" | "resume_download" | "remove_download" => {
             let id = args.get("id").and_then(Value::as_u64).ok_or_else(|| "id is required".to_string())?;

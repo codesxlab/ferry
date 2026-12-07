@@ -54,7 +54,10 @@ fn print_help() {
     println!("  ferry [LINK…]                 {}", gettext("Open Ferry, adding the links"));
     println!("  ferry list                    {}", gettext("Show the downloads"));
     println!("  ferry add LINK [OPTIONS]      {}", gettext("Add a download"));
-    println!("      --folder FOLDER           {}", gettext("Save it in this folder"));
+    println!(
+        "      --folder FOLDER           {}",
+        gettext("Save it in this folder (outside the download folder: after you confirm)")
+    );
     println!("      --name NAME               {}", gettext("Save it under this name"));
     println!("      --checksum SHA256         {}", gettext("Check the finished file against this checksum"));
     println!("      --paused                  {}", gettext("Add it paused"));
@@ -186,7 +189,16 @@ fn add(args: &[String]) -> Result<(), String> {
     let url = url.ok_or_else(|| gettext("a link is needed"))?;
     let reply = call("Add", Some(&(url, options).to_variant()), true)?;
     let (id,) = reply.get::<(u64,)>().ok_or("unexpected answer")?;
-    println!("{id}");
+    if id == 0 {
+        println!(
+            "{}",
+            gettext(
+                "Ferry asks you to confirm this download in its window (the folder is outside your download folder)"
+            )
+        );
+    } else {
+        println!("{id}");
+    }
     Ok(())
 }
 

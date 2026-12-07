@@ -194,7 +194,9 @@ ferry pause 3 · ferry resume 3 · ferry remove 3
 
 `ferry mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server on stdin/stdout, so AI assistants
 (Claude, Cursor, VS Code…) can list, add, pause, resume and remove downloads. It opens no network port, and removing
-never deletes a finished file. For example in Claude Desktop's `claude_desktop_config.json`:
+never deletes a finished file. Both add into your download folder (or a folder inside it) directly; for any other
+folder Ferry shows the add dialog and waits for you to confirm, so no program can drop a file where it would run.
+For example in Claude Desktop's `claude_desktop_config.json`:
 
 ```json
 { "mcpServers": { "ferry": { "command": "ferry", "args": ["mcp"] } } }
@@ -427,7 +429,9 @@ ferry pause 3 · ferry resume 3 · ferry remove 3
 
 `ferry mcp`, standart giriş/çıkış üzerinden çalışan bir [Model Context Protocol](https://modelcontextprotocol.io)
 sunucusudur; yapay zekâ asistanları (Claude, Cursor, VS Code…) indirmeleri listeleyebilir, ekleyebilir, duraklatabilir,
-sürdürebilir ve kaldırabilir. Ağ portu açmaz; kaldırma işlemi biten bir dosyayı asla silmez. Örneğin Claude Desktop'ın
+sürdürebilir ve kaldırabilir. Ağ portu açmaz; kaldırma işlemi biten bir dosyayı asla silmez. İkisi de indirme
+klasörünüze (ya da içindeki bir klasöre) doğrudan ekler; başka bir klasör için Ferry ekleme penceresini açıp onayınızı
+bekler, böylece hiçbir program bir dosyayı çalışacağı bir yere bırakamaz. Örneğin Claude Desktop'ın
 `claude_desktop_config.json` dosyasında:
 
 ```json

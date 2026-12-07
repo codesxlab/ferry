@@ -3031,3 +3031,16 @@ msgstr "bir bağlantı gerekli"
 #: crates/ferry-gtk/src/cli.rs
 msgid "a download number is needed"
 msgstr "bir indirme numarası gerekli"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid ""
+"Ferry asks you to confirm this download in its window (the folder is outside "
+"your download folder)"
+msgstr ""
+"Ferry bu indirmeyi penceresinde onaylamanızı istiyor (klasör indirme "
+"klasörünüzün dışında)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid ""
+"Save it in this folder (outside the download folder: after you confirm)"
+msgstr "Bu klasöre kaydeder (indirme klasörünün dışındaysa onayınızdan sonra)"
