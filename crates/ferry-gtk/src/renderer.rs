@@ -3,7 +3,7 @@
 //! GTK prefers Vulkan. On a virtual machine or a server with only a virtual display adapter there is no Vulkan
 //! driver, so Mesa's software Vulkan (lavapipe) is used, and it can crash when the window grows. GTK's OpenGL renderer
 //! is stable there, so Ferry picks it when every graphics device is a virtual one. A `GSK_RENDERER` set by the user
-//! is always kept.
+//! is always kept. Linux only: elsewhere GTK chooses.
 
 /// Display adapters of virtual machines and server boards, which have no Vulkan driver of their own.
 const VIRTUAL_DRIVERS: [&str; 15] = [
@@ -27,7 +27,8 @@ const VIRTUAL_DRIVERS: [&str; 15] = [
 /// Uses GTK's OpenGL renderer when no real graphics card is present. Call before GTK starts and before any other
 /// thread exists.
 pub fn choose() {
-    if std::env::var_os("GSK_RENDERER").is_some() {
+    // Only Linux shows its graphics devices this way; elsewhere GTK's own choice stands.
+    if !cfg!(target_os = "linux") || std::env::var_os("GSK_RENDERER").is_some() {
         return;
     }
     if only_virtual(&render_drivers()) {

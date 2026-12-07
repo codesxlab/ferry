@@ -2805,3 +2805,296 @@ msgstr "Oldalszabályok JSON formátumban: böngészőazonosító, további fejl
 #: data/io.github.codesxlab.Ferry.gschema.xml:217
 msgid "Light or dark style, or follow the system"
 msgstr "Világos vagy sötét stílus, vagy a rendszer követése"
+
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "Not found: videos come as the best single file the site offers, often up to 720p. Set Up downloads ffmpeg too."
+msgstr "Nem található: a videók az oldal által kínált legjobb egyetlen fájlként érkeznek, gyakran legfeljebb 720p-ben. A beállítás az ffmpeg-et is letölti."
+
+#. Translators: the placeholders are version numbers of yt-dlp, Deno and ffmpeg
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {}, Deno {} and ffmpeg {} are ready"
+msgstr "A yt-dlp {}, a Deno {} és az ffmpeg {} készen áll"
+
+#. Translators: the placeholders are version numbers of yt-dlp and Deno, and a technical error message
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {} and Deno {} are ready, but ffmpeg could not be set up: {}"
+msgstr "A yt-dlp {} és a Deno {} készen áll, de az ffmpeg beállítása nem sikerült: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Download a Folder"
+msgstr "Mappa letöltése"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Listing the folder…"
+msgstr "Mappa listázása…"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "The folder could not be listed: {}"
+msgstr "A mappa nem listázható: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "No files in this folder"
+msgstr "Nincsenek fájlok ebben a mappában"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "The folder holds more than Ferry lists at once: only part of it is shown"
+msgstr "A mappában több van, mint amennyit a Ferry egyszerre listáz: csak egy része látható"
+
+#. Translators: the placeholder is a folder name
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Files in “{}” and its subfolders"
+msgstr "„{}” és almappáinak fájljai"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Folder"
+msgstr "Egy mappa"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files and subfolders, and you choose what to download"
+msgstr "A Ferry listázza a fájljait és almappáit, Ön pedig kiválasztja, mit tölt le"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "_List Files…"
+msgstr "Fájlok _listázása…"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A GitHub Release"
+msgstr "Egy GitHub-kiadás"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files, each checked against the checksum GitHub publishes, and you choose what to download"
+msgstr "A Ferry listázza a fájljait, mindegyiket a GitHub által közzétett ellenőrzőösszeggel ellenőrizve, Ön pedig kiválasztja, mit tölt le"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Hugging Face Repository"
+msgstr "Egy Hugging Face-tároló"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files, large ones checked against their published checksums, and you choose what to download"
+msgstr "A Ferry listázza a fájljait, a nagyokat a közzétett ellenőrzőösszegükkel ellenőrizve, Ön pedig kiválasztja, mit tölt le"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Reading the ZIP’s contents…"
+msgstr "A ZIP tartalmának olvasása…"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Files in the ZIP"
+msgstr "Fájlok a ZIP-ben"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "_Unpack"
+msgstr "_Kibontás"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "ZIP Contents"
+msgstr "ZIP tartalma"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "The ZIP could not be read: {}"
+msgstr "A ZIP nem olvasható: {}"
+
+#. Translators: the placeholder is a ZIP file's name
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Files in “{}”"
+msgstr "„{}” fájljai"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Cannot be unpacked: encrypted or packed another way"
+msgstr "Nem bontható ki: titkosított vagy más módon tömörített"
+
+#. Translators: e.g. "12 files, 10 selected"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "{} file, {} selected"
+msgid_plural "{} files, {} selected"
+msgstr[0] "{} fájl, {} kiválasztva"
+msgstr[1] "{} fájl, {} kiválasztva"
+
+#. Translators: the button that unpacks the selected files; the placeholder is how many
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "_Unpack {}"
+msgid_plural "_Unpack {}"
+msgstr[0] "{} fájl _kibontása"
+msgstr[1] "{} fájl _kibontása"
+
+#. Translators: e.g. "Unpacking 2 of 5: readme.txt"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Unpacking {} of {}: {}"
+msgstr "Kibontás: {} / {}: {}"
+
+#. Translators: e.g. "3 files unpacked to ~/Downloads/archive"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "{} file unpacked to {}"
+msgid_plural "{} files unpacked to {}"
+msgstr[0] "{} fájl kibontva ide: {}"
+msgstr[1] "{} fájl kibontva ide: {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Unpacking failed: {}"
+msgstr "A kibontás sikertelen: {}"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A ZIP File"
+msgstr "Egy ZIP-fájl"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Look inside and unpack only the files you choose"
+msgstr "Nézzen bele, és csak a kiválasztott fájlokat bontsa ki"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "_Look Inside…"
+msgstr "_Belenézés…"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Usage:"
+msgstr "Használat:"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Open Ferry, adding the links"
+msgstr "Megnyitja a Ferryt, és hozzáadja a hivatkozásokat"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Show the downloads"
+msgstr "Megjeleníti a letöltéseket"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add a download"
+msgstr "Letöltést ad hozzá"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it in this folder"
+msgstr "Ebbe a mappába menti"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it under this name"
+msgstr "Ezen a néven menti"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Check the finished file against this checksum"
+msgstr "Ezzel az ellenőrzőösszeggel ellenőrzi a kész fájlt"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add it paused"
+msgstr "Szüneteltetve adja hozzá"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Pause, resume or remove a download (see “ferry list”)"
+msgstr "Szünetelteti, folytatja vagy eltávolítja a letöltést (lásd: „ferry list”)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Serve AI assistants over the Model Context Protocol"
+msgstr "MI-asszisztenseket szolgál ki a Model Context Protocolon keresztül"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry is not running"
+msgstr "A Ferry nem fut"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry did not start"
+msgstr "A Ferry nem indult el"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "No downloads"
+msgstr "Nincsenek letöltések"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "{} needs a value"
+msgstr "{} értéket igényel"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "unknown option {}"
+msgstr "ismeretlen kapcsoló: {}"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a link is needed"
+msgstr "hivatkozás szükséges"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a download number is needed"
+msgstr "letöltésszám szükséges"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry asks you to confirm this download in its window (the folder is outside your download folder)"
+msgstr "A Ferry azt kéri, hogy erősítse meg ezt a letöltést az ablakában (a mappa a letöltési mappán kívül van)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it in this folder (outside the download folder: after you confirm)"
+msgstr "Ebbe a mappába menti (a letöltési mappán kívül: a megerősítése után)"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Export Settings…"
+msgstr "Beállítások _exportálása…"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Import Settings…"
+msgstr "Beállítások _importálása…"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Export Settings"
+msgstr "Beállítások exportálása"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings"
+msgstr "Beállítások importálása"
+
+#. Translators: the placeholder is a file path
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings saved to {}"
+msgstr "Beállítások mentve ide: {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings could not be saved: {}"
+msgstr "A beállítások nem menthetők: {}"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Ferry Settings"
+msgstr "Ferry-beállítások"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This is not a Ferry settings file"
+msgstr "Ez nem Ferry-beállításfájl"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This settings file comes from a newer Ferry"
+msgstr "Ez a beállításfájl egy újabb Ferry-verzióból származik"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings in the file are the same as these"
+msgstr "A fájlban lévő beállítások megegyeznek a jelenlegiekkel"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "{} setting changes."
+msgid_plural "{} settings change."
+msgstr[0] "{} beállítás változik."
+msgstr[1] "{} beállítás változik."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The queues are replaced by the {} queue in the file."
+msgid_plural "The queues are replaced by the {} queues in the file."
+msgstr[0] "A várakozási sorok helyére a fájlban lévő {} várakozási sor kerül."
+msgstr[1] "A várakozási sorok helyére a fájlban lévő {} várakozási sor kerül."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "{} setting is left as it is (unknown here, or a folder that does not exist on this computer)."
+msgid_plural "{} settings are left as they are (unknown here, or folders that do not exist on this computer)."
+msgstr[0] "{} beállítás változatlan marad (itt ismeretlen, vagy olyan mappa, amely nem létezik ezen a számítógépen)."
+msgstr[1] "{} beállítás változatlan marad (itt ismeretlenek, vagy olyan mappák, amelyek nem léteznek ezen a számítógépen)."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Passwords are not in the file. The command after each download is not imported: set it yourself if you want one."
+msgstr "A jelszavak nincsenek a fájlban. Az egyes letöltések utáni parancsot a Ferry nem importálja: ha szeretne ilyet, állítsa be saját maga."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings?"
+msgstr "Importálja a beállításokat?"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings imported"
+msgstr "Beállítások importálva"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "_Import"
+msgstr "_Importálás"

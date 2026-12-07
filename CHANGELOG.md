@@ -1,5 +1,49 @@
 # Changelog
 
+## Unreleased (0.4)
+
+- **Ferry on Windows** (preview): the same app with a Setup program and a portable ZIP for 64-bit Windows 10 and 11.
+  One window only (a second start hands its links to the first), the browser extension connected by the installer,
+  an icon in the notification area with Windows notifications, passwords in the Windows Credential Manager, suspend
+  or shut down after a queue, and videos with yt-dlp, Deno and ffmpeg, which Ferry sets up when you ask. It opens
+  in the classic layout, in a window with the system's own title bar.
+- **Classic layout:** the list keeps its column headers when it is empty, the details pane only shows for a selected
+  download, larger toolbar buttons with plain labels, and white panes.
+- **Mirrors:** more links to the same file; each is checked (size, byte ranges, sample bytes) before it gets parts of
+  the download, and one that sends other bytes is dropped.
+- **FTP and FTPS** downloads, in parts where the server allows it.
+- **Whole folders:** a link to an FTP folder or a web server's folder page lists its files and subfolders; pick what
+  to download and the folder structure is kept.
+- **GitHub releases and Hugging Face models and datasets:** their files are listed through the official APIs and
+  checked against the SHA-256 each publishes.
+- **Look inside a ZIP on a server** without downloading it, and unpack only the files you choose.
+- **Command line** (`ferry list`, `ferry add`, `ferry pause|resume|remove`) and an **MCP server** (`ferry mcp`) for
+  AI assistants; both use the running app and add into other folders than the download folder only after you
+  confirm.
+- **Export and import settings**, without passwords.
+
+### Türkçe
+
+- **Windows'ta Ferry** (önizleme): 64 bit Windows 10 ve 11 için kurulum programı ve taşınabilir ZIP ile aynı
+  uygulama. Tek pencere (ikinci açılış bağlantılarını ilkine verir), kurulumla bağlanan tarayıcı eklentisi, bildirim
+  alanında simge ve Windows bildirimleri, şifreler Windows Kimlik Bilgileri Yöneticisi'nde, kuyruk bitince uyutma ya
+  da kapatma, istenince kurulan yt-dlp, Deno ve ffmpeg ile videolar. Klasik görünümle ve Windows'un kendi başlık
+  çubuğuyla açılır.
+- **Klasik görünüm:** liste boşken de sütun başlıklarıyla durur, ayrıntı paneli yalnız bir indirme seçilince açılır,
+  araç çubuğu düğmeleri daha büyük ve yazıları sade, paneller beyaz.
+- **Yansılar:** aynı dosyanın başka bağlantıları; her biri parça almadan önce denetlenir (boyut, bayt aralıkları,
+  örnek baytlar), farklı bayt gönderen bırakılır.
+- **FTP ve FTPS** indirme, sunucu izin veriyorsa parçalı.
+- **Bütün klasörler:** bir FTP klasörünün ya da web sunucusu klasör sayfasının bağlantısı dosyalarını ve alt
+  klasörlerini listeler; seçtikleriniz klasör yapısı korunarak iner.
+- **GitHub sürümleri ve Hugging Face modelleri/veri setleri:** dosyaları resmî API'lerle listelenir ve her birinin
+  yayımlanan SHA-256 değeriyle denetlenir.
+- **Sunucudaki ZIP'in içine bakma:** tamamını indirmeden yalnız seçtiğiniz dosyaları açın.
+- **Komut satırı** (`ferry list`, `ferry add`, `ferry pause|resume|remove`) ve yapay zekâ asistanları için **MCP
+  sunucusu** (`ferry mcp`); ikisi de çalışan uygulamayı kullanır, indirme klasörü dışındaki klasörlere yalnız
+  onayınızla ekler.
+- **Ayarları dışa ve içe aktarma**, şifreler hariç.
+
 ## 0.3.1 – 2026-12-06
 
 - **Live streams survive a broken connection:** when the connection to internet radio or another live sound or video

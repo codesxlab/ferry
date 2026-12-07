@@ -160,8 +160,20 @@ pub fn schedule_summary(s: &Schedule) -> String {
     fill(&gettext("{}, {}"), &[&days, &times])
 }
 
+/// Suspends or shuts down the computer.
+#[cfg(windows)]
+pub async fn power_action(action: WhenDone) -> Result<(), glib::Error> {
+    let result = match action {
+        WhenDone::Suspend => crate::win32::suspend(),
+        WhenDone::PowerOff => crate::win32::power_off(),
+        _ => return Ok(()),
+    };
+    result.map_err(|e| glib::Error::new(gio::IOErrorEnum::Failed, &e.to_string()))
+}
+
 /// Asks logind to suspend or power off the computer. The user's session is allowed to without a password on
 /// desktop systems; polkit asks otherwise.
+#[cfg(not(windows))]
 pub async fn power_action(action: WhenDone) -> Result<(), glib::Error> {
     let method = match action {
         WhenDone::Suspend => "Suspend",

@@ -96,6 +96,14 @@ mod imp {
         /// Fetched in order from the front, so it can be watched while it downloads.
         #[property(get, set)]
         pub sequential: Cell<bool>,
+        /// Other links to the same file, one per line.
+        #[property(get, set)]
+        pub mirrors: RefCell<String>,
+        /// What the engine said about the mirrors this session, ready to show; empty until it checked them.
+        #[property(get, set)]
+        pub mirror_status: RefCell<String>,
+        /// The servers data comes from, by [`SegmentView::source`]: the main link's first.
+        pub sources: RefCell<Vec<String>>,
         /// Bumped whenever `segments` changes, so views can follow it.
         #[property(get, set)]
         pub segments_serial: Cell<u64>,
@@ -137,6 +145,20 @@ impl DownloadObject {
     pub fn set_segments(&self, segments: Vec<SegmentView>) {
         *self.imp().segments.borrow_mut() = segments;
         self.set_segments_serial(self.segments_serial().wrapping_add(1));
+    }
+
+    /// The mirrors as a list.
+    pub fn mirror_list(&self) -> Vec<String> {
+        self.mirrors().lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect()
+    }
+
+    pub fn set_sources(&self, hosts: Vec<String>) {
+        *self.imp().sources.borrow_mut() = hosts;
+    }
+
+    /// The server a busy segment is read from.
+    pub fn source_host(&self, source: u16) -> String {
+        self.imp().sources.borrow().get(source as usize).cloned().unwrap_or_else(|| self.host())
     }
 
     /// Fraction for the progress bar, `None` while the size is unknown.

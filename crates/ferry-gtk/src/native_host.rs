@@ -6,7 +6,6 @@
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
-use std::os::unix::fs::OpenOptionsExt;
 use std::path::PathBuf;
 
 use gtk::prelude::*;
@@ -122,7 +121,14 @@ fn write_request(request: &Request) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(&dir)?;
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
     let path = dir.join(format!("{}{}-{nanos}.json", Request::PREFIX, std::process::id()));
-    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&path)?;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut f = options.open(&path)?;
     f.write_all(&serde_json::to_vec(request).map_err(std::io::Error::other)?)?;
     Ok(path)
 }

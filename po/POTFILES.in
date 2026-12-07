@@ -3,6 +3,7 @@ crates/ferry-gtk/src/application.rs
 crates/ferry-gtk/src/browser.rs
 crates/ferry-gtk/src/checksum_dialog.rs
 crates/ferry-gtk/src/classic/options.rs
+crates/ferry-gtk/src/cli.rs
 crates/ferry-gtk/src/config.rs
 crates/ferry-gtk/src/details.rs
 crates/ferry-gtk/src/download_object.rs
@@ -21,13 +22,16 @@ crates/ferry-gtk/src/preferences/network.rs
 crates/ferry-gtk/src/queue_dialog.rs
 crates/ferry-gtk/src/queues.rs
 crates/ferry-gtk/src/relink.rs
+crates/ferry-gtk/src/settings_io.rs
 crates/ferry-gtk/src/sidebar.rs
 crates/ferry-gtk/src/site_rules.rs
 crates/ferry-gtk/src/store.rs
 crates/ferry-gtk/src/table.rs
 crates/ferry-gtk/src/tray.rs
+crates/ferry-gtk/src/tray_windows.rs
 crates/ferry-gtk/src/video_tools.rs
 crates/ferry-gtk/src/window.rs
+crates/ferry-gtk/src/zip_dialog.rs
 data/io.github.codesxlab.Ferry.desktop
 data/io.github.codesxlab.Ferry.metainfo.xml
 data/io.github.codesxlab.Ferry.gschema.xml

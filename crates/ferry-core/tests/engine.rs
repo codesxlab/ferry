@@ -7,10 +7,11 @@ use std::time::{Duration, Instant};
 use ferry_core::engine::{ExistsPolicy, Proxy, ProxyKind};
 use ferry_core::segments::SegmentView;
 use ferry_core::{
-    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, QueueConfig, Settings, SiteRule, Status,
-    VideoRequest, state,
+    Checksum, Command, DestDirs, DownloadSpec, EngineHandle, ErrorKind, Event, MirrorIssue, QueueConfig, Settings,
+    SiteRule, Status, state,
 };
 use sha2::{Digest, Sha256};
+use support::ftp::{FtpOptions, FtpServer};
 use support::{Options, Server, data, temp_dir};
 
 const MIB: usize = 1 << 20;
@@ -42,6 +43,8 @@ struct Seen {
     status: Option<Status>,
     segments: Vec<SegmentView>,
     host: Option<String>,
+    /// The last word on mirrors: how many are used, which were dropped.
+    mirrors: Option<(usize, Vec<(String, MirrorIssue)>)>,
 }
 
 /// Reads events until `done` says stop (or 20 s pass).
@@ -64,6 +67,7 @@ async fn watch(engine: &EngineHandle, seen: &mut Seen, done: impl Fn(&Seen) -> b
                 seen.segments = segments;
             }
             Event::Status { status, .. } => seen.status = Some(status),
+            Event::Mirrors { used, dropped, .. } => seen.mirrors = Some((used, dropped)),
             Event::QueueDone { .. } => {}
         }
     }
@@ -339,7 +343,7 @@ async fn new_links_are_ignored_for_finished_downloads_and_bad_urls() {
     let dir = temp_dir("relink-done");
     let engine = EngineHandle::start(settings()).unwrap();
     engine.send(Command::Add { id: 4, spec: spec(server.url("/small.bin"), &dir, 1), paused: true });
-    engine.send(Command::SetUrl { id: 4, url: "ftp://elsewhere.example/small.bin".into() });
+    engine.send(Command::SetUrl { id: 4, url: "sftp://elsewhere.example/small.bin".into() });
     engine.send(Command::Resume(4));
     let mut seen = Seen::default();
     watch(&engine, &mut seen, finished).await;
@@ -714,6 +718,7 @@ async fn an_unchecked_download_is_not_reported_as_verified() {
     assert!(matches!(seen.status, Some(Status::Completed { verified: None, .. })), "{:?}", seen.status);
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn videos_take_no_checksum() {
     let dir = temp_dir("video-checksum");
@@ -721,7 +726,7 @@ async fn videos_take_no_checksum() {
     let spec = DownloadSpec {
         url: "https://video.example/watch?v=abc".into(),
         dirs: DestDirs::new(dir.to_path_buf()),
-        video: Some(VideoRequest::default()),
+        video: Some(ferry_core::VideoRequest::default()),
         ..Default::default()
     };
     engine.send(Command::Add { id: 1, spec, paused: true });
@@ -823,6 +828,8 @@ async fn stopping_a_queue_sends_its_downloads_back_to_waiting() {
     assert_eq!(sha(&std::fs::read(path).unwrap()), sha(&body));
 }
 
+// The stand-in for yt-dlp is a shell script.
+#[cfg(unix)]
 /// A stand-in for yt-dlp: prints the lines Ferry asks for and writes a small file, or fails like yt-dlp does.
 fn fake_ytdlp(dir: &Path, fail: bool) -> PathBuf {
     let script = dir.join("fake-yt-dlp");
@@ -858,7 +865,7 @@ async fn video_download(ytdlp: PathBuf, dir: &Path) -> Seen {
     let spec = DownloadSpec {
         url: "https://video.example/watch?v=abc".into(),
         dirs: DestDirs::new(dir.to_path_buf()),
-        video: Some(VideoRequest::default()),
+        video: Some(ferry_core::VideoRequest::default()),
         ..Default::default()
     };
     engine.send(Command::Add { id: 1, spec, paused: false });
@@ -867,6 +874,7 @@ async fn video_download(ytdlp: PathBuf, dir: &Path) -> Seen {
     seen
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn a_video_comes_through_ytdlp() {
     let dir = temp_dir("video-ok");
@@ -877,6 +885,7 @@ async fn a_video_comes_through_ytdlp() {
     assert_eq!(seen.host.as_deref(), Some("video.example"));
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn a_ytdlp_error_is_reported() {
     let dir = temp_dir("video-error");
@@ -1210,4 +1219,267 @@ async fn a_checksum_given_while_downloading_is_checked_at_the_end() {
     }
     assert!(matches!(one, Some(Status::Failed { kind: ErrorKind::Corrupt, .. })), "{one:?}");
     assert!(matches!(two, Some(Status::Completed { .. })), "{two:?}");
+}
+
+fn mirrored(main: &Server, mirrors: Vec<String>, dir: &Path) -> DownloadSpec {
+    DownloadSpec { mirrors, ..spec(main.url("/file.bin"), dir, 4) }
+}
+
+#[tokio::test]
+async fn mirrors_share_the_work() {
+    let body = data(4 * MIB, 30);
+    let opts = || Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() };
+    let main = Server::start(body.clone(), opts()).await;
+    let mirror = Server::start(body.clone(), opts()).await;
+    let dir = temp_dir("mirrors");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, vec![mirror.url("/copy/file.bin")], &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(seen.mirrors, Some((1, Vec::new())));
+    // Both served a real share of the file, not only the compared sample.
+    let (a, b) = (main.state.bytes_served.load(Ordering::SeqCst), mirror.state.bytes_served.load(Ordering::SeqCst));
+    assert!(a > MIB as u64 && b > MIB as u64, "main {a}, mirror {b}");
+}
+
+#[tokio::test]
+async fn mirrors_of_another_file_are_left_out() {
+    let body = data(2 * MIB, 31);
+    let ranged = || Options { ranges: true, ..Default::default() };
+    let main = Server::start(body.clone(), ranged()).await;
+    let shorter = Server::start(body[..MIB].to_vec(), ranged()).await;
+    // Another file of the same size: the samples are taken at random, so it differs everywhere.
+    let other = Server::start(data(2 * MIB, 99), ranged()).await;
+    let whole_only = Server::start(body.clone(), Options { send_length: true, ..Default::default() }).await;
+    let mirrors = vec![
+        shorter.url("/file.bin"),
+        other.url("/file.bin"),
+        whole_only.url("/file.bin"),
+        "sftp://mirror.example/file.bin".to_string(),
+        main.url("/file.bin"),
+    ];
+    let dir = temp_dir("mirrors-bad");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, mirrors, &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let (used, dropped) = seen.mirrors.clone().expect("mirrors were checked");
+    assert_eq!(used, 0);
+    let issues: Vec<_> = dropped.iter().map(|(_, issue)| issue.clone()).collect();
+    // The main link itself is not a mirror of its own.
+    assert_eq!(
+        issues,
+        [MirrorIssue::OtherSize, MirrorIssue::OtherContent, MirrorIssue::NoRanges, MirrorIssue::BadLink],
+        "{dropped:?}"
+    );
+}
+
+#[tokio::test]
+async fn a_mirror_that_starts_failing_is_dropped() {
+    let body = data(4 * MIB, 32);
+    let opts = || Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() };
+    let main = Server::start(body.clone(), opts()).await;
+    // Its answers break off after 256 KiB, so its connections come back with new requests.
+    let mirror = Server::start(body.clone(), Options { drop_count: 1000, drop_after: 256 * 1024, ..opts() }).await;
+    let dir = temp_dir("mirrors-fail");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let link = mirror.url("/signed/file.bin");
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, vec![link.clone()], &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.mirrors.is_some() && s.downloaded > MIB as u64).await;
+    // The mirror's links expire: it answers 403 from now on, and the main link finishes alone.
+    mirror.state.expired.store(true, Ordering::SeqCst);
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let (used, dropped) = seen.mirrors.clone().unwrap();
+    assert_eq!(used, 0);
+    assert!(matches!(dropped.as_slice(), [(l, MirrorIssue::Failed(_))] if *l == link), "{dropped:?}");
+}
+
+#[tokio::test]
+async fn a_mirror_that_sends_other_bytes_later_is_caught_at_the_end() {
+    let body = data(4 * MIB, 33);
+    let opts = || Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() };
+    let main = Server::start(body.clone(), opts()).await;
+    let mirror = Server::start(body.clone(), opts()).await;
+    let dir = temp_dir("mirrors-liar");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let link = mirror.url("/file.bin");
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, vec![link.clone()], &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.mirrors.is_some()).await;
+    // It passed the checks; from now on it sends other bytes under the same ETag.
+    mirror.replace(data(4 * MIB, 77), "\"v1\"");
+    watch(&engine, &mut seen, finished).await;
+    assert!(
+        matches!(&seen.status, Some(Status::Failed { kind: ErrorKind::MirrorMismatch, message, .. }) if *message == link),
+        "{:?}",
+        seen.status
+    );
+    // Resuming fetches the mirror's parts again, from the main link only: the engine no longer asks that mirror.
+    let asked = mirror.state.requests.load(Ordering::SeqCst);
+    engine.send(Command::Resume(1));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(mirror.state.requests.load(Ordering::SeqCst), asked);
+}
+
+#[tokio::test]
+async fn mirror_data_from_before_a_pause_is_checked_too() {
+    let body = data(4 * MIB, 34);
+    let opts = || Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() };
+    let main = Server::start(body.clone(), opts()).await;
+    let mirror = Server::start(body.clone(), opts()).await;
+    let dir = temp_dir("mirrors-pause");
+    let engine = EngineHandle::start(settings()).unwrap();
+    let link = mirror.url("/file.bin");
+    engine.send(Command::Add { id: 1, spec: mirrored(&main, vec![link.clone()], &dir), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.mirrors.is_some()).await;
+    mirror.replace(data(4 * MIB, 78), "\"v1\"");
+    watch(&engine, &mut seen, |s| s.downloaded > 2 * MIB as u64).await;
+    engine.send(Command::Pause(1));
+    watch(&engine, &mut seen, |s| s.status == Some(Status::Paused)).await;
+    // After the pause the mirror no longer passes the check; what it wrote before is still compared at the end.
+    engine.send(Command::Resume(1));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert!(
+        matches!(&seen.status, Some(Status::Failed { kind: ErrorKind::MirrorMismatch, message, .. }) if *message == link),
+        "{:?}",
+        seen.status
+    );
+    engine.send(Command::Resume(1));
+    seen.status = None;
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+}
+
+async fn ftp_download(url: String, dir: &Path, connections: usize, settings: Settings) -> Seen {
+    let engine = EngineHandle::start(settings).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(url, dir, connections), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    seen
+}
+
+#[tokio::test]
+async fn ftp_files_come_in_segments() {
+    let body = data(4 * MIB, 40);
+    let opts = FtpOptions { rest: true, throttle: Some(2 * MIB as u64), ..Default::default() };
+    let server = FtpServer::start(body.clone(), opts).await;
+    let dir = temp_dir("ftp");
+    let seen = ftp_download(server.url("/pub/file.iso", None), &dir, 4, settings()).await;
+    let path = completed_path(&seen);
+    assert_eq!(path, dir.join("file.iso"));
+    assert_eq!(sha(&std::fs::read(&path).unwrap()), sha(&body));
+    assert_eq!(seen.resumable, Some(true));
+    assert!(server.state.max_active.load(Ordering::SeqCst) >= 2, "segments were not fetched in parallel");
+    // Anonymous login, binary mode, and each segment from its own offset.
+    let commands = server.state.commands.lock().unwrap().clone();
+    assert!(commands.iter().any(|c| c == "USER anonymous") && commands.iter().any(|c| c == "TYPE I"));
+    assert!(commands.iter().any(|c| c.starts_with("REST ") && c != "REST 0"), "{commands:?}");
+}
+
+#[tokio::test]
+async fn ftp_without_rest_uses_one_connection() {
+    let body = data(MIB + 77, 41);
+    let server = FtpServer::start(body.clone(), FtpOptions::default()).await;
+    let dir = temp_dir("ftp-norest");
+    let seen = ftp_download(server.url("/one.bin", None), &dir, 4, settings()).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(seen.resumable, Some(false));
+    assert_eq!(server.state.max_active.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn ftp_logs_in_with_the_links_name_and_password() {
+    let body = data(MIB, 42);
+    let opts = FtpOptions { rest: true, login: Some(("me".into(), "p@ss".into())), ..Default::default() };
+    let server = FtpServer::start(body.clone(), opts).await;
+    let dir = temp_dir("ftp-login");
+    let seen = ftp_download(server.url("/f.bin", Some("me:p%40ss")), &dir, 2, settings()).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+
+    let seen = ftp_download(server.url("/g.bin", Some("me:wrong")), &dir, 2, settings()).await;
+    assert!(matches!(seen.status, Some(Status::Failed { code: Some(530), .. })), "{:?}", seen.status);
+}
+
+#[tokio::test]
+async fn a_missing_ftp_file_is_not_found() {
+    let server = FtpServer::start(data(1000, 43), FtpOptions::default()).await;
+    let dir = temp_dir("ftp-missing");
+    let seen = ftp_download(server.url("/missing.bin", None), &dir, 1, settings()).await;
+    assert!(
+        matches!(seen.status, Some(Status::Failed { kind: ErrorKind::Http, code: Some(404), .. })),
+        "{:?}",
+        seen.status
+    );
+}
+
+#[tokio::test]
+async fn ftp_never_goes_around_a_manual_proxy() {
+    let server = FtpServer::start(data(1000, 44), FtpOptions::default()).await;
+    let dir = temp_dir("ftp-proxy");
+    let proxy =
+        Proxy::Manual { kind: ProxyKind::Socks5, host: "127.0.0.1".into(), port: 9, username: None, password: None };
+    let seen = ftp_download(server.url("/f.bin", None), &dir, 1, Settings { proxy, ..settings() }).await;
+    assert!(matches!(seen.status, Some(Status::Failed { kind: ErrorKind::ProxyUnsupported, .. })), "{:?}", seen.status);
+    assert_eq!(server.state.logins.load(Ordering::SeqCst), 0, "it connected around the proxy");
+}
+
+#[tokio::test]
+async fn an_ftp_server_that_limits_connections_still_finishes() {
+    let body = data(3 * MIB, 45);
+    let opts =
+        FtpOptions { rest: true, throttle: Some(2 * MIB as u64), max_connections: Some(2), ..Default::default() };
+    let server = FtpServer::start(body.clone(), opts).await;
+    let dir = temp_dir("ftp-limit");
+    let seen = ftp_download(server.url("/f.bin", None), &dir, 6, settings()).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert!(server.state.refused.load(Ordering::SeqCst) > 0, "the limit was never hit");
+}
+
+#[tokio::test]
+async fn an_ftp_mirror_helps_an_http_download() {
+    let body = data(4 * MIB, 46);
+    let main =
+        Server::start(body.clone(), Options { ranges: true, throttle: Some(MIB as u64), ..Default::default() }).await;
+    let mirror =
+        FtpServer::start(body.clone(), FtpOptions { rest: true, throttle: Some(MIB as u64), ..Default::default() })
+            .await;
+    let dir = temp_dir("ftp-mirror");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add {
+        id: 1,
+        spec: mirrored(&main, vec![mirror.url("/file.bin", None)], &dir),
+        paused: false,
+    });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    assert_eq!(seen.mirrors, Some((1, Vec::new())));
+    assert!(mirror.state.bytes_served.load(Ordering::SeqCst) > MIB as u64);
+}
+
+#[tokio::test]
+async fn a_paused_ftp_download_continues_where_it_stopped() {
+    let body = data(4 * MIB, 47);
+    let opts = FtpOptions { rest: true, throttle: Some(MIB as u64), ..Default::default() };
+    let server = FtpServer::start(body.clone(), opts).await;
+    let dir = temp_dir("ftp-resume");
+    let engine = EngineHandle::start(settings()).unwrap();
+    engine.send(Command::Add { id: 1, spec: spec(server.url("/r.bin", None), &dir, 4), paused: false });
+    let mut seen = Seen::default();
+    watch(&engine, &mut seen, |s| s.downloaded > MIB as u64).await;
+    engine.send(Command::Pause(1));
+    watch(&engine, &mut seen, |s| s.status == Some(Status::Paused)).await;
+    engine.send(Command::Resume(1));
+    watch(&engine, &mut seen, finished).await;
+    assert_eq!(sha(&std::fs::read(completed_path(&seen)).unwrap()), sha(&body));
+    let served = server.state.bytes_served.load(Ordering::SeqCst);
+    assert!(served < (body.len() as u64) * 3 / 2, "resume fetched too much again: {served}");
 }

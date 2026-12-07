@@ -48,18 +48,26 @@ pub fn from_url(url: &Url) -> Option<String> {
     (!decoded.trim().is_empty()).then_some(decoded)
 }
 
-/// Makes a name safe as a single file name on Linux: no path separators, no control characters,
-/// no leading dots or trailing spaces/dots, at most 200 bytes with the extension kept.
+/// Makes a name safe as a single file name: no path separators, no control characters, no leading dots or trailing
+/// spaces/dots, at most 200 bytes with the extension kept. On Windows also none of the characters it forbids and
+/// no device name ([`windows_safe`]).
 pub fn sanitize(name: &str) -> String {
-    let cleaned: String = name
-        .chars()
-        .filter(|c| !is_invisible_format(*c))
-        .map(|c| if c == '/' || c == '\\' || c.is_control() { '_' } else { c })
-        .collect();
+    sanitize_for(name, cfg!(windows))
+}
+
+fn sanitize_for(name: &str, windows: bool) -> String {
+    let cleaned: String =
+        name.chars()
+            .filter(|c| !is_invisible_format(*c))
+            .map(|c| {
+                if c == '/' || c == '\\' || c.is_control() || (windows && is_forbidden_on_windows(c)) { '_' } else { c }
+            })
+            .collect();
     let cleaned = cleaned.trim().trim_start_matches('.').trim_end_matches(['.', ' ']).to_string();
     if cleaned.is_empty() {
         return FALLBACK_NAME.to_string();
     }
+    let cleaned = if windows { windows_safe(cleaned) } else { cleaned };
     if cleaned.len() <= MAX_NAME_BYTES {
         return cleaned;
     }
@@ -70,6 +78,29 @@ pub fn sanitize(name: &str) -> String {
         cut -= 1;
     }
     format!("{}{}", &stem[..cut], ext)
+}
+
+/// Characters Windows does not allow in a file name. A `:` would even write into a hidden stream of the file named
+/// before it (`notes.txt:payload`).
+fn is_forbidden_on_windows(c: char) -> bool {
+    matches!(c, '<' | '>' | ':' | '"' | '|' | '?' | '*')
+}
+
+/// Windows opens a device instead of a file for CON, PRN, AUX, NUL, COM0–9 and LPT0–9 (also ¹²³), whatever the
+/// extension (`nul.txt`, `CON.tar.gz`): such a name gets a `_` in front.
+fn windows_safe(name: String) -> String {
+    let stem = name.split('.').next().unwrap_or_default().trim_end().to_ascii_uppercase();
+    let numbered = |prefix: &str| {
+        stem.strip_prefix(prefix).is_some_and(|n| {
+            let mut chars = n.chars();
+            matches!((chars.next(), chars.next()), (Some('0'..='9' | '\u{B9}' | '\u{B2}' | '\u{B3}'), None))
+        })
+    };
+    if matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL") || numbered("COM") || numbered("LPT") {
+        format!("_{name}")
+    } else {
+        name
+    }
 }
 
 /// Invisible formatting characters (Unicode category Cf), above all the bidi controls that can make
@@ -151,6 +182,22 @@ fn split_params(header: &str) -> Vec<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_names_lose_what_windows_forbids() {
+        assert_eq!(sanitize_for("a:b?c*.txt", true), "a_b_c_.txt");
+        assert_eq!(sanitize_for(r#"<"x">|y.iso"#, true), "__x___y.iso");
+        assert_eq!(sanitize_for("nul.txt", true), "_nul.txt");
+        assert_eq!(sanitize_for("CON.tar.gz", true), "_CON.tar.gz");
+        assert_eq!(sanitize_for("com1", true), "_com1");
+        assert_eq!(sanitize_for("LPT\u{B9}.log", true), "_LPT\u{B9}.log");
+        // Only the exact device names: these are ordinary files.
+        assert_eq!(sanitize_for("console.txt", true), "console.txt");
+        assert_eq!(sanitize_for("com10.txt", true), "com10.txt");
+        // Linux allows all of it and keeps the name.
+        assert_eq!(sanitize_for("Movie: Part 2?.mkv", false), "Movie: Part 2?.mkv");
+        assert_eq!(sanitize_for("nul.txt", false), "nul.txt");
+    }
 
     #[test]
     fn content_disposition_plain_and_quoted() {

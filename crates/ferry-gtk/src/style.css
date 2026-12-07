@@ -23,6 +23,42 @@ row progressbar progress {
 .classic-toolbar > separator {
   margin: 6px 4px;
 }
+/* Plain dark text, in a window at the back too; an unavailable button fades as a whole. */
+.classic-menubar > item,
+.classic-toolbar > button label,
+.classic-toolbar > button:backdrop label {
+  color: @window_fg_color;
+}
+.classic-toolbar > button:disabled {
+  filter: none;
+}
+.classic-toolbar > button:disabled > box {
+  opacity: 0.45;
+}
+.classic-toolbar > button:disabled label {
+  color: @window_fg_color;
+}
+
+.classic-toolbar > button label {
+  font-weight: normal;
+}
+/* Column headers in plain text, not as faint small capitals. */
+.classic columnview > header > button > box,
+.classic columnview > header > button:hover > box {
+  color: @window_fg_color;
+  font-weight: normal;
+  font-size: inherit;
+}
+
+/* White panes, as lists usually are. */
+.classic .classic-pane,
+.classic .classic-pane columnview,
+.classic .classic-pane scrolledwindow {
+  background-color: @view_bg_color;
+}
+.classic .classic-pane {
+  border-color: alpha(currentColor, 0.18);
+}
 
 /* The category tree and the list sit in plain framed panes. */
 .classic-pane {

@@ -22,6 +22,52 @@ jobs:
       - run: cargo clippy -p ferry-core --all-targets -- -D warnings
       - run: cargo test -p ferry-core
 
+  engine-windows:
+    name: Engine on Windows (clippy, tests)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p ferry-core --all-targets --locked -- -D warnings
+      - run: cargo test -p ferry-core --locked
+
+  app-windows:
+    name: App on Windows (MSYS2, GTK 4, libadwaita)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libadwaita
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gettext
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-cc
+      - name: Toolchain
+        run: |
+          which -a cargo rustc
+          rustc -vV
+          # The runner's own cargo home (rustup, MSVC) must not leak into MSYS2's build; MSYS2's pkg-config serves
+          # this very target, so it is not a cross build.
+          echo "CARGO_HOME=$(cygpath -w "$HOME/.cargo-msys2")" >> "$GITHUB_ENV"
+          echo "CARGO_BUILD_TARGET=$(rustc -vV | sed -n 's/^host: //p')" >> "$GITHUB_ENV"
+          echo "PKG_CONFIG_ALLOW_CROSS=1" >> "$GITHUB_ENV"
+      - run: cargo clippy -p ferry-gtk --locked -- -D warnings
+      - run: cargo test -p ferry-gtk --locked
+
   app-compat:
     name: App on Ubuntu 24.04 libraries (libadwaita 1.5, GTK 4.14)
     runs-on: ubuntu-24.04

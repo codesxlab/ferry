@@ -1,0 +1,67 @@
+name: Windows installer
+
+# A test build of the Windows installer for each pull request (and on request). Not published anywhere: the files
+# are kept as workflow artifacts for a few days.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Ferry-Setup.exe (MSYS2, Inno Setup)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libadwaita
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gettext
+            mingw-w64-ucrt-x86_64-librsvg
+            mingw-w64-ucrt-x86_64-imagemagick
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-cc
+            zip
+      - name: Toolchain
+        run: |
+          echo "CARGO_HOME=$(cygpath -w "$HOME/.cargo-msys2")" >> "$GITHUB_ENV"
+          echo "CARGO_BUILD_TARGET=$(rustc -vV | sed -n 's/^host: //p')" >> "$GITHUB_ENV"
+          echo "PKG_CONFIG_ALLOW_CROSS=1" >> "$GITHUB_ENV"
+      - name: Build and lay out
+        run: |
+          iscc=$(cygpath -u "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")
+          [ -x "$iscc" ] || { choco install innosetup -y --no-progress >/dev/null; }
+          build-aux/package-windows.sh dist "$iscc"
+      - name: Portable zip
+        run: cd dist && zip -qr "Ferry-$(sed -n 's/^version = "\(.*\)"/\1/p' ../Cargo.toml | head -n1)-windows-portable.zip" Ferry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ferry-windows
+          path: |
+            dist/Ferry-Setup-*.exe
+            dist/*-windows-portable.zip
+          retention-days: 7
+      - name: Install, check and uninstall
+        shell: pwsh
+        run: build-aux/windows/smoke-test.ps1 -Dist dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ferry-windows-screenshot
+          path: |
+            dist/*.png
+            dist/*-stderr.txt
+          retention-days: 7
