@@ -36,6 +36,7 @@ mod video_tools;
 mod win32;
 mod window;
 mod xapp;
+mod zip_dialog;
 
 use gettextrs::{LocaleCategory, bind_textdomain_codeset, bindtextdomain, setlocale, textdomain};
 use gtk::glib;

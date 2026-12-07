@@ -182,10 +182,22 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         .visible(false)
         .build();
     whole_folder.add_prefix(&gtk::Image::from_icon_name("folder-symbolic"));
+    // A ZIP on a server can be looked into first, to unpack only some of its files.
+    let zip_row = adw::ActionRow::builder()
+        .use_markup(false)
+        .title(gettext("A ZIP File"))
+        .subtitle(gettext("Look inside and unpack only the files you choose"))
+        .visible(false)
+        .build();
+    let look_inside =
+        gtk::Button::builder().label(gettext("_Look Inside…")).use_underline(true).valign(gtk::Align::Center).build();
+    zip_row.add_suffix(&look_inside);
+    zip_row.set_activatable_widget(Some(&look_inside));
 
     let group = adw::PreferencesGroup::new();
     group.add(&url_row);
     group.add(&whole_folder);
+    group.add(&zip_row);
     group.add(&folder_row);
     group.add(&connections);
     group.add(&checksum_row);
@@ -194,13 +206,14 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     group.add(&video_row);
     // Videos come through yt-dlp: no checksum and no mirrors for them; a folder has none either, and no video.
     let fit_rows = {
-        let (url_row, video_row, checksum_row, mirrors_row, connections, whole_folder) = (
+        let (url_row, video_row, checksum_row, mirrors_row, connections, whole_folder, zip_row) = (
             url_row.clone(),
             video_row.clone(),
             checksum_row.clone(),
             mirrors_row.clone(),
             connections.clone(),
             whole_folder.clone(),
+            zip_row.clone(),
         );
         Rc::new(move || {
             let listable = download_url(&url_row.text()).and_then(|u| ferry_core::folder::listable(&u));
@@ -228,6 +241,9 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
                 }
             }
             whole_folder.set_visible(folder);
+            zip_row.set_visible(
+                !video && download_url(&url_row.text()).is_some_and(|u| ferry_core::remote_zip::is_zip_link(&u)),
+            );
             video_row.set_visible(!folder);
             connections.set_visible(!folder);
             checksum_row.set_visible(!folder && !video);
@@ -348,6 +364,24 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
             }
         });
     });
+
+    {
+        let (f, d, url_row, chosen, template_url, template_headers) = (
+            ferry.clone(),
+            dialog.clone(),
+            url_row.clone(),
+            chosen.clone(),
+            template.url.clone(),
+            template.headers.clone(),
+        );
+        look_inside.connect_clicked(move |_| {
+            let Some(url) = download_url(&url_row.text()) else { return };
+            // The browser's cookies only belong to the link they came with.
+            let headers = if url == template_url { template_headers.clone() } else { Vec::new() };
+            crate::zip_dialog::show(&f, url, headers, chosen.borrow().clone());
+            d.close();
+        });
+    }
 
     let f = ferry.clone();
     let d = dialog.clone();

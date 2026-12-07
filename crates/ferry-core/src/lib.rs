@@ -21,6 +21,7 @@ pub mod limiter;
 pub mod links;
 pub mod naming;
 pub mod post;
+pub mod remote_zip;
 pub mod rules;
 pub mod schedule;
 pub mod segments;
