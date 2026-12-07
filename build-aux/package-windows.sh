@@ -35,9 +35,11 @@ copy_dlls() {
   done
 }
 
-# Image loaders (the app icon and all symbolic icons are SVG).
-cp -r "$prefix/lib/gdk-pixbuf-2.0" "$dir/lib/"
-find "$dir/lib/gdk-pixbuf-2.0" -name '*.a' -delete
+# The SVG image loader only (the app icon and all symbolic icons are SVG; GTK reads PNG and JPEG itself). Other
+# loaders that MSYS2 packages bring (AVIF, JPEG XL, HEIF…) would add tens of MB of codecs.
+loaders=lib/gdk-pixbuf-2.0/2.10.0/loaders
+install -d "$dir/$loaders"
+cp "$prefix/$loaders"/*svg*.dll "$dir/$loaders/"
 copy_dlls "$dir/bin/ferry.exe" "$dir/bin/gdbus.exe" "$dir"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.dll
 # Twice: the DLLs found the first time have dependencies of their own.
 copy_dlls "$dir"/bin/*.dll
@@ -75,6 +77,8 @@ cp LICENSE "$dir/LICENSE.txt"
 
 echo "Ferry $version laid out in $dir ($(du -sh "$dir" | cut -f1)):"
 du -sh "$dir"/bin "$dir"/lib "$dir"/share/* | sort -h
+echo "Largest files:"
+du -h "$dir"/bin/* | sort -h | tail -n 15
 
 if [ -n "$iscc" ]; then
   "$iscc" -Q "-DAppVersion=$version" "-DBundle=$(cygpath -w "$dir")" "-DOutputDir=$(cygpath -w "$out")" \
