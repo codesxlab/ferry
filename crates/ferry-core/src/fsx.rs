@@ -32,6 +32,10 @@ pub(crate) fn write_all_at(file: &File, mut buf: &[u8], mut offset: u64) -> io::
     Ok(())
 }
 
+/// `CREATE_NO_WINDOW`: a console program Ferry runs in the background (yt-dlp, Deno) opens no console window.
+#[cfg(windows)]
+pub(crate) const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 /// The name of a program file: `deno` here, `deno.exe` on Windows.
 pub(crate) fn exe(name: &str) -> String {
     format!("{name}{}", std::env::consts::EXE_SUFFIX)

@@ -191,7 +191,10 @@ async fn run_inner(ctx: &JobContext, request: &VideoRequest) -> Result<Outcome> 
         cookies: private.cookies.as_deref(),
         headers: &ctx.spec.headers,
     });
-    let mut child = Command::new(&program)
+    let mut command = Command::new(&program);
+    #[cfg(windows)]
+    command.creation_flags(crate::fsx::CREATE_NO_WINDOW);
+    let mut child = command
         .args(&args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())

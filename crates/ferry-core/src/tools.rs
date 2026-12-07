@@ -8,6 +8,9 @@
 //!
 //! yt-dlp runs YouTube's player code with a JavaScript runtime, Deno by default; without one, YouTube offers fewer
 //! formats. Ferry hands its Deno to yt-dlp with `--js-runtimes` ([`crate::video`]).
+//!
+//! On Windows, which has no ffmpeg package of its own, Ferry also sets up ffmpeg: the builds yt-dlp's authors make
+//! for it (FFmpeg-Builds, `checksums.sha256`), unpacked into `<data dir>/tools/ffmpeg/` with their libraries.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -22,6 +25,9 @@ const RELEASE: &str = "https://github.com/yt-dlp/yt-dlp/releases/latest/download
 const DENO_RELEASES: &str = "https://github.com/denoland/deno/releases";
 /// Deno's program is about 100 MB; an archive entry far larger than that is not Deno.
 const DENO_MAX_SIZE: u64 = 512 << 20;
+const FFMPEG_RELEASE: &str = "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download";
+/// All of ffmpeg's programs and libraries together are about 250 MB.
+const FFMPEG_MAX_SIZE: u64 = 1 << 30;
 
 /// Where Ferry keeps its own helper programs.
 pub fn tools_dir(data_dir: &Path) -> PathBuf {
@@ -38,8 +44,35 @@ pub fn find_ytdlp(data_dir: &Path) -> Option<PathBuf> {
 /// codecs come from `org.freedesktop.Platform.codecs-extra`, installed with the runtime. The .deb recommends the
 /// system's package.
 pub fn find_ffmpeg(data_dir: &Path) -> Option<PathBuf> {
-    let own = tools_dir(data_dir).join(exe("ffmpeg"));
-    if is_executable(&own) { Some(own) } else { on_path("ffmpeg") }
+    [ffmpeg_dir(data_dir).join(exe("ffmpeg")), tools_dir(data_dir).join(exe("ffmpeg"))]
+        .into_iter()
+        .find(|p| is_executable(p))
+        .or_else(|| on_path("ffmpeg"))
+}
+
+/// Where Ferry's own ffmpeg (Windows) lives, with ffprobe and the libraries both need.
+fn ffmpeg_dir(data_dir: &Path) -> PathBuf {
+    tools_dir(data_dir).join("ffmpeg")
+}
+
+/// The FFmpeg-Builds archive for this system: the build with shared libraries, half the download of the static one.
+fn ffmpeg_asset() -> Option<&'static str> {
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("windows", "x86_64") => Some("ffmpeg-master-latest-win64-gpl-shared.zip"),
+        ("windows", "aarch64") => Some("ffmpeg-master-latest-winarm64-gpl-shared.zip"),
+        _ => None,
+    }
+}
+
+/// Whether Ferry sets up its own ffmpeg on this system (Windows); elsewhere the system's packages provide it.
+pub fn can_install_ffmpeg() -> bool {
+    ffmpeg_asset().is_some()
+}
+
+/// Downloads the latest ffmpeg build into `<data dir>/tools/ffmpeg/`, checked against the release's checksums, and
+/// returns its version. Windows only ([`can_install_ffmpeg`]). Blocks the calling thread.
+pub fn install_ffmpeg(data_dir: &Path) -> Result<String> {
+    block_on(install_ffmpeg_async(data_dir))
 }
 
 /// Ferry's own Deno, else one on the PATH.
@@ -55,7 +88,15 @@ pub fn is_own(path: &Path, data_dir: &Path) -> bool {
 
 /// The version a program reports with `--version` (its first line), if it runs.
 pub fn version(program: &Path) -> Option<String> {
-    let out = std::process::Command::new(program).arg("--version").stdin(std::process::Stdio::null()).output().ok()?;
+    first_line_of(program, "--version")
+}
+
+/// The first line a program prints when run with `flag`.
+fn first_line_of(program: &Path, flag: &str) -> Option<String> {
+    let mut command = std::process::Command::new(program);
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut command, crate::fsx::CREATE_NO_WINDOW);
+    let out = command.arg(flag).stdin(std::process::Stdio::null()).output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout);
     let first = text.lines().next()?.trim();
     (!first.is_empty()).then(|| first.to_string())
@@ -224,6 +265,76 @@ async fn install_deno_async(data_dir: &Path) -> Result<String> {
     deno_version(&target).ok_or_else(|| Error::Tool("the downloaded Deno does not start".into()))
 }
 
+async fn install_ffmpeg_async(data_dir: &Path) -> Result<String> {
+    let name = ffmpeg_asset().ok_or_else(|| Error::Other("Ferry sets up ffmpeg on Windows only".into()))?;
+    let client = client()?;
+    let sums =
+        client.get(format!("{FFMPEG_RELEASE}/checksums.sha256")).send().await?.error_for_status()?.text().await?;
+    let expected =
+        checksum_for(&sums, name).ok_or_else(|| Error::Other(format!("{name} is not in checksums.sha256")))?;
+
+    let tools = tools_dir(data_dir);
+    std::fs::create_dir_all(&tools)?;
+    let archive = tools.join("ffmpeg.zip.download");
+    fetch_checked(&client, &format!("{FFMPEG_RELEASE}/{name}"), &expected, &archive).await?;
+    let staging = tools.join("ffmpeg.download");
+    let _ = std::fs::remove_dir_all(&staging);
+    let unpacked =
+        std::fs::create_dir_all(&staging).map_err(Error::from).and_then(|()| unpack_ffmpeg(&archive, &staging));
+    let _ = std::fs::remove_file(&archive);
+    if let Err(e) = unpacked {
+        let _ = std::fs::remove_dir_all(&staging);
+        return Err(e);
+    }
+    let target = ffmpeg_dir(data_dir);
+    let _ = std::fs::remove_dir_all(&target);
+    std::fs::rename(&staging, &target)?;
+    // "ffmpeg version N-118000-g1234abcd-20261207 Copyright …" → "N-118000-g1234abcd-20261207".
+    first_line_of(&target.join(exe("ffmpeg")), "-version")
+        .and_then(|line| line.split_whitespace().nth(2).map(str::to_string))
+        .ok_or_else(|| Error::Tool("the downloaded ffmpeg does not start".into()))
+}
+
+/// Takes ffmpeg, ffprobe and their libraries (`<top folder>/bin/*.exe|*.dll`, not ffplay) out of the archive into
+/// `dest`, flat. Names with any other shape are skipped, so nothing lands outside `dest`.
+fn unpack_ffmpeg(archive: &Path, dest: &Path) -> Result<()> {
+    let bad = |e: zip::result::ZipError| Error::Other(format!("the ffmpeg archive cannot be read: {e}"));
+    let mut zip = zip::ZipArchive::new(std::fs::File::open(archive)?).map_err(bad)?;
+    let mut total = 0u64;
+    let mut found = (false, false);
+    for i in 0..zip.len() {
+        let mut entry = zip.by_index(i).map_err(bad)?;
+        if !entry.is_file() {
+            continue;
+        }
+        let name = entry.name().map_err(bad)?.into_owned();
+        let parts: Vec<&str> = name.split('/').collect();
+        let [_, "bin", file] = parts.as_slice() else { continue };
+        let lower = file.to_ascii_lowercase();
+        let wanted = (lower.ends_with(".exe") || lower.ends_with(".dll")) && lower != "ffplay.exe";
+        if !wanted || file.contains(['\\', ':']) || file.starts_with('.') {
+            continue;
+        }
+        let file = file.to_string();
+        total += entry.size();
+        if total > FFMPEG_MAX_SIZE {
+            return Err(Error::Other("the ffmpeg archive is far larger than ffmpeg".into()));
+        }
+        let mut out = std::fs::File::create(dest.join(&file))?;
+        let copied = std::io::copy(&mut std::io::Read::take(&mut entry, FFMPEG_MAX_SIZE), &mut out)?;
+        if copied != entry.size() {
+            return Err(Error::Other("the ffmpeg archive is incomplete".into()));
+        }
+        out.sync_all()?;
+        found.0 |= lower == "ffmpeg.exe";
+        found.1 |= lower == "ffprobe.exe";
+    }
+    if found != (true, true) {
+        return Err(Error::Other("the ffmpeg archive does not hold ffmpeg and ffprobe".into()));
+    }
+    Ok(())
+}
+
 /// Takes the program (`deno`, `deno.exe` on Windows) out of the release archive (its only file) into `dest`.
 fn unpack_deno(archive: &Path, dest: &Path) -> Result<()> {
     let bad = |e: zip::result::ZipError| Error::Other(format!("the Deno archive cannot be read: {e}"));
@@ -288,6 +399,43 @@ mod tests {
         zip.start_file("README", zip::write::SimpleFileOptions::default()).unwrap();
         zip.finish().unwrap();
         assert!(unpack_deno(&archive, &dest).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn takes_ffmpeg_and_its_libraries_out_of_the_archive() {
+        use std::io::Write;
+        let dir = std::env::temp_dir().join(format!("ferry-ffmpeg-{}", std::process::id()));
+        let dest = dir.join("out");
+        std::fs::create_dir_all(&dest).unwrap();
+        let archive = dir.join("ffmpeg.zip");
+        let write = |names: &[&str]| {
+            let mut zip = zip::ZipWriter::new(std::fs::File::create(&archive).unwrap());
+            for name in names {
+                zip.start_file(*name, zip::write::SimpleFileOptions::default()).unwrap();
+                zip.write_all(name.as_bytes()).unwrap();
+            }
+            zip.finish().unwrap();
+        };
+        write(&[
+            "ffmpeg-master/bin/ffmpeg.exe",
+            "ffmpeg-master/bin/ffprobe.exe",
+            "ffmpeg-master/bin/ffplay.exe",
+            "ffmpeg-master/bin/avcodec-62.dll",
+            "ffmpeg-master/doc/ffmpeg.html",
+            "ffmpeg-master/bin/../../evil.dll",
+            "ffmpeg-master/bin/sub/x.dll",
+        ]);
+        unpack_ffmpeg(&archive, &dest).unwrap();
+        let mut names: Vec<String> =
+            std::fs::read_dir(&dest).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        names.sort();
+        assert_eq!(names, ["avcodec-62.dll", "ffmpeg.exe", "ffprobe.exe"]);
+        assert!(!dir.join("evil.dll").exists());
+
+        // Without ffprobe the archive is refused.
+        write(&["ffmpeg-master/bin/ffmpeg.exe"]);
+        assert!(unpack_ffmpeg(&archive, &dir.join("out")).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

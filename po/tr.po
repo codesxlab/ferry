@@ -2805,3 +2805,21 @@ msgstr "JSON biçiminde site kuralları: site başına tarayıcı kimliği, ek b
 #: data/io.github.codesxlab.Ferry.gschema.xml:217
 msgid "Light or dark style, or follow the system"
 msgstr "Açık ya da koyu biçem veya sistemi izle"
+
+#: crates/ferry-gtk/src/video_tools.rs
+msgid ""
+"Not found: videos come as the best single file the site offers, often up to "
+"720p. Set Up downloads ffmpeg too."
+msgstr ""
+"Bulunamadı: videolar sitenin sunduğu en iyi tek dosya olarak, çoğu zaman en "
+"fazla 720p iner. Kur düğmesi ffmpeg’i de indirir."
+
+#. Translators: the placeholders are version numbers of yt-dlp, Deno and ffmpeg
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {}, Deno {} and ffmpeg {} are ready"
+msgstr "yt-dlp {}, Deno {} ve ffmpeg {} hazır"
+
+#. Translators: the placeholders are version numbers of yt-dlp and Deno, and a technical error message
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {} and Deno {} are ready, but ffmpeg could not be set up: {}"
+msgstr "yt-dlp {} ve Deno {} hazır, ancak ffmpeg kurulamadı: {}"
