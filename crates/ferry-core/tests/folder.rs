@@ -96,3 +96,16 @@ async fn an_ftp_listing_stops_at_the_file_limit() {
     assert_eq!(listing.items.len(), 2);
     assert!(listing.truncated);
 }
+
+#[tokio::test]
+async fn a_refused_ftp_subfolder_is_left_out() {
+    let server = FtpServer::start(Vec::new(), FtpOptions::default()).await;
+    // "private" is listed but refuses to be read (550), like a folder without permission.
+    server.folder("/pub/", &[("a.iso", Some(1)), ("private", None), ("open", None)]);
+    server.folder("/pub/open/", &[("b.iso", Some(2))]);
+    let listing = list(&server.url("/pub/", None), &Settings::default(), &[], &Limits::default()).await.unwrap();
+    assert_eq!(paths(&listing.items), ["a.iso", "open/b.iso"]);
+    assert!(listing.truncated);
+    // The folder asked for must be readable.
+    assert!(list(&server.url("/nothing/", None), &Settings::default(), &[], &Limits::default()).await.is_err());
+}

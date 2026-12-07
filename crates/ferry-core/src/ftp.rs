@@ -145,19 +145,32 @@ impl FtpTarget {
         // (path on the server, folders from the top, depth)
         let mut pending = std::collections::VecDeque::from([(self.path.clone(), Vec::<String>::new(), 0usize)]);
         let mut mlsd = true;
-        while let Some((path, folders, depth)) = pending.pop_front() {
-            let lines = if mlsd {
+        let deadline = std::time::Instant::now() + limits.timeout;
+        'folders: while let Some((path, folders, depth)) = pending.pop_front() {
+            if std::time::Instant::now() >= deadline {
+                truncated = true;
+                break;
+            }
+            let listed = if mlsd {
                 match ftp.mlsd(Some(&path)).await {
-                    Ok(lines) => lines,
                     // 500/501/502: no MLSD here; the plain listing has the same facts in another form.
                     Err(FtpError::UnexpectedResponse(r)) if matches!(r.status.code(), 500..=502) => {
                         mlsd = false;
-                        ftp.list(Some(&path)).await.map_err(from_ftp)?
+                        ftp.list(Some(&path)).await
                     }
-                    Err(e) => return Err(from_ftp(e)),
+                    other => other,
                 }
             } else {
-                ftp.list(Some(&path)).await.map_err(from_ftp)?
+                ftp.list(Some(&path)).await
+            };
+            let lines = match listed {
+                Ok(lines) => lines,
+                // A subfolder the server refuses (no permission, gone) is left out; the folder asked for must work.
+                Err(FtpError::UnexpectedResponse(_)) if depth > 0 => {
+                    truncated = true;
+                    continue;
+                }
+                Err(e) => return Err(from_ftp(e)),
             };
             for line in &lines {
                 let Ok(entry) = suppaftp::list::File::try_from(line.as_str()) else { continue };
@@ -177,7 +190,7 @@ impl FtpTarget {
                 } else if entry.is_file() {
                     if found.len() >= limits.files {
                         truncated = true;
-                        break;
+                        break 'folders;
                     }
                     found.push(FtpFound {
                         folders: folders.clone(),

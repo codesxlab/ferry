@@ -225,7 +225,8 @@ fn changes(settings: &gio::Settings, file: &SettingsFile) -> (Vec<(String, glib:
         };
         if key == "site-rules" {
             // The file has no credential headers: the ones this computer has stay.
-            let imported = value.get::<String>().unwrap_or_default();
+            // Nor does the file bring any: cookies or tokens in it are someone else's.
+            let imported = without_credentials(&value.get::<String>().unwrap_or_default());
             value = with_credentials_of(&imported, &settings.string("site-rules")).to_variant();
         }
         if !schema_key.range_check(&value) || (FOLDERS.contains(&key.as_str()) && !folders_exist(&value)) {

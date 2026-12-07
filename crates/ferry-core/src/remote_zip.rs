@@ -78,8 +78,6 @@ pub fn open(link: &str, settings: &Settings, headers: &[(String, String)]) -> Re
     let size = info.size.filter(|_| info.ranges).ok_or_else(|| {
         Error::Other("the server does not send parts of this file, so Ferry cannot look inside it".into())
     })?;
-    // Credentials only go where they came from.
-    let headers = http::headers_for(&url, &info.final_url, &headers);
     let name = info
         .filename
         .clone()
@@ -92,7 +90,10 @@ pub fn open(link: &str, settings: &Settings, headers: &[(String, String)]) -> Re
     let mut reader = RangeReader {
         runtime,
         client,
-        url: info.final_url,
+        // The link itself, not where it led: a signed CDN address (GitHub, Hugging Face) expires within minutes, while
+        // the user may take longer to choose. Each request follows the redirects again; credentials do not cross
+        // to another host.
+        url,
         headers,
         size,
         pos: 0,
@@ -143,6 +144,9 @@ impl RemoteZip {
     /// Unpacks `entry` under `dest` (with its folders), calling `progress` with the bytes written so far. Returns the
     /// file's path; an existing file is not replaced, the new one gets a free name.
     pub fn extract(&mut self, entry: &ZipEntry, dest: &Path, mut progress: impl FnMut(u64)) -> Result<PathBuf> {
+        if self.stop.load(Ordering::SeqCst) {
+            return Err(Error::Stopped);
+        }
         let dir = entry.folders.iter().fold(dest.to_path_buf(), |d, f| d.join(f));
         std::fs::create_dir_all(&dir)?;
         let target = naming::unique_path(&dir, &entry.name);
@@ -156,10 +160,8 @@ impl RemoteZip {
             let mut buf = vec![0u8; 256 << 10];
             let mut written = 0u64;
             loop {
-                let n = limited.read(&mut buf).map_err(|e| match e.kind() {
-                    io::ErrorKind::Interrupted => Error::Stopped,
-                    _ => Error::Other(format!("cannot unpack {}: {e}", entry.name)),
-                })?;
+                let n =
+                    limited.read(&mut buf).map_err(|e| Error::Other(format!("cannot unpack {}: {e}", entry.name)))?;
                 if n == 0 {
                     break;
                 }
@@ -178,6 +180,8 @@ impl RemoteZip {
             out.sync_all()?;
             Ok(())
         })();
+        // A stop shows up as a read error somewhere inside the zip crate: say what it was.
+        let result = if self.stop.load(Ordering::SeqCst) { Err(Error::Stopped) } else { result };
         match result {
             Ok(()) => {
                 std::fs::rename(&partial, &target)?;
@@ -193,7 +197,6 @@ impl RemoteZip {
 
 fn from_zip(e: zip::result::ZipError) -> Error {
     match e {
-        zip::result::ZipError::Io(e) if e.kind() == io::ErrorKind::Interrupted => Error::Stopped,
         zip::result::ZipError::Io(e) => Error::Network(e.to_string()),
         other => Error::Other(format!("not a ZIP Ferry can read: {other}")),
     }
@@ -245,7 +248,8 @@ impl RangeReader {
     /// Reads from the network at `pos`, continuing the open response when it is there, else asking from `pos` on.
     fn read_network(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         if self.stop.load(Ordering::SeqCst) {
-            return Err(io::Error::new(io::ErrorKind::Interrupted, "stopped"));
+            // Not `Interrupted`: `read_exact`, which the zip crate uses, would retry that forever.
+            return Err(io::Error::other("stopped"));
         }
         // The client's timers and connections belong to this runtime, also when a response is dropped.
         let _context = self.runtime.enter();

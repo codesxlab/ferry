@@ -101,8 +101,9 @@ pub fn list_blocking(
         .enable_all()
         .build()
         .map_err(|e| Error::Other(format!("cannot start a runtime: {e}")))?;
+    // The listing itself stops at `limits.timeout` with what it found; this only catches a request that hangs.
     runtime.block_on(async {
-        tokio::time::timeout(limits.timeout, list(link, settings, headers, limits))
+        tokio::time::timeout(limits.timeout + Duration::from_secs(60), list(link, settings, headers, limits))
             .await
             .map_err(|_| Error::Network("the folder took too long to list".into()))?
     })
@@ -125,7 +126,12 @@ pub async fn list(
     }
     if let Some(repo) = hugging_face(&url) {
         let client = api_client(settings)?;
-        return list_hugging_face(&client, &repo, headers, limits).await;
+        // A token for private or gated repositories, from the browser or a site rule for huggingface.co.
+        let headers = match rules::find(&settings.site_rules, "huggingface.co") {
+            Some(rule) => rules::merge_headers(rule, headers),
+            None => headers.to_vec(),
+        };
+        return list_hugging_face(&client, &repo, &headers, limits).await;
     }
     let rule = url.host_str().and_then(|h| rules::find(&settings.site_rules, h));
     let proxy = rule.and_then(|r| r.proxy.clone()).unwrap_or_else(|| settings.proxy.clone());
@@ -192,6 +198,7 @@ async fn list_http(
     headers: &reqwest::header::HeaderMap,
     limits: &Limits,
 ) -> Result<FolderListing> {
+    let deadline = std::time::Instant::now() + limits.timeout;
     // The top folder as the server names it (a redirect may add the final slash or move it).
     let (top, first_page) = fetch_page(client, url.clone(), headers).await?;
     if !top.path().ends_with('/') {
@@ -205,20 +212,28 @@ async fn list_http(
     let mut seen_files = HashSet::new();
     let mut seen_folders = HashSet::from([top.as_str().to_string()]);
     let mut pending = VecDeque::from([(top.clone(), Some(first_page), 0usize)]);
-    while let Some((page_url, page, depth)) = pending.pop_front() {
-        let html = match page {
-            Some(html) => html,
+    'pages: while let Some((page_url, page, depth)) = pending.pop_front() {
+        let (base, html) = match page {
+            Some(html) => (page_url, html),
+            // Out of time: what was found so far, marked as not all.
+            None if std::time::Instant::now() >= deadline => {
+                truncated = true;
+                break;
+            }
             None => match fetch_page(client, page_url.clone(), headers).await {
-                // A subfolder that moved elsewhere is not followed.
-                Ok((final_url, html)) if final_url.path().starts_with(top.path()) => html,
-                Ok(_) => continue,
-                // One subfolder that fails does not end the listing.
-                Err(e) if !matches!(e, Error::Network(_)) => continue,
-                Err(e) => return Err(e),
+                // A subfolder page that moved stays in the folder, and its links are read from where it is now.
+                Ok((final_url, html)) if same_origin(&final_url, &top) && final_url.path().starts_with(top.path()) => {
+                    (final_url, html)
+                }
+                // One that moved elsewhere, or fails, does not end the listing; it is just not in it.
+                Ok(_) | Err(_) => {
+                    truncated = true;
+                    continue;
+                }
             },
         };
         for link in hrefs(&html) {
-            let Some(target) = inside(&top, &page_url, &link) else { continue };
+            let Some(target) = inside(&top, &base, &link) else { continue };
             if target.path().ends_with('/') {
                 if !seen_folders.insert(target.as_str().to_string()) {
                     continue;
@@ -231,7 +246,7 @@ async fn list_http(
             } else if seen_files.insert(target.as_str().to_string()) {
                 if items.len() >= limits.files {
                     truncated = true;
-                    break;
+                    break 'pages;
                 }
                 let mut names = relative_names(&top, &target);
                 let Some(name) = names.pop() else { continue };

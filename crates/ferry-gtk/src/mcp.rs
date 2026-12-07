@@ -22,13 +22,14 @@ pub fn run() -> glib::ExitCode {
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout().lock();
     let mut input = stdin.lock();
-    let mut line = String::new();
+    let mut line = Vec::new();
     loop {
         line.clear();
-        match std::io::Read::take(&mut input, MAX_LINE as u64 + 1).read_line(&mut line) {
+        // A message of up to MAX_LINE bytes, plus its newline.
+        match std::io::Read::take(&mut input, MAX_LINE as u64 + 1).read_until(b'\n', &mut line) {
             Ok(0) | Err(_) => break,
-            Ok(_) if line.len() > MAX_LINE => {
-                // The rest of an over-long line is skipped up to its end.
+            Ok(_) if !line.ends_with(b"\n") && line.len() > MAX_LINE => {
+                // The rest of an over-long line is skipped up to its end, and only that.
                 let mut skip = Vec::new();
                 let _ = input.read_until(b'\n', &mut skip);
                 let reply = error(Value::Null, -32700, "message too large");
@@ -39,7 +40,14 @@ pub fn run() -> glib::ExitCode {
             }
             Ok(_) => {}
         }
-        let text = line.trim();
+        // Not UTF-8: a parse error for the client, not the end of the server.
+        let Ok(text) = std::str::from_utf8(&line) else {
+            if send(&mut stdout, &error(Value::Null, -32700, "parse error")).is_err() {
+                break;
+            }
+            continue;
+        };
+        let text = text.trim();
         if text.is_empty() {
             continue;
         }

@@ -67,20 +67,34 @@ Filename: "{app}\bin\ferry.exe"; Flags: nowait skipifsilent
 
 [UninstallRun]
 Filename: "{app}\bin\ferry.exe"; Parameters: "--unregister-browsers"; Flags: runhidden waituntilterminated; RunOnceId: "UnregisterBrowsers"
-; Ferry (it may run in the background) and GLib's session bus, which outlives it, must end before their files can go;
-; only ours, not other programs' gdbus.exe.
-Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -Command ""Get-Process ferry,gdbus -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like '{app}\bin\*' } | Stop-Process -Force"""; Flags: runhidden waituntilterminated; RunOnceId: "StopSessionBus"
 
 [Code]
-// An update replaces files that a running Ferry and its session bus hold: end them first (only ours, by path).
-// Downloads continue where they stopped the next time Ferry starts.
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+// Ends a running Ferry of this install and GLib's session bus it started (only ours, found by path), so their files
+// can be replaced or removed. Downloads continue where they stopped the next time Ferry starts. The path goes into a
+// single-quoted PowerShell string with its quotes doubled, and is compared literally (no wildcards: [ and ] are
+// valid in folder names).
+procedure StopFerry();
 var
+  Bin: String;
   Code: Integer;
 begin
+  Bin := ExpandConstant('{app}\bin\');
+  StringChangeEx(Bin, '''', '''''', True);
   Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-    '-NoProfile -NonInteractive -Command "Get-Process ferry,gdbus -ErrorAction SilentlyContinue | Where-Object { $_.Path -like ''' +
-    ExpandConstant('{app}') + '\bin\*'' } | Stop-Process -Force"',
+    '-NoProfile -NonInteractive -Command "Get-Process ferry,gdbus -ErrorAction SilentlyContinue | ' +
+    'Where-Object { $_.Path -and $_.Path.StartsWith(''' + Bin + ''', [StringComparison]::OrdinalIgnoreCase) } | ' +
+    'Stop-Process -Force"',
     '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopFerry();
   Result := '';
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+    StopFerry();
 end;

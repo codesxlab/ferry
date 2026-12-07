@@ -286,9 +286,23 @@ async fn install_ffmpeg_async(data_dir: &Path) -> Result<String> {
         let _ = std::fs::remove_dir_all(&staging);
         return Err(e);
     }
+    // The old copy goes aside first (a running ffmpeg on Windows keeps its files), the new one takes its place, and
+    // the old one is deleted last; a failed swap puts the old one back.
     let target = ffmpeg_dir(data_dir);
-    let _ = std::fs::remove_dir_all(&target);
-    std::fs::rename(&staging, &target)?;
+    let old = tools.join("ffmpeg.old");
+    let _ = std::fs::remove_dir_all(&old);
+    let had_old = target.exists();
+    if had_old {
+        std::fs::rename(&target, &old)?;
+    }
+    if let Err(e) = std::fs::rename(&staging, &target) {
+        if had_old {
+            let _ = std::fs::rename(&old, &target);
+        }
+        let _ = std::fs::remove_dir_all(&staging);
+        return Err(e.into());
+    }
+    let _ = std::fs::remove_dir_all(&old);
     // "ffmpeg version N-118000-g1234abcd-20261207 Copyright …" → "N-118000-g1234abcd-20261207".
     first_line_of(&target.join(exe("ffmpeg")), "-version")
         .and_then(|line| line.split_whitespace().nth(2).map(str::to_string))

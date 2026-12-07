@@ -169,6 +169,15 @@ pub fn show(ferry: &Ferry, url: String, headers: Vec<(String, String)>, dir: Opt
         let p = p.clone();
         unpack.connect_clicked(move |_| start_unpacking(&p));
     }
+    {
+        // Escape or the close button stop unpacking too, like Cancel.
+        let p = p.clone();
+        dialog.connect_closed(move |_| {
+            if let Some(stop) = p.stop.borrow().as_ref() {
+                stop.store(true, Ordering::SeqCst);
+            }
+        });
+    }
 
     let settings = ferry.engine_settings();
     let p2 = p.clone();
@@ -294,10 +303,14 @@ fn start_unpacking(p: &Rc<Parts>) {
     p.progress.set_visible(true);
     let (tx, rx) = async_channel::unbounded::<Step>();
     let target = dest.clone();
+    let stop_seen = zip.stop_handle();
     std::thread::spawn(move || {
         let total = chosen.len();
         let mut result = Ok(0);
         for (i, entry) in chosen.iter().enumerate() {
+            if stop_seen.load(Ordering::SeqCst) {
+                break;
+            }
             let send = |done| {
                 let _ = tx.send_blocking(Step::Progress(i + 1, total, entry.name.clone(), done, entry.size));
             };
