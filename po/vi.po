@@ -2791,3 +2791,290 @@ msgstr "Quy tắc trang web dạng JSON: nhận dạng trình duyệt, tiêu đ�
 #: data/io.github.codesxlab.Ferry.gschema.xml:217
 msgid "Light or dark style, or follow the system"
 msgstr "Kiểu sáng hoặc tối, hoặc theo hệ thống"
+
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "Not found: videos come as the best single file the site offers, often up to 720p. Set Up downloads ffmpeg too."
+msgstr "Không tìm thấy: video được tải dưới dạng tệp đơn tốt nhất mà trang web cung cấp, thường tối đa 720p. Thiết lập cũng sẽ tải ffmpeg."
+
+#. Translators: the placeholders are version numbers of yt-dlp, Deno and ffmpeg
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {}, Deno {} and ffmpeg {} are ready"
+msgstr "yt-dlp {}, Deno {} và ffmpeg {} đã sẵn sàng"
+
+#. Translators: the placeholders are version numbers of yt-dlp and Deno, and a technical error message
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {} and Deno {} are ready, but ffmpeg could not be set up: {}"
+msgstr "yt-dlp {} và Deno {} đã sẵn sàng, nhưng không thể thiết lập ffmpeg: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Download a Folder"
+msgstr "Tải xuống thư mục"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Listing the folder…"
+msgstr "Đang liệt kê thư mục…"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "The folder could not be listed: {}"
+msgstr "Không thể liệt kê thư mục: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "No files in this folder"
+msgstr "Không có tệp nào trong thư mục này"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "The folder holds more than Ferry lists at once: only part of it is shown"
+msgstr "Thư mục chứa nhiều hơn số lượng Ferry liệt kê một lần: chỉ hiển thị một phần"
+
+#. Translators: the placeholder is a folder name
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Files in “{}” and its subfolders"
+msgstr "Các tệp trong “{}” và thư mục con"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Folder"
+msgstr "Thư mục"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files and subfolders, and you choose what to download"
+msgstr "Ferry liệt kê các tệp và thư mục con, rồi bạn chọn những gì cần tải xuống"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "_List Files…"
+msgstr "_Liệt kê tệp…"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A GitHub Release"
+msgstr "Bản phát hành GitHub"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files, each checked against the checksum GitHub publishes, and you choose what to download"
+msgstr "Ferry liệt kê các tệp, mỗi tệp được kiểm tra với mã kiểm tra mà GitHub công bố, rồi bạn chọn những gì cần tải xuống"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Hugging Face Repository"
+msgstr "Kho Hugging Face"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files, large ones checked against their published checksums, and you choose what to download"
+msgstr "Ferry liệt kê các tệp, tệp lớn được kiểm tra với mã kiểm tra đã công bố, rồi bạn chọn những gì cần tải xuống"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Reading the ZIP’s contents…"
+msgstr "Đang đọc nội dung ZIP…"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Files in the ZIP"
+msgstr "Các tệp trong ZIP"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "_Unpack"
+msgstr "_Giải nén"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "ZIP Contents"
+msgstr "Nội dung ZIP"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "The ZIP could not be read: {}"
+msgstr "Không thể đọc ZIP: {}"
+
+#. Translators: the placeholder is a ZIP file's name
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Files in “{}”"
+msgstr "Các tệp trong “{}”"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Cannot be unpacked: encrypted or packed another way"
+msgstr "Không thể giải nén: đã mã hóa hoặc được nén theo cách khác"
+
+#. Translators: e.g. "12 files, 10 selected"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "{} file, {} selected"
+msgid_plural "{} files, {} selected"
+msgstr[0] "{} tệp, đã chọn {}"
+
+#. Translators: the button that unpacks the selected files; the placeholder is how many
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "_Unpack {}"
+msgid_plural "_Unpack {}"
+msgstr[0] "_Giải nén {} tệp"
+
+#. Translators: e.g. "Unpacking 2 of 5: readme.txt"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Unpacking {} of {}: {}"
+msgstr "Đang giải nén {} / {}: {}"
+
+#. Translators: e.g. "3 files unpacked to ~/Downloads/archive"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "{} file unpacked to {}"
+msgid_plural "{} files unpacked to {}"
+msgstr[0] "Đã giải nén {} tệp vào {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Unpacking failed: {}"
+msgstr "Giải nén thất bại: {}"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A ZIP File"
+msgstr "Tệp ZIP"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Look inside and unpack only the files you choose"
+msgstr "Xem bên trong và chỉ giải nén các tệp bạn chọn"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "_Look Inside…"
+msgstr "_Xem bên trong…"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Usage:"
+msgstr "Cách dùng:"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Open Ferry, adding the links"
+msgstr "Mở Ferry và thêm các liên kết"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Show the downloads"
+msgstr "Hiện các tải xuống"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add a download"
+msgstr "Thêm một tải xuống"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it in this folder"
+msgstr "Lưu vào thư mục này"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it under this name"
+msgstr "Lưu với tên này"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Check the finished file against this checksum"
+msgstr "Kiểm tra tệp đã xong với mã kiểm tra này"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add it paused"
+msgstr "Thêm ở trạng thái tạm dừng"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Pause, resume or remove a download (see “ferry list”)"
+msgstr "Tạm dừng, tiếp tục hoặc xóa một tải xuống (xem “ferry list”)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Serve AI assistants over the Model Context Protocol"
+msgstr "Phục vụ trợ lý AI qua Model Context Protocol"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry is not running"
+msgstr "Ferry không chạy"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry did not start"
+msgstr "Ferry không khởi động được"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "No downloads"
+msgstr "Không có tải xuống nào"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "{} needs a value"
+msgstr "{} cần một giá trị"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "unknown option {}"
+msgstr "tùy chọn không rõ {}"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a link is needed"
+msgstr "cần một liên kết"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a download number is needed"
+msgstr "cần số thứ tự tải xuống"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry asks you to confirm this download in its window (the folder is outside your download folder)"
+msgstr "Ferry yêu cầu bạn xác nhận tải xuống này trong cửa sổ của Ferry (thư mục nằm ngoài thư mục tải xuống của bạn)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it in this folder (outside the download folder: after you confirm)"
+msgstr "Lưu vào thư mục này (ngoài thư mục tải xuống: sau khi bạn xác nhận)"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Export Settings…"
+msgstr "_Xuất thiết lập…"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Import Settings…"
+msgstr "_Nhập thiết lập…"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Export Settings"
+msgstr "Xuất thiết lập"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings"
+msgstr "Nhập thiết lập"
+
+#. Translators: the placeholder is a file path
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings saved to {}"
+msgstr "Đã lưu thiết lập vào {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings could not be saved: {}"
+msgstr "Không thể lưu thiết lập: {}"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Ferry Settings"
+msgstr "Thiết lập Ferry"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This is not a Ferry settings file"
+msgstr "Đây không phải là tệp thiết lập Ferry"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This settings file comes from a newer Ferry"
+msgstr "Tệp thiết lập này đến từ phiên bản Ferry mới hơn"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings in the file are the same as these"
+msgstr "Thiết lập trong tệp giống với thiết lập hiện tại"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "{} setting changes."
+msgid_plural "{} settings change."
+msgstr[0] "{} thiết lập sẽ thay đổi."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The queues are replaced by the {} queue in the file."
+msgid_plural "The queues are replaced by the {} queues in the file."
+msgstr[0] "Các hàng đợi được thay bằng {} hàng đợi trong tệp."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "{} setting is left as it is (unknown here, or a folder that does not exist on this computer)."
+msgid_plural "{} settings are left as they are (unknown here, or folders that do not exist on this computer)."
+msgstr[0] "{} thiết lập được giữ nguyên (không rõ ở đây, hoặc là thư mục không tồn tại trên máy tính này)."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Passwords are not in the file. The command after each download is not imported: set it yourself if you want one."
+msgstr "Mật khẩu không có trong tệp. Lệnh sau mỗi tải xuống không được nhập: hãy tự đặt nếu bạn muốn."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings?"
+msgstr "Nhập thiết lập?"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings imported"
+msgstr "Đã nhập thiết lập"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "_Import"
+msgstr "_Nhập"

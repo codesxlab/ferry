@@ -2819,3 +2819,302 @@ msgstr "Правила для сайтів у форматі JSON: іденти�
 #: data/io.github.codesxlab.Ferry.gschema.xml:217
 msgid "Light or dark style, or follow the system"
 msgstr "Світлий чи темний стиль, або як у системі"
+
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "Not found: videos come as the best single file the site offers, often up to 720p. Set Up downloads ffmpeg too."
+msgstr "Не знайдено: відео надходять як найкращий окремий файл, який пропонує сайт, часто до 720p. Під час налаштування завантажується також ffmpeg."
+
+#. Translators: the placeholders are version numbers of yt-dlp, Deno and ffmpeg
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {}, Deno {} and ffmpeg {} are ready"
+msgstr "yt-dlp {}, Deno {} і ffmpeg {} готові"
+
+#. Translators: the placeholders are version numbers of yt-dlp and Deno, and a technical error message
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {} and Deno {} are ready, but ffmpeg could not be set up: {}"
+msgstr "yt-dlp {} і Deno {} готові, але не вдалося налаштувати ffmpeg: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Download a Folder"
+msgstr "Завантажити теку"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Listing the folder…"
+msgstr "Отримання списку файлів теки…"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "The folder could not be listed: {}"
+msgstr "Не вдалося отримати список файлів теки: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "No files in this folder"
+msgstr "У цій теці немає файлів"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "The folder holds more than Ferry lists at once: only part of it is shown"
+msgstr "У теці більше файлів, ніж Ferry показує за раз: показано лише частину"
+
+#. Translators: the placeholder is a folder name
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Files in “{}” and its subfolders"
+msgstr "Файли в «{}» та її підтеках"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Folder"
+msgstr "Тека"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files and subfolders, and you choose what to download"
+msgstr "Ferry покаже її файли й підтеки, а ви виберете, що завантажити"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "_List Files…"
+msgstr "_Показати файли…"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A GitHub Release"
+msgstr "Випуск на GitHub"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files, each checked against the checksum GitHub publishes, and you choose what to download"
+msgstr "Ferry покаже його файли, кожен перевіряється за контрольною сумою, яку публікує GitHub, а ви виберете, що завантажити"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Hugging Face Repository"
+msgstr "Репозиторій Hugging Face"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files, large ones checked against their published checksums, and you choose what to download"
+msgstr "Ferry покаже його файли, великі перевіряються за опублікованими контрольними сумами, а ви виберете, що завантажити"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Reading the ZIP’s contents…"
+msgstr "Читання вмісту ZIP…"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Files in the ZIP"
+msgstr "Файли в ZIP"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "_Unpack"
+msgstr "_Розпакувати"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "ZIP Contents"
+msgstr "Вміст ZIP"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "The ZIP could not be read: {}"
+msgstr "Не вдалося прочитати ZIP: {}"
+
+#. Translators: the placeholder is a ZIP file's name
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Files in “{}”"
+msgstr "Файли в «{}»"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Cannot be unpacked: encrypted or packed another way"
+msgstr "Неможливо розпакувати: зашифровано або запаковано іншим способом"
+
+#. Translators: e.g. "12 files, 10 selected"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "{} file, {} selected"
+msgid_plural "{} files, {} selected"
+msgstr[0] "{} файл, вибрано {}"
+msgstr[1] "{} файли, вибрано {}"
+msgstr[2] "{} файлів, вибрано {}"
+
+#. Translators: the button that unpacks the selected files; the placeholder is how many
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "_Unpack {}"
+msgid_plural "_Unpack {}"
+msgstr[0] "_Розпакувати {} файл"
+msgstr[1] "_Розпакувати {} файли"
+msgstr[2] "_Розпакувати {} файлів"
+
+#. Translators: e.g. "Unpacking 2 of 5: readme.txt"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Unpacking {} of {}: {}"
+msgstr "Розпакування {} з {}: {}"
+
+#. Translators: e.g. "3 files unpacked to ~/Downloads/archive"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "{} file unpacked to {}"
+msgid_plural "{} files unpacked to {}"
+msgstr[0] "{} файл розпаковано до {}"
+msgstr[1] "{} файли розпаковано до {}"
+msgstr[2] "{} файлів розпаковано до {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Unpacking failed: {}"
+msgstr "Не вдалося розпакувати: {}"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A ZIP File"
+msgstr "ZIP-файл"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Look inside and unpack only the files you choose"
+msgstr "Загляньте всередину й розпакуйте лише потрібні файли"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "_Look Inside…"
+msgstr "_Заглянути всередину…"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Usage:"
+msgstr "Використання:"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Open Ferry, adding the links"
+msgstr "Відкрити Ferry і додати посилання"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Show the downloads"
+msgstr "Показати завантаження"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add a download"
+msgstr "Додати завантаження"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it in this folder"
+msgstr "Зберегти в цю теку"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it under this name"
+msgstr "Зберегти під цією назвою"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Check the finished file against this checksum"
+msgstr "Перевірити готовий файл за цією контрольною сумою"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add it paused"
+msgstr "Додати призупиненим"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Pause, resume or remove a download (see “ferry list”)"
+msgstr "Призупинити, відновити або вилучити завантаження (див. «ferry list»)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Serve AI assistants over the Model Context Protocol"
+msgstr "Обслуговувати ШІ-асистентів через Model Context Protocol"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry is not running"
+msgstr "Ferry не запущено"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry did not start"
+msgstr "Ferry не запустився"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "No downloads"
+msgstr "Немає завантажень"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "{} needs a value"
+msgstr "Для {} потрібне значення"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "unknown option {}"
+msgstr "невідомий параметр {}"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a link is needed"
+msgstr "потрібне посилання"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a download number is needed"
+msgstr "потрібен номер завантаження"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry asks you to confirm this download in its window (the folder is outside your download folder)"
+msgstr "Ferry просить підтвердити це завантаження у своєму вікні (тека поза вашою текою завантажень)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it in this folder (outside the download folder: after you confirm)"
+msgstr "Зберегти в цю теку (поза текою завантажень — після вашого підтвердження)"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Export Settings…"
+msgstr "_Експортувати налаштування…"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Import Settings…"
+msgstr "_Імпортувати налаштування…"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Export Settings"
+msgstr "Експорт налаштувань"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings"
+msgstr "Імпорт налаштувань"
+
+#. Translators: the placeholder is a file path
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings saved to {}"
+msgstr "Налаштування збережено в {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings could not be saved: {}"
+msgstr "Не вдалося зберегти налаштування: {}"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Ferry Settings"
+msgstr "Налаштування Ferry"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This is not a Ferry settings file"
+msgstr "Це не файл налаштувань Ferry"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This settings file comes from a newer Ferry"
+msgstr "Цей файл налаштувань створено новішою версією Ferry"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings in the file are the same as these"
+msgstr "Налаштування у файлі збігаються з поточними"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "{} setting changes."
+msgid_plural "{} settings change."
+msgstr[0] "Зміниться {} налаштування."
+msgstr[1] "Зміняться {} налаштування."
+msgstr[2] "Зміниться {} налаштувань."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The queues are replaced by the {} queue in the file."
+msgid_plural "The queues are replaced by the {} queues in the file."
+msgstr[0] "Черги буде замінено {} чергою з файлу."
+msgstr[1] "Черги буде замінено {} чергами з файлу."
+msgstr[2] "Черги буде замінено {} чергами з файлу."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "{} setting is left as it is (unknown here, or a folder that does not exist on this computer)."
+msgid_plural "{} settings are left as they are (unknown here, or folders that do not exist on this computer)."
+msgstr[0] "{} налаштування залишиться як є (тут невідоме або це тека, якої немає на цьому комп’ютері)."
+msgstr[1] "{} налаштування залишаться як є (тут невідомі або це теки, яких немає на цьому комп’ютері)."
+msgstr[2] "{} налаштувань залишиться як є (тут невідомі або це теки, яких немає на цьому комп’ютері)."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Passwords are not in the file. The command after each download is not imported: set it yourself if you want one."
+msgstr "Паролі до файлу не входять. Команда після кожного завантаження не імпортується: задайте її самі, якщо потрібно."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings?"
+msgstr "Імпортувати налаштування?"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings imported"
+msgstr "Налаштування імпортовано"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "_Import"
+msgstr "_Імпортувати"

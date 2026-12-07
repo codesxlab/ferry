@@ -2861,3 +2861,320 @@ msgstr "قواعد المواقع بصيغة JSON: هوية المتصفح، و�
 #: data/io.github.codesxlab.Ferry.gschema.xml:217
 msgid "Light or dark style, or follow the system"
 msgstr "نمط فاتح أو داكن، أو حسب النظام"
+
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "Not found: videos come as the best single file the site offers, often up to 720p. Set Up downloads ffmpeg too."
+msgstr "غير موجود: تأتي الفيديوهات كأفضل ملف منفرد يقدّمه الموقع، غالبًا حتى 720p. يُنزِّل الإعداد ffmpeg أيضًا."
+
+#. Translators: the placeholders are version numbers of yt-dlp, Deno and ffmpeg
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {}, Deno {} and ffmpeg {} are ready"
+msgstr "yt-dlp {} و Deno {} و ffmpeg {} جاهزة"
+
+#. Translators: the placeholders are version numbers of yt-dlp and Deno, and a technical error message
+#: crates/ferry-gtk/src/video_tools.rs
+msgid "yt-dlp {} and Deno {} are ready, but ffmpeg could not be set up: {}"
+msgstr "yt-dlp {} و Deno {} جاهزان، لكن تعذّر إعداد ffmpeg: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Download a Folder"
+msgstr "تنزيل مجلد"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Listing the folder…"
+msgstr "يجري سرد المجلد…"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "The folder could not be listed: {}"
+msgstr "تعذّر سرد المجلد: {}"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "No files in this folder"
+msgstr "لا ملفات في هذا المجلد"
+
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "The folder holds more than Ferry lists at once: only part of it is shown"
+msgstr "يحتوي المجلد على أكثر مما يسرده Ferry دفعة واحدة: يُعرض جزء منه فقط"
+
+#. Translators: the placeholder is a folder name
+#: crates/ferry-gtk/src/link_grabber.rs
+msgid "Files in “{}” and its subfolders"
+msgstr "الملفات في «{}» ومجلداته الفرعية"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Folder"
+msgstr "مجلد"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files and subfolders, and you choose what to download"
+msgstr "يسرد Ferry ملفاته ومجلداته الفرعية، وتختار أنت ما تريد تنزيله"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "_List Files…"
+msgstr "_سرد الملفات…"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A GitHub Release"
+msgstr "إصدار على GitHub"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files, each checked against the checksum GitHub publishes, and you choose what to download"
+msgstr "يسرد Ferry ملفاته، ويُتحقَّق من كل منها بالمجموع الاختباري الذي ينشره GitHub، وتختار أنت ما تريد تنزيله"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Hugging Face Repository"
+msgstr "مستودع على Hugging Face"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Ferry lists its files, large ones checked against their published checksums, and you choose what to download"
+msgstr "يسرد Ferry ملفاته، ويُتحقَّق من الكبيرة منها بمجاميعها الاختبارية المنشورة، وتختار أنت ما تريد تنزيله"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Reading the ZIP’s contents…"
+msgstr "تجري قراءة محتويات ملف ZIP…"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Files in the ZIP"
+msgstr "الملفات في ملف ZIP"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "_Unpack"
+msgstr "_فك الضغط"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "ZIP Contents"
+msgstr "محتويات ملف ZIP"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "The ZIP could not be read: {}"
+msgstr "تعذّرت قراءة ملف ZIP: {}"
+
+#. Translators: the placeholder is a ZIP file's name
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Files in “{}”"
+msgstr "الملفات في «{}»"
+
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Cannot be unpacked: encrypted or packed another way"
+msgstr "يتعذّر فك الضغط: مشفّر أو مضغوط بطريقة أخرى"
+
+#. Translators: e.g. "12 files, 10 selected"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "{} file, {} selected"
+msgid_plural "{} files, {} selected"
+msgstr[0] "{} ملف، حُدّد {}"
+msgstr[1] "{} ملف، حُدّد {}"
+msgstr[2] "{} ملفان، حُدّد {}"
+msgstr[3] "{} ملفات، حُدّد {}"
+msgstr[4] "{} ملفًا، حُدّد {}"
+msgstr[5] "{} ملف، حُدّد {}"
+
+#. Translators: the button that unpacks the selected files; the placeholder is how many
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "_Unpack {}"
+msgid_plural "_Unpack {}"
+msgstr[0] "_فك ضغط {} ملف"
+msgstr[1] "_فك ضغط {} ملف"
+msgstr[2] "_فك ضغط {} ملفين"
+msgstr[3] "_فك ضغط {} ملفات"
+msgstr[4] "_فك ضغط {} ملفًا"
+msgstr[5] "_فك ضغط {} ملف"
+
+#. Translators: e.g. "Unpacking 2 of 5: readme.txt"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Unpacking {} of {}: {}"
+msgstr "يجري فك ضغط {} من {}: {}"
+
+#. Translators: e.g. "3 files unpacked to ~/Downloads/archive"
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "{} file unpacked to {}"
+msgid_plural "{} files unpacked to {}"
+msgstr[0] "فُكّ ضغط {} ملف إلى {}"
+msgstr[1] "فُكّ ضغط {} ملف إلى {}"
+msgstr[2] "فُكّ ضغط {} ملفين إلى {}"
+msgstr[3] "فُكّ ضغط {} ملفات إلى {}"
+msgstr[4] "فُكّ ضغط {} ملفًا إلى {}"
+msgstr[5] "فُكّ ضغط {} ملف إلى {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/zip_dialog.rs
+msgid "Unpacking failed: {}"
+msgstr "فشل فك الضغط: {}"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A ZIP File"
+msgstr "ملف ZIP"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Look inside and unpack only the files you choose"
+msgstr "ألقِ نظرة على محتواه وفك ضغط الملفات التي تختارها فقط"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "_Look Inside…"
+msgstr "_إلقاء نظرة على المحتوى…"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Usage:"
+msgstr "الاستخدام:"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Open Ferry, adding the links"
+msgstr "فتح Ferry مع إضافة الروابط"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Show the downloads"
+msgstr "عرض التنزيلات"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add a download"
+msgstr "إضافة تنزيل"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it in this folder"
+msgstr "حفظه في هذا المجلد"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it under this name"
+msgstr "حفظه بهذا الاسم"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Check the finished file against this checksum"
+msgstr "التحقق من الملف المكتمل بهذا المجموع الاختباري"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add it paused"
+msgstr "إضافته متوقفًا مؤقتًا"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Pause, resume or remove a download (see “ferry list”)"
+msgstr "إيقاف تنزيل مؤقتًا أو استئنافه أو إزالته (انظر «ferry list»)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Serve AI assistants over the Model Context Protocol"
+msgstr "خدمة مساعدي الذكاء الاصطناعي عبر Model Context Protocol"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry is not running"
+msgstr "Ferry ليس قيد التشغيل"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry did not start"
+msgstr "لم يبدأ Ferry"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "No downloads"
+msgstr "لا تنزيلات"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "{} needs a value"
+msgstr "يحتاج {} إلى قيمة"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "unknown option {}"
+msgstr "خيار غير معروف {}"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a link is needed"
+msgstr "يلزم رابط"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a download number is needed"
+msgstr "يلزم رقم تنزيل"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry asks you to confirm this download in its window (the folder is outside your download folder)"
+msgstr "يطلب Ferry منك تأكيد هذا التنزيل في نافذته (المجلد خارج مجلد التنزيلات)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it in this folder (outside the download folder: after you confirm)"
+msgstr "حفظه في هذا المجلد (خارج مجلد التنزيلات: بعد تأكيدك)"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Export Settings…"
+msgstr "_تصدير الإعدادات…"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Import Settings…"
+msgstr "_استيراد الإعدادات…"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Export Settings"
+msgstr "تصدير الإعدادات"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings"
+msgstr "استيراد الإعدادات"
+
+#. Translators: the placeholder is a file path
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings saved to {}"
+msgstr "حُفظت الإعدادات في {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings could not be saved: {}"
+msgstr "تعذّر حفظ الإعدادات: {}"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Ferry Settings"
+msgstr "إعدادات Ferry"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This is not a Ferry settings file"
+msgstr "هذا ليس ملف إعدادات Ferry"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This settings file comes from a newer Ferry"
+msgstr "ملف الإعدادات هذا من إصدار أحدث من Ferry"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings in the file are the same as these"
+msgstr "الإعدادات في الملف مطابقة للإعدادات الحالية"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "{} setting changes."
+msgid_plural "{} settings change."
+msgstr[0] "سيتغيّر {} إعداد."
+msgstr[1] "سيتغيّر {} إعداد."
+msgstr[2] "سيتغيّر {} إعدادان."
+msgstr[3] "ستتغيّر {} إعدادات."
+msgstr[4] "سيتغيّر {} إعدادًا."
+msgstr[5] "سيتغيّر {} إعداد."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The queues are replaced by the {} queue in the file."
+msgid_plural "The queues are replaced by the {} queues in the file."
+msgstr[0] "ستحلّ محلّ قوائم الانتظار {} قائمة انتظار من الملف."
+msgstr[1] "ستحلّ محلّ قوائم الانتظار {} قائمة انتظار من الملف."
+msgstr[2] "ستحلّ محلّ قوائم الانتظار {} قائمتا انتظار من الملف."
+msgstr[3] "ستحلّ محلّ قوائم الانتظار {} قوائم انتظار من الملف."
+msgstr[4] "ستحلّ محلّ قوائم الانتظار {} قائمةَ انتظار من الملف."
+msgstr[5] "ستحلّ محلّ قوائم الانتظار {} قائمة انتظار من الملف."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "{} setting is left as it is (unknown here, or a folder that does not exist on this computer)."
+msgid_plural "{} settings are left as they are (unknown here, or folders that do not exist on this computer)."
+msgstr[0] "سيبقى {} إعداد كما هو (غير معروف هنا، أو مجلد غير موجود على هذا الحاسوب)."
+msgstr[1] "سيبقى {} إعداد كما هو (غير معروف هنا، أو مجلد غير موجود على هذا الحاسوب)."
+msgstr[2] "سيبقى {} إعدادان كما هما (غير معروفين هنا، أو مجلدان غير موجودين على هذا الحاسوب)."
+msgstr[3] "ستبقى {} إعدادات كما هي (غير معروفة هنا، أو مجلدات غير موجودة على هذا الحاسوب)."
+msgstr[4] "سيبقى {} إعدادًا كما هي (غير معروفة هنا، أو مجلدات غير موجودة على هذا الحاسوب)."
+msgstr[5] "سيبقى {} إعداد كما هي (غير معروفة هنا، أو مجلدات غير موجودة على هذا الحاسوب)."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Passwords are not in the file. The command after each download is not imported: set it yourself if you want one."
+msgstr "كلمات السر ليست في الملف. لا يُستورد الأمر الذي يُشغَّل بعد كل تنزيل: اضبطه بنفسك إن أردت."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings?"
+msgstr "أتريد استيراد الإعدادات؟"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings imported"
+msgstr "استُوردت الإعدادات"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "_Import"
+msgstr "_استيراد"
