@@ -1036,6 +1036,24 @@ impl Ferry {
         self.schedule_save();
     }
 
+    /// Puts `queues` in place of all queues (settings import). The main queue is always there; downloads of queues
+    /// that are gone move to it.
+    pub fn replace_queues(&self, mut queues: Vec<Queue>) {
+        if !queues.iter().any(Queue::is_main) {
+            queues.insert(0, Queue::main());
+        }
+        let kept: std::collections::HashSet<QueueId> = queues.iter().map(|q| q.id).collect();
+        for d in self.0.by_id.borrow().values().filter(|d| !kept.contains(&d.queue())) {
+            d.set_queue(MAIN_QUEUE);
+        }
+        self.0.queue_running.borrow_mut().retain(|id, _| kept.contains(id));
+        self.0.queue_open.borrow_mut().clear();
+        *self.0.queues.borrow_mut() = queues;
+        self.commit_queues();
+        self.tick_schedules();
+        self.schedule_save();
+    }
+
     fn commit_queues(&self) {
         if let Err(e) = queues::save(&self.0.queues.borrow()) {
             eprintln!("ferry: cannot save the queues: {e}");
@@ -1370,6 +1388,8 @@ impl Ferry {
             }
         });
         self.action("queues", queue_dialog::show);
+        self.action("export-settings", crate::settings_io::export);
+        self.action("import-settings", crate::settings_io::import);
         self.action("show-window", |f| f.present());
         self.action("grab-links", |f| crate::link_grabber::show(f, ""));
         self.action("clipboard-add", |f| {

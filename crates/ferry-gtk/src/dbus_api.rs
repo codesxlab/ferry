@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
 
 use gtk::gio;
-use gtk::glib::Variant;
+use gtk::glib::{self, Variant};
 use gtk::prelude::*;
 
 use crate::application::{Ferry, NewDownload};
@@ -73,14 +73,42 @@ pub fn register(ferry: &Ferry) {
         .build();
 }
 
-/// Whether `dir` is the download folder, a per-type folder or a folder inside one, links followed.
+/// Whether `dir` is the download folder, a per-type folder or a folder inside one, links followed. The home folder
+/// or the top of the file system never count as such a folder (a download folder set to either would let anything
+/// through), and the folders where files configure or start programs always need the user's yes.
 fn inside_download_folders(ferry: &Ferry, dir: &Path) -> bool {
     let dirs = ferry.dest_dirs();
     let Some(target) = resolve(dir) else { return false };
+    let home = resolve(&glib::home_dir());
+    let sensitive: Vec<PathBuf> = sensitive_folders().iter().filter_map(|p| resolve(p)).collect();
+    if sensitive.iter().any(|s| target.starts_with(s)) {
+        return false;
+    }
     std::iter::once(&dirs.default)
         .chain(dirs.by_category.values())
         .filter_map(|root| resolve(root))
+        .filter(|root| root.parent().is_some() && Some(root) != home.as_ref())
         .any(|root| target.starts_with(root))
+}
+
+/// Where a file can change what runs: settings, program data (launchers, autostart), user programs, keys; on Windows
+/// the AppData folders (the Startup folder is under the roaming one).
+fn sensitive_folders() -> Vec<PathBuf> {
+    let home = glib::home_dir();
+    let mut list = vec![
+        glib::user_config_dir(),
+        glib::user_data_dir(),
+        home.join(".config"),
+        home.join(".local"),
+        home.join(".ssh"),
+        home.join(".gnupg"),
+    ];
+    for var in ["APPDATA", "LOCALAPPDATA"] {
+        if let Some(dir) = std::env::var_os(var) {
+            list.push(PathBuf::from(dir));
+        }
+    }
+    list
 }
 
 /// `path` with links resolved: its longest existing part made canonical, then the rest, which must be plain names.
@@ -151,7 +179,8 @@ fn call(ferry: &Ferry, method: &str, params: &Variant) -> Result<Option<Variant>
                     // Elsewhere only with the user's yes: the dialog, filled in, showing where links really lead.
                     ferry.app().activate_action("show-window", None);
                     let shown = resolve(&dir).unwrap_or(dir);
-                    crate::add_dialog::show_new(ferry, NewDownload { dir: Some(shown), ..new });
+                    // The dialog shows no file name: the caller's would be used unseen, so it is dropped.
+                    crate::add_dialog::show_new(ferry, NewDownload { dir: Some(shown), filename: None, ..new });
                     Ok(Some((0u64,).to_variant()))
                 }
                 dir => {

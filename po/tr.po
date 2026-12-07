@@ -3044,3 +3044,91 @@ msgstr ""
 msgid ""
 "Save it in this folder (outside the download folder: after you confirm)"
 msgstr "Bu klasöre kaydeder (indirme klasörünün dışındaysa onayınızdan sonra)"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Export Settings…"
+msgstr "Ayarları _Dışa Aktar…"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "_Import Settings…"
+msgstr "Ayarları _İçe Aktar…"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Export Settings"
+msgstr "Ayarları Dışa Aktar"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings"
+msgstr "Ayarları İçe Aktar"
+
+#. Translators: the placeholder is a file path
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings saved to {}"
+msgstr "Ayarlar şuraya kaydedildi: {}"
+
+#. Translators: the placeholder is a technical error message
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings could not be saved: {}"
+msgstr "Ayarlar kaydedilemedi: {}"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Ferry Settings"
+msgstr "Ferry Ayarları"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This is not a Ferry settings file"
+msgstr "Bu bir Ferry ayar dosyası değil"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "This settings file comes from a newer Ferry"
+msgstr "Bu ayar dosyası daha yeni bir Ferry sürümünden geliyor"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The settings in the file are the same as these"
+msgstr "Dosyadaki ayarlar şimdikilerle aynı"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "{} setting changes."
+msgid_plural "{} settings change."
+msgstr[0] "{} ayar değişecek."
+msgstr[1] "{} ayar değişecek."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "The queues are replaced by the {} queue in the file."
+msgid_plural "The queues are replaced by the {} queues in the file."
+msgstr[0] "Kuyrukların yerini dosyadaki {} kuyruk alacak."
+msgstr[1] "Kuyrukların yerini dosyadaki {} kuyruk alacak."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid ""
+"{} setting is left as it is (unknown here, or a folder that does not exist on "
+"this computer)."
+msgid_plural ""
+"{} settings are left as they are (unknown here, or folders that do not exist "
+"on this computer)."
+msgstr[0] ""
+"{} ayar olduğu gibi kalacak (burada bilinmiyor ya da bu bilgisayarda olmayan "
+"bir klasör)."
+msgstr[1] ""
+"{} ayar olduğu gibi kalacak (burada bilinmiyor ya da bu bilgisayarda olmayan "
+"klasörler)."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid ""
+"Passwords are not in the file. The command after each download is not "
+"imported: set it yourself if you want one."
+msgstr ""
+"Şifreler dosyada yer almaz. Her indirmeden sonra çalışan komut içe "
+"aktarılmaz: isterseniz kendiniz ayarlayın."
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Import Settings?"
+msgstr "Ayarlar İçe Aktarılsın mı?"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "Settings imported"
+msgstr "Ayarlar içe aktarıldı"
+
+#: crates/ferry-gtk/src/settings_io.rs
+msgid "_Import"
+msgstr "_İçe Aktar"

@@ -22,6 +22,7 @@ crates/ferry-gtk/src/preferences/network.rs
 crates/ferry-gtk/src/queue_dialog.rs
 crates/ferry-gtk/src/queues.rs
 crates/ferry-gtk/src/relink.rs
+crates/ferry-gtk/src/settings_io.rs
 crates/ferry-gtk/src/sidebar.rs
 crates/ferry-gtk/src/site_rules.rs
 crates/ferry-gtk/src/store.rs

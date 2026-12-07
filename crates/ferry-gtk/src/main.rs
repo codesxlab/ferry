@@ -25,6 +25,7 @@ mod relink;
 mod renderer;
 mod secrets;
 mod segment_bar;
+mod settings_io;
 mod sidebar;
 mod site_rules;
 mod store;

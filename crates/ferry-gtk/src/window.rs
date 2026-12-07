@@ -115,6 +115,8 @@ fn main_menu() -> gio::Menu {
     menu.append_section(None, &view);
     let app_section = gio::Menu::new();
     app_section.append(Some(&gettext("_Preferences")), Some("app.preferences"));
+    app_section.append(Some(&gettext("_Export Settings…")), Some("app.export-settings"));
+    app_section.append(Some(&gettext("_Import Settings…")), Some("app.import-settings"));
     app_section.append(Some(&gettext("_About Ferry")), Some("app.about"));
     menu.append_section(None, &app_section);
     menu
@@ -144,6 +146,8 @@ fn menu_bar(queue_menu: &gio::Menu) -> gio::Menu {
     let manage = gio::Menu::new();
     manage.append(Some(&gettext("_Queues and Schedules…")), Some("app.queues"));
     manage.append(Some(&gettext("_Options…")), Some("app.preferences"));
+    manage.append(Some(&gettext("_Export Settings…")), Some("app.export-settings"));
+    manage.append(Some(&gettext("_Import Settings…")), Some("app.import-settings"));
     tasks.append_section(None, &manage);
     let quit = gio::Menu::new();
     quit.append(Some(&gettext("_Quit")), Some("app.quit"));
