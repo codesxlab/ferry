@@ -23,6 +23,7 @@ mod queue_dialog;
 mod queues;
 mod relink;
 mod renderer;
+mod safe_folders;
 mod secrets;
 mod segment_bar;
 mod settings_io;

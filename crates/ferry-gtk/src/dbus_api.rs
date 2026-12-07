@@ -9,10 +9,10 @@
 //! `Add` then answers 0.
 
 use std::collections::HashMap;
-use std::path::{Component, Path, PathBuf};
+use std::path::PathBuf;
 
 use gtk::gio;
-use gtk::glib::{self, Variant};
+use gtk::glib::Variant;
 use gtk::prelude::*;
 
 use crate::application::{Ferry, NewDownload};
@@ -73,63 +73,6 @@ pub fn register(ferry: &Ferry) {
         .build();
 }
 
-/// Whether `dir` is the download folder, a per-type folder or a folder inside one, links followed. The home folder
-/// or the top of the file system never count as such a folder (a download folder set to either would let anything
-/// through), and the folders where files configure or start programs always need the user's yes.
-fn inside_download_folders(ferry: &Ferry, dir: &Path) -> bool {
-    let dirs = ferry.dest_dirs();
-    let Some(target) = resolve(dir) else { return false };
-    let home = resolve(&glib::home_dir());
-    let sensitive: Vec<PathBuf> = sensitive_folders().iter().filter_map(|p| resolve(p)).collect();
-    if sensitive.iter().any(|s| target.starts_with(s)) {
-        return false;
-    }
-    std::iter::once(&dirs.default)
-        .chain(dirs.by_category.values())
-        .filter_map(|root| resolve(root))
-        .filter(|root| root.parent().is_some() && Some(root) != home.as_ref())
-        .any(|root| target.starts_with(root))
-}
-
-/// Where a file can change what runs: settings, program data (launchers, autostart), user programs, keys; on Windows
-/// the AppData folders (the Startup folder is under the roaming one).
-fn sensitive_folders() -> Vec<PathBuf> {
-    let home = glib::home_dir();
-    let mut list = vec![
-        glib::user_config_dir(),
-        glib::user_data_dir(),
-        home.join(".config"),
-        home.join(".local"),
-        home.join(".ssh"),
-        home.join(".gnupg"),
-    ];
-    for var in ["APPDATA", "LOCALAPPDATA"] {
-        if let Some(dir) = std::env::var_os(var) {
-            list.push(PathBuf::from(dir));
-        }
-    }
-    list
-}
-
-/// `path` with links resolved: its longest existing part made canonical, then the rest, which must be plain names.
-fn resolve(path: &Path) -> Option<PathBuf> {
-    let mut existing = path;
-    let mut rest = Vec::new();
-    while !existing.exists() {
-        rest.push(existing.file_name()?);
-        existing = existing.parent()?;
-    }
-    let mut resolved = existing.canonicalize().ok()?;
-    for name in rest.into_iter().rev() {
-        if !matches!(Path::new(name).components().next(), Some(Component::Normal(_))) {
-            return None;
-        }
-        resolved.push(name);
-    }
-    // `..` and `.` in the part that does not exist yet would leave the folder.
-    path.components().all(|c| !matches!(c, Component::ParentDir)).then_some(resolved)
-}
-
 fn call(ferry: &Ferry, method: &str, params: &Variant) -> Result<Option<Variant>, String> {
     match method {
         "List" => {
@@ -175,10 +118,10 @@ fn call(ferry: &Ferry, method: &str, params: &Variant) -> Result<Option<Variant>
                 ..Default::default()
             };
             match dir {
-                Some(dir) if !inside_download_folders(ferry, &dir) => {
+                Some(dir) if !crate::safe_folders::inside_download_folders(&ferry.dest_dirs(), &dir) => {
                     // Elsewhere only with the user's yes: the dialog, filled in, showing where links really lead.
                     ferry.app().activate_action("show-window", None);
-                    let shown = resolve(&dir).unwrap_or(dir);
+                    let shown = crate::safe_folders::resolve(&dir).unwrap_or(dir);
                     // The dialog shows no file name: the caller's would be used unseen, so it is dropped.
                     crate::add_dialog::show_new(ferry, NewDownload { dir: Some(shown), filename: None, ..new });
                     Ok(Some((0u64,).to_variant()))
@@ -202,28 +145,5 @@ fn call(ferry: &Ferry, method: &str, params: &Variant) -> Result<Option<Variant>
             Ok(None)
         }
         _ => Err(format!("unknown method {method}")),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn resolves_links_and_refuses_climbing_out() {
-        let base = std::env::temp_dir().join(format!("ferry-resolve-{}", std::process::id()));
-        let downloads = base.join("Downloads");
-        std::fs::create_dir_all(&downloads).unwrap();
-        let root = resolve(&downloads).unwrap();
-        assert!(resolve(&downloads.join("new/deeper")).unwrap().starts_with(&root));
-        assert!(resolve(&downloads.join("../outside")).is_none());
-        #[cfg(unix)]
-        {
-            let outside = base.join("autostart");
-            std::fs::create_dir_all(&outside).unwrap();
-            std::os::unix::fs::symlink(&outside, downloads.join("sneaky")).unwrap();
-            assert!(!resolve(&downloads.join("sneaky")).unwrap().starts_with(&root));
-        }
-        std::fs::remove_dir_all(&base).unwrap();
     }
 }

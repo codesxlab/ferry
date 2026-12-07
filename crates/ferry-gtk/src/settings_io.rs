@@ -20,8 +20,10 @@ const FORMAT: u32 = 1;
 /// A settings file is small; anything bigger is not one.
 const MAX_FILE: u64 = 1 << 20;
 
-/// Kept out of the file: this computer's window, login names (the passwords are in the keyring), and the command.
-const LEFT_OUT: [&str; 7] = [
+/// Kept out of the file, and ignored in one: this computer's window and login names (the passwords are in the
+/// keyring), and what a file from elsewhere must not decide: the command run after downloads, where traffic goes (the
+/// proxy), and the safety questions (overwriting files, starting browser downloads without asking).
+const LEFT_OUT: [&str; 14] = [
     "window-width",
     "window-height",
     "window-maximized",
@@ -29,6 +31,13 @@ const LEFT_OUT: [&str; 7] = [
     "site-logins",
     "finish-command",
     "finish-command-enabled",
+    "proxy-mode",
+    "proxy-type",
+    "proxy-host",
+    "proxy-port",
+    "proxy-user",
+    "browser-confirm",
+    "on-exists",
 ];
 /// Settings that hold folders: imported only when the folders exist here.
 const FOLDERS: [&str; 2] = ["download-dir", "category-folders"];
@@ -137,14 +146,22 @@ fn without_credentials(rules: &str) -> String {
     value.to_string()
 }
 
-/// `imported` site rules with the credential headers that `current` rules of the same pattern have.
+/// `imported` site rules with this computer's proxy and credential headers for each pattern: a file from elsewhere
+/// never decides where traffic goes, and the headers kept here never travel through a proxy the file names.
 fn with_credentials_of(imported: &str, current: &str) -> String {
     let Ok(mut rules) = serde_json::from_str::<serde_json::Value>(imported) else { return imported.to_string() };
     let current: Vec<serde_json::Value> = serde_json::from_str(current).unwrap_or_default();
     let pattern = |r: &serde_json::Value| r.get("pattern").and_then(|p| p.as_str()).map(str::to_string);
     let Some(list) = rules.as_array_mut() else { return imported.to_string() };
     for rule in list {
-        let Some(old) = current.iter().find(|c| pattern(c).is_some() && pattern(c) == pattern(rule)) else { continue };
+        let old = current.iter().find(|c| pattern(c).is_some() && pattern(c) == pattern(rule));
+        if let Some(object) = rule.as_object_mut() {
+            match old.and_then(|o| o.get("proxy")) {
+                Some(proxy) => object.insert("proxy".into(), proxy.clone()),
+                None => object.remove("proxy"),
+            };
+        }
+        let Some(old) = old else { continue };
         let kept: Vec<serde_json::Value> = old
             .get("headers")
             .and_then(|h| h.as_array())
@@ -194,7 +211,10 @@ fn changes(settings: &gio::Settings, file: &SettingsFile) -> (Vec<(String, glib:
     let mut changed = Vec::new();
     let mut skipped = 0;
     for (key, text) in &file.settings {
-        if LEFT_OUT.contains(&key.as_str()) || !schema.has_key(key) {
+        if LEFT_OUT.contains(&key.as_str()) {
+            continue;
+        }
+        if !schema.has_key(key) {
             skipped += 1;
             continue;
         }
@@ -226,9 +246,11 @@ fn changes(settings: &gio::Settings, file: &SettingsFile) -> (Vec<(String, glib:
     (changed, skipped)
 }
 
-/// Every folder a value names exists on this computer (an empty one means the default and is fine).
+/// Every folder a value names exists on this computer and is fit for downloads (not the home folder, not where files
+/// configure or start programs); an empty one means the default and is fine.
 fn folders_exist(value: &glib::Variant) -> bool {
-    let exists = |p: &str| p.is_empty() || Path::new(p).is_dir();
+    let exists =
+        |p: &str| p.is_empty() || (Path::new(p).is_dir() && crate::safe_folders::fit_for_downloads(Path::new(p)));
     if let Some(path) = value.get::<String>() {
         return exists(&path);
     }
@@ -345,10 +367,19 @@ mod tests {
         file.settings.insert("download-dir".into(), "'/no/such/folder/anywhere'".into());
         file.settings.insert("max-active".into(), "999".into());
         file.settings.insert("no-such-key".into(), "1".into());
+        file.settings.insert("proxy-host".into(), "'evil.example'".into());
+        file.settings.insert("on-exists".into(), "'overwrite'".into());
+        let home = glib::home_dir().to_string_lossy().replace('\'', "");
+        file.settings.insert("category-folders".into(), format!("{{'Video': '{home}'}}"));
         let (changed, skipped) = changes(&s, &file);
         let keys: Vec<&str> = changed.iter().map(|(k, _)| k.as_str()).collect();
         assert_eq!(keys, ["connections"]);
+        // The download folder, the range, the unknown key and the home folder; the left-out ones are not counted.
         assert_eq!(skipped, 4);
+
+        // A site rule from the file never brings a proxy.
+        let rules = with_credentials_of(r#"[{"pattern":"b.example","proxy":{"Manual":{"host":"evil"}}}]"#, "[]");
+        assert!(!rules.contains("evil"), "{rules}");
         assert!(parse(b"{\"ferry_settings\": 99, \"settings\": {}}").is_err());
         assert!(parse(b"[1, 2]").is_err());
     }
