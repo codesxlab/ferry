@@ -1,6 +1,7 @@
 //! The notification-area icon on Windows (`Shell_NotifyIcon`): a click shows Ferry; the right-click menu shows Ferry,
 //! pauses, resumes or quits. A hidden window of our own receives the icon's messages; GTK's main loop dispatches them
-//! as it does every message of the main thread. Same interface as the StatusNotifierItem icon on Linux (`tray.rs`).
+//! as it does every message of the main thread. Same interface as the StatusNotifierItem icon on Linux (`tray.rs`),
+//! plus [`Tray::notify`]: GLib has no notifications on Windows, so the icon shows them.
 
 use std::cell::{Cell, RefCell};
 use std::ptr::{null, null_mut};
@@ -11,7 +12,8 @@ use gtk::glib;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::Shell::{
-    NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFYICONDATAW, Shell_NotifyIconW,
+    NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_TIP, NIIF_USER, NIM_ADD, NIM_DELETE, NIM_MODIFY, NIN_BALLOONUSERCLICK,
+    NOTIFYICONDATAW, Shell_NotifyIconW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyMenu, DestroyWindow,
@@ -37,6 +39,8 @@ type Act = Rc<dyn Fn(&str)>;
 
 thread_local! {
     static ACT: RefCell<Option<Act>> = const { RefCell::new(None) };
+    /// What a click on the last notification does.
+    static CLICK: RefCell<Option<Box<dyn Fn()>>> = const { RefCell::new(None) };
     /// The icon as last given to the shell, to put it back when Explorer restarts.
     static ICON: Cell<Option<NOTIFYICONDATAW>> = const { Cell::new(None) };
     static TASKBAR_CREATED: Cell<u32> = const { Cell::new(0) };
@@ -66,6 +70,13 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
                 run("show");
             }
             WM_RBUTTONUP | WM_CONTEXTMENU => show_menu(hwnd),
+            NIN_BALLOONUSERCLICK => {
+                if let Some(click) = CLICK.take() {
+                    // SAFETY: as above.
+                    unsafe { SetForegroundWindow(hwnd) };
+                    glib::idle_add_local_once(click);
+                }
+            }
             _ => {}
         }
         return 0;
@@ -217,6 +228,19 @@ impl Tray {
         data.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
         ICON.set(Some(data));
     }
+
+    /// A Windows notification from the icon; `click` runs when it is clicked.
+    pub fn notify(&self, title: &str, body: &str, click: Option<Box<dyn Fn()>>) {
+        let Some(mut data) = ICON.get() else { return };
+        data.uFlags = NIF_INFO;
+        fill(&mut data.szInfoTitle, title);
+        // An empty text would take the notification away instead of showing it.
+        fill(&mut data.szInfo, if body.is_empty() { " " } else { body });
+        data.dwInfoFlags = NIIF_USER;
+        CLICK.set(click);
+        // SAFETY: `data` names our icon; the stored copy keeps no notification.
+        unsafe { Shell_NotifyIconW(NIM_MODIFY, &data) };
+    }
 }
 
 impl Drop for Tray {
@@ -226,6 +250,7 @@ impl Drop for Tray {
             unsafe { Shell_NotifyIconW(NIM_DELETE, &data) };
         }
         ACT.with(|a| a.borrow_mut().take());
+        CLICK.take();
         // SAFETY: both are ours.
         unsafe {
             DestroyWindow(self.hwnd);

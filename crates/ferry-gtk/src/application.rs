@@ -70,6 +70,16 @@ pub fn start_again() {
         .spawn();
 }
 
+/// What a notification says, for the notification-area icon on Windows; `action` is an application action with its
+/// target, run on a click.
+// Read on Windows only.
+#[cfg_attr(not(windows), allow(dead_code))]
+struct Shown<'a> {
+    title: &'a str,
+    body: &'a str,
+    action: Option<(&'static str, Option<glib::Variant>)>,
+}
+
 #[derive(Clone)]
 pub struct Ferry(Rc<Inner>);
 
@@ -310,7 +320,17 @@ impl Ferry {
                 "Downloads and scheduled queues go on in the background. Open Ferry again to see them.",
             )));
             n.set_default_action("app.show-window");
-            self.0.app.send_notification(Some("background"), &n);
+            self.send_notification(
+                Some("background"),
+                &n,
+                Shown {
+                    title: &gettext("Ferry Keeps Running"),
+                    body: &gettext(
+                        "Downloads and scheduled queues go on in the background. Open Ferry again to see them.",
+                    ),
+                    action: Some(("show-window", None)),
+                },
+            );
         }
         true
     }
@@ -1146,13 +1166,37 @@ impl Ferry {
         if !self.0.settings.boolean("notify-errors") || self.window().is_some_and(|w| w.window().is_active()) {
             return;
         }
-        let n = gio::Notification::new(&gettext("Download Failed"));
+        let title = gettext("Download Failed");
         // Translators: a notification body, file name and the reason
-        n.set_body(Some(&fill(&gettext("{}: {}"), &[&d.name(), &d.error()])));
+        let body = fill(&gettext("{}: {}"), &[&d.name(), &d.error()]);
+        let n = gio::Notification::new(&title);
+        n.set_body(Some(&body));
         if expired && crate::relink::can_relink(d) {
             n.add_button_with_target_value(&gettext("New Link…"), "app.new-link", Some(&d.id().to_variant()));
         }
-        self.0.app.send_notification(Some(&format!("failed-{}", d.id())), &n);
+        let shown = Shown { title: &title, body: &body, action: Some(("show-window", None)) };
+        self.send_notification(Some(&format!("failed-{}", d.id())), &n, shown);
+    }
+
+    /// Sends `n`. GLib shows no notifications on Windows: there the notification-area icon shows `shown` instead
+    /// (when the icon is on), and a click runs its action.
+    fn send_notification(&self, id: Option<&str>, n: &gio::Notification, shown: Shown<'_>) {
+        #[cfg(windows)]
+        {
+            let _ = (id, n);
+            if let Some(tray) = self.0.tray.borrow().as_ref() {
+                let app = self.0.app.clone();
+                let click = shown.action.map(|(action, target)| {
+                    Box::new(move || app.activate_action(action, target.as_ref())) as Box<dyn Fn()>
+                });
+                tray.notify(shown.title, shown.body, click);
+            }
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = shown;
+            self.0.app.send_notification(id, n);
+        }
     }
 
     fn remove_object(&self, id: u64) {
@@ -1188,17 +1232,19 @@ impl Ferry {
         if !self.0.settings.boolean("notify") {
             return;
         }
-        let n = gio::Notification::new(&if cut_short {
+        let title = if cut_short {
             // Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
             // up to then was kept
             gettext("Stream Broke Off")
         } else {
             gettext("Download Finished")
-        });
+        };
+        let n = gio::Notification::new(&title);
         n.set_body(Some(&d.name()));
         n.set_default_action_and_target_value("app.open", Some(&d.id().to_variant()));
         n.add_button_with_target_value(&gettext("Show in Folder"), "app.show-in-folder", Some(&d.id().to_variant()));
-        self.0.app.send_notification(Some(&format!("finished-{}", d.id())), &n);
+        let shown = Shown { title: &title, body: &d.name(), action: Some(("open", Some(d.id().to_variant()))) };
+        self.send_notification(Some(&format!("finished-{}", d.id())), &n, shown);
     }
 
     /// The optional "Download Finished" window with Open and Show in Folder.
@@ -1478,9 +1524,10 @@ impl Ferry {
                 match f.window() {
                     Some(w) if w.window().is_active() => w.toast(&text),
                     _ => {
-                        let n = gio::Notification::new(&gettext("Command Failed"));
+                        let title = gettext("Command Failed");
+                        let n = gio::Notification::new(&title);
                         n.set_body(Some(&text));
-                        f.0.app.send_notification(None, &n);
+                        f.send_notification(None, &n, Shown { title: &title, body: &text, action: None });
                     }
                 }
             }
@@ -1881,7 +1928,8 @@ impl Ferry {
                     let n = gio::Notification::new(&title);
                     n.set_default_action("app.clipboard-add");
                     n.add_button(&gettext("Download"), "app.clipboard-add");
-                    f.0.app.send_notification(Some("clipboard"), &n);
+                    let shown = Shown { title: &title, body: "", action: Some(("clipboard-add", None)) };
+                    f.send_notification(Some("clipboard"), &n, shown);
                 }
             }
         });
