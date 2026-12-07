@@ -50,6 +50,8 @@ GDK_PIXBUF_MODULEDIR="$dir/lib/gdk-pixbuf-2.0/2.10.0/loaders" gdk-pixbuf-query-l
 # Settings schemas: GTK's own and Ferry's.
 cp "$prefix"/share/glib-2.0/schemas/org.gtk.gtk4.*.xml "$dir/share/glib-2.0/schemas/" 2>/dev/null || true
 cp "data/$app.gschema.xml" "$dir/share/glib-2.0/schemas/"
+# On Windows the classic layout comes first: a menu bar, a large toolbar and the system's own title bar.
+printf '[%s]\ninterface-style='"'classic'"'\n' "$app" >"$dir/share/glib-2.0/schemas/$app.gschema.override"
 glib-compile-schemas "$dir/share/glib-2.0/schemas"
 
 # Icons: Adwaita's symbolic icons (Ferry uses no others; Windows draws its own cursors), hicolor, and Ferry's own.

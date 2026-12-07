@@ -21,7 +21,11 @@ use crate::table::{self, Table};
 pub struct FerryWindow(Rc<Parts>);
 
 struct Parts {
-    window: adw::ApplicationWindow,
+    /// An `adw::ApplicationWindow`, except for the classic layout on Windows: a plain window keeps the system's own
+    /// title bar there.
+    window: gtk::ApplicationWindow,
+    /// The classic layout: the list stays in view when it is empty, the details only show for a selection.
+    classic: bool,
     toasts: adw::ToastOverlay,
     layout: Layout,
     stack: gtk::Stack,
@@ -227,16 +231,16 @@ impl FerryWindow {
     pub fn new(ferry: &Ferry) -> Self {
         let classic = ferry.settings().string("interface-style") == "classic";
         let settings = ferry.settings();
-        let window = adw::ApplicationWindow::builder()
-            .application(ferry.app())
-            .title("Ferry")
-            .icon_name(APP_ID)
-            .default_width(settings.int("window-width"))
-            .default_height(settings.int("window-height"))
-            .maximized(settings.boolean("window-maximized"))
-            .width_request(360)
-            .height_request(294)
-            .build();
+        let window: gtk::ApplicationWindow = if classic && cfg!(windows) {
+            gtk::ApplicationWindow::builder().application(ferry.app()).build()
+        } else {
+            adw::ApplicationWindow::builder().application(ferry.app()).build().upcast()
+        };
+        window.set_title(Some("Ferry"));
+        window.set_icon_name(Some(APP_ID));
+        window.set_default_size(settings.int("window-width"), settings.int("window-height"));
+        window.set_maximized(settings.boolean("window-maximized"));
+        window.set_size_request(360, 294);
 
         // ---- the list, filtered by the sidebar ----
         let model = ferry.model().clone();
@@ -285,7 +289,7 @@ impl FerryWindow {
             .shrink_end_child(false)
             .build();
         details.widget().set_size_request(-1, 150);
-        details.widget().set_visible(settings.boolean("show-details"));
+        details.widget().set_visible(settings.boolean("show-details") && !classic);
 
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&paned));
@@ -295,14 +299,14 @@ impl FerryWindow {
             table.widget().set_show_column_separators(true);
             table.widget().set_show_row_separators(true);
         }
-        let layout = if classic {
-            Self::build_classic(&window, &sidebar, &toasts, &queue_menu, &table, &details)
-        } else {
-            Self::build_modern(&window, &sidebar, &toasts, &table, &details)
+        let layout = match window.downcast_ref::<adw::ApplicationWindow>() {
+            Some(w) if !classic => Self::build_modern(w, &sidebar, &toasts, &table, &details),
+            _ => Self::build_classic(&window, &sidebar, &toasts, &queue_menu, &table, &details),
         };
 
         let this = FerryWindow(Rc::new(Parts {
             window,
+            classic,
             toasts,
             layout,
             stack,
@@ -418,7 +422,7 @@ impl FerryWindow {
     /// The classic layout: a menu bar, a toolbar with large buttons, the category tree beside the list and a
     /// status bar.
     fn build_classic(
-        window: &adw::ApplicationWindow,
+        window: &gtk::ApplicationWindow,
         sidebar: &Sidebar,
         toasts: &adw::ToastOverlay,
         queue_menu: &gio::Menu,
@@ -426,6 +430,7 @@ impl FerryWindow {
         details: &Details,
     ) -> Layout {
         let menubar = gtk::PopoverMenuBar::from_model(Some(&menu_bar(queue_menu)));
+        menubar.add_css_class("classic-menubar");
         menubar.update_property(&[gtk::accessible::Property::Label(&gettext("Main Menu"))]);
 
         let toolbar = gtk::Box::builder().spacing(2).build();
@@ -437,13 +442,12 @@ impl FerryWindow {
                 continue;
             };
             // 64 px pictures shown at 32: sharp on high-density screens too.
-            let image = gtk::Image::builder().pixel_size(32).build();
+            let image = gtk::Image::builder().pixel_size(40).build();
             if let Ok(texture) = gdk::Texture::from_bytes(&glib::Bytes::from_static(picture)) {
                 image.set_paintable(Some(&texture));
             }
             let text = gtk::Label::new(Some(&label));
-            text.add_css_class("caption");
-            let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).build();
+            let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).build();
             content.append(&image);
             content.append(&text);
             let button = gtk::Button::builder().child(&content).action_name(action).build();
@@ -497,12 +501,15 @@ impl FerryWindow {
         status.append(&status_right);
 
         let view = adw::ToolbarView::new();
-        view.add_top_bar(&adw::HeaderBar::new());
+        view.add_css_class("classic");
+        let adw_window = window.downcast_ref::<adw::ApplicationWindow>();
+        if adw_window.is_some() {
+            view.add_top_bar(&adw::HeaderBar::new());
+        }
         view.add_top_bar(&menubar);
         view.add_top_bar(&toolbar);
         view.set_content(Some(&panes));
         view.add_bottom_bar(&status);
-        window.set_content(Some(&view));
 
         // Narrow windows: no tree, toolbar icons without text, fewer columns, no details.
         let narrow = adw::Breakpoint::new(adw::BreakpointCondition::parse("max-width: 640sp").expect("a condition"));
@@ -516,7 +523,18 @@ impl FerryWindow {
             }
         }
         narrow.add_setter(details.widget(), "visible", Some(&false.to_value()));
-        window.add_breakpoint(narrow);
+        match adw_window {
+            Some(w) => {
+                w.set_content(Some(&view));
+                w.add_breakpoint(narrow);
+            }
+            None => {
+                // The system draws the frame: the layout goes in a bin that knows the breakpoints.
+                let bin = adw::BreakpointBin::builder().width_request(360).height_request(294).child(&view).build();
+                bin.add_breakpoint(narrow);
+                window.set_child(Some(&bin));
+            }
+        }
         Layout::Classic { status_left, status_right }
     }
 
@@ -543,6 +561,7 @@ impl FerryWindow {
             if let Some(p) = weak.upgrade() {
                 let w = FerryWindow(p);
                 w.0.details.show(&w.0.table.selected());
+                w.update_details_visible();
                 w.update_actions();
             }
         });
@@ -579,7 +598,7 @@ impl FerryWindow {
             let Some(p) = weak.upgrade() else { return };
             match key {
                 "hidden-columns" => p.table.set_hidden(&s.strv(key).iter().map(|s| s.to_string()).collect::<Vec<_>>()),
-                "show-details" => p.details.widget().set_visible(s.boolean(key)),
+                "show-details" => FerryWindow(p).update_details_visible(),
                 _ => {}
             }
         });
@@ -757,7 +776,16 @@ impl FerryWindow {
         }
     }
 
-    pub fn window(&self) -> &adw::ApplicationWindow {
+    /// The details pane follows the setting; in the classic layout only while a download is selected.
+    fn update_details_visible(&self) {
+        let p = &self.0;
+        let visible = p.ferry.settings().boolean("show-details") && (!p.classic || !p.table.selected().is_empty());
+        if p.details.widget().is_visible() != visible {
+            p.details.widget().set_visible(visible);
+        }
+    }
+
+    pub fn window(&self) -> &gtk::ApplicationWindow {
         &self.0.window
     }
 
@@ -845,7 +873,10 @@ impl FerryWindow {
 
     fn update_page(&self) {
         let p = &self.0;
-        let page = if p.model.n_items() == 0 {
+        // The classic layout keeps the list with its column headers, empty or not.
+        let page = if p.classic {
+            "list"
+        } else if p.model.n_items() == 0 {
             "empty"
         } else if p.filtered.n_items() == 0 {
             let (title, description) = p.section.get().empty_text();
@@ -870,7 +901,11 @@ impl FerryWindow {
             ferry.offer_links(&links);
             true
         });
-        if let Some(content) = self.0.window.content() {
+        let content = match self.0.window.downcast_ref::<adw::ApplicationWindow>() {
+            Some(w) => w.content(),
+            None => self.0.window.child(),
+        };
+        if let Some(content) = content {
             content.add_controller(drop);
         }
     }
