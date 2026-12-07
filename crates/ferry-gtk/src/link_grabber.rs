@@ -26,8 +26,15 @@ struct Item {
     category: Category,
     row: gtk::ListBoxRow,
     check: gtk::CheckButton,
-    /// From a folder: the folders on the way and the file name, both clean.
-    place: Option<(Vec<String>, String)>,
+    /// From a folder, a release or a repository: where it goes and what it must match.
+    place: Option<Place>,
+}
+
+struct Place {
+    /// The folders on the way and the file name, all clean.
+    folders: Vec<String>,
+    name: String,
+    checksum: Option<ferry_core::Checksum>,
 }
 
 /// A folder to list and download, from the add dialog.
@@ -236,17 +243,17 @@ fn build(ferry: &Ferry, mode: Mode) {
             *pending.borrow_mut() = Some(source);
         });
     }
-    let folder_headers = match mode {
+    let (folder_link, folder_headers) = match mode {
         Mode::Text(text) => {
             if !text.is_empty() {
                 input.buffer().set_text(&text);
                 fill_list(&p, &text);
             }
-            Vec::new()
+            (None, Vec::new())
         }
         Mode::Folder(request) => {
             list_folder(&p, &request, &spinner, &status, &folder, &chosen);
-            request.headers
+            (Some(request.url), request.headers)
         }
     };
     {
@@ -297,20 +304,23 @@ fn build(ferry: &Ferry, mode: Mode) {
             let base = chosen.borrow().clone();
             let folder_name = p.folder_name.borrow().clone();
             for item in p.items.borrow().iter().filter(|i| i.check.is_active()) {
-                let (dir, filename) = match (&item.place, &folder_name) {
+                let (dir, filename, checksum) = match (&item.place, &folder_name) {
                     // Under a folder of the listed folder's name, with the same subfolders.
-                    (Some((folders, file)), Some(top)) => {
+                    (Some(place), Some(top)) => {
                         let mut dir = base.clone().unwrap_or_else(|| p.ferry.dest_dirs().default).join(top);
-                        dir.extend(folders);
-                        (Some(dir), Some(file.clone()))
+                        dir.extend(&place.folders);
+                        (Some(dir), Some(place.name.clone()), place.checksum.clone())
                     }
-                    _ => (base.clone(), None),
+                    _ => (base.clone(), None, None),
                 };
+                // The browser's cookies only go to the site they came from.
+                let same_site = folder_link.as_deref().is_some_and(|l| ferry_core::folder::same_site(l, &item.url));
                 p.ferry.add(NewDownload {
                     url: item.url.clone(),
                     filename,
                     dir,
-                    headers: folder_headers.clone(),
+                    headers: if same_site { folder_headers.clone() } else { Vec::new() },
+                    checksum,
                     queue: queue_id,
                     paused: !start_now.is_active(),
                     ..Default::default()
@@ -386,7 +396,8 @@ fn list_folder(
             let shown = [f.folders.clone(), vec![f.name.clone()]].concat().join("/");
             let host = ferry_core::parse_link(&f.url).map(|l| l.host).unwrap_or_default();
             let sub = f.size.map(crate::format::size).unwrap_or_else(|| host.clone());
-            items.push(new_item(&p, f.url, shown, host, sub, true, Some((f.folders, f.name))));
+            let place = Place { folders: f.folders, name: f.name, checksum: f.checksum };
+            items.push(new_item(&p, f.url, shown, host, sub, true, Some(place)));
         }
         *p.items.borrow_mut() = items;
         *p.folder_name.borrow_mut() = Some(listing.name);
@@ -402,7 +413,7 @@ fn new_item(
     host: String,
     sub: String,
     ticked: bool,
-    place: Option<(Vec<String>, String)>,
+    place: Option<Place>,
 ) -> Item {
     {
         let category = categories::category_for(&name);

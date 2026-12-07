@@ -60,6 +60,8 @@ pub struct State {
     pub refused: AtomicUsize,
     /// HTML pages by path (folder listings).
     pub pages: Mutex<std::collections::HashMap<String, String>>,
+    /// Paths that answer with a redirect to another link.
+    pub redirects: Mutex<std::collections::HashMap<String, String>>,
     stalls_left: AtomicUsize,
     slow_left: AtomicUsize,
     drops_left: AtomicUsize,
@@ -88,6 +90,7 @@ impl Server {
             heads: Mutex::new(Vec::new()),
             refused: AtomicUsize::new(0),
             pages: Mutex::new(std::collections::HashMap::new()),
+            redirects: Mutex::new(std::collections::HashMap::new()),
             connections: AtomicUsize::new(0),
             endless_streams: AtomicUsize::new(0),
         });
@@ -111,6 +114,11 @@ impl Server {
     /// Serves `html` at `path` as a web page.
     pub fn page(&self, path: &str, html: &str) {
         self.state.pages.lock().unwrap().insert(path.to_string(), html.to_string());
+    }
+
+    /// Answers requests for `path` with a redirect to `target`.
+    pub fn redirect(&self, path: &str, target: &str) {
+        self.state.redirects.lock().unwrap().insert(path.to_string(), target.to_string());
     }
 
     /// Replaces the file and its ETag (the remote file "changed").
@@ -149,6 +157,12 @@ async fn handle(mut stream: TcpStream, state: Arc<State>) -> std::io::Result<()>
         .find(|(k, _)| k.trim().eq_ignore_ascii_case("range"))
         .map(|(_, v)| v.trim().to_string());
 
+    let redirect = state.redirects.lock().unwrap().get(&path).cloned();
+    if let Some(target) = redirect {
+        let msg = format!("HTTP/1.1 302 Found\r\nLocation: {target}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        stream.write_all(msg.as_bytes()).await?;
+        return Ok(());
+    }
     let page = state.pages.lock().unwrap().get(&path).cloned();
     if let Some(html) = page {
         let msg = format!(

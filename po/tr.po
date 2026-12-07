@@ -2866,3 +2866,27 @@ msgstr ""
 #: crates/ferry-gtk/src/add_dialog.rs
 msgid "_List Files…"
 msgstr "Dosyaları _Listele…"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A GitHub Release"
+msgstr "Bir GitHub Sürümü"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid ""
+"Ferry lists its files, each checked against the checksum GitHub publishes, "
+"and you choose what to download"
+msgstr ""
+"Ferry dosyalarını listeler, her biri GitHub’ın yayımladığı sağlama "
+"toplamıyla denetlenir; neyi indireceğinizi siz seçersiniz"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "A Hugging Face Repository"
+msgstr "Bir Hugging Face Deposu"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid ""
+"Ferry lists its files, large ones checked against their published checksums, "
+"and you choose what to download"
+msgstr ""
+"Ferry dosyalarını listeler, büyük dosyalar yayımlanan sağlama toplamlarıyla "
+"denetlenir; neyi indireceğinizi siz seçersiniz"

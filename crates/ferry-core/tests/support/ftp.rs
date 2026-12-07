@@ -23,6 +23,9 @@ pub struct FtpOptions {
     pub no_mlsd: bool,
 }
 
+/// A folder's entries: names, with a size for files and None for folders.
+pub type Listing = Vec<(String, Option<u64>)>;
+
 pub struct FtpServer {
     pub addr: SocketAddr,
     pub state: Arc<FtpState>,
@@ -41,7 +44,7 @@ pub struct FtpState {
     /// Every command, as received.
     pub commands: Mutex<Vec<String>>,
     /// Folders by path (ending in `/`): names, with a size for files and None for folders.
-    pub folders: Mutex<std::collections::HashMap<String, Vec<(String, Option<u64>)>>>,
+    pub folders: Mutex<std::collections::HashMap<String, Listing>>,
     controls: AtomicUsize,
 }
 

@@ -47,6 +47,22 @@ async fn lists_an_index_page_and_its_subfolders() {
 }
 
 #[tokio::test]
+async fn cookies_stay_with_the_site_they_came_from() {
+    let first = Server::start(Vec::new(), Options::default()).await;
+    let other = Server::start(Vec::new(), Options::default()).await;
+    first.redirect("/moved/", &other.url("/pub/"));
+    other.page("/pub/", r#"<a href="a.iso">a.iso</a> <a href="sub/">sub/</a>"#);
+    other.page("/pub/sub/", r#"<a href="b.iso">b.iso</a>"#);
+    let cookie = [("Cookie".to_string(), "session=secret".to_string())];
+    let listing = list(&first.url("/moved/"), &Settings::default(), &cookie, &Limits::default()).await.unwrap();
+    assert_eq!(paths(&listing.items), ["a.iso", "sub/b.iso"]);
+    assert!(first.state.heads.lock().unwrap().iter().any(|h| h.contains("session=secret")));
+    let heads = other.state.heads.lock().unwrap().join("\n");
+    assert!(!heads.contains("secret"), "{heads}");
+    assert!(!ferry_core::folder::same_site(&first.url("/moved/"), &listing.items[0].url));
+}
+
+#[tokio::test]
 async fn a_file_link_is_not_a_folder() {
     let server = Server::start(vec![1, 2, 3], Options::default()).await;
     assert!(list(&server.url("/file.bin"), &Settings::default(), &[], &Limits::default()).await.is_err());

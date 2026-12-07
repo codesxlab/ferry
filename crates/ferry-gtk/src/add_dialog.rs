@@ -203,8 +203,30 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
             whole_folder.clone(),
         );
         Rc::new(move || {
-            let folder = download_url(&url_row.text()).is_some_and(|u| ferry_core::folder::is_folder_link(&u));
+            let listable = download_url(&url_row.text()).and_then(|u| ferry_core::folder::listable(&u));
+            let folder = listable.is_some();
             let video = video_row.enables_expansion();
+            use ferry_core::folder::Listable;
+            match listable {
+                Some(Listable::GitHubRelease) => {
+                    whole_folder.set_title(&gettext("A GitHub Release"));
+                    whole_folder.set_subtitle(&gettext(
+                        "Ferry lists its files, each checked against the checksum GitHub publishes, and you choose what to download",
+                    ));
+                }
+                Some(Listable::HuggingFace) => {
+                    whole_folder.set_title(&gettext("A Hugging Face Repository"));
+                    whole_folder.set_subtitle(&gettext(
+                        "Ferry lists its files, large ones checked against their published checksums, and you choose what to download",
+                    ));
+                }
+                _ => {
+                    whole_folder.set_title(&gettext("A Folder"));
+                    whole_folder.set_subtitle(&gettext(
+                        "Ferry lists its files and subfolders, and you choose what to download",
+                    ));
+                }
+            }
             whole_folder.set_visible(folder);
             video_row.set_visible(!folder);
             connections.set_visible(!folder);
@@ -286,7 +308,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
     let (v, t, fit, st) = (video_row.clone(), touched.clone(), fit_rows.clone(), start.clone());
     url_row.connect_changed(move |row| {
         let url = download_url(&row.text());
-        let folder = url.as_deref().is_some_and(ferry_core::folder::is_folder_link);
+        let folder = url.as_deref().and_then(ferry_core::folder::listable).is_some();
         st.set_label(&if folder { gettext("_List Files…") } else { gettext("_Download") });
         fit();
         s();
@@ -335,7 +357,7 @@ pub fn show_new(ferry: &Ferry, template: NewDownload) {
         let Ok(mirrors) = read_mirrors(&buffer_text(&mirrors_view)) else { return };
         // The browser's cookies only belong to the link they came with.
         let same_link = url == template.url;
-        if ferry_core::folder::is_folder_link(&url) {
+        if ferry_core::folder::listable(&url).is_some() {
             crate::link_grabber::show_folder(
                 &f,
                 crate::link_grabber::FolderRequest {
