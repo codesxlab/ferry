@@ -2963,3 +2963,71 @@ msgstr "İçine bakın ve yalnızca seçtiğiniz dosyaları açın"
 #: crates/ferry-gtk/src/add_dialog.rs
 msgid "_Look Inside…"
 msgstr "İçine _Bak…"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Usage:"
+msgstr "Kullanım:"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Open Ferry, adding the links"
+msgstr "Ferry’yi açar, bağlantıları ekler"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Show the downloads"
+msgstr "İndirmeleri gösterir"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add a download"
+msgstr "İndirme ekler"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it in this folder"
+msgstr "Bu klasöre kaydeder"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Save it under this name"
+msgstr "Bu adla kaydeder"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Check the finished file against this checksum"
+msgstr "Biten dosyayı bu sağlama toplamıyla denetler"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Add it paused"
+msgstr "Duraklatılmış olarak ekler"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Pause, resume or remove a download (see “ferry list”)"
+msgstr "İndirmeyi duraklatır, sürdürür ya da kaldırır (bkz. “ferry list”)"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Serve AI assistants over the Model Context Protocol"
+msgstr "Yapay zekâ asistanlarına Model Context Protocol üzerinden hizmet verir"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry is not running"
+msgstr "Ferry çalışmıyor"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "Ferry did not start"
+msgstr "Ferry başlamadı"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "No downloads"
+msgstr "İndirme yok"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "{} needs a value"
+msgstr "{} bir değer ister"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "unknown option {}"
+msgstr "bilinmeyen seçenek {}"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a link is needed"
+msgstr "bir bağlantı gerekli"
+
+#: crates/ferry-gtk/src/cli.rs
+msgid "a download number is needed"
+msgstr "bir indirme numarası gerekli"

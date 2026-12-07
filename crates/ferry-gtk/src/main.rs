@@ -7,13 +7,16 @@ mod browser;
 mod categories;
 mod checksum_dialog;
 mod classic;
+mod cli;
 mod config;
+mod dbus_api;
 mod details;
 mod dock;
 mod download_object;
 mod format;
 mod language;
 mod link_grabber;
+mod mcp;
 mod native_host;
 mod preferences;
 mod queue_dialog;
@@ -71,6 +74,11 @@ fn main() -> glib::ExitCode {
     let _ = bind_textdomain_codeset(config::GETTEXT_PACKAGE, "UTF-8");
     let _ = textdomain(config::GETTEXT_PACKAGE);
     glib::set_application_name("Ferry");
+
+    // `ferry list`, `ferry add …`, `ferry mcp`: talk to the running app and end.
+    if cli::is_cli_call(&args) {
+        return cli::run(&args);
+    }
 
     let code = application::run();
     if application::restart_requested() {

@@ -182,6 +182,26 @@ flatpak run org.flatpak.Builder --user --install --force-clean build-dir build-a
 Browser store listings are planned. Browsers installed as Flatpak or Snap cannot start other programs, so the
 extension only works with browsers installed from your distribution or the vendor's package.
 
+## Command line and AI assistants
+
+The running app can be driven from a terminal; `add` starts Ferry when it is not running:
+
+```sh
+ferry list                                  # the downloads, numbered
+ferry add https://example.com/file.iso --folder ~/ISOs --checksum SHA256
+ferry pause 3 · ferry resume 3 · ferry remove 3
+```
+
+`ferry mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server on stdin/stdout, so AI assistants
+(Claude, Cursor, VS Code…) can list, add, pause, resume and remove downloads. It opens no network port, and removing
+never deletes a finished file. For example in Claude Desktop's `claude_desktop_config.json`:
+
+```json
+{ "mcpServers": { "ferry": { "command": "ferry", "args": ["mcp"] } } }
+```
+
+With the Flatpak, use `"command": "flatpak", "args": ["run", "io.github.codesxlab.Ferry", "mcp"]`.
+
 ## How it works
 
 ```
@@ -394,6 +414,27 @@ toplamlarını listeler. Kaynaktan derleme için yukarıdaki İngilizce bölümd
 
 Tarayıcı mağazalarında yayın planlanıyor. Flatpak ya da Snap olarak kurulmuş tarayıcılar başka program
 başlatamadığı için eklenti yalnız dağıtımın ya da üreticinin paketinden kurulan tarayıcılarla çalışır.
+
+### Komut satırı ve yapay zekâ asistanları
+
+Çalışan uygulama uçbirimden yönetilebilir; `add`, Ferry çalışmıyorsa onu başlatır:
+
+```sh
+ferry list                                  # numaralarıyla indirmeler
+ferry add https://example.com/file.iso --folder ~/ISOs --checksum SHA256
+ferry pause 3 · ferry resume 3 · ferry remove 3
+```
+
+`ferry mcp`, standart giriş/çıkış üzerinden çalışan bir [Model Context Protocol](https://modelcontextprotocol.io)
+sunucusudur; yapay zekâ asistanları (Claude, Cursor, VS Code…) indirmeleri listeleyebilir, ekleyebilir, duraklatabilir,
+sürdürebilir ve kaldırabilir. Ağ portu açmaz; kaldırma işlemi biten bir dosyayı asla silmez. Örneğin Claude Desktop'ın
+`claude_desktop_config.json` dosyasında:
+
+```json
+{ "mcpServers": { "ferry": { "command": "ferry", "args": ["mcp"] } } }
+```
+
+Flatpak sürümünde `"command": "flatpak", "args": ["run", "io.github.codesxlab.Ferry", "mcp"]` kullanın.
 
 ### Nasıl çalışır
 

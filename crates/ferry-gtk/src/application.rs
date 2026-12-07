@@ -83,6 +83,15 @@ struct Shown<'a> {
 #[derive(Clone)]
 pub struct Ferry(Rc<Inner>);
 
+/// See [`Ferry::downgrade`].
+pub struct WeakFerry(Weak<Inner>);
+
+impl WeakFerry {
+    pub fn upgrade(&self) -> Option<Ferry> {
+        self.0.upgrade().map(Ferry)
+    }
+}
+
 pub struct Inner {
     app: adw::Application,
     settings: gio::Settings,
@@ -185,6 +194,16 @@ impl Ferry {
         self.0.window.borrow().clone()
     }
 
+    /// A handle that does not keep the app alive.
+    pub fn downgrade(&self) -> WeakFerry {
+        WeakFerry(self.weak())
+    }
+
+    /// Every download in the list.
+    pub fn downloads(&self) -> Vec<DownloadObject> {
+        self.0.by_id.borrow().values().cloned().collect()
+    }
+
     fn weak(&self) -> Weak<Inner> {
         Rc::downgrade(&self.0)
     }
@@ -219,6 +238,7 @@ impl Ferry {
         self.restore();
         self.load_secrets();
         self.probe_host_spawn();
+        crate::dbus_api::register(self);
         self.update_tray();
         self.watch_clipboard();
         let weak = self.weak();
@@ -647,9 +667,10 @@ impl Ferry {
         dirs
     }
 
-    pub fn add(&self, mut new: NewDownload) {
+    /// Adds a download to the list and the engine; returns its id (None: not a link).
+    pub fn add(&self, mut new: NewDownload) -> Option<u64> {
         // Everything below (the list entry, the login, the engine) uses the link as the engine parses it.
-        let Some(link) = ferry_core::parse_link(&new.url) else { return };
+        let link = ferry_core::parse_link(&new.url)?;
         new.url = link.url;
         // An FTP password goes to the keyring: the list shows and keeps the link without it.
         let shown_url = self.keep_ftp_password(&new.url);
@@ -712,6 +733,7 @@ impl Ferry {
         };
         self.send(Command::Add { id, spec, paused: new.paused });
         self.schedule_save();
+        Some(id)
     }
 
     /// A request file written by the native messaging host (the browser extension). Only our own files are read.
@@ -1790,6 +1812,17 @@ impl Ferry {
             }
         });
         dialog.present(self.window().map(|w| w.window().clone()).as_ref());
+    }
+
+    /// Takes a download off the list without asking (the D-Bus interface): an unfinished one is cancelled and its
+    /// partial data deleted; a finished file stays where it is.
+    pub fn remove_quietly(&self, id: u64) -> bool {
+        if self.get(id).is_none() {
+            return false;
+        }
+        self.remove_object(id);
+        self.send(Command::Cancel(id));
+        true
     }
 
     /// Moves finished files to the Trash (never deletes them for good) and says if any could not be moved.

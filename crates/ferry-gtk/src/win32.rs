@@ -20,6 +20,13 @@ use windows_sys::Win32::System::Threading::{
     GetCurrentProcess, OpenProcess, OpenProcessToken, PROCESS_SYNCHRONIZE, WaitForSingleObject,
 };
 
+/// Prints to the console Ferry was started from (cmd, PowerShell): a window program has none of its own.
+pub fn attach_parent_console() {
+    use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
+    // SAFETY: plain call; without a parent console it fails and output goes nowhere, as before.
+    unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
+}
+
 /// A string as Windows wants it: UTF-16, ending in a zero.
 pub fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
