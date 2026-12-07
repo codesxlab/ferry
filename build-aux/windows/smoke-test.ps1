@@ -92,6 +92,27 @@ $count = (FerryProcesses).Count
 if ($count -eq 1) { Pass 'the download went to the running Ferry' } else { Fail "$count instances after the browser host" }
 Screenshot 'ferry-windows-add.png'
 
+# The MCP server (and through it the app's D-Bus interface): the download from the browser host is listed.
+$psi = New-Object System.Diagnostics.ProcessStartInfo $exe, 'mcp'
+$psi.UseShellExecute = $false
+$psi.RedirectStandardInput = $true
+$psi.RedirectStandardOutput = $true
+$mcp = [System.Diagnostics.Process]::Start($psi)
+$mcp.StandardInput.WriteLine('{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}')
+$mcp.StandardInput.WriteLine('{"jsonrpc":"2.0","method":"notifications/initialized"}')
+$mcp.StandardInput.WriteLine('{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_downloads","arguments":{}}}')
+$mcp.StandardInput.Flush()
+function ReadLineWithin([int]$ms) {
+    $task = $mcp.StandardOutput.ReadLineAsync()
+    if ($task.Wait($ms)) { return $task.Result } else { return $null }
+}
+$hello = ReadLineWithin 20000
+$listed = ReadLineWithin 20000
+$mcp.StandardInput.Close()
+if (-not $mcp.WaitForExit(10000)) { $mcp.Kill() }
+if ($hello -match '"serverInfo"') { Pass 'MCP server answers' } else { Fail "MCP initialize: $hello" }
+if ($listed -match 'ferry-smoke-test\.bin') { Pass 'MCP lists the download (D-Bus interface works)' } else { Fail "MCP list: $listed" }
+
 # Ends Ferry and the session bus, then uninstalls.
 FerryProcesses | Stop-Process -Force
 $uninstaller = Join-Path $env:LOCALAPPDATA 'Programs\Ferry\unins000.exe'
