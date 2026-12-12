@@ -2,7 +2,9 @@ crates/ferry-gtk/src/add_dialog.rs
 crates/ferry-gtk/src/application.rs
 crates/ferry-gtk/src/browser.rs
 crates/ferry-gtk/src/checksum_dialog.rs
+crates/ferry-gtk/src/classic/dialogs.rs
 crates/ferry-gtk/src/classic/options.rs
+crates/ferry-gtk/src/classic/progress.rs
 crates/ferry-gtk/src/cli.rs
 crates/ferry-gtk/src/config.rs
 crates/ferry-gtk/src/details.rs

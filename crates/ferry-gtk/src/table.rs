@@ -346,6 +346,9 @@ impl Table {
         // Widths that fit typical values.
         for (id, column) in columns.iter() {
             let width = match *id {
+                "name" if classic => 120,
+                "added" if classic => 94,
+                "eta" if classic => 90,
                 "size" => 84,
                 "speed" => 88,
                 "status" => 104,

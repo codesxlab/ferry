@@ -49,6 +49,10 @@
       <default>true</default>
       <summary>Show the details pane under the download table</summary>
     </key>
+    <key name="show-progress-window" type="b">
+      <default>true</default>
+      <summary>Show the progress window for single downloads added in the classic layout</summary>
+    </key>
     <key name="details-height" type="i">
       <default>230</default>
       <summary>Height of the details pane in pixels</summary>
@@ -88,7 +92,7 @@
         <choice value="modern"/>
         <choice value="classic"/>
       </choices>
-      <default>'modern'</default>
+      <default>'classic'</default>
       <summary>Window layout</summary>
       <description>modern: a sidebar and a compact header; classic: a menu bar, a large toolbar, a category tree and a status bar.</description>
     </key>

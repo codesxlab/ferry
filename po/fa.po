@@ -3098,3 +3098,19 @@ msgstr "تنظیمات درون‌ریزی شد"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_درون‌ریزی"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "نمایش پیشرفت بارگیری‌های جدید"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "آینه‌ها"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "انتقال به _زباله‌دان"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "بارگیری در _آینده"

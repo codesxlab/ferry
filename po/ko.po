@@ -3078,3 +3078,19 @@ msgstr "설정을 가져왔습니다"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "가져오기(_I)"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "새 다운로드의 진행 상황 표시"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "미러"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "휴지통으로 이동(_T)"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "나중에 다운로드(_L)"

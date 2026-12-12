@@ -3178,3 +3178,19 @@ msgstr "استُوردت الإعدادات"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_استيراد"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "إظهار التقدم للتنزيلات الجديدة"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "المرايا"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "نقل إلى ال_مهملات"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "التنزيل _لاحقًا"

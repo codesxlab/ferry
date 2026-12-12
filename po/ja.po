@@ -3078,3 +3078,19 @@ msgstr "設定をインポートしました"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "インポート(_I)"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "新しいダウンロードの進捗を表示"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "ミラー"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "ゴミ箱に移動(_T)"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "後でダウンロード(_L)"

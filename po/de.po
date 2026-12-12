@@ -3098,3 +3098,19 @@ msgstr "Einstellungen importiert"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_Importieren"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "Fortschritt für neue Downloads anzeigen"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "Spiegelserver"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "In den _Papierkorb verschieben"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "_Später herunterladen"

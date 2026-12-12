@@ -1,4 +1,4 @@
-//! The details pane under the table: the segment bar with the connections of the selected download, and its
+//! Shared by the details pane and the classic progress window: the segment bar with the connections of the selected download, and its
 //! address, location and other facts.
 
 use std::cell::{Cell, RefCell};
@@ -33,6 +33,14 @@ struct Parts {
     current: RefCell<Option<(DownloadObject, glib::SignalHandlerId)>>,
     updating: Cell<bool>,
     ferry: Ferry,
+}
+
+impl Drop for Parts {
+    fn drop(&mut self) {
+        if let Some((d, handler)) = self.current.get_mut().take() {
+            d.disconnect(handler);
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -190,7 +198,7 @@ impl Details {
         match selected {
             [d] => {
                 let weak = Rc::downgrade(&self.0);
-                let handler = d.connect_notify_local(None, move |d, _| {
+                let handler = d.connect_updated(move |d| {
                     if let Some(p) = weak.upgrade() {
                         Details(p).update(d);
                     }
@@ -305,7 +313,7 @@ impl Details {
         p.updating.set(false);
 
         // Info.
-        for (key, _, value) in &p.info {
+        for (key, label, value) in &p.info {
             let text = match *key {
                 "url" => d.url(),
                 "path" => d.path(),
@@ -333,8 +341,14 @@ impl Details {
                 "finished" => full_time(d.finished()),
                 _ => String::new(),
             };
+            label.set_visible(!text.is_empty());
+            value.set_visible(!text.is_empty());
             value.set_label(&text);
         }
+    }
+
+    pub fn show_parts(&self) {
+        self.0.tabs.set_visible_child_name("parts");
     }
 
     /// Opens the info page (row menu: Properties).

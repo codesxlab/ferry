@@ -3118,3 +3118,19 @@ msgstr "Zaimportowano ustawienia"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_Importuj"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "Pokazuj postęp nowych pobrań"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "Serwery lustrzane"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "Przenieś do _kosza"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "Pobierz _później"

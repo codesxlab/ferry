@@ -7,8 +7,15 @@
   an icon in the notification area with Windows notifications, passwords in the Windows Credential Manager, suspend
   or shut down after a queue, and videos with yt-dlp, Deno and ffmpeg, which Ferry sets up when you ask. It opens
   in the classic layout, in a window with the system's own title bar.
-- **Classic layout:** the list keeps its column headers when it is empty, the details pane only shows for a selected
-  download, larger toolbar buttons with plain labels, and white panes.
+- **Classic layout:** collapse file types, unfinished downloads and queues in the category tree. The toolbar
+  groups related actions. The table shows progress percentages beside the bars and keeps its headers and grid
+  lines when empty. Linux and Windows now use this layout by default.
+- **Progress windows** show speed, time left, parts and connections for each download in the classic layout.
+  Double-click an unfinished download to reopen its window. The View menu controls automatic opening for new
+  single downloads.
+- **Classic dialogs** let you set a file name, start now or add a paused download, and open the file or
+  its folder when it finishes. Before cancelling, removing or clearing downloads, you can review the files.
+  Moving finished files to the Trash requires confirmation. If the move fails, the entry stays in the list.
 - **Mirrors:** more links to the same file; each is checked (size, byte ranges, sample bytes) before it gets parts of
   the download, and one that sends other bytes is dropped.
 - **FTP and FTPS** downloads, in parts where the server allows it.
@@ -29,8 +36,16 @@
   alanında simge ve Windows bildirimleri, şifreler Windows Kimlik Bilgileri Yöneticisi'nde, kuyruk bitince uyutma ya
   da kapatma, istenince kurulan yt-dlp, Deno ve ffmpeg ile videolar. Klasik görünümle ve Windows'un kendi başlık
   çubuğuyla açılır.
-- **Klasik görünüm:** liste boşken de sütun başlıklarıyla durur, ayrıntı paneli yalnız bir indirme seçilince açılır,
-  araç çubuğu düğmeleri daha büyük ve yazıları sade, paneller beyaz.
+- **Klasik görünüm:** kategori ağacında dosya türlerini, bitmemiş indirmeleri ve sıraları açıp kapatabilirsiniz.
+  Araç çubuğunda ilgili işlemler bir arada. Listede ilerleme çubuklarının yanında yüzde değerleri görünüyor.
+  Liste boşken de sütun başlıkları ve satır çizgileri kalıyor. Linux ve Windows'ta varsayılan görünüm artık klasik.
+- **İlerleme pencereleri** klasik görünümde her indirme için hızı, kalan süreyi, parçaları ve bağlantıları gösterir.
+  Yeniden açmak için bitmemiş indirmeye çift tıklayın. Tek tek eklenen indirmelerde pencerenin otomatik açılmasını
+  Görünüm menüsünden ayarlayabilirsiniz.
+- **Klasik pencerelerde** dosyaya ad verebilir, hemen indirebilir veya duraklatılmış olarak ekleyebilirsiniz.
+  İndirme bitince dosyayı veya klasörünü açabilirsiniz. İptal etmeden, listeden kaldırmadan veya listeyi
+  temizlemeden önce ilgili dosyaları görebilirsiniz. Biten dosyaları çöpe taşımak için onay gerekir. Taşıma
+  başarısız olursa kayıt listede kalır.
 - **Yansılar:** aynı dosyanın başka bağlantıları; her biri parça almadan önce denetlenir (boyut, bayt aralıkları,
   örnek baytlar), farklı bayt gönderen bırakılır.
 - **FTP ve FTPS** indirme, sunucu izin veriyorsa parçalı.

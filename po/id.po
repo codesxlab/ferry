@@ -3078,3 +3078,19 @@ msgstr "Pengaturan diimpor"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_Impor"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "Tampilkan Kemajuan Unduhan Baru"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "Server cermin"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "Pindahkan ke _Tong Sampah"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "Unduh _Nanti"

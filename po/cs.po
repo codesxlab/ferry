@@ -3118,3 +3118,19 @@ msgstr "Nastavení importováno"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_Importovat"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "Zobrazovat průběh nových stahování"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "Zrcadla"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "Přesunout do _koše"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "Stáhnout _později"

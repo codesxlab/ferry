@@ -14,6 +14,7 @@ use gettextrs::{gettext, ngettext};
 use gtk::{gdk, gio, glib};
 
 use crate::browser::in_flatpak;
+use crate::classic::dialogs::Confirmation;
 use crate::config::{self, APP_ID};
 use crate::download_object::{DownloadObject, DownloadState};
 use crate::format::fill;
@@ -184,6 +185,10 @@ impl Ferry {
 
     pub fn settings(&self) -> &gio::Settings {
         &self.0.settings
+    }
+
+    pub fn classic(&self) -> bool {
+        self.settings().string("interface-style") == "classic"
     }
 
     pub fn model(&self) -> &gio::ListStore {
@@ -757,12 +762,15 @@ impl Ferry {
             add_dialog::show_new(self, new);
             return;
         }
-        self.add(new);
+        let added = self.add(new);
         // Show the window: when D-Bus activation started us for this request there is none yet, and without one the
         // application would exit on its own after a few seconds.
         self.present();
         if let Some(w) = self.window() {
             w.toast(&gettext("Download added from the browser"));
+            if let Some(id) = added {
+                w.show_new_download(id);
+            }
         }
     }
 
@@ -1240,6 +1248,9 @@ impl Ferry {
     }
 
     fn remove_object(&self, id: u64) {
+        if let Some(w) = self.window() {
+            w.close_progress(id);
+        }
         if let Some(d) = self.get(id) {
             drop_preview(&d.path());
         }
@@ -1289,6 +1300,14 @@ impl Ferry {
 
     /// The optional "Download Finished" window with Open and Show in Folder.
     fn finished_dialog(&self, d: &DownloadObject) {
+        if self.classic() {
+            self.present();
+            if let Some(w) = self.window() {
+                w.close_progress(d.id());
+            }
+            crate::classic::dialogs::finished(self, d);
+            return;
+        }
         let body =
             format!("{}\n{} · {}", d.name(), format::size(d.size()), add_dialog::display_path(Path::new(&d.path())));
         let dialog = adw::AlertDialog::builder()
@@ -1365,23 +1384,10 @@ impl Ferry {
         self.action("resume-all", |f| {
             f.for_each(|d| matches!(d.state(), DownloadState::Paused | DownloadState::Failed), Command::Resume)
         });
-        self.action("clear-finished", |f| {
-            let done: Vec<u64> =
-                f.0.by_id.borrow().values().filter(|d| d.state() == DownloadState::Completed).map(|d| d.id()).collect();
-            for id in done {
-                f.remove_object(id);
-                f.send(Command::Cancel(id));
-            }
-        });
-        self.action("clear-cancelled", |f| {
-            let gone: Vec<u64> =
-                f.0.by_id.borrow().values().filter(|d| d.state() == DownloadState::Cancelled).map(|d| d.id()).collect();
-            for id in gone {
-                f.remove_object(id);
-            }
-        });
+        self.action("clear-finished", |f| f.clear(DownloadState::Completed));
+        self.action("clear-cancelled", |f| f.clear(DownloadState::Cancelled));
         self.action("preferences", |f| {
-            if f.0.settings.string("interface-style") == "classic" {
+            if f.classic() {
                 crate::classic::options::show(f);
             } else {
                 preferences::show(f);
@@ -1713,6 +1719,11 @@ impl Ferry {
 
     /// Asks first, then cancels the unfinished ones and deletes their partial data.
     pub fn cancel_all_of(&self, list: &[DownloadObject]) {
+        let parent = self.window().map(|w| w.window().clone());
+        self.confirm_cancel(list, parent.as_ref().map(|w| w.upcast_ref()));
+    }
+
+    pub fn confirm_cancel(&self, list: &[DownloadObject], parent: Option<&gtk::Window>) {
         let targets: Vec<DownloadObject> = list.iter().filter(|d| !d.state().is_over()).cloned().collect();
         let Some(first) = targets.first() else { return };
         let body = if targets.len() == 1 {
@@ -1729,109 +1740,178 @@ impl Ferry {
                 &[&targets.len().to_string()],
             )
         };
+        let title = gettext("Cancel Download?");
+        let keep =
+            if targets.iter().any(|d| d.state().is_active()) { gettext("_Keep Downloading") } else { gettext("_Keep") };
+        let cancel = gettext("_Cancel Download");
+        let weak = self.downgrade();
+        let ids: Vec<u64> = targets.iter().map(|d| d.id()).collect();
+        let confirm = move || {
+            if let Some(f) = weak.upgrade() {
+                for &id in &ids {
+                    if f.get(id).is_some_and(|d| !d.state().is_over()) {
+                        f.send(Command::Cancel(id));
+                    }
+                }
+            }
+        };
+        if self.classic() {
+            Confirmation {
+                title: &title,
+                message: &body,
+                downloads: &targets,
+                accept: &cancel,
+                keep: &keep,
+                trash: None,
+            }
+            .show(parent, move |_| confirm());
+            return;
+        }
         let dialog = adw::AlertDialog::builder()
-            .heading(gettext("Cancel Download?"))
+            .heading(title)
             .body(body)
             .default_response("keep")
             .close_response("keep")
             .build();
-        let keep =
-            if targets.iter().any(|d| d.state().is_active()) { gettext("_Keep Downloading") } else { gettext("_Keep") };
-        dialog.add_responses(&[("keep", &keep), ("cancel", &gettext("_Cancel Download"))]);
+        dialog.add_responses(&[("keep", &keep), ("cancel", &cancel)]);
         dialog.set_response_appearance("cancel", adw::ResponseAppearance::Destructive);
-        let weak = self.weak();
-        let ids: Vec<u64> = targets.iter().map(|d| d.id()).collect();
         dialog.connect_response(None, move |_, response| {
-            if response == "cancel"
-                && let Some(inner) = weak.upgrade()
-            {
-                let f = Ferry(inner);
-                for id in &ids {
-                    f.send(Command::Cancel(*id));
-                }
+            if response == "cancel" {
+                confirm();
             }
         });
-        dialog.present(self.window().map(|w| w.window().clone()).as_ref());
+        dialog.present(parent);
     }
 
-    /// Removes entries from the list, after asking. Unfinished downloads are cancelled, which deletes their partial
-    /// data; finished files stay on disk unless the user also asks to move them to the Trash.
-    pub fn remove_all_of(&self, list: &[DownloadObject]) {
-        let Some(first) = list.first() else { return };
-        let ids: Vec<u64> = list.iter().map(|d| d.id()).collect();
-        let unfinished = list.iter().filter(|d| !d.state().is_over()).count();
-        let files: Vec<PathBuf> = list
-            .iter()
-            .filter(|d| d.state() == DownloadState::Completed && !d.path().is_empty())
-            .map(|d| PathBuf::from(d.path()))
-            .filter(|p| p.is_file())
-            .collect();
-
-        let mut body = if list.len() == 1 {
-            // Translators: the placeholder is a file name
-            fill(&gettext("“{}” is removed from the list."), &[&first.name()])
-        } else {
-            // Translators: the placeholder is a number of downloads
-            fill(
-                &ngettext(
-                    "{} download is removed from the list.",
-                    "{} downloads are removed from the list.",
-                    list.len() as u32,
-                ),
-                &[&list.len().to_string()],
-            )
+    /// Clearing history never offers to trash files. Recheck the state on confirmation:
+    /// another window or the command line may have restarted a download in the meantime.
+    fn clear(&self, state: DownloadState) {
+        let list: Vec<_> = self.model().iter::<DownloadObject>().flatten().filter(|d| d.state() == state).collect();
+        if list.is_empty() {
+            return;
+        }
+        let weak = self.downgrade();
+        let ids: Vec<_> = list.iter().map(|d| d.id()).collect();
+        let clear = move || {
+            if let Some(f) = weak.upgrade() {
+                for &id in &ids {
+                    if f.get(id).is_some_and(|d| d.state() == state) {
+                        f.remove_quietly(id);
+                    }
+                }
+            }
         };
-        if unfinished > 0 {
-            body.push(' ');
-            body.push_str(&ngettext(
-                "The unfinished download is cancelled and its partly downloaded data is deleted.",
-                "Unfinished downloads are cancelled and their partly downloaded data is deleted.",
-                unfinished as u32,
-            ));
+        if !self.classic() {
+            clear();
+            return;
+        }
+        let parent = self.window().map(|w| w.window().clone());
+        Confirmation {
+            title: &ngettext("Remove Download?", "Remove Downloads?", list.len() as u32),
+            message: &removal_message(&list),
+            downloads: &list,
+            accept: &gettext("Remove From _List"),
+            keep: &gettext("_Cancel"),
+            trash: None,
+        }
+        .show(parent.as_ref().map(|p| p.upcast_ref()), move |_| clear());
+    }
+
+    pub fn remove_all_of(&self, list: &[DownloadObject]) {
+        self.request_removal(list, false);
+    }
+
+    pub fn trash_all_of(&self, list: &[DownloadObject]) {
+        self.request_removal(list, true);
+    }
+
+    /// The trash option applies only to the finished files shown in the confirmation.
+    fn request_removal(&self, list: &[DownloadObject], trash_selected: bool) {
+        if list.is_empty() {
+            return;
+        }
+        let mut files: HashMap<PathBuf, Vec<u64>> = HashMap::new();
+        let mut other = Vec::new();
+        for d in list {
+            let path = PathBuf::from(d.path());
+            if d.state().is_finished() && path.is_file() {
+                files.entry(path).or_default().push(d.id());
+            } else {
+                other.push((d.id(), d.state().is_over()));
+            }
+        }
+        if trash_selected && !other.is_empty() {
+            if let Some(w) = self.window() {
+                w.toast(&gettext("The file could not be opened. Was it moved or deleted?"));
+            }
+            return;
+        }
+        let trash_label = (!files.is_empty()).then(|| {
+            let label = ngettext(
+                "Also move the downloaded file to the _Trash",
+                "Also move the {} downloaded files to the _Trash",
+                files.len() as u32,
+            );
+            fill(&label, &[&files.len().to_string()])
+        });
+        let weak = self.downgrade();
+        let confirm = move |trash: bool| {
+            let Some(f) = weak.upgrade() else { return };
+            for &(id, was_over) in &other {
+                // A restart while this dialog was open was not part of the confirmation.
+                if f.get(id).is_some_and(|d| !was_over || d.state().is_over()) {
+                    f.remove_quietly(id);
+                }
+            }
+            if trash {
+                f.move_to_trash(files.clone());
+            } else {
+                for (path, ids) in &files {
+                    f.remove_finished(path, ids);
+                }
+            }
+        };
+        let title = ngettext("Remove Download?", "Remove Downloads?", list.len() as u32);
+        let body = removal_message(list);
+        let parent = self.window().map(|w| w.window().clone());
+        if self.classic() {
+            Confirmation {
+                title: &title,
+                message: &body,
+                downloads: list,
+                accept: &gettext("Remove From _List"),
+                keep: &gettext("_Cancel"),
+                trash: trash_label.as_deref().map(|label| (label, trash_selected)),
+            }
+            .show(parent.as_ref().map(|p| p.upcast_ref()), confirm);
+            return;
         }
         let dialog = adw::AlertDialog::builder()
-            .heading(ngettext("Remove Download?", "Remove Downloads?", list.len() as u32))
+            .heading(title)
             .body(body)
             .default_response("remove")
             .close_response("cancel")
             .build();
         dialog.add_responses(&[("cancel", &gettext("_Cancel")), ("remove", &gettext("_Remove"))]);
         dialog.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
-        let trash = (!files.is_empty()).then(|| {
-            let label = ngettext(
-                "Also move the downloaded file to the _Trash",
-                "Also move the {} downloaded files to the _Trash",
-                files.len() as u32,
-            );
-            let check = gtk::CheckButton::builder()
-                .label(fill(&label, &[&files.len().to_string()]))
-                .use_underline(true)
-                .halign(gtk::Align::Center)
-                .build();
+        let trash = trash_label.map(|label| {
+            let check = gtk::CheckButton::builder().label(label).use_underline(true).halign(gtk::Align::Center).build();
             // With files at stake, Enter should not be what deletes them.
-            let d = dialog.clone();
+            let d = dialog.downgrade();
             check.connect_toggled(move |c| {
-                d.set_default_response(Some(if c.is_active() { "cancel" } else { "remove" }))
+                if let Some(d) = d.upgrade() {
+                    d.set_default_response(Some(if c.is_active() { "cancel" } else { "remove" }));
+                }
             });
             dialog.set_extra_child(Some(&check));
             check
         });
-        let weak = self.weak();
         dialog.connect_response(None, move |_, response| {
-            if response != "remove" {
-                return;
-            }
-            let Some(inner) = weak.upgrade() else { return };
-            let f = Ferry(inner);
-            for id in &ids {
-                f.remove_object(*id);
-                f.send(Command::Cancel(*id));
-            }
-            if trash.as_ref().is_some_and(|c| c.is_active()) {
-                f.move_to_trash(files.clone());
+            if response == "remove" {
+                confirm(trash.as_ref().is_some_and(|c| c.is_active()));
             }
         });
-        dialog.present(self.window().map(|w| w.window().clone()).as_ref());
+        dialog.present(parent.as_ref());
     }
 
     /// Takes a download off the list without asking (the D-Bus interface): an unfinished one is cancelled and its
@@ -1845,19 +1925,35 @@ impl Ferry {
         true
     }
 
-    /// Moves finished files to the Trash (never deletes them for good) and says if any could not be moved.
-    fn move_to_trash(&self, files: Vec<PathBuf>) {
-        let weak = self.weak();
+    fn still_finished(&self, id: u64, path: &Path) -> bool {
+        self.get(id).is_some_and(|d| d.state().is_finished() && Path::new(&d.path()) == path)
+    }
+
+    fn remove_finished(&self, path: &Path, ids: &[u64]) {
+        for &id in ids {
+            if self.still_finished(id, path) {
+                self.remove_quietly(id);
+            }
+        }
+    }
+
+    /// Keep the entries if the system Trash is unavailable. Multiple history entries may refer to one file.
+    fn move_to_trash(&self, files: HashMap<PathBuf, Vec<u64>>) {
+        let weak = self.downgrade();
         glib::spawn_future_local(async move {
             let mut failed = Vec::new();
-            for path in files {
-                let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                if gio::File::for_path(&path).trash_future(glib::Priority::DEFAULT).await.is_err() {
-                    failed.push(name);
+            for (path, ids) in files {
+                let Some(f) = weak.upgrade() else { return };
+                if !ids.iter().any(|&id| f.still_finished(id, &path)) {
+                    continue;
+                }
+                if path.is_file() && gio::File::for_path(&path).trash_future(glib::Priority::DEFAULT).await.is_ok() {
+                    f.remove_finished(&path, &ids);
+                } else {
+                    failed.push(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                 }
             }
-            let Some(inner) = weak.upgrade() else { return };
-            let Some(w) = Ferry(inner).window() else { return };
+            let Some(w) = weak.upgrade().and_then(|f| f.window()) else { return };
             match failed.as_slice() {
                 [] => {}
                 // Translators: the placeholder is a file name
@@ -2013,6 +2109,33 @@ pub fn data_dir() -> PathBuf {
 /// The file name a link suggests: the last part of its path, decoded.
 pub fn url_name_of(url: &str) -> Option<String> {
     glib::Uri::parse(url, glib::UriFlags::NONE).ok().and_then(|u| url_name(&u.path()))
+}
+
+fn removal_message(list: &[DownloadObject]) -> String {
+    let unfinished = list.iter().filter(|d| !d.state().is_over()).count();
+    let mut body = if list.len() == 1 {
+        // Translators: the placeholder is a file name
+        fill(&gettext("“{}” is removed from the list."), &[&list[0].name()])
+    } else {
+        // Translators: the placeholder is a number of downloads
+        fill(
+            &ngettext(
+                "{} download is removed from the list.",
+                "{} downloads are removed from the list.",
+                list.len() as u32,
+            ),
+            &[&list.len().to_string()],
+        )
+    };
+    if unfinished > 0 {
+        body.push(' ');
+        body.push_str(&ngettext(
+            "The unfinished download is cancelled and its partly downloaded data is deleted.",
+            "Unfinished downloads are cancelled and their partly downloaded data is deleted.",
+            unfinished as u32,
+        ));
+    }
+    body
 }
 
 /// The last path segment of a URL path, percent-decoded, as a first guess at the file name.

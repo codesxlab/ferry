@@ -3098,3 +3098,19 @@ msgstr "सेटिंग्स आयात की गईं"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "आयात करें(_I)"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "नए डाउनलोड की प्रगति दिखाएँ"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "मिरर"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "_कूड़ेदान में भेजें"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "_बाद में डाउनलोड करें"

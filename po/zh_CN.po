@@ -3078,3 +3078,19 @@ msgstr "设置已导入"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "导入(_I)"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "显示新下载的进度"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "镜像"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "移至回收站(_T)"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "稍后下载(_L)"

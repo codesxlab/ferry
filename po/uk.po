@@ -3118,3 +3118,19 @@ msgstr "Налаштування імпортовано"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_Імпортувати"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "Показувати перебіг нових завантажень"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "Дзеркала"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "Перемістити до _смітника"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "Завантажити _пізніше"

@@ -11,70 +11,164 @@ row progressbar progress {
 
 /* ---- classic layout ---- */
 
-/* The toolbar with large buttons: icon above its label. */
+/* Keep the same chrome in light and dark themes. */
+.classic-menubar {
+  padding: 0 3px;
+  background: @view_bg_color;
+  border-bottom: 1px solid alpha(currentColor, 0.16);
+}
+.classic-menubar > item {
+  padding: 3px 6px;
+  border-radius: 2px;
+}
 .classic-toolbar {
-  padding: 4px 6px;
-  border-bottom: 1px solid alpha(currentColor, 0.12);
+  padding: 3px 5px;
+  background: linear-gradient(to bottom, @view_bg_color, mix(@window_bg_color, @window_fg_color, 0.055));
+  border-bottom: 1px solid alpha(currentColor, 0.23);
 }
 .classic-toolbar > button {
-  padding: 4px 10px;
-  min-width: 64px;
+  padding: 3px 4px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 0.93em;
+  font-weight: normal;
+}
+.classic-toolbar > button label {
+  margin: 0 3px;
+  min-width: 54px;
 }
 .classic-toolbar > separator {
-  margin: 6px 4px;
+  margin: 3px 4px;
+  background: alpha(currentColor, 0.18);
+  box-shadow: 1px 0 alpha(@view_bg_color, 0.8);
 }
-/* Plain dark text, in a window at the back too; an unavailable button fades as a whole. */
+.classic-menubar > item:hover,
+.classic-toolbar > button:hover {
+  background: alpha(@accent_bg_color, 0.14);
+  border-color: alpha(@accent_bg_color, 0.5);
+}
+.classic-toolbar > button:active {
+  background: alpha(@accent_bg_color, 0.25);
+}
 .classic-menubar > item,
-.classic-toolbar > button label,
-.classic-toolbar > button:backdrop label {
+.classic-toolbar > button label {
   color: @window_fg_color;
 }
 .classic-toolbar > button:disabled {
   filter: none;
 }
 .classic-toolbar > button:disabled > box {
-  opacity: 0.45;
-}
-.classic-toolbar > button:disabled label {
-  color: @window_fg_color;
+  opacity: 0.6;
 }
 
-.classic-toolbar > button label {
-  font-weight: normal;
+/* The tree and table share one header line. */
+.classic .classic-tree,
+.classic .tree-heading,
+.classic .data-table {
+  font-size: 0.94em;
 }
-/* Column headers in plain text, not as faint small capitals. */
-.classic columnview > header > button > box,
-.classic columnview > header > button:hover > box {
-  color: @window_fg_color;
-  font-weight: normal;
-  font-size: inherit;
-}
-
-/* White panes, as lists usually are. */
 .classic .classic-pane,
 .classic .classic-pane columnview,
 .classic .classic-pane scrolledwindow {
   background-color: @view_bg_color;
 }
 .classic .classic-pane {
-  border-color: alpha(currentColor, 0.18);
-}
-
-/* The category tree and the list sit in plain framed panes. */
-.classic-pane {
   border-radius: 0;
+  border-color: alpha(currentColor, 0.26);
+}
+.classic .tree-heading,
+.classic columnview > header {
+  background: linear-gradient(to bottom, @view_bg_color, mix(@view_bg_color, @view_fg_color, 0.07));
+  border-bottom: 1px solid alpha(currentColor, 0.2);
+  box-shadow: none;
+}
+.classic .tree-heading,
+.classic columnview > header > button {
+  min-height: 26px;
+  padding: 0 6px;
+}
+.classic .tree-heading {
+  font-weight: 600;
+}
+.classic columnview > header > button > box,
+.classic columnview > header > button:hover > box {
+  color: @window_fg_color;
+  font-weight: normal;
+  font-size: inherit;
+}
+.classic columnview > listview {
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 22px,
+    alpha(@view_fg_color, 0.08) 22px, alpha(@view_fg_color, 0.08) 23px);
+}
+.classic columnview > listview > row {
+  background-color: @view_bg_color;
+  min-height: 22px;
+}
+.classic columnview > listview > row > cell {
+  padding: 1px 5px;
+}
+.classic columnview progressbar trough,
+.classic columnview progressbar progress {
+  min-width: 0;
+  min-height: 10px;
+  border-radius: 1px;
+}
+.classic columnview progressbar progress {
+  background: linear-gradient(to bottom, #72cc75, #33a453);
 }
 list.classic-tree {
   background: none;
+  padding-top: 2px;
 }
 list.classic-tree > row {
-  padding: 3px 6px;
+  padding: 0 6px;
+  min-height: 23px;
   border-radius: 0;
 }
-
+list.classic-tree > row:hover,
+.classic columnview > listview > row:hover {
+  background-color: mix(@view_bg_color, @accent_bg_color, 0.09);
+}
+list.classic-tree > row:selected,
+.classic columnview > listview > row:selected {
+  background-color: mix(@view_bg_color, @accent_bg_color, 0.23);
+  color: @view_fg_color;
+}
+.classic-tree button.tree-toggle {
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+  color: @view_fg_color;
+  background: @view_bg_color;
+  border: 1px solid alpha(@view_fg_color, 0.45);
+  border-radius: 2px;
+  box-shadow: none;
+  font-size: 12px;
+}
+.classic-tree button.tree-toggle:hover {
+  border-color: @accent_bg_color;
+  color: @accent_color;
+}
+.classic-tree .tree-guide {
+  margin-left: 7px;
+  min-width: 25px;
+  border-left: 1px solid alpha(currentColor, 0.24);
+  background: linear-gradient(alpha(currentColor, 0.28), alpha(currentColor, 0.28)) left center / 100% 1px no-repeat;
+}
+.classic-tree .tree-guide:dir(rtl) {
+  margin-left: 0;
+  margin-right: 7px;
+  border-left: none;
+  border-right: 1px solid alpha(currentColor, 0.24);
+}
 .classic-statusbar {
   padding: 3px 10px;
-  border-top: 1px solid alpha(currentColor, 0.12);
+  border-top: 1px solid alpha(currentColor, 0.16);
+}
+.classic-statusbar .transfer-rate {
+  border-left: 1px solid alpha(currentColor, 0.18);
+  padding-left: 12px;
 }
 
 /* ---- classic options window ---- */
@@ -91,7 +185,7 @@ list.classic-tree > row {
   font-weight: normal;
 }
 .options-tabs button.options-tab:checked {
-  background: var(--window-bg-color, @window_bg_color);
+  background: @window_bg_color;
   font-weight: bold;
 }
 .options-page {
@@ -103,4 +197,107 @@ frame.options-group > label {
 }
 .options-list-frame {
   border: 1px solid alpha(currentColor, 0.15);
+}
+
+/* Classic per-download window. */
+.transfer-heading {
+  background: @view_bg_color;
+  border-bottom: 1px solid alpha(currentColor, 0.18);
+  padding: 10px 14px;
+}
+.transfer-summary {
+  padding: 12px 14px;
+  border-bottom: 1px solid alpha(currentColor, 0.18);
+}
+.transfer-summary progressbar trough,
+.transfer-summary progressbar progress {
+  min-height: 16px;
+  border-radius: 2px;
+}
+.transfer-summary progressbar progress {
+  background: linear-gradient(to bottom, #72cc75, #33a453);
+}
+.transfer-window stackswitcher button,
+.transfer-window spinbutton,
+.transfer-actions button {
+  border-radius: 3px;
+  font-weight: normal;
+  min-height: 26px;
+  padding: 2px 10px;
+}
+.transfer-actions {
+  padding: 10px 12px;
+  border-top: 1px solid alpha(currentColor, 0.18);
+}
+
+/* Classic task and confirmation windows. */
+.classic-dialog {
+  font-size: 0.95em;
+}
+.classic-dialog .dialog-content {
+  background: @view_bg_color;
+  padding: 14px 16px;
+}
+.classic-dialog .dialog-files {
+  border: 1px solid alpha(currentColor, 0.21);
+  background: mix(@view_bg_color, @window_bg_color, 0.7);
+}
+.classic-dialog .dialog-file {
+  padding: 8px 10px;
+}
+.classic-dialog .dialog-files listview,
+.classic-dialog .dialog-files listview row {
+  background: transparent;
+  padding: 0;
+}
+.classic-dialog .dialog-actions {
+  padding: 10px 12px;
+  background: linear-gradient(to bottom, @window_bg_color, mix(@window_bg_color, @window_fg_color, 0.045));
+  border-top: 1px solid alpha(currentColor, 0.18);
+}
+.classic-dialog button,
+.classic-dialog entry,
+.classic-dialog spinbutton {
+  min-height: 26px;
+  border-radius: 2px;
+  font-weight: normal;
+}
+.classic-dialog .dialog-actions > button,
+.classic-dialog .browse-button {
+  min-width: 70px;
+  padding: 2px 10px;
+  background: linear-gradient(to bottom, @view_bg_color, mix(@view_bg_color, @view_fg_color, 0.08));
+  color: @view_fg_color;
+  border: 1px solid alpha(@view_fg_color, 0.32);
+}
+.classic-dialog .dialog-actions > button.default,
+.classic-dialog .dialog-actions > button:hover,
+.classic-dialog .browse-button:hover {
+  border-color: @accent_bg_color;
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.35);
+  background: mix(@view_bg_color, @accent_bg_color, 0.09);
+}
+.classic-dialog .dialog-actions > button:active {
+  background: mix(@view_bg_color, @accent_bg_color, 0.22);
+}
+.classic-dialog .dialog-actions > button:disabled {
+  opacity: 0.5;
+}
+.classic-dialog .dialog-actions > button.danger,
+.classic-dialog .dialog-actions > button.destructive-text {
+  color: @destructive_color;
+}
+.classic-dialog .form-grid entry {
+  padding: 1px 6px;
+  border: 1px solid alpha(currentColor, 0.30);
+  background: @view_bg_color;
+}
+.classic-dialog .boxed-list {
+  border-radius: 2px;
+  box-shadow: none;
+  border: 1px solid alpha(currentColor, 0.2);
+}
+.classic-dialog .boxed-list > row {
+  border-radius: 0;
+  min-height: 36px;
 }

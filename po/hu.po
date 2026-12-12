@@ -3098,3 +3098,19 @@ msgstr "Beállítások importálva"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_Importálás"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "Új letöltések folyamatának megjelenítése"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "Tükörszerverek"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "Áthelyezés a _Kukába"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "Letöltés _később"

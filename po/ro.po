@@ -3118,3 +3118,19 @@ msgstr "Setări importate"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_Importă"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "Arată progresul descărcărilor noi"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "Servere oglindă"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "Mută la _coș"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "Descarcă mai _târziu"

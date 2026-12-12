@@ -3132,3 +3132,35 @@ msgstr "Ayarlar içe aktarıldı"
 #: crates/ferry-gtk/src/settings_io.rs
 msgid "_Import"
 msgstr "_İçe Aktar"
+
+#: crates/ferry-gtk/src/window.rs
+msgid "Show Progress for New Downloads"
+msgstr "Yeni İndirmelerde İlerleme Penceresini Göster"
+
+#: crates/ferry-gtk/src/details.rs
+msgid "Mirrors"
+msgstr "Yansılar"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Mirrors (Optional)"
+msgstr "Yansılar (İsteğe Bağlı)"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Mirrors, one link per line"
+msgstr "Yansılar, her satıra bir bağlantı"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Other links to the same file, one per line; each is checked before it is used"
+msgstr "Aynı dosyanın diğer bağlantılarını ayrı satırlara yazın. Ferry her bağlantıyı kullanmadan önce denetler."
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Each line must be an http, https or ftp link"
+msgstr "Her satırda bir http, https veya ftp bağlantısı olmalı"
+
+#: crates/ferry-gtk/src/classic/dialogs.rs crates/ferry-gtk/src/window.rs
+msgid "Move to _Trash"
+msgstr "_Çöpe Taşı"
+
+#: crates/ferry-gtk/src/add_dialog.rs
+msgid "Download _Later"
+msgstr "_Sonra İndir"
