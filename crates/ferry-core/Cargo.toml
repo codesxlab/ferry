@@ -15,10 +15,13 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 percent-encoding = "2.3"
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream", "charset", "system-proxy", "socks"] }
 rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12", "logging", "prefer-post-quantum"] }
+rustls-platform-verifier = "0.7"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
+suppaftp = { version = "13.1", default-features = false, features = ["tokio", "tokio-rustls-aws-lc-rs"] }
 thiserror = "2"
 tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "time", "sync", "fs", "io-util", "net", "process"] }
+tokio-rustls = { version = "0.26", default-features = false }
 tokio-util = "0.7"
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }

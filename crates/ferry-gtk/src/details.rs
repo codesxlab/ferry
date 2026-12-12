@@ -1,4 +1,4 @@
-//! The details pane under the table: the segment bar with the connections of the selected download, and its
+//! Shared by the details pane and the classic progress window: the segment bar with the connections of the selected download, and its
 //! address, location and other facts.
 
 use std::cell::{Cell, RefCell};
@@ -35,10 +35,18 @@ struct Parts {
     ferry: Ferry,
 }
 
+impl Drop for Parts {
+    fn drop(&mut self) {
+        if let Some((d, handler)) = self.current.get_mut().take() {
+            d.disconnect(handler);
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct Details(Rc<Parts>);
 
-fn info_keys() -> [(&'static str, String); 9] {
+fn info_keys() -> [(&'static str, String); 10] {
     [
         ("url", gettext("Address")),
         ("path", gettext("Saved To")),
@@ -47,6 +55,7 @@ fn info_keys() -> [(&'static str, String); 9] {
         ("host", gettext("Server")),
         ("resumable", gettext("Can Resume")),
         ("checksum", gettext("Checksum")),
+        ("mirrors", gettext("Mirrors")),
         ("added", gettext("Added")),
         // Translators: the time a download finished
         ("finished", pgettext("time", "Finished")),
@@ -189,7 +198,7 @@ impl Details {
         match selected {
             [d] => {
                 let weak = Rc::downgrade(&self.0);
-                let handler = d.connect_notify_local(None, move |d, _| {
+                let handler = d.connect_updated(move |d| {
                     if let Some(p) = weak.upgrade() {
                         Details(p).update(d);
                     }
@@ -244,7 +253,7 @@ impl Details {
         };
         p.summary.set_label(&summary);
         let full_segments = if state == DownloadState::Completed && size > 0 {
-            vec![ferry_core::segments::SegmentView { start: 0, end: size, pos: size, busy: false, speed: 0 }]
+            vec![ferry_core::segments::SegmentView { start: 0, end: size, pos: size, busy: false, speed: 0, source: 0 }]
         } else {
             segments.clone()
         };
@@ -287,7 +296,7 @@ impl Details {
                 row.0[1].set_label(&range);
                 row.0[2].set_label(&pct);
                 row.0[3].set_label(&format::speed(s.speed));
-                row.0[4].set_label(&host);
+                row.0[4].set_label(&d.source_host(s.source));
             }
         }
         drop(rows);
@@ -304,7 +313,7 @@ impl Details {
         p.updating.set(false);
 
         // Info.
-        for (key, _, value) in &p.info {
+        for (key, label, value) in &p.info {
             let text = match *key {
                 "url" => d.url(),
                 "path" => d.path(),
@@ -327,12 +336,19 @@ impl Details {
                     }
                 }
                 "checksum" => checksum_text(d),
+                "mirrors" => mirrors_text(d),
                 "added" => full_time(d.added()),
                 "finished" => full_time(d.finished()),
                 _ => String::new(),
             };
+            label.set_visible(!text.is_empty());
+            value.set_visible(!text.is_empty());
             value.set_label(&text);
         }
+    }
+
+    pub fn show_parts(&self) {
+        self.0.tabs.set_visible_child_name("parts");
     }
 
     /// Opens the info page (row menu: Properties).
@@ -352,6 +368,51 @@ fn checksum_text(d: &DownloadObject) -> String {
     };
     let head = if state.is_empty() { c.algo.name().to_string() } else { format!("{} · {state}", c.algo.name()) };
     format!("{head}\n{}", c.hex)
+}
+
+/// The mirrors: what the engine found this session, or how many there are until it checked them.
+fn mirrors_text(d: &DownloadObject) -> String {
+    let status = d.mirror_status();
+    if !status.is_empty() {
+        return status;
+    }
+    let count = d.mirror_list().len();
+    if count == 0 {
+        return String::new();
+    }
+    // Translators: the placeholder is a number of mirrors
+    fill(
+        &ngettext(
+            "{} mirror, checked when the download starts",
+            "{} mirrors, checked when the download starts",
+            count as u32,
+        ),
+        &[&count.to_string()],
+    )
+}
+
+/// What the engine said about the mirrors of a download, ready to show.
+pub fn mirror_status(used: usize, dropped: &[(String, ferry_core::MirrorIssue)]) -> String {
+    use ferry_core::MirrorIssue as M;
+    // Translators: the placeholder is a number of mirrors
+    let mut text = fill(&ngettext("{} mirror in use", "{} mirrors in use", used as u32), &[&used.to_string()]);
+    for (link, issue) in dropped {
+        let host = ferry_core::parse_link(link).map_or_else(|| link.clone(), |l| l.host);
+        let why = match issue {
+            M::BadLink => gettext("not a download link"),
+            // Translators: the placeholder is a technical error message
+            M::Unreachable(e) => fill(&gettext("could not be reached ({})"), &[e]),
+            M::NoRanges => gettext("its server does not send parts of files"),
+            M::OtherSize => gettext("a file of another size"),
+            M::OtherContent => gettext("a different file"),
+            // Translators: the placeholder is a technical error message
+            M::Failed(e) => fill(&gettext("stopped working ({})"), &[e]),
+        };
+        // Translators: a mirror left out; the placeholders are its server and why
+        text.push('\n');
+        text.push_str(&fill(&gettext("Not used: {}, {}"), &[&host, &why]));
+    }
+    text
 }
 
 fn full_time(unix: i64) -> String {

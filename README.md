@@ -30,12 +30,16 @@ aria2 underneath).
 
 - **Faster on most servers.** A file is fetched over up to 32 HTTP connections at once. When a connection finishes
   its part, it takes over half of the slowest remaining part, so all connections stay busy until the end.
-- **See every part and connection.** The details pane draws the file as a bar of its parts and lists each
-  connection with its range, progress and speed. Add or remove connections while the download runs.
-- **A download manager layout, in two styles.** A sidebar with download states, file types and queues (with
-  counts), a table with sortable columns you can show or hide, a toolbar and a right-click menu. Choose the modern
-  GNOME style, which folds into a single column on a narrow window or a phone, or the classic style with a menu bar,
-  a large toolbar and a status bar.
+- **Follow each download.** The classic layout is the default on Linux and Windows. Each download you add
+  individually opens a progress window with speed, time left and a map of the file's parts. Change the number
+  of connections, pause or resume there. Closing the window keeps the transfer going. Double-click an unfinished
+  download to bring it back. You can turn off automatic opening in the View menu.
+- **Two layouts.** The classic layout has a menu bar, a large toolbar, a collapsible category tree and a status
+  bar. The modern GNOME layout shows details below the table and folds into a single column on narrow screens.
+  Both have sortable columns, file types and queues.
+- **Start now or later.** In the classic layout, Download Later adds a paused entry. Select it and choose Resume
+  to start. Remove From List keeps finished files. Move to Trash also moves them to the system Trash. Removing
+  unfinished downloads cancels them and deletes their partial data.
 - **Never starts over by accident.** Progress is saved next to the file (`name.part` + `name.ferry`). After a pause,
   a dropped connection, closing the app or a reboot, the download continues where it stopped. It only starts over
   when the server's file really changed (ETag, Last-Modified or size).
@@ -182,6 +186,28 @@ flatpak run org.flatpak.Builder --user --install --force-clean build-dir build-a
 Browser store listings are planned. Browsers installed as Flatpak or Snap cannot start other programs, so the
 extension only works with browsers installed from your distribution or the vendor's package.
 
+## Command line and AI assistants
+
+The running app can be driven from a terminal; `add` starts Ferry when it is not running:
+
+```sh
+ferry list                                  # the downloads, numbered
+ferry add https://example.com/file.iso --folder ~/ISOs --checksum SHA256
+ferry pause 3 · ferry resume 3 · ferry remove 3
+```
+
+`ferry mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server on stdin/stdout, so AI assistants
+(Claude, Cursor, VS Code…) can list, add, pause, resume and remove downloads. It opens no network port, and removing
+never deletes a finished file. Both add into your download folder (or a folder inside it) directly; for any other
+folder Ferry shows the add dialog and waits for you to confirm, so no program can drop a file where it would run.
+For example in Claude Desktop's `claude_desktop_config.json`:
+
+```json
+{ "mcpServers": { "ferry": { "command": "ferry", "args": ["mcp"] } } }
+```
+
+With the Flatpak, use `"command": "flatpak", "args": ["run", "io.github.codesxlab.Ferry", "mcp"]`.
+
 ## How it works
 
 ```
@@ -259,12 +285,16 @@ da kendisine ait, altında aria2 yok.
 
 - **Çoğu sunucuda daha hızlı.** Dosya aynı anda en çok 32 HTTP bağlantısıyla çekilir. Kendi parçasını bitiren
   bağlantı, en yavaş kalan parçanın yarısını devralır. Böylece bütün bağlantılar sonuna kadar çalışır.
-- **Her parçayı ve bağlantıyı görürsünüz.** Ayrıntı paneli dosyayı parçalardan oluşan bir şerit olarak çizer ve
-  her bağlantının aralığını, ilerlemesini ve hızını listeler. İndirme sürerken bağlantı ekleyip çıkarabilirsiniz.
-- **İki biçimde indirme yöneticisi düzeni.** Solda indirme durumları, dosya türleri ve sıralar (sayaçlı),
-  gösterip gizleyebileceğiniz sıralanabilir sütunlu bir tablo, araç çubuğu ve sağ tık menüsü. Dar pencerede ya da
-  telefonda tek sütuna inen modern GNOME biçimini ya da menü çubuğu, büyük araç çubuğu ve durum çubuğu olan klasik
-  biçimi seçebilirsiniz.
+- **Her indirmeyi ayrı izleyin.** Linux ve Windows'ta varsayılan görünüm klasiktir. Tek tek eklediğiniz
+  indirmeler için hız, kalan süre ve dosya parçalarını gösteren bir ilerleme penceresi açılır. Buradan bağlantı
+  sayısını değiştirebilir, indirmeyi duraklatabilir ve sürdürebilirsiniz. Pencereyi kapatsanız da indirme sürer.
+  Yeniden açmak için bitmemiş indirmeye çift tıklayın. Otomatik açılmayı Görünüm menüsünden kapatabilirsiniz.
+- **İki görünüm.** Klasik görünümde menü çubuğu, büyük araç çubuğu, açılır kapanır kategori ağacı ve durum
+  çubuğu bulunur. Modern GNOME görünümünde ayrıntılar tablonun altında yer alır ve dar ekranlarda düzen tek sütuna
+  iner. İki görünümde de sıralanabilir sütunlar, dosya türleri ve sıralar bulunur.
+- **Hemen veya sonra indirin.** Klasik görünümde Sonra İndir, dosyayı listeye duraklatılmış olarak ekler.
+  Başlatmak için dosyayı seçip Sürdür'e basın. Listeden Kaldır, biten dosyaları diskte bırakır. Çöpe Taşı,
+  dosyaları sistemin çöp kutusuna taşır. Bitmemiş indirmeleri kaldırmak indirmeyi iptal eder ve yarım verileri siler.
 - **Yanlışlıkla baştan başlamaz.** İlerleme dosyanın yanında saklanır (`ad.part` + `ad.ferry`). Duraklatma, kopan
   bağlantı, uygulamayı kapatma ya da bilgisayarı yeniden başlatmadan sonra indirme kaldığı yerden sürer. Yalnız
   sunucudaki dosya gerçekten değiştiyse (ETag, Last-Modified ya da boyut) baştan başlar.
@@ -394,6 +424,29 @@ toplamlarını listeler. Kaynaktan derleme için yukarıdaki İngilizce bölümd
 
 Tarayıcı mağazalarında yayın planlanıyor. Flatpak ya da Snap olarak kurulmuş tarayıcılar başka program
 başlatamadığı için eklenti yalnız dağıtımın ya da üreticinin paketinden kurulan tarayıcılarla çalışır.
+
+### Komut satırı ve yapay zekâ asistanları
+
+Çalışan uygulama uçbirimden yönetilebilir; `add`, Ferry çalışmıyorsa onu başlatır:
+
+```sh
+ferry list                                  # numaralarıyla indirmeler
+ferry add https://example.com/file.iso --folder ~/ISOs --checksum SHA256
+ferry pause 3 · ferry resume 3 · ferry remove 3
+```
+
+`ferry mcp`, standart giriş/çıkış üzerinden çalışan bir [Model Context Protocol](https://modelcontextprotocol.io)
+sunucusudur; yapay zekâ asistanları (Claude, Cursor, VS Code…) indirmeleri listeleyebilir, ekleyebilir, duraklatabilir,
+sürdürebilir ve kaldırabilir. Ağ portu açmaz; kaldırma işlemi biten bir dosyayı asla silmez. İkisi de indirme
+klasörünüze (ya da içindeki bir klasöre) doğrudan ekler; başka bir klasör için Ferry ekleme penceresini açıp onayınızı
+bekler, böylece hiçbir program bir dosyayı çalışacağı bir yere bırakamaz. Örneğin Claude Desktop'ın
+`claude_desktop_config.json` dosyasında:
+
+```json
+{ "mcpServers": { "ferry": { "command": "ferry", "args": ["mcp"] } } }
+```
+
+Flatpak sürümünde `"command": "flatpak", "args": ["run", "io.github.codesxlab.Ferry", "mcp"]` kullanın.
 
 ### Nasıl çalışır
 

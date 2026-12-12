@@ -59,6 +59,9 @@ pub struct StoredDownload {
     /// The finished file matched its checksum.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub verified: bool,
+    /// Other links to the same file.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mirrors: Vec<String>,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -123,6 +126,7 @@ impl StoredDownload {
             sequential: o.sequential(),
             checksum: ferry_core::Checksum::parse(&o.checksum()),
             verified: o.verified(),
+            mirrors: o.mirror_list(),
         }
     }
 
@@ -139,6 +143,7 @@ impl StoredDownload {
         o.set_sequential(self.sequential);
         o.set_checksum(self.checksum.as_ref().map(ToString::to_string).unwrap_or_default());
         o.set_verified(self.verified);
+        o.set_mirrors(self.mirrors.join("\n"));
         if let Some(v) = &self.video {
             o.set_video(serde_json::to_string(v).unwrap_or_default());
         }

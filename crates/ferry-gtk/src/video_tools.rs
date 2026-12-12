@@ -49,6 +49,9 @@ pub async fn status() -> Status {
         let ffmpeg = match ferry_core::tools::find_ffmpeg(&data) {
             // Translators: the placeholder is a file path
             Some(path) => fill(&gettext("Found ({}): the best video and sound are joined"), &[&path.display().to_string()]),
+            None if ferry_core::tools::can_install_ffmpeg() => gettext(
+                "Not found: videos come as the best single file the site offers, often up to 720p. Set Up downloads ffmpeg too.",
+            ),
             None => gettext(
                 "Not found: videos come as the best single file the site offers, often up to 720p. Install ffmpeg from your system’s software to get the best quality.",
             ),
@@ -70,15 +73,35 @@ pub fn install(ferry: &Ferry, button: &gtk::Button, report: impl Fn(&str) + 'sta
             let ytdlp = ferry_core::tools::install_ytdlp(&data);
             // Deno only after yt-dlp worked: without yt-dlp it is of no use.
             let deno = ytdlp.as_ref().ok().map(|_| ferry_core::tools::install_deno(&data));
-            (ytdlp, deno)
+            // ffmpeg too where Ferry provides it (Windows); elsewhere it comes from the system.
+            let ffmpeg = (ytdlp.is_ok() && ferry_core::tools::can_install_ffmpeg())
+                .then(|| ferry_core::tools::install_ffmpeg(&data));
+            (ytdlp, deno, ffmpeg)
         })
         .await;
         button.set_sensitive(true);
+        let ffmpeg = match &result {
+            Ok((_, _, Some(Ok(version)))) => Some(Ok(version.clone())),
+            Ok((_, _, Some(Err(e)))) => Some(Err(e.to_string())),
+            _ => None,
+        };
+        let result = result.map(|(ytdlp, deno, _)| (ytdlp, deno));
         let text = match result {
             Ok((Ok(ytdlp), Some(Ok(deno)))) => {
                 ferry.tools_changed();
-                // Translators: the placeholders are version numbers of yt-dlp and Deno
-                fill(&gettext("yt-dlp {} and Deno {} are ready"), &[&ytdlp, &deno])
+                match ffmpeg {
+                    // Translators: the placeholders are version numbers of yt-dlp, Deno and ffmpeg
+                    Some(Ok(ffmpeg)) => {
+                        fill(&gettext("yt-dlp {}, Deno {} and ffmpeg {} are ready"), &[&ytdlp, &deno, &ffmpeg])
+                    }
+                    Some(Err(e)) => fill(
+                        // Translators: the placeholders are version numbers of yt-dlp and Deno, and a technical error message
+                        &gettext("yt-dlp {} and Deno {} are ready, but ffmpeg could not be set up: {}"),
+                        &[&ytdlp, &deno, &e],
+                    ),
+                    // Translators: the placeholders are version numbers of yt-dlp and Deno
+                    None => fill(&gettext("yt-dlp {} and Deno {} are ready"), &[&ytdlp, &deno]),
+                }
             }
             Ok((Ok(ytdlp), Some(Err(e)))) => {
                 ferry.tools_changed();

@@ -14,6 +14,7 @@ use gettextrs::{gettext, ngettext};
 use gtk::{gdk, gio, glib};
 
 use crate::browser::in_flatpak;
+use crate::classic::dialogs::Confirmation;
 use crate::config::{self, APP_ID};
 use crate::download_object::{DownloadObject, DownloadState};
 use crate::format::fill;
@@ -41,6 +42,8 @@ pub struct NewDownload {
     pub video: Option<ferry_core::VideoRequest>,
     /// What the finished file must match.
     pub checksum: Option<ferry_core::Checksum>,
+    /// Other links to the same file.
+    pub mirrors: Vec<String>,
 }
 
 /// Set by "Restart Now" (a new language): `main` starts Ferry again once this run has ended.
@@ -53,16 +56,42 @@ pub fn restart_requested() -> bool {
 /// Starts a new Ferry a moment after this process ends, when the old one has given up its D-Bus name.
 pub fn start_again() {
     let Ok(program) = config::launcher() else { return };
+    #[cfg(unix)]
     let _ = std::process::Command::new("sh")
         .arg("-c")
         .arg("sleep 1; exec \"$0\"")
         .arg(program)
         .stdin(std::process::Stdio::null())
         .spawn();
+    // The new one waits for this process to end, then takes its place as the only instance.
+    #[cfg(not(unix))]
+    let _ = std::process::Command::new(program)
+        .env("FERRY_REPLACES", std::process::id().to_string())
+        .stdin(std::process::Stdio::null())
+        .spawn();
+}
+
+/// What a notification says, for the notification-area icon on Windows; `action` is an application action with its
+/// target, run on a click.
+// Read on Windows only.
+#[cfg_attr(not(windows), allow(dead_code))]
+struct Shown<'a> {
+    title: &'a str,
+    body: &'a str,
+    action: Option<(&'static str, Option<glib::Variant>)>,
 }
 
 #[derive(Clone)]
 pub struct Ferry(Rc<Inner>);
+
+/// See [`Ferry::downgrade`].
+pub struct WeakFerry(Weak<Inner>);
+
+impl WeakFerry {
+    pub fn upgrade(&self) -> Option<Ferry> {
+        self.0.upgrade().map(Ferry)
+    }
+}
 
 pub struct Inner {
     app: adw::Application,
@@ -76,6 +105,10 @@ pub struct Inner {
     /// From the keyring, loaded at start-up: the manual proxy's password and the site logins (host -> user, password).
     proxy_password: RefCell<Option<String>>,
     site_logins: RefCell<HashMap<String, (String, String)>>,
+    /// Passwords of ftp(s) links, by `user@host:port`: kept in the keyring, never in the download list.
+    ftp_passwords: RefCell<HashMap<String, String>>,
+    /// Downloads restored from the list that wait for their FTP password from the keyring: (id, paused).
+    waiting_for_password: RefCell<Vec<(u64, bool)>>,
     /// Failed downloads restored from the list: the engine reports them as paused once, which must not hide the
     /// failure.
     restored_failed: RefCell<std::collections::HashSet<u64>>,
@@ -116,6 +149,8 @@ pub fn run() -> glib::ExitCode {
         save_pending: Cell::new(false),
         proxy_password: RefCell::new(None),
         site_logins: RefCell::new(HashMap::new()),
+        ftp_passwords: RefCell::new(HashMap::new()),
+        waiting_for_password: RefCell::new(Vec::new()),
         restored_failed: RefCell::new(std::collections::HashSet::new()),
         queues: RefCell::new(Vec::new()),
         queue_running: RefCell::new(HashMap::new()),
@@ -152,12 +187,26 @@ impl Ferry {
         &self.0.settings
     }
 
+    pub fn classic(&self) -> bool {
+        self.settings().string("interface-style") == "classic"
+    }
+
     pub fn model(&self) -> &gio::ListStore {
         &self.0.model
     }
 
     pub fn window(&self) -> Option<FerryWindow> {
         self.0.window.borrow().clone()
+    }
+
+    /// A handle that does not keep the app alive.
+    pub fn downgrade(&self) -> WeakFerry {
+        WeakFerry(self.weak())
+    }
+
+    /// Every download in the list.
+    pub fn downloads(&self) -> Vec<DownloadObject> {
+        self.0.by_id.borrow().values().cloned().collect()
     }
 
     fn weak(&self) -> Weak<Inner> {
@@ -194,6 +243,7 @@ impl Ferry {
         self.restore();
         self.load_secrets();
         self.probe_host_spawn();
+        crate::dbus_api::register(self);
         self.update_tray();
         self.watch_clipboard();
         let weak = self.weak();
@@ -295,7 +345,17 @@ impl Ferry {
                 "Downloads and scheduled queues go on in the background. Open Ferry again to see them.",
             )));
             n.set_default_action("app.show-window");
-            self.0.app.send_notification(Some("background"), &n);
+            self.send_notification(
+                Some("background"),
+                &n,
+                Shown {
+                    title: &gettext("Ferry Keeps Running"),
+                    body: &gettext(
+                        "Downloads and scheduled queues go on in the background. Open Ferry again to see them.",
+                    ),
+                    action: Some(("show-window", None)),
+                },
+            );
         }
         true
     }
@@ -433,7 +493,7 @@ impl Ferry {
     }
 
     /// The engine settings from the preferences.
-    fn engine_settings(&self) -> Settings {
+    pub fn engine_settings(&self) -> Settings {
         let s = &self.0.settings;
         let timeout = std::time::Duration::from_secs(s.int("timeout").clamp(5, 300) as u64);
         Settings {
@@ -524,7 +584,31 @@ impl Ferry {
         let weak = self.weak();
         let proxy_key = (!self.0.settings.string("proxy-user").is_empty()).then(|| self.proxy_secret_key());
         let sites = self.0.settings.value("site-logins").get::<Vec<(String, String)>>().unwrap_or_default();
+        let waiting = std::mem::take(&mut *self.0.waiting_for_password.borrow_mut());
+        let ftp_keys: std::collections::BTreeSet<String> = waiting
+            .iter()
+            .filter_map(|(id, _)| self.get(*id))
+            .flat_map(|d| std::iter::once(d.url()).chain(d.mirror_list()).collect::<Vec<_>>())
+            .filter_map(|l| ferry_core::ftp_login_key(&l))
+            .collect();
         glib::spawn_future_local(async move {
+            // FTP downloads restored from the list wait for their passwords. Without one the server refuses the login,
+            // and the download says so.
+            for key in ftp_keys {
+                if let Some(password) = secrets::load(secrets::FTP, &key).await
+                    && let Some(inner) = weak.upgrade()
+                {
+                    inner.ftp_passwords.borrow_mut().insert(key, password);
+                }
+            }
+            if let Some(inner) = weak.upgrade() {
+                let ferry = Ferry(inner);
+                for (id, paused) in waiting {
+                    if let Some(d) = ferry.get(id) {
+                        ferry.send(Command::Add { id, spec: ferry.spec_for(&d, true), paused });
+                    }
+                }
+            }
             if let Some(key) = proxy_key {
                 let password = secrets::load(secrets::PROXY, &key).await;
                 if let Some(inner) = weak.upgrade() {
@@ -588,17 +672,20 @@ impl Ferry {
         dirs
     }
 
-    pub fn add(&self, mut new: NewDownload) {
+    /// Adds a download to the list and the engine; returns its id (None: not a link).
+    pub fn add(&self, mut new: NewDownload) -> Option<u64> {
         // Everything below (the list entry, the login, the engine) uses the link as the engine parses it.
-        let Some(link) = ferry_core::parse_link(&new.url) else { return };
+        let link = ferry_core::parse_link(&new.url)?;
         new.url = link.url;
+        // An FTP password goes to the keyring: the list shows and keeps the link without it.
+        let shown_url = self.keep_ftp_password(&new.url);
         let id = self.0.next_id.get();
         self.0.next_id.set(id + 1);
         let name = new
             .filename
             .clone()
             .or_else(|| glib::Uri::parse(&new.url, glib::UriFlags::NONE).ok().and_then(|u| url_name(&u.path())))
-            .unwrap_or_else(|| new.url.clone());
+            .unwrap_or_else(|| shown_url.clone());
         // A video's file name comes from yt-dlp; until then the list names the site.
         let name = match &new.video {
             Some(_) if new.filename.is_none() => {
@@ -607,7 +694,7 @@ impl Ferry {
             }
             _ => name,
         };
-        let object = DownloadObject::new(id, &new.url, &name);
+        let object = DownloadObject::new(id, &shown_url, &name);
         if let Some(v) = &new.video {
             object.set_video(serde_json::to_string(v).unwrap_or_default());
         }
@@ -633,6 +720,9 @@ impl Ferry {
         if let Some(c) = &checksum {
             object.set_checksum(c.to_string());
         }
+        // Nor mirrors: a video page is not a file.
+        let mirrors = if new.video.is_none() { new.mirrors } else { Vec::new() };
+        object.set_mirrors(mirrors.iter().map(|m| self.keep_ftp_password(m)).collect::<Vec<_>>().join("\n"));
         let spec = DownloadSpec {
             url: new.url,
             filename: new.filename,
@@ -643,10 +733,12 @@ impl Ferry {
             queue,
             video: new.video,
             checksum,
+            mirrors,
             ..Default::default()
         };
         self.send(Command::Add { id, spec, paused: new.paused });
         self.schedule_save();
+        Some(id)
     }
 
     /// A request file written by the native messaging host (the browser extension). Only our own files are read.
@@ -670,12 +762,15 @@ impl Ferry {
             add_dialog::show_new(self, new);
             return;
         }
-        self.add(new);
+        let added = self.add(new);
         // Show the window: when D-Bus activation started us for this request there is none yet, and without one the
         // application would exit on its own after a few seconds.
         self.present();
         if let Some(w) = self.window() {
             w.toast(&gettext("Download added from the browser"));
+            if let Some(id) = added {
+                w.show_new_download(id);
+            }
         }
     }
 
@@ -694,11 +789,20 @@ impl Ferry {
             if matches!(s.state, StoredState::Completed | StoredState::Cancelled) {
                 continue;
             }
-            let spec = self.spec_for(&object, true);
             if s.state == StoredState::Failed {
                 self.0.restored_failed.borrow_mut().insert(s.id);
             }
-            self.send(Command::Add { id: s.id, spec, paused: s.state != StoredState::Queued });
+            let paused = s.state != StoredState::Queued;
+            // Its FTP password comes from the keyring first ([`Self::load_secrets`]).
+            if std::iter::once(object.url())
+                .chain(object.mirror_list())
+                .any(|l| ferry_core::ftp_login_key(&l).is_some())
+            {
+                self.0.waiting_for_password.borrow_mut().push((s.id, paused));
+                continue;
+            }
+            let spec = self.spec_for(&object, true);
+            self.send(Command::Add { id: s.id, spec, paused });
         }
         self.0.next_id.set(max_id + 1);
     }
@@ -707,7 +811,7 @@ impl Ferry {
     fn spec_for(&self, d: &DownloadObject, resume: bool) -> DownloadSpec {
         let path = d.path();
         DownloadSpec {
-            url: d.url(),
+            url: self.give_ftp_password(&d.url()),
             dirs: self.dest_dirs(),
             connections: (d.wanted_connections() > 0).then(|| d.wanted_connections() as usize),
             resume_path: (resume && !path.is_empty()).then(|| PathBuf::from(path)),
@@ -716,8 +820,30 @@ impl Ferry {
             video: serde_json::from_str(&d.video()).ok(),
             sequential: d.sequential(),
             checksum: ferry_core::Checksum::parse(&d.checksum()),
+            mirrors: d.mirror_list().iter().map(|m| self.give_ftp_password(m)).collect(),
             ..Default::default()
         }
+    }
+
+    /// Takes the password out of an ftp(s) link into the keyring (and this session's memory) and returns the link
+    /// without it; any other link comes back as it is.
+    fn keep_ftp_password(&self, link: &str) -> String {
+        let Some((bare, password, key)) = ferry_core::take_ftp_password(link) else { return link.to_string() };
+        self.0.ftp_passwords.borrow_mut().insert(key.clone(), password.clone());
+        glib::spawn_future_local(async move {
+            // Translators: the placeholder is a user name and server; shown in keyring tools
+            let label = fill(&gettext("Ferry FTP login for {}"), &[&key]);
+            if let Err(e) = secrets::store(secrets::FTP, &key, &label, &password).await {
+                eprintln!("ferry: cannot keep the FTP password in the keyring: {e}");
+            }
+        });
+        bare
+    }
+
+    /// The link with its FTP password back in, when it names a user and the password is known.
+    fn give_ftp_password(&self, link: &str) -> String {
+        let password = ferry_core::ftp_login_key(link).and_then(|key| self.0.ftp_passwords.borrow().get(&key).cloned());
+        password.and_then(|p| ferry_core::with_ftp_password(link, &p)).unwrap_or_else(|| link.to_string())
     }
 
     fn on_event(&self, event: Event) {
@@ -748,6 +874,12 @@ impl Ferry {
                 }
             }
             Event::Status { id, status } => self.on_status(id, status),
+            Event::Mirrors { id, hosts, used, dropped } => {
+                if let Some(d) = self.get(id) {
+                    d.set_sources(hosts);
+                    d.set_mirror_status(crate::details::mirror_status(used, &dropped));
+                }
+            }
             Event::QueueDone { queue } => self.queue_done(queue),
         }
     }
@@ -779,6 +911,12 @@ impl Ferry {
                 DownloadState::Completed
             }
             Status::Failed { kind, code, message } => {
+                // The engine no longer uses that mirror; nor do later runs.
+                if kind == ErrorKind::MirrorMismatch {
+                    let left: Vec<String> = d.mirror_list().into_iter().filter(|m| *m != message).collect();
+                    d.set_mirrors(left.join("\n"));
+                    self.schedule_save();
+                }
                 d.set_error(error_text(kind, code, &message));
                 self.notify_failed(&d, kind == ErrorKind::LinkExpired && code != Some(410));
                 DownloadState::Failed
@@ -903,6 +1041,24 @@ impl Ferry {
             d.set_queue(MAIN_QUEUE);
         }
         self.commit_queues();
+        self.schedule_save();
+    }
+
+    /// Puts `queues` in place of all queues (settings import). The main queue is always there; downloads of queues
+    /// that are gone move to it.
+    pub fn replace_queues(&self, mut queues: Vec<Queue>) {
+        if !queues.iter().any(Queue::is_main) {
+            queues.insert(0, Queue::main());
+        }
+        let kept: std::collections::HashSet<QueueId> = queues.iter().map(|q| q.id).collect();
+        for d in self.0.by_id.borrow().values().filter(|d| !kept.contains(&d.queue())) {
+            d.set_queue(MAIN_QUEUE);
+        }
+        self.0.queue_running.borrow_mut().retain(|id, _| kept.contains(id));
+        self.0.queue_open.borrow_mut().clear();
+        *self.0.queues.borrow_mut() = queues;
+        self.commit_queues();
+        self.tick_schedules();
         self.schedule_save();
     }
 
@@ -1058,16 +1214,43 @@ impl Ferry {
         if !self.0.settings.boolean("notify-errors") || self.window().is_some_and(|w| w.window().is_active()) {
             return;
         }
-        let n = gio::Notification::new(&gettext("Download Failed"));
+        let title = gettext("Download Failed");
         // Translators: a notification body, file name and the reason
-        n.set_body(Some(&fill(&gettext("{}: {}"), &[&d.name(), &d.error()])));
+        let body = fill(&gettext("{}: {}"), &[&d.name(), &d.error()]);
+        let n = gio::Notification::new(&title);
+        n.set_body(Some(&body));
         if expired && crate::relink::can_relink(d) {
             n.add_button_with_target_value(&gettext("New Link…"), "app.new-link", Some(&d.id().to_variant()));
         }
-        self.0.app.send_notification(Some(&format!("failed-{}", d.id())), &n);
+        let shown = Shown { title: &title, body: &body, action: Some(("show-window", None)) };
+        self.send_notification(Some(&format!("failed-{}", d.id())), &n, shown);
+    }
+
+    /// Sends `n`. GLib shows no notifications on Windows: there the notification-area icon shows `shown` instead
+    /// (when the icon is on), and a click runs its action.
+    fn send_notification(&self, id: Option<&str>, n: &gio::Notification, shown: Shown<'_>) {
+        #[cfg(windows)]
+        {
+            let _ = (id, n);
+            if let Some(tray) = self.0.tray.borrow().as_ref() {
+                let app = self.0.app.clone();
+                let click = shown.action.map(|(action, target)| {
+                    Box::new(move || app.activate_action(action, target.as_ref())) as Box<dyn Fn()>
+                });
+                tray.notify(shown.title, shown.body, click);
+            }
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = shown;
+            self.0.app.send_notification(id, n);
+        }
     }
 
     fn remove_object(&self, id: u64) {
+        if let Some(w) = self.window() {
+            w.close_progress(id);
+        }
         if let Some(d) = self.get(id) {
             drop_preview(&d.path());
         }
@@ -1100,21 +1283,31 @@ impl Ferry {
         if !self.0.settings.boolean("notify") {
             return;
         }
-        let n = gio::Notification::new(&if cut_short {
+        let title = if cut_short {
             // Translators: a notification title: a live stream (internet radio) ended unexpectedly and the recording
             // up to then was kept
             gettext("Stream Broke Off")
         } else {
             gettext("Download Finished")
-        });
+        };
+        let n = gio::Notification::new(&title);
         n.set_body(Some(&d.name()));
         n.set_default_action_and_target_value("app.open", Some(&d.id().to_variant()));
         n.add_button_with_target_value(&gettext("Show in Folder"), "app.show-in-folder", Some(&d.id().to_variant()));
-        self.0.app.send_notification(Some(&format!("finished-{}", d.id())), &n);
+        let shown = Shown { title: &title, body: &d.name(), action: Some(("open", Some(d.id().to_variant()))) };
+        self.send_notification(Some(&format!("finished-{}", d.id())), &n, shown);
     }
 
     /// The optional "Download Finished" window with Open and Show in Folder.
     fn finished_dialog(&self, d: &DownloadObject) {
+        if self.classic() {
+            self.present();
+            if let Some(w) = self.window() {
+                w.close_progress(d.id());
+            }
+            crate::classic::dialogs::finished(self, d);
+            return;
+        }
         let body =
             format!("{}\n{} · {}", d.name(), format::size(d.size()), add_dialog::display_path(Path::new(&d.path())));
         let dialog = adw::AlertDialog::builder()
@@ -1191,29 +1384,18 @@ impl Ferry {
         self.action("resume-all", |f| {
             f.for_each(|d| matches!(d.state(), DownloadState::Paused | DownloadState::Failed), Command::Resume)
         });
-        self.action("clear-finished", |f| {
-            let done: Vec<u64> =
-                f.0.by_id.borrow().values().filter(|d| d.state() == DownloadState::Completed).map(|d| d.id()).collect();
-            for id in done {
-                f.remove_object(id);
-                f.send(Command::Cancel(id));
-            }
-        });
-        self.action("clear-cancelled", |f| {
-            let gone: Vec<u64> =
-                f.0.by_id.borrow().values().filter(|d| d.state() == DownloadState::Cancelled).map(|d| d.id()).collect();
-            for id in gone {
-                f.remove_object(id);
-            }
-        });
+        self.action("clear-finished", |f| f.clear(DownloadState::Completed));
+        self.action("clear-cancelled", |f| f.clear(DownloadState::Cancelled));
         self.action("preferences", |f| {
-            if f.0.settings.string("interface-style") == "classic" {
+            if f.classic() {
                 crate::classic::options::show(f);
             } else {
                 preferences::show(f);
             }
         });
         self.action("queues", queue_dialog::show);
+        self.action("export-settings", crate::settings_io::export);
+        self.action("import-settings", crate::settings_io::import);
         self.action("show-window", |f| f.present());
         self.action("grab-links", |f| crate::link_grabber::show(f, ""));
         self.action("clipboard-add", |f| {
@@ -1390,9 +1572,10 @@ impl Ferry {
                 match f.window() {
                     Some(w) if w.window().is_active() => w.toast(&text),
                     _ => {
-                        let n = gio::Notification::new(&gettext("Command Failed"));
+                        let title = gettext("Command Failed");
+                        let n = gio::Notification::new(&title);
                         n.set_body(Some(&text));
-                        f.0.app.send_notification(None, &n);
+                        f.send_notification(None, &n, Shown { title: &title, body: &text, action: None });
                     }
                 }
             }
@@ -1504,7 +1687,7 @@ impl Ferry {
         if !crate::relink::can_relink(d) || d.url() == url {
             return;
         }
-        d.set_url(url);
+        d.set_url(self.keep_ftp_password(url));
         d.set_error("");
         self.send(Command::SetUrl { id: d.id(), url: url.to_string() });
         self.schedule_save();
@@ -1536,6 +1719,11 @@ impl Ferry {
 
     /// Asks first, then cancels the unfinished ones and deletes their partial data.
     pub fn cancel_all_of(&self, list: &[DownloadObject]) {
+        let parent = self.window().map(|w| w.window().clone());
+        self.confirm_cancel(list, parent.as_ref().map(|w| w.upcast_ref()));
+    }
+
+    pub fn confirm_cancel(&self, list: &[DownloadObject], parent: Option<&gtk::Window>) {
         let targets: Vec<DownloadObject> = list.iter().filter(|d| !d.state().is_over()).cloned().collect();
         let Some(first) = targets.first() else { return };
         let body = if targets.len() == 1 {
@@ -1552,124 +1740,220 @@ impl Ferry {
                 &[&targets.len().to_string()],
             )
         };
+        let title = gettext("Cancel Download?");
+        let keep =
+            if targets.iter().any(|d| d.state().is_active()) { gettext("_Keep Downloading") } else { gettext("_Keep") };
+        let cancel = gettext("_Cancel Download");
+        let weak = self.downgrade();
+        let ids: Vec<u64> = targets.iter().map(|d| d.id()).collect();
+        let confirm = move || {
+            if let Some(f) = weak.upgrade() {
+                for &id in &ids {
+                    if f.get(id).is_some_and(|d| !d.state().is_over()) {
+                        f.send(Command::Cancel(id));
+                    }
+                }
+            }
+        };
+        if self.classic() {
+            Confirmation {
+                title: &title,
+                message: &body,
+                downloads: &targets,
+                accept: &cancel,
+                keep: &keep,
+                trash: None,
+            }
+            .show(parent, move |_| confirm());
+            return;
+        }
         let dialog = adw::AlertDialog::builder()
-            .heading(gettext("Cancel Download?"))
+            .heading(title)
             .body(body)
             .default_response("keep")
             .close_response("keep")
             .build();
-        let keep =
-            if targets.iter().any(|d| d.state().is_active()) { gettext("_Keep Downloading") } else { gettext("_Keep") };
-        dialog.add_responses(&[("keep", &keep), ("cancel", &gettext("_Cancel Download"))]);
+        dialog.add_responses(&[("keep", &keep), ("cancel", &cancel)]);
         dialog.set_response_appearance("cancel", adw::ResponseAppearance::Destructive);
-        let weak = self.weak();
-        let ids: Vec<u64> = targets.iter().map(|d| d.id()).collect();
         dialog.connect_response(None, move |_, response| {
-            if response == "cancel"
-                && let Some(inner) = weak.upgrade()
-            {
-                let f = Ferry(inner);
-                for id in &ids {
-                    f.send(Command::Cancel(*id));
-                }
+            if response == "cancel" {
+                confirm();
             }
         });
-        dialog.present(self.window().map(|w| w.window().clone()).as_ref());
+        dialog.present(parent);
     }
 
-    /// Removes entries from the list, after asking. Unfinished downloads are cancelled, which deletes their partial
-    /// data; finished files stay on disk unless the user also asks to move them to the Trash.
-    pub fn remove_all_of(&self, list: &[DownloadObject]) {
-        let Some(first) = list.first() else { return };
-        let ids: Vec<u64> = list.iter().map(|d| d.id()).collect();
-        let unfinished = list.iter().filter(|d| !d.state().is_over()).count();
-        let files: Vec<PathBuf> = list
-            .iter()
-            .filter(|d| d.state() == DownloadState::Completed && !d.path().is_empty())
-            .map(|d| PathBuf::from(d.path()))
-            .filter(|p| p.is_file())
-            .collect();
-
-        let mut body = if list.len() == 1 {
-            // Translators: the placeholder is a file name
-            fill(&gettext("“{}” is removed from the list."), &[&first.name()])
-        } else {
-            // Translators: the placeholder is a number of downloads
-            fill(
-                &ngettext(
-                    "{} download is removed from the list.",
-                    "{} downloads are removed from the list.",
-                    list.len() as u32,
-                ),
-                &[&list.len().to_string()],
-            )
+    /// Clearing history never offers to trash files. Recheck the state on confirmation:
+    /// another window or the command line may have restarted a download in the meantime.
+    fn clear(&self, state: DownloadState) {
+        let list: Vec<_> = self.model().iter::<DownloadObject>().flatten().filter(|d| d.state() == state).collect();
+        if list.is_empty() {
+            return;
+        }
+        let weak = self.downgrade();
+        let ids: Vec<_> = list.iter().map(|d| d.id()).collect();
+        let clear = move || {
+            if let Some(f) = weak.upgrade() {
+                for &id in &ids {
+                    if f.get(id).is_some_and(|d| d.state() == state) {
+                        f.remove_quietly(id);
+                    }
+                }
+            }
         };
-        if unfinished > 0 {
-            body.push(' ');
-            body.push_str(&ngettext(
-                "The unfinished download is cancelled and its partly downloaded data is deleted.",
-                "Unfinished downloads are cancelled and their partly downloaded data is deleted.",
-                unfinished as u32,
-            ));
+        if !self.classic() {
+            clear();
+            return;
+        }
+        let parent = self.window().map(|w| w.window().clone());
+        Confirmation {
+            title: &ngettext("Remove Download?", "Remove Downloads?", list.len() as u32),
+            message: &removal_message(&list),
+            downloads: &list,
+            accept: &gettext("Remove From _List"),
+            keep: &gettext("_Cancel"),
+            trash: None,
+        }
+        .show(parent.as_ref().map(|p| p.upcast_ref()), move |_| clear());
+    }
+
+    pub fn remove_all_of(&self, list: &[DownloadObject]) {
+        self.request_removal(list, false);
+    }
+
+    pub fn trash_all_of(&self, list: &[DownloadObject]) {
+        self.request_removal(list, true);
+    }
+
+    /// The trash option applies only to the finished files shown in the confirmation.
+    fn request_removal(&self, list: &[DownloadObject], trash_selected: bool) {
+        if list.is_empty() {
+            return;
+        }
+        let mut files: HashMap<PathBuf, Vec<u64>> = HashMap::new();
+        let mut other = Vec::new();
+        for d in list {
+            let path = PathBuf::from(d.path());
+            if d.state().is_finished() && path.is_file() {
+                files.entry(path).or_default().push(d.id());
+            } else {
+                other.push((d.id(), d.state().is_over()));
+            }
+        }
+        if trash_selected && !other.is_empty() {
+            if let Some(w) = self.window() {
+                w.toast(&gettext("The file could not be opened. Was it moved or deleted?"));
+            }
+            return;
+        }
+        let trash_label = (!files.is_empty()).then(|| {
+            let label = ngettext(
+                "Also move the downloaded file to the _Trash",
+                "Also move the {} downloaded files to the _Trash",
+                files.len() as u32,
+            );
+            fill(&label, &[&files.len().to_string()])
+        });
+        let weak = self.downgrade();
+        let confirm = move |trash: bool| {
+            let Some(f) = weak.upgrade() else { return };
+            for &(id, was_over) in &other {
+                // A restart while this dialog was open was not part of the confirmation.
+                if f.get(id).is_some_and(|d| !was_over || d.state().is_over()) {
+                    f.remove_quietly(id);
+                }
+            }
+            if trash {
+                f.move_to_trash(files.clone());
+            } else {
+                for (path, ids) in &files {
+                    f.remove_finished(path, ids);
+                }
+            }
+        };
+        let title = ngettext("Remove Download?", "Remove Downloads?", list.len() as u32);
+        let body = removal_message(list);
+        let parent = self.window().map(|w| w.window().clone());
+        if self.classic() {
+            Confirmation {
+                title: &title,
+                message: &body,
+                downloads: list,
+                accept: &gettext("Remove From _List"),
+                keep: &gettext("_Cancel"),
+                trash: trash_label.as_deref().map(|label| (label, trash_selected)),
+            }
+            .show(parent.as_ref().map(|p| p.upcast_ref()), confirm);
+            return;
         }
         let dialog = adw::AlertDialog::builder()
-            .heading(ngettext("Remove Download?", "Remove Downloads?", list.len() as u32))
+            .heading(title)
             .body(body)
             .default_response("remove")
             .close_response("cancel")
             .build();
         dialog.add_responses(&[("cancel", &gettext("_Cancel")), ("remove", &gettext("_Remove"))]);
         dialog.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
-        let trash = (!files.is_empty()).then(|| {
-            let label = ngettext(
-                "Also move the downloaded file to the _Trash",
-                "Also move the {} downloaded files to the _Trash",
-                files.len() as u32,
-            );
-            let check = gtk::CheckButton::builder()
-                .label(fill(&label, &[&files.len().to_string()]))
-                .use_underline(true)
-                .halign(gtk::Align::Center)
-                .build();
+        let trash = trash_label.map(|label| {
+            let check = gtk::CheckButton::builder().label(label).use_underline(true).halign(gtk::Align::Center).build();
             // With files at stake, Enter should not be what deletes them.
-            let d = dialog.clone();
+            let d = dialog.downgrade();
             check.connect_toggled(move |c| {
-                d.set_default_response(Some(if c.is_active() { "cancel" } else { "remove" }))
+                if let Some(d) = d.upgrade() {
+                    d.set_default_response(Some(if c.is_active() { "cancel" } else { "remove" }));
+                }
             });
             dialog.set_extra_child(Some(&check));
             check
         });
-        let weak = self.weak();
         dialog.connect_response(None, move |_, response| {
-            if response != "remove" {
-                return;
-            }
-            let Some(inner) = weak.upgrade() else { return };
-            let f = Ferry(inner);
-            for id in &ids {
-                f.remove_object(*id);
-                f.send(Command::Cancel(*id));
-            }
-            if trash.as_ref().is_some_and(|c| c.is_active()) {
-                f.move_to_trash(files.clone());
+            if response == "remove" {
+                confirm(trash.as_ref().is_some_and(|c| c.is_active()));
             }
         });
-        dialog.present(self.window().map(|w| w.window().clone()).as_ref());
+        dialog.present(parent.as_ref());
     }
 
-    /// Moves finished files to the Trash (never deletes them for good) and says if any could not be moved.
-    fn move_to_trash(&self, files: Vec<PathBuf>) {
-        let weak = self.weak();
+    /// Takes a download off the list without asking (the D-Bus interface): an unfinished one is cancelled and its
+    /// partial data deleted; a finished file stays where it is.
+    pub fn remove_quietly(&self, id: u64) -> bool {
+        if self.get(id).is_none() {
+            return false;
+        }
+        self.remove_object(id);
+        self.send(Command::Cancel(id));
+        true
+    }
+
+    fn still_finished(&self, id: u64, path: &Path) -> bool {
+        self.get(id).is_some_and(|d| d.state().is_finished() && Path::new(&d.path()) == path)
+    }
+
+    fn remove_finished(&self, path: &Path, ids: &[u64]) {
+        for &id in ids {
+            if self.still_finished(id, path) {
+                self.remove_quietly(id);
+            }
+        }
+    }
+
+    /// Keep the entries if the system Trash is unavailable. Multiple history entries may refer to one file.
+    fn move_to_trash(&self, files: HashMap<PathBuf, Vec<u64>>) {
+        let weak = self.downgrade();
         glib::spawn_future_local(async move {
             let mut failed = Vec::new();
-            for path in files {
-                let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                if gio::File::for_path(&path).trash_future(glib::Priority::DEFAULT).await.is_err() {
-                    failed.push(name);
+            for (path, ids) in files {
+                let Some(f) = weak.upgrade() else { return };
+                if !ids.iter().any(|&id| f.still_finished(id, &path)) {
+                    continue;
+                }
+                if path.is_file() && gio::File::for_path(&path).trash_future(glib::Priority::DEFAULT).await.is_ok() {
+                    f.remove_finished(&path, &ids);
+                } else {
+                    failed.push(path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                 }
             }
-            let Some(inner) = weak.upgrade() else { return };
-            let Some(w) = Ferry(inner).window() else { return };
+            let Some(w) = weak.upgrade().and_then(|f| f.window()) else { return };
             match failed.as_slice() {
                 [] => {}
                 // Translators: the placeholder is a file name
@@ -1793,7 +2077,8 @@ impl Ferry {
                     let n = gio::Notification::new(&title);
                     n.set_default_action("app.clipboard-add");
                     n.add_button(&gettext("Download"), "app.clipboard-add");
-                    f.0.app.send_notification(Some("clipboard"), &n);
+                    let shown = Shown { title: &title, body: "", action: Some(("clipboard-add", None)) };
+                    f.send_notification(Some("clipboard"), &n, shown);
                 }
             }
         });
@@ -1824,6 +2109,33 @@ pub fn data_dir() -> PathBuf {
 /// The file name a link suggests: the last part of its path, decoded.
 pub fn url_name_of(url: &str) -> Option<String> {
     glib::Uri::parse(url, glib::UriFlags::NONE).ok().and_then(|u| url_name(&u.path()))
+}
+
+fn removal_message(list: &[DownloadObject]) -> String {
+    let unfinished = list.iter().filter(|d| !d.state().is_over()).count();
+    let mut body = if list.len() == 1 {
+        // Translators: the placeholder is a file name
+        fill(&gettext("“{}” is removed from the list."), &[&list[0].name()])
+    } else {
+        // Translators: the placeholder is a number of downloads
+        fill(
+            &ngettext(
+                "{} download is removed from the list.",
+                "{} downloads are removed from the list.",
+                list.len() as u32,
+            ),
+            &[&list.len().to_string()],
+        )
+    };
+    if unfinished > 0 {
+        body.push(' ');
+        body.push_str(&ngettext(
+            "The unfinished download is cancelled and its partly downloaded data is deleted.",
+            "Unfinished downloads are cancelled and their partly downloaded data is deleted.",
+            unfinished as u32,
+        ));
+    }
+    body
 }
 
 /// The last path segment of a URL path, percent-decoded, as a first guess at the file name.
@@ -1905,14 +2217,25 @@ fn error_text(kind: ErrorKind, code: Option<u16>, message: &str) -> String {
         ErrorKind::LinkMismatch => gettext(
             "The new link cannot continue this download: it leads to a different file, or its server cannot resume. The downloaded part was kept; give another link, or restart from the beginning",
         ),
+        ErrorKind::ProxyUnsupported => gettext(
+            "FTP links cannot go through the proxy set in Ferry; give the FTP server a site rule without a proxy",
+        ),
         ErrorKind::Http => match code {
             Some(404) => gettext("The file is not on the server (anymore)"),
+            Some(530) => gettext("The FTP server did not accept the user name or password in the link"),
             Some(429) => gettext("The server asks to slow down; try again later"),
             // Translators: the placeholder is an HTTP status code
             Some(c) => fill(&gettext("The server answered with error {}"), &[&c.to_string()]),
             None => gettext("The server answered with an error"),
         },
         ErrorKind::Corrupt => gettext("The file is damaged: it does not match its checksum. Restart the download"),
+        // Translators: the placeholder is a server name
+        ErrorKind::MirrorMismatch => fill(
+            &gettext(
+                "The mirror {} sent different data than the main link and was removed. Resume to fetch its parts again",
+            ),
+            &[&ferry_core::parse_link(message).map_or_else(|| message.to_string(), |l| l.host)],
+        ),
         ErrorKind::ToolMissing => gettext("yt-dlp is needed for videos; set it up in the preferences"),
         ErrorKind::Network => gettext("The connection failed; check your internet connection"),
         ErrorKind::Server => gettext("The server sent incomplete data; try again"),

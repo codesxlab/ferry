@@ -109,7 +109,7 @@ impl Section {
         }
     }
 
-    /// The colour picture of the classic tree (40 px, shown at 20).
+    /// The colour picture of the classic tree (40 px, shown at 17).
     fn picture(self) -> &'static [u8] {
         match self {
             Section::All => include_bytes!("icons/tree/all.png"),
@@ -178,20 +178,35 @@ pub struct QueueEntry {
     pub main: bool,
 }
 
-/// The classic tree: (section, depth). Queues are added at the end, one level in.
-fn classic_sections() -> Vec<(Section, u8)> {
-    let mut v = vec![(Section::All, 0)];
-    v.extend(KINDS.iter().map(|k| (Section::Kind(*k), 1)));
-    v.extend([
-        (Section::Unfinished, 0),
-        (Section::Downloading, 1),
-        (Section::Queued, 1),
-        (Section::Paused, 1),
-        (Section::Failed, 1),
-        (Section::Finished, 0),
-        (Section::Cancelled, 0),
-    ]);
-    v
+/// The button and the rows it controls are siblings in one list, so keyboard navigation and
+/// right-click menus work just as they do in the modern sidebar.
+fn branch(list: &gtk::ListBox, parent: &gtk::ListBoxRow, title: &str) -> gtk::ToggleButton {
+    let toggle = gtk::ToggleButton::builder().active(true).label("−").valign(gtk::Align::Center).build();
+    toggle.add_css_class("tree-toggle");
+    toggle.update_property(&[gtk::accessible::Property::Label(title)]);
+    toggle.update_state(&[gtk::accessible::State::Expanded(Some(true))]);
+    let list = list.downgrade();
+    let parent = parent.downgrade();
+    toggle.connect_toggled(move |button| {
+        let (Some(list), Some(parent)) = (list.upgrade(), parent.upgrade()) else { return };
+        let expanded = button.is_active();
+        button.update_state(&[gtk::accessible::State::Expanded(Some(expanded))]);
+        button.set_label(if expanded { "−" } else { "+" });
+        let mut index = parent.index() + 1;
+        while let Some(row) = list.row_at_index(index) {
+            if !row.has_css_class("tree-child") {
+                break;
+            }
+            // Never leave an invisible filter active. The queues heading itself is not a filter.
+            if !expanded && row.is_selected() {
+                let fallback = if parent.is_selectable() { Some(parent.clone()) } else { list.row_at_index(0) };
+                list.select_row(fallback.as_ref());
+            }
+            row.set_visible(expanded);
+            index += 1;
+        }
+    });
+    toggle
 }
 
 struct Row {
@@ -206,8 +221,8 @@ struct Row {
 pub struct Sidebar {
     list: gtk::ListBox,
     rows: Rc<RefCell<Vec<Row>>>,
-    /// The classic tree: file types under "All Downloads", states under "Unfinished", queues last.
-    classic: bool,
+    /// Only the classic tree has a persistent queues heading, independent of the queue rows.
+    queue_toggle: Option<gtk::ToggleButton>,
 }
 
 impl Sidebar {
@@ -216,14 +231,47 @@ impl Sidebar {
         list.add_css_class(if classic { "classic-tree" } else { "navigation-sidebar" });
         list.update_property(&[gtk::accessible::Property::Label(&gettext("Categories"))]);
         let rows: Rc<RefCell<Vec<Row>>> = Rc::new(RefCell::new(Vec::new()));
-        let sections: Vec<(Section, u8)> =
-            if classic { classic_sections() } else { Section::all().into_iter().map(|s| (s, 0)).collect() };
-        for (section, depth) in sections {
-            let row = make_row(section, &section.title(), true, depth, classic);
-            list.append(&row.row);
-            rows.borrow_mut().push(row);
-        }
-        // Headings above the queues and above the file types.
+        let append = |section: Section| {
+            let item = make_row(&list, section, &section.title(), true, classic);
+            list.append(&item.row);
+            rows.borrow_mut().push(item);
+        };
+        let queue_toggle = if classic {
+            append(Section::All);
+            for kind in KINDS {
+                append(Section::Kind(kind));
+            }
+            append(Section::Unfinished);
+            for state in [Section::Downloading, Section::Queued, Section::Paused, Section::Failed] {
+                append(state);
+            }
+            append(Section::Finished);
+            append(Section::Cancelled);
+            let heading = gtk::Box::builder().spacing(5).build();
+            let row = gtk::ListBoxRow::builder().child(&heading).selectable(false).activatable(false).build();
+            let title = gettext("Queues");
+            let toggle = branch(&list, &row, &title);
+            heading.append(&toggle);
+            let icon = gtk::Image::builder().pixel_size(17).build();
+            icon.set_paintable(Section::Queue(ferry_core::MAIN_QUEUE).texture().as_ref());
+            heading.append(&icon);
+            heading.append(&gtk::Label::new(Some(&title)));
+            list.append(&row);
+            Some(toggle)
+        } else {
+            for section in Section::all() {
+                append(section);
+            }
+            Self::add_headings(&list, &rows);
+            None
+        };
+        list.select_row(list.row_at_index(0).as_ref());
+        let this = Self { list, rows, queue_toggle };
+        this.setup_queue_menu();
+        this
+    }
+
+    fn add_headings(list: &gtk::ListBox, rows: &Rc<RefCell<Vec<Row>>>) {
         let r = rows.clone();
         list.set_header_func(move |row, before| {
             let rows = r.borrow();
@@ -231,9 +279,7 @@ impl Sidebar {
             let (this, prev) = (section_of(row), before.and_then(section_of));
             let title = match (this, prev) {
                 (Some(Section::Queue(_)), p) if !matches!(p, Some(Section::Queue(_))) => Some(gettext("Queues")),
-                (Some(Section::Kind(_)), p) if !classic && !matches!(p, Some(Section::Kind(_))) => {
-                    Some(gettext("File Types"))
-                }
+                (Some(Section::Kind(_)), p) if !matches!(p, Some(Section::Kind(_))) => Some(gettext("File Types")),
                 _ => None,
             };
             match title {
@@ -252,12 +298,6 @@ impl Sidebar {
                 None => row.set_header(None::<&gtk::Widget>),
             }
         });
-        if let Some(first) = list.row_at_index(0) {
-            list.select_row(Some(&first));
-        }
-        let this = Self { list, rows, classic };
-        this.setup_queue_menu();
-        this
     }
 
     pub fn widget(&self) -> &gtk::ListBox {
@@ -279,15 +319,18 @@ impl Sidebar {
             let old: Vec<gtk::ListBoxRow> =
                 rows.iter().filter(|r| matches!(r.section, Section::Queue(_))).map(|r| r.row.clone()).collect();
             rows.retain(|r| !matches!(r.section, Section::Queue(_)));
-            let at = if self.classic {
+            let classic = self.queue_toggle.is_some();
+            let at = if classic {
                 rows.len()
             } else {
                 rows.iter().position(|r| matches!(r.section, Section::Kind(_))).unwrap_or(rows.len())
             };
-            let depth = if self.classic { 1 } else { 0 };
             let mut new = Vec::new();
             for (i, q) in queues.iter().enumerate() {
-                let row = make_row(Section::Queue(q.id), &q.title, q.running || q.main, depth, self.classic);
+                let row = make_row(&self.list, Section::Queue(q.id), &q.title, q.running || q.main, classic);
+                if let Some(toggle) = &self.queue_toggle {
+                    row.row.set_visible(toggle.is_active());
+                }
                 new.push(row.row.clone());
                 rows.insert(at + i, row);
             }
@@ -297,7 +340,11 @@ impl Sidebar {
             self.list.remove(row);
         }
         for (i, row) in new.iter().enumerate() {
-            self.list.insert(row, (at + i) as i32);
+            if self.queue_toggle.is_some() {
+                self.list.append(row);
+            } else {
+                self.list.insert(row, (at + i) as i32);
+            }
         }
         self.list.invalidate_headers();
         let still_there = selected.is_some_and(|s| self.rows.borrow().iter().any(|r| r.section == s));
@@ -382,14 +429,15 @@ impl Sidebar {
         for r in self.rows.borrow().iter() {
             let n = items.iter().filter(|d| r.section.matches(d)).count();
             r.count.set_label(&n.to_string());
+            r.count.set_visible(self.queue_toggle.is_none() || n > 0);
         }
     }
 }
 
 /// A sidebar row: icon, title and count. A stopped queue is dimmed and says so to screen readers.
-fn make_row(section: Section, title: &str, running: bool, depth: u8, classic: bool) -> Row {
+fn make_row(list: &gtk::ListBox, section: Section, title: &str, running: bool, classic: bool) -> Row {
     let icon = if classic {
-        let image = gtk::Image::builder().pixel_size(20).build();
+        let image = gtk::Image::builder().pixel_size(17).build();
         image.set_paintable(section.texture().as_ref());
         image
     } else {
@@ -401,14 +449,25 @@ fn make_row(section: Section, title: &str, running: bool, depth: u8, classic: bo
     count.add_css_class("dimmed");
     count.add_css_class("numeric");
     count.add_css_class("caption");
-    let row_box = gtk::Box::builder().spacing(if depth > 0 { 8 } else { 12 }).margin_start(depth as i32 * 20).build();
+    let row_box = gtk::Box::builder().spacing(if classic { 5 } else { 12 }).build();
+    let row = gtk::ListBoxRow::builder().child(&row_box).build();
+    if classic {
+        label.set_tooltip_text(Some(title));
+        match section {
+            Section::All | Section::Unfinished => row_box.append(&branch(list, &row, title)),
+            Section::Finished | Section::Cancelled => row_box.set_margin_start(21),
+            _ => {
+                let guide = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+                guide.add_css_class("tree-guide");
+                row_box.append(&guide);
+                row.add_css_class("tree-child");
+                row.update_property(&[gtk::accessible::Property::Level(2)]);
+            }
+        }
+    }
     row_box.append(&icon);
     row_box.append(&label);
     row_box.append(&count);
-    let row = gtk::ListBoxRow::builder().child(&row_box).build();
-    if depth > 0 {
-        row.update_property(&[gtk::accessible::Property::Level(depth as i32 + 1)]);
-    }
     if !running {
         label.add_css_class("dimmed");
         icon.add_css_class("dimmed");

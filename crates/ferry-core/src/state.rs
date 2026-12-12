@@ -18,6 +18,18 @@ pub struct ResumeState {
     pub etag: Option<String>,
     pub last_modified: Option<String>,
     pub segments: Vec<Segment>,
+    /// What mirrors wrote, in this and earlier sessions: compared with the main link when the file is complete.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mirror_spans: Vec<MirrorSpan>,
+}
+
+/// Bytes a mirror wrote into the partial file.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MirrorSpan {
+    pub start: u64,
+    pub end: u64,
+    /// The mirror as the user gave it.
+    pub mirror: String,
 }
 
 impl ResumeState {
@@ -28,7 +40,7 @@ impl ResumeState {
         last_modified: Option<String>,
         segments: Vec<Segment>,
     ) -> Self {
-        Self { version: VERSION, url, size, etag, last_modified, segments }
+        Self { version: VERSION, url, size, etag, last_modified, segments, mirror_spans: Vec::new() }
     }
 
     /// Whether the remote file is still the one this state was saved for.
@@ -50,6 +62,7 @@ impl ResumeState {
     pub fn is_valid(&self) -> bool {
         !self.segments.is_empty()
             && self.segments.iter().all(|s| s.start <= s.pos && s.pos <= s.end && s.end <= self.size)
+            && self.mirror_spans.iter().all(|m| m.start < m.end && m.end <= self.size)
     }
 }
 

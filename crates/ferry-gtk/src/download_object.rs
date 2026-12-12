@@ -1,7 +1,11 @@
 //! One download as a GObject, so list rows can bind to it.
 
+use std::cell::Cell;
+use std::rc::Rc;
+
 use ferry_core::segments::SegmentView;
 use gtk::glib;
+use gtk::glib::prelude::*;
 use gtk::subclass::prelude::*;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, glib::Enum)]
@@ -96,6 +100,14 @@ mod imp {
         /// Fetched in order from the front, so it can be watched while it downloads.
         #[property(get, set)]
         pub sequential: Cell<bool>,
+        /// Other links to the same file, one per line.
+        #[property(get, set)]
+        pub mirrors: RefCell<String>,
+        /// What the engine said about the mirrors this session, ready to show; empty until it checked them.
+        #[property(get, set)]
+        pub mirror_status: RefCell<String>,
+        /// The servers data comes from, by [`SegmentView::source`]: the main link's first.
+        pub sources: RefCell<Vec<String>>,
         /// Bumped whenever `segments` changes, so views can follow it.
         #[property(get, set)]
         pub segments_serial: Cell<u64>,
@@ -126,6 +138,25 @@ impl DownloadObject {
             .build()
     }
 
+    /// One engine event sets several properties. Refresh larger views once after the whole
+    /// update, and skip the pending refresh if the view has switched downloads or closed.
+    pub fn connect_updated(&self, refresh: impl Fn(&Self) + 'static) -> glib::SignalHandlerId {
+        let refresh = Rc::new(refresh);
+        let pending = Rc::new(Cell::new(false));
+        self.connect_notify_local(None, move |d, _| {
+            if pending.replace(true) {
+                return;
+            }
+            let (pending, refresh, d) = (pending.clone(), Rc::downgrade(&refresh), d.downgrade());
+            glib::idle_add_local_once(move || {
+                pending.set(false);
+                if let (Some(refresh), Some(d)) = (refresh.upgrade(), d.upgrade()) {
+                    refresh(&d);
+                }
+            });
+        })
+    }
+
     pub fn category(&self) -> ferry_core::Category {
         crate::categories::category_for(&self.name())
     }
@@ -139,9 +170,50 @@ impl DownloadObject {
         self.set_segments_serial(self.segments_serial().wrapping_add(1));
     }
 
+    /// The mirrors as a list.
+    pub fn mirror_list(&self) -> Vec<String> {
+        self.mirrors().lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect()
+    }
+
+    pub fn set_sources(&self, hosts: Vec<String>) {
+        *self.imp().sources.borrow_mut() = hosts;
+    }
+
+    /// The server a busy segment is read from.
+    pub fn source_host(&self, source: u16) -> String {
+        self.imp().sources.borrow().get(source as usize).cloned().unwrap_or_else(|| self.host())
+    }
+
     /// Fraction for the progress bar, `None` while the size is unknown.
     pub fn fraction(&self) -> Option<f64> {
         let size = self.size();
         (size > 0).then(|| (self.downloaded() as f64 / size as f64).clamp(0.0, 1.0))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn refresh_reads_one_consistent_snapshot_and_stops_on_disconnect() {
+        let context = glib::MainContext::default();
+        let _guard = context.acquire().unwrap();
+        let d = DownloadObject::new(1, "https://example.org/file", "file");
+        let snapshots = Rc::new(std::cell::RefCell::new(Vec::new()));
+        let seen = snapshots.clone();
+        let handler = d.connect_updated(move |d| {
+            seen.borrow_mut().push((d.downloaded(), d.size(), d.speed()));
+        });
+        d.set_downloaded(25);
+        d.set_size(100);
+        d.set_speed(12);
+        while context.iteration(false) {}
+        assert_eq!(*snapshots.borrow(), [(25, 100, 12)]);
+
+        d.set_downloaded(50);
+        d.disconnect(handler);
+        while context.iteration(false) {}
+        assert_eq!(snapshots.borrow().len(), 1);
     }
 }
